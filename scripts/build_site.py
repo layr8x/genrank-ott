@@ -486,11 +486,11 @@ def matrix_example(mm, short: bool = False) -> str:
     lo_nm = panel.get(order[lo], {}).get("service", order[lo])
     if min(counts) == 0:
         if short:
-            return f'예: 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급, {lo_nm} {min(counts)}회.'
-        return f'예를 들어 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회, {lo_nm} {min(counts)}회.'
+            return f'예: 「{row["name"]}」{particle_eun(row["name"])} {len(counts)}곳 중 {mentioned}곳이 언급, {lo_nm} {min(counts)}회.'
+        return f'예를 들어 「{row["name"]}」{particle_eun(row["name"])} {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회, {lo_nm} {min(counts)}회.'
     if short:
-        return f'예: 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급, {hi_nm} {max(counts)}회.'
-    return f'예를 들어 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회가 가장 많았습니다.'
+        return f'예: 「{row["name"]}」{particle_eun(row["name"])} {len(counts)}곳 중 {mentioned}곳이 언급, {hi_nm} {max(counts)}회.'
+    return f'예를 들어 「{row["name"]}」{particle_eun(row["name"])} {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회가 가장 많았습니다.'
 
 
 def matrix_html(cat) -> str:

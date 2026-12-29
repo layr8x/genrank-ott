@@ -120,6 +120,13 @@ def build() -> dict:
     genrank_source = "api-snapshot" if api_snapshot else "public-pages"
     if api_snapshot:
         src = api_snapshot  # 같은 모양(snake_case)으로 fetch_genrank.py 가 만든다
+    unmatched_path = ROOT / "data/unmatched.json"
+    unmatched_ids = set()
+    if avail_source == "tmdb" and unmatched_path.exists():
+        try:
+            unmatched_ids = {x.get("slug") for x in load(unmatched_path) if isinstance(x, dict)}
+        except Exception:
+            unmatched_ids = set()
 
     provider_by_key = {p["key"]: p for p in OTTS + EXTRA_PROVIDERS}
     ott_keys = [o["key"] for o in OTTS]
@@ -164,6 +171,8 @@ def build() -> dict:
                     "note": a.get("note", ""),
                     "availability_verified_at": avail.get("verified_at"),
                     "availability_source": avail_source,
+                    # proved: TMDB 에서 이 작품을 찾았고 제공 정보를 확인함. False 면 "없다"가 아니라 "확인 못 함"
+                    "availability_checked": wid not in unmatched_ids,
                     "offers": offers,
                     "appearances": [],
                 }
@@ -222,6 +231,12 @@ def build() -> dict:
     all_no_ott = [w["id"] for w in work_list if not w["has_any_ott"]]
 
     meta = dict(src["meta"])
+    wl = str(meta.get("week_label") or "")
+    if wl and not wl.endswith("주"):
+        meta["week_label"] = wl + "주"
+    mv = str(meta.get("methodology_version") or "")
+    if mv and not mv.startswith("v"):
+        meta["methodology_version"] = "v" + mv
     meta.update({
         "genrank_source": genrank_source,
         "availability_source": avail_source,

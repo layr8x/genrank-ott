@@ -195,13 +195,72 @@ def parse_questions(resp) -> list[dict]:
             continue
         if published is False:
             continue
-        out.append({"slug": slug, "text": text, "rank_score": int(score or 0), "brands": q.get("brands") or q.get("entities") or 0,
+        # 답변에 나온 브랜드 수 — API 는 gate.entities 에 담는다 (공개 페이지의 "브랜드 57")
+        brands = gate.get("entities")
+        if brands is None:
+            brands = q.get("brands") if q.get("brands") is not None else q.get("entities")
+        out.append({"slug": slug, "text": text, "rank_score": int(score or 0),
+                    "brands": int(brands or 0),
+                    "models_agreeing": gate.get("models_agreeing"),
                     "intent": q.get("intent")})
     out.sort(key=lambda x: -x["rank_score"])
     return out
 
 
+def _panel_key_of(name_text: str) -> str | None:
+    nm = str(name_text or "").lower()
+    for pk, tokens in PANEL_MATCH:
+        if any(t in nm for t in tokens):
+            return pk
+    return None
+
+
 def aggregate_top3(results_resp, k: int = 3) -> list[list[str]]:
+    """질문 상위 3개 — 4주 window 의 cells_4w 를 패널 가중치로 합산한다.
+    (공개 페이지 질문 순위는 최신 1주 답변이 아니라 4주 언급·순서 가중 합산이라
+     responses 한 주만 세면 공개 순위와 달라진다. cells_4w 가 없을 때만 responses 로 계산.)"""
+    c4 = results_resp.get("cells_4w") if isinstance(results_resp, dict) else None
+    if isinstance(c4, dict) and isinstance(c4.get("cells"), list) and c4.get("entities"):
+        weights: dict[str, float] = {}
+        for m in (results_resp.get("models") or []):
+            if not isinstance(m, dict):
+                continue
+            mid = str(m.get("model_id") or m.get("id") or "")
+            w = m.get("weight")
+            if mid:
+                weights[mid] = float(w) if w is not None else 1.0
+        names: dict[str, str] = {}
+        slugs: dict[str, str] = {}
+        for e in c4["entities"]:
+            if not isinstance(e, dict):
+                continue
+            eid = str(e.get("id") or e.get("slug") or e.get("name") or "")
+            if not eid:
+                continue
+            names[eid] = str(e.get("name") or eid)
+            slugs[eid] = str(e.get("slug") or eid)
+        score: dict[str, float] = {}
+        total_mentions: dict[str, int] = {}
+        for c in c4["cells"]:
+            if not isinstance(c, dict):
+                continue
+            eid = str(c.get("entity_id") or c.get("entity_slug") or "")
+            if not eid:
+                continue
+            mentions = int(c.get("mentions") or 0)
+            if mentions <= 0:
+                continue
+            trials = int(c.get("trials") or 0)
+            share = (mentions / trials) if trials else float(mentions)
+            w = weights.get(str(c.get("model_id") or ""), 1.0)
+            score[eid] = score.get(eid, 0.0) + w * share
+            total_mentions[eid] = total_mentions.get(eid, 0) + mentions
+        ranked = sorted(score.items(), key=lambda kv: (-kv[1], -total_mentions.get(kv[0], 0)))[:k]
+        if ranked:
+            filled = [[names.get(eid, eid), slugs.get(eid, eid)] for eid, _ in ranked]
+            while len(filled) < k:
+                filled.append(["", ""])
+            return filled
     responses = _list_from(results_resp, "responses", "results", "items")
     score: dict[str, float] = {}
     names: dict[str, str] = {}
@@ -235,51 +294,94 @@ def row_count_for(resp) -> int:
 
 
 def parse_matrix(resp, panel_order: list[str]) -> dict | None:
-    """표면별 언급 수 매트릭스 → model_mentions. 모양이 다르면 None."""
+    """표면별 언급 수 매트릭스 → model_mentions.
+    API v2 `CategoryMatrixResponse`: surfaces[{model_id,name,role,weight}] · rows[{name, cells[{model_id,trials,mentions}]}].
+    cells 는 surfaces 와 같은 순서. 모양이 다르면 None."""
     rows = None
+    surfaces_list = None
     if isinstance(resp, dict):
-        for k in ("rows", "entities", "matrix", "items", "data"):
-            if isinstance(resp.get(k), list):
-                rows = resp[k]
-                break
+        if isinstance(resp.get("rows"), list):
+            rows = resp["rows"]
+            surfaces_list = resp.get("surfaces") if isinstance(resp.get("surfaces"), list) else None
+        else:
+            for k in ("entities", "matrix", "items", "data"):
+                if isinstance(resp.get(k), list):
+                    rows = resp[k]
+                    break
     elif isinstance(resp, list):
         rows = resp
     if not rows:
         return None
     out = []
+    trials_seen: list[int] = []
+    # surfaces 순서 → 우리 패널 키
+    surf_keys: list[str | None] = []
+    if surfaces_list:
+        for s in surfaces_list:
+            if not isinstance(s, dict):
+                surf_keys.append(None)
+                continue
+            nm = " ".join(str(s.get(k) or "") for k in ("name", "provider", "model_id"))
+            surf_keys.append(_panel_key_of(nm))
     for r in rows:
         if not isinstance(r, dict):
             continue
         name = r.get("name") or r.get("entity_name") or r.get("entity") or ""
         if isinstance(name, dict):
             name = name.get("name") or ""
-        surfaces = r.get("surfaces") or r.get("mentions") or r.get("by_surface") or r.get("columns")
         counts = None
-        if isinstance(surfaces, dict):
-            counts = []
-            for pk in panel_order:
-                v = surfaces.get(pk)
-                if v is None:
-                    v = next((vv for kk, vv in surfaces.items() if str(kk).lower().startswith(pk[:6])), 0)
-                counts.append(int(v.get("mentions", 0) if isinstance(v, dict) else (v or 0)))
-        elif isinstance(surfaces, list) and surfaces and isinstance(surfaces[0], dict):
-            by_key = {}
-            for s in surfaces:
-                sk = str(s.get("key") or s.get("model_id") or s.get("surface") or s.get("name") or "").lower()
-                by_key[sk] = int(s.get("mentions", s.get("answers", 0)) or 0)
-            counts = []
-            for pk in panel_order:
-                hit = 0
-                for sk, v in by_key.items():
-                    if pk.replace("_", "") in sk.replace("_", "").replace("-", "") or pk.split("_")[0] in sk:
-                        hit = v
-                        break
-                counts.append(hit)
+        cells = r.get("cells")
+        if isinstance(cells, list) and cells and isinstance(cells[0], dict):
+            by_key: dict[str, int] = {}
+            for i, c in enumerate(cells):
+                pk = surf_keys[i] if i < len(surf_keys) else None
+                if pk is None:
+                    mk = _panel_key_of(str(c.get("model_id") or "") + " " + str(c.get("name") or ""))
+                    pk = mk
+                if pk is None:
+                    continue
+                by_key[pk] = int(c.get("mentions") or 0)
+                tr = int(c.get("trials") or 0)
+                if tr:
+                    trials_seen.append(tr)
+            if by_key:
+                counts = [by_key.get(pk, 0) for pk in panel_order]
+        if counts is None:
+            surfaces = r.get("surfaces") or r.get("mentions") or r.get("by_surface") or r.get("columns")
+            if isinstance(surfaces, dict):
+                counts = []
+                for pk in panel_order:
+                    v = surfaces.get(pk)
+                    if v is None:
+                        v = next((vv for kk, vv in surfaces.items() if str(kk).lower().startswith(pk[:6])), 0)
+                    counts.append(int(v.get("mentions", 0) if isinstance(v, dict) else (v or 0)))
+            elif isinstance(surfaces, list) and surfaces and isinstance(surfaces[0], dict):
+                by_key2 = {}
+                for s in surfaces:
+                    sk = str(s.get("key") or s.get("model_id") or s.get("surface") or s.get("name") or "").lower()
+                    by_key2[sk] = int(s.get("mentions", s.get("answers", 0)) or 0)
+                counts = []
+                for pk in panel_order:
+                    hit = 0
+                    for sk, v in by_key2.items():
+                        if pk.replace("_", "") in sk.replace("_", "").replace("-", "") or pk.split("_")[0] in sk:
+                            hit = v
+                            break
+                    counts.append(hit)
         if name and counts and len(counts) == len(panel_order) and any(counts):
             out.append({"name": name, "counts": counts})
     if not out:
         return None
-    return {"unit": "답변 32개 중 언급한 답변 수", "window": resp.get("window") if isinstance(resp, dict) and resp.get("window") else "최근 4주",
+    trials = max(trials_seen) if trials_seen else 32
+    win = ""
+    wobj = resp.get("window") if isinstance(resp, dict) else None
+    if isinstance(wobj, dict):
+        fw, tw = wobj.get("from_week") or "", wobj.get("to_week") or ""
+        if fw and tw:
+            win = f"{fw} ~ {tw}"
+    elif isinstance(wobj, str):
+        win = wobj
+    return {"unit": f"답변 {trials}개 중 언급한 답변 수", "window": win or "최근 4주",
             "order": panel_order, "rows": out[:10]}
 
 
@@ -431,10 +533,8 @@ def run(args):
             qresp, _ = client.get(f"/categories/{key_c}/questions", {"language": lang, "limit": 30})
             endpoints.append(f"GET /categories/{key_c}/questions?language={lang}&limit=30")
             qs = parse_questions(qresp)
-            if isinstance(qresp, dict) and qresp.get("total") is not None:
-                cat["question_count"] = qresp.get("total")
-            else:
-                cat["question_count"] = len(qs)
+            # 공개 페이지의 "질문 N개"는 지금 점수를 합산하는 활성 질문 수다. API total 은 retired 까지 센다.
+            cat["question_count"] = len(qs) if qs else (qresp.get("total") if isinstance(qresp, dict) and qresp.get("total") is not None else 0)
             if c.get("question_results"):
                 q_out = []
                 for q in qs[: int(c["question_results"])]:
@@ -442,11 +542,8 @@ def run(args):
                         res, _ = client.get(f"/questions/{q['slug']}/results", {"language": lang})
                         endpoints.append(f"GET /questions/{q['slug']}/results?language={lang}")
                         top3 = aggregate_top3(res)
-                        models_agreeing = None
-                        if isinstance(res, dict):
-                            if isinstance(res.get("models"), list):
-                                models_agreeing = len(res["models"])
-                        q_out.append({"slug": q["slug"], "text": q["text"], "rank_score": q["rank_score"], "brands": row_count_for(res) or q.get("brands") or 0, "top3": top3})
+                        q_out.append({"slug": q["slug"], "text": q["text"], "rank_score": q["rank_score"],
+                                      "brands": q.get("brands") or 0, "top3": top3})
                     except ApiError as e:
                         print("  question results 실패:", q["slug"], e, file=sys.stderr)
                 cat["questions"] = q_out
@@ -461,8 +558,9 @@ def run(args):
                 mm = parse_matrix(mresp, panel_order)
                 if mm:
                     cat["model_mentions"] = mm
+                    print(f"  matrix {key_c}: {len(mm['rows'])} rows · {mm['window']} · {mm['unit']} · 첫 행 {mm['rows'][0]['name']} {mm['rows'][0]['counts']}")
                 else:
-                    print("  matrix 응답 모양을 해석하지 못했습니다 — 이전 스냅샷 값 유지", file=sys.stderr)
+                    print(f"  matrix 응답 모양을 해석하지 못했습니다 ({key_c}) — keys={list(mresp.keys()) if isinstance(mresp, dict) else type(mresp).__name__} — 이전 스냅샷 값 유지", file=sys.stderr)
                     try:
                         old = json.loads((SNAPSHOTS / "latest.json").read_text(encoding="utf-8"))
                         for oc in old["categories"]:
@@ -472,6 +570,10 @@ def run(args):
                         pass
             except ApiError as e:
                 print("  matrix 실패:", e, file=sys.stderr)
+        if cat.get("questions"):
+            print(f"  {key_c}: 질문 {cat['question_count']}개(활성) · 첫 질문 top3 {[t[0] for t in cat['questions'][0]['top3']]} · 브랜드 {cat['questions'][0]['brands']}")
+        else:
+            print(f"  {key_c}: 질문 {cat['question_count']}개(활성) · 순위 1~{len(cat['rankings'])}")
         cats_out.append(cat)
 
     wk = meta_seen.get("week_start") or week_start

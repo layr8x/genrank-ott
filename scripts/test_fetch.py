@@ -28,6 +28,16 @@ SAMPLE_AVAIL = json.loads((ROOT / "data/source/availability.sample.json").read_t
 
 LOG: list[tuple[str, int, str]] = []
 
+# /categories/{key}/matrix 의 surfaces 순서 — panel key 순서(chatgpt, naver_briefing, claude, gemini, google_aio, naver_tab)와 같게
+MOCK_MODELS = [
+    ("gpt-6-luna", "GPT-6 Luna", 25),
+    ("naver-ai-briefing", "Naver AI Briefing", 23),
+    ("claude-haiku-5.5", "Claude Haiku 5.5", 19),
+    ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite", 16),
+    ("google-aio", "Google AI Overviews", 9),
+    ("naver-ai-tab", "Naver AI Tab", 8),
+]
+
 
 def make_genrank_handler():
     cats = {c["key"]: c for c in SRC["categories"]}
@@ -99,17 +109,27 @@ def make_genrank_handler():
                 slug = p.split("/")[2]
                 i = int(slug.replace("kd-q", "")) - 1
                 top3 = kd_qs[i]["top3"]
+                models = [{"model_id": mid, "name": nm, "provider": "P", "weight": w} for mid, nm, w in MOCK_MODELS]
                 responses = []
                 for m in range(6):
-                    ents = [{"slug": top3[(j + (0 if m < 4 else 1)) % 3][1], "name": top3[(j + (0 if m < 4 else 1)) % 3][0]} for j in range(3)]
-                    responses.append({"model_id": f"m{m}", "measured_at": "2026-12-27T00:10:00Z", "entities": ents, "citations": [], "status": "ok"})
-                obj = {"question": {"slug": slug}, "models": [{"model_id": f"m{m}", "name": f"model {m}"} for m in range(6)], "responses": responses}
+                    ents = [{"slug": top3[(j + (0 if m < 4 else 1)) % 3][1], "name": top3[(j + (0 if m < 4 else 1)) % 3][0], "rank": j + 1} for j in range(3)]
+                    responses.append({"model_id": models[m]["model_id"], "measured_at": "2026-12-27T00:10:00Z", "entities": ents, "citations": [], "status": "ok"})
+                # 4주 cells — top3[j] 가중 합산 점수가 j 순서대로 나오게 mentions 를 준다
+                cells = []
+                for j, (name, eslug) in enumerate(top3):
+                    for mid, _nm, _w in MOCK_MODELS:
+                        cells.append({"model_id": mid, "trials": 4, "mentions": 3 - j, "mean_rank": j + 1, "entity_id": eslug})
+                obj = {"question": {"slug": slug}, "models": models, "responses": responses,
+                       "cells_4w": {"from_week": "2026-11-29", "to_week": "2026-12-27",
+                                    "entities": [{"id": eslug, "slug": eslug, "name": name} for name, eslug in top3],
+                                    "cells": cells}}
             elif p.endswith("/matrix"):
                 mm = cats["content-tv-kdramas"]["model_mentions"]
+                surfaces = [{"model_id": f"s{i}", "name": nm, "role": "scored", "weight": w / 100.0} for i, (_mid, nm, w) in enumerate(MOCK_MODELS[:len(mm["order"])])]
                 rows = []
                 for r in mm["rows"]:
-                    rows.append({"name": r["name"], "surfaces": {k: c for k, c in zip(mm["order"], r["counts"])}})
-                obj = {"rows": rows, "window": mm["window"]}
+                    rows.append({"name": r["name"], "cells": [{"model_id": surfaces[i]["model_id"], "trials": 32, "mentions": c} for i, c in enumerate(r["counts"])]})
+                obj = {"surfaces": surfaces, "rows": rows, "window": {"from_week": "2026-11-29", "to_week": "2026-12-27"}}
             if obj is None:
                 LOG.append((u.path, 404, u.query))
                 return self._send(404, {"error": "not found", "code": "NOT_FOUND"})
@@ -206,6 +226,9 @@ def main():
     keep = ["hometown-cha-cha-cha", "squid-game", "my-mister", "the-glory", "stranger", "fma-brotherhood",
             "attack-on-titan", "spy-x-family", "pinggyego", "salon-drip", "jjanhanhyung", "unnatural"]
     match["works"] = {k: match["works"][k] for k in keep}
+    for k in keep:  # 실제 런에서 기록된 tmdb_id 를 지워 mock 검색을 타게 한다
+        for f in ("tmdb_id", "tmdb_name", "tmdb_year"):
+            match["works"][k].pop(f, None)
     (tmp / "data/match.json").write_text(json.dumps(match, ensure_ascii=False, indent=1), encoding="utf-8")
 
     srv1, port1 = serve(make_genrank_handler())
@@ -228,7 +251,10 @@ def main():
     check(len(kd.get("rankings", [])) == 5 and kd["rankings"][0]["genrank_slug"] == "갯마을-차차차", "K-드라마 5위·slug 보존")
     check(len(kd.get("questions", [])) == 8 and kd["questions"][0]["top3"][0][0] == "기프트", f"질문 8개 + top3 집계 (got {kd.get('questions', [{}])[0].get('top3')})")
     mm = kd.get("model_mentions", {})
-    check(mm.get("rows") and mm["rows"][0]["counts"] == [8, 9, 4, 5, 7, 0], "matrix → model_mentions counts")
+    check(mm.get("rows") and mm["rows"][0]["counts"] == [8, 9, 4, 5, 7, 0], f"matrix(cells 모양) → model_mentions counts ({mm.get('rows', [{}])[0].get('counts') if mm.get('rows') else None})")
+    check(mm.get("unit") == "답변 32개 중 언급한 답변 수" and mm.get("window") == "2026-11-29 ~ 2026-12-27", f"matrix unit/window ({mm.get('unit')} · {mm.get('window')})")
+    src_kd_qs = next(c for c in SRC["categories"] if c["key"] == "content-tv-kdramas")["questions"]
+    check(kd["questions"][0].get("brands") == src_kd_qs[0]["brands"], f"질문 브랜드 수 = gate.entities ({kd['questions'][0].get('brands')})")
     check((snap_p.parent / "2026-12-27.json").exists(), "주별 파일 2026-12-27.json 생성")
     first_200 = sum(1 for _, c, _ in LOG if c == 200)
 
@@ -274,7 +300,8 @@ def main():
     ds = json.loads((tmp / "data/dataset.json").read_text(encoding="utf-8")) if (tmp / "data/dataset.json").exists() else {}
     check(ds.get("meta", {}).get("genrank_source") == "api-snapshot", "genrank_source=api-snapshot")
     check(ds.get("meta", {}).get("availability_source") == "tmdb", "availability_source=tmdb")
-    check(ds.get("meta", {}).get("week_label") == "2026-53", "week_label 유지")
+    check(ds.get("meta", {}).get("week_label") == "2026-53주", f"week_label 2026-53주 (got {ds.get('meta', {}).get('week_label')})")
+    check(ds.get("meta", {}).get("methodology_version") == "v7.3", f"methodology v7.3 (got {ds.get('meta', {}).get('methodology_version')})")
     check(len(ds.get("works", [])) >= 40, f"works {len(ds.get('works', []))}편")
     netflix_top1 = [x for x in ds.get("top1_ids", []) if "netflix" in next(ww for ww in ds["works"] if ww["id"] == x)["ott_keys"]]
     check("hometown-cha-cha-cha" in netflix_top1, "빌드된 dataset 에 넷플릭스 1위 반영")

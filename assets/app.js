@@ -543,6 +543,8 @@
         var sel = selectedNames();
         var other = ottNames(offers).filter(function (n) { return sel.indexOf(n) < 0; });
         where = other.length ? (other.join(' · ') + '에 있음') : ottNames(offers).join(' · ');
+      } else if (w.availability_checked === false) {
+        return { cls: 'off', label: '확인 안 됨', where: 'TMDB에서 작품을 찾지 못함', matched: [] };
       } else {
         where = '국내 OTT 없음';
       }

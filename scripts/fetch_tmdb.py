@@ -128,6 +128,29 @@ def provider_ids(tmdb: Tmdb, region: str) -> dict[str, str]:
     return mapping
 
 
+def query_variants(title: str) -> list[str]:
+    """검색어 후보 — 제목에 붙은 괄호 설명·방송사 접두어·〈〉를 떼고도 찾아본다.
+    (예: '심야식당 (드라마)' → '심야식당', 'KBS 〈인사이트 아시아 - 차마고도〉' → '차마고도')"""
+    out: list[str] = []
+
+    def add(t: str):
+        t = re.sub(r"\s+", " ", str(t or "")).strip(" -_")
+        if t and t not in out:
+            out.append(t)
+
+    add(title)
+    noparen = re.sub(r"\s*\([^()]*\)\s*", " ", title).strip(" -_")
+    add(noparen)
+    nobc = re.sub(r"^(KBS|MBC|SBS|EBS|JTBC|tvN)\s+", "", noparen)
+    nobc = re.sub(r"[〈〉<>]", "", nobc).strip(" -_")
+    add(nobc)
+    if "-" in nobc:
+        add(nobc.split("-")[-1])
+    add(noparen.replace("×", "x"))
+    add(noparen.replace("×", "X"))
+    return out
+
+
 def pick_search_hit(results: list[dict], title: str, year: int | None, media_type: str) -> dict | None:
     nt = norm(title)
     date_key = "first_air_date" if media_type == "tv" else "release_date"
@@ -212,8 +235,12 @@ def main():
         title, year, media_type = m.get("title") or "", m.get("year"), m.get("media_type") or "tv"
         tmdb_id = m.get("tmdb_id")
         if not tmdb_id:
-            resp = tmdb.get(f"/search/{media_type}", {"query": title, "language": "ko-KR", **({"year": year} if year else {})})
-            hit = pick_search_hit(resp.get("results", []), title, year, media_type)
+            hit = None
+            for qv in query_variants(title):
+                resp = tmdb.get(f"/search/{media_type}", {"query": qv, "language": "ko-KR", **({"year": year} if year else {})})
+                hit = pick_search_hit(resp.get("results", []), qv, year, media_type)
+                if hit:
+                    break
             if not hit:
                 unmatched.append({"slug": slug, "title": title, "year": year, "why": "search no strong match"})
                 continue

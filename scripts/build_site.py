@@ -152,6 +152,8 @@ def default_avail(w):
         return {"cls": "on", "k": "볼 수 있음", "v": " · ".join(offer_names(oo)), "matched": oo}
     if fr:
         return {"cls": "free", "k": "무료", "v": " · ".join(offer_names(fr)), "matched": fr}
+    if w.get("availability_checked") is False:
+        return {"cls": "off", "k": "확인 안 됨", "v": "TMDB에서 작품을 찾지 못함", "matched": []}
     return {"cls": "off", "k": "못 봄", "v": "국내 OTT 없음", "matched": []}
 
 
@@ -173,6 +175,8 @@ def status_short(w):
         return " · ".join(offer_names(oo)) + "에서 볼 수 있음"
     if fr:
         return " · ".join(offer_names(fr)) + " 무료 공개 (OTT 없음)"
+    if w.get("availability_checked") is False:
+        return "OTT 제공 정보 확인 안 됨"
     return "국내 OTT 제공 정보 없음"
 
 
@@ -467,6 +471,28 @@ def mini_row(w, rel: str, show_stamp=True) -> str:
     )
 
 
+def matrix_example(mm, short: bool = False) -> str:
+    """히트맵 설명에 쓰는 실제 예 — 데이터에서 가장 많이 언급된 행을 골라 문장을 만든다."""
+    if not mm or not mm.get("rows"):
+        return ""
+    panel = {p["key"]: p for p in META["panel"]}
+    order = mm["order"]
+    row = max(mm["rows"], key=lambda r: (sum(r["counts"]), max(r["counts"])))
+    counts = row["counts"]
+    mentioned = sum(1 for c in counts if c > 0)
+    hi = counts.index(max(counts))
+    lo = counts.index(min(counts))
+    hi_nm = panel.get(order[hi], {}).get("service", order[hi])
+    lo_nm = panel.get(order[lo], {}).get("service", order[lo])
+    if min(counts) == 0:
+        if short:
+            return f'예: 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급, {lo_nm} {min(counts)}회.'
+        return f'예를 들어 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회, {lo_nm} {min(counts)}회.'
+    if short:
+        return f'예: 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급, {hi_nm} {max(counts)}회.'
+    return f'예를 들어 「{row["name"]}」는 {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회가 가장 많았습니다.'
+
+
 def matrix_html(cat) -> str:
     """AI 6곳 표심 히트맵 — 틸 단색 5단계 · 열(모델)/행(작품) 눌러 보기 · 불일치 순 정렬."""
     mm = cat.get("model_mentions")
@@ -539,7 +565,7 @@ def matrix_html(cat) -> str:
         f'<thead><tr><th scope="col" class="heat__corner">작품</th>{thead}<th scope="col" class="heat__agreeh">언급</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div>'
         '<p class="heat__detail" id="heatDetail" aria-live="polite"><span class="heat__hint">칸을 누르면 그 AI의 표심을, 작품 이름을 누르면 그 작품의 6곳 표심을 보여 드립니다. '
-        "예: 「갯마을 차차차」는 6곳 중 5곳이 언급했고, 네이버 AI탭은 0회.</span></p>"
+        f"{esc(matrix_example(mm, short=True))}</span></p>"
         "</div>"
     )
 
@@ -624,11 +650,12 @@ def taste_section(rel_home: str = "") -> str:
         f'<b>K-드라마 상위 10개 작품</b>의 6곳 표심을 히트맵으로, <b>질문 {len(qs_)}개에서 1위가 {distinct}번 바뀐 기록</b>을 질문 보드로 정리했습니다. 칸과 질문을 눌러 보세요.</p>'
         f'<div class="panel-list">{panel_html}</div>'
         f'<div class="taste-heat">{matrix_html(kd)}</div>'
-        '<p class="note">칸의 숫자는 AI 서비스마다 답변 32개 중 그 작품을 언급한 답변 수입니다. 0인 칸은 빈칸으로 두었습니다. '
-        '예를 들어 「갯마을 차차차」는 6곳 중 5곳이 언급했고, 네이버 AI탭은 한 번도 언급하지 않았습니다. 출처: GenRank.com 2026-53주.</p>'
+        f'<p class="note">칸의 숫자는 AI 서비스마다 {esc(kd["model_mentions"]["unit"]) if kd.get("model_mentions") else "답변"}입니다. '
+        f'0인 칸은 빈칸으로 두었습니다. {esc(matrix_example(kd.get("model_mentions")))} 출처: GenRank.com {esc(WEEK)}.</p>'
         f'<div class="taste-q">{questions_block(kd, rel_home)}</div>'
         f'<p class="note">다른 카테고리의 6곳 표심과 질문별 결과는 GenRank.com API <code>/questions/{{slug}}/results</code>로 받아 주 1회 갱신합니다. '
-        f'지금은 K-드라마만 공개 페이지에서 확인한 값입니다. <a href="{esc(kd["genrank_url"])}" target="_blank" rel="noopener">GenRank.com K-드라마 순위 ↗</a></p>'
+        + ("지금은 K-드라마만 공개 페이지에서 확인한 값입니다. " if META["genrank_source"] == "public-pages" else "지금은 K-드라마만 API v2에서 받은 값입니다. ")
+        + f'<a href="{esc(kd["genrank_url"])}" target="_blank" rel="noopener">GenRank.com K-드라마 순위 ↗</a></p>'
         "</div></section>\n"
     )
 
@@ -721,8 +748,10 @@ def marginal_html() -> str:
         '<p class="marginal__status" id="addOneStatus" role="status" aria-live="polite"></p>'
         f'<p class="marginal__cover"><b>다 보려면 최소 {len(cover)}곳</b> — OTT에 있는 1위 {len(TOP1) - no_ott}편을 한 번에 보려면 {esc(cover_names)}. '
         f'나머지 {no_ott}편은 국내 OTT에 없습니다.</p>'
-        f'<p class="note">계산 기준: GenRank.com {esc(WEEK)} AI 6곳 합의 1위 {len(TOP1)}편과 이 사이트의 OTT 제공 정보(샘플)입니다. '
-        '"새로 열림"은 지금 고른 OTT에서는 볼 수 없고 그 OTT에는 있는 1위 작품 수입니다. 아래쪽 <b>1~5위까지</b> 수치는 43편 전체 기준입니다. 출처: GenRank.com</p>'
+        f'<p class="note">계산 기준: GenRank.com {esc(WEEK)} AI 6곳 합의 1위 {len(TOP1)}편과 이 사이트의 OTT 제공 정보'
+        + ("(샘플)" if SAMPLE else "(TMDB/JustWatch 실측)")
+        + '입니다. "새로 열림"은 지금 고른 OTT에서는 볼 수 없고 그 OTT에는 있는 1위 작품 수입니다. 아래쪽 <b>1~5위까지</b> 수치는 '
+        + f'{len(WORKS)}편 전체 기준입니다. 출처: GenRank.com</p>'
         "</div></section>\n"
     )
 
@@ -744,7 +773,7 @@ def data_section() -> str:
         "<dt>수치 옆의 측정 주</dt><dd>모든 수치 옆에 측정 주(" + esc(WEEK) + ")와 그 수치가 나온 GenRank.com 페이지 링크를 붙입니다. 점수는 같은 카테고리·같은 주 안에서만 비교합니다.</dd>"
         '<dt>AI 추천의 뜻</dt><dd>"1위"는 6곳이 같은 질문에 그 작품을 가장 자주·앞서 언급했다는 뜻입니다. 품질이나 판매 순위가 아닙니다.</dd>'
         "</dl>"
-        f'<p class="note">이번 주 1위 9편의 국내 OTT 분포 — {esc(by_ott)}. 한 곳에서만 볼 수 있는 1위 {len(STATS["top1_single_ott"])}편.</p>'
+        f'<p class="note">이번 주 1위 {len(TOP1)}편의 국내 OTT 분포 — {esc(by_ott)}. 한 곳에서만 볼 수 있는 1위 {len(STATS["top1_single_ott"])}편.</p>'
         '<div class="links">'
         '<a class="btn" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 개발·영상 공모전 2027</a>'
         '<a class="btn" href="https://www.genrank.com/ko-kr/data" target="_blank" rel="noopener">GenRank.com 데이터 &amp; API</a>'
@@ -852,7 +881,7 @@ def write(path: Path, text: str):
 
 
 def build_home():
-    title = f"{SITE['name']} — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?"
+    title = f"{SITE['name']} — AI 6곳이 1위로 뽑은 {len(TOP1)}편, 내 OTT에 있나?"
     no_ott = len(STATS["top1_no_ott"])
     watch, free, miss = default_counts()
     desc = (
@@ -891,8 +920,8 @@ def build_home():
         '<section class="hero" id="top"><div class="wrap hero__in">'
         '<div class="hero__lead">'
         f'<p class="kicker"><span class="kicker__tag">{esc(WEEK)}</span><span>AI 6곳 합의 1위 <b>{len(TOP1)}편</b></span><span class="kicker__sep" aria-hidden="true"></span><span>출처 GenRank.com</span></p>'
-        '<h1 class="hero__h1" id="h1">AI 6곳이 1위로 뽑은 9편,<br><span class="hero__em" id="heroOtt">내 OTT</span>에서 지금 볼 수 있나?</h1>'
-        '<p class="hero__lede">OTT를 고르면 GenRank.com이 AI 6곳의 답을 합산해 1위로 꼽은 9편 가운데 '
+        f'<h1 class="hero__h1" id="h1">AI 6곳이 1위로 뽑은 {len(TOP1)}편,<br><span class="hero__em" id="heroOtt">내 OTT</span>에서 지금 볼 수 있나?</h1>'
+        f'<p class="hero__lede">OTT를 고르면 GenRank.com이 AI 6곳의 답을 합산해 1위로 꼽은 {len(TOP1)}편 가운데 '
         "<b>지금 볼 수 있는 좌석</b>과 <b>없는 좌석</b>을 9석 좌석표로 바로 가려 드립니다.</p>"
         '<div class="picker" role="group" aria-labelledby="pickerLabel">'
         '<p class="picker__label" id="pickerLabel">내 OTT 선택 <span class="picker__hint">여러 곳 고를 수 있어요 · 이 기기에 저장됩니다</span></p>'
@@ -1050,6 +1079,10 @@ def build_work(w):
         vb_cls = "verdictbox--on"
         state = "지금 볼 수 있습니다" if a["cls"] == "on" else "무료로 볼 수 있습니다"
         sub = " · ".join(offer_names(a["matched"])) + ("에서 구독으로 볼 수 있습니다." if a["cls"] == "on" else "에서 무료로 공개 중입니다.") + (" OTT에는 없습니다." if a["cls"] == "free" and not ott_offers(w) else "")
+    elif w.get("availability_checked") is False:
+        vb_cls = "verdictbox--off"
+        state = "OTT 제공 정보를 확인하지 못했습니다"
+        sub = "TMDB에서 이 작품을 찾지 못해 국내 OTT 제공 정보를 확인하지 못했습니다. 있는지 없는지 단정하지 않습니다."
     else:
         vb_cls = "verdictbox--off"
         state = "국내 OTT에서 볼 수 없습니다"
@@ -1128,12 +1161,12 @@ def build_work(w):
         why_note = (
             f'이 분야 질문 {len(catqs)}개 가운데 이 작품이 1위로 꼽힌 질문은 <b>{t1_q}개</b>입니다. '
             f"질문마다 1위가 어떻게 바뀌는지는 <a href=\"{rel}q/{esc(cat['key'])}/index.html\">질문 {len(catqs)}개 보드</a>에서 보실 수 있습니다. "
-            f"질문별 상위 3개는 GenRank.com {esc(WEEK)} 공개 페이지에서 확인한 값입니다."
+            f"질문별 상위 3개는 GenRank.com {esc(WEEK)} 질문 결과에서 확인한 값입니다."
         )
     else:
         why_note = (
             f"이 분야는 GenRank.com이 질문 {esc(cat.get('question_count') or '—')}개를 AI 6곳에 묻고 답을 합산해 순위를 냅니다. "
-            "질문별 상세는 공개 페이지에서 확인한 K-드라마만 제공하며, 다른 분야는 지어내지 않습니다."
+            "질문별 상세는 K-드라마만 제공하며, 다른 분야는 지어내지 않습니다."
         )
     why = (
         '<section class="subsec"><h2 class="subsec__title">왜 1위였나</h2>'
@@ -1512,7 +1545,7 @@ def make_og(name, kicker, headline, sub, big=None, big_label=None, seats=None):
     d.text((CX0 - 44, 520), ORIGIN_SHORT, font=og_font(500, 16), fill=C["faint"], anchor="rs")
 
     # 바닥 고지
-    fine = f"AI 추천 1위는 품질·판매 순위가 아님 · GenRank.com 한국어 지수 {WEEK} v{METHOD} · OTT 제공 정보는 {'샘플(가상)' if SAMPLE else 'TMDB 실측'}"
+    fine = f"AI 추천 1위는 품질·판매 순위가 아님 · GenRank.com 한국어 지수 {WEEK} {METHOD} · OTT 제공 정보는 {'샘플(가상)' if SAMPLE else 'TMDB 실측'}"
     d.text((M, 598), fine, font=og_font(400, 14), fill=C["faint"], anchor="ls")
 
     out = OG_DIR / f"{name}.png"

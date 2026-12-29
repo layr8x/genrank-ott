@@ -759,6 +759,16 @@ def marginal_html() -> str:
 def data_section() -> str:
     oo = STATS["top1_by_ott"]
     by_ott = " · ".join(f"{OTT_NAME[k]} {v}편" for k, v in oo.items())
+    unchecked = [w for w in WORKS if w.get("availability_checked") is False]
+    unchecked_note = (
+        f' TMDB에서 작품을 찾지 못한 {len(unchecked)}편({" · ".join("「" + esc(w["title"]) + "」" for w in unchecked[:10])})은 '
+        f'"확인 안 됨"으로 표시하고 없음으로 세지 않습니다.'
+        if unchecked else ""
+    )
+    tmdb_note = (
+        f'<p class="note">OTT 제공 정보는 TMDB/JustWatch 국내(KR) 제공처 기준입니다. TMDB 국내 제공처 목록에 라프텔과 유튜브가 없어 라프텔은 0편으로 표시되고 유튜브 무료 공개는 잡히지 않습니다.{unchecked_note}</p>'
+        if not SAMPLE else ""
+    )
     return (
         '<section class="sec" id="data" aria-labelledby="dataTitle"><div class="wrap">'
         '<p class="eyebrow">데이터</p>'
@@ -774,6 +784,7 @@ def data_section() -> str:
         '<dt>AI 추천의 뜻</dt><dd>"1위"는 6곳이 같은 질문에 그 작품을 가장 자주·앞서 언급했다는 뜻입니다. 품질이나 판매 순위가 아닙니다.</dd>'
         "</dl>"
         f'<p class="note">이번 주 1위 {len(TOP1)}편의 국내 OTT 분포 — {esc(by_ott)}. 한 곳에서만 볼 수 있는 1위 {len(STATS["top1_single_ott"])}편.</p>'
+        + tmdb_note +
         '<div class="links">'
         '<a class="btn" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 개발·영상 공모전 2027</a>'
         '<a class="btn" href="https://www.genrank.com/ko-kr/data" target="_blank" rel="noopener">GenRank.com 데이터 &amp; API</a>'

@@ -199,7 +199,7 @@ def parse_questions(resp) -> list[dict]:
         brands = gate.get("entities")
         if brands is None:
             brands = q.get("brands") if q.get("brands") is not None else q.get("entities")
-        out.append({"slug": slug, "text": text, "rank_score": int(score or 0),
+        out.append({"slug": slug, "text": text, "rank_score": int(round(score or 0)),
                     "brands": int(brands or 0),
                     "models_agreeing": gate.get("models_agreeing"),
                     "intent": q.get("intent")})
@@ -247,6 +247,7 @@ def aggregate_top3(results_resp, k: int = 3) -> list[list[str]]:
             slugs[eid] = str(e.get("slug") or eid)
         score: dict[str, float] = {}
         total_mentions: dict[str, int] = {}
+        weighted_rank: dict[str, float] = {}
         for c in c4["cells"]:
             if not isinstance(c, dict):
                 continue
@@ -261,7 +262,12 @@ def aggregate_top3(results_resp, k: int = 3) -> list[list[str]]:
             w = weights.get(str(c.get("model_id") or ""), 1.0)
             score[eid] = score.get(eid, 0.0) + w * share
             total_mentions[eid] = total_mentions.get(eid, 0) + mentions
-        ranked = sorted(score.items(), key=lambda kv: (-kv[1], -total_mentions.get(kv[0], 0)))[:k]
+            mr = c.get("mean_rank")
+            if isinstance(mr, (int, float)) and mr > 0:
+                weighted_rank.setdefault(eid, 0.0)
+                weighted_rank[eid] += w * mentions * float(mr)
+        # 공개 질문 순위는 4주 언급 수가 먼저다 — 그 다음 패널 가중 합산, 마지막으로 평균 순위.
+        ranked = sorted(score.items(), key=lambda kv: (-total_mentions.get(kv[0], 0), -kv[1], weighted_rank.get(kv[0], 99.0)))[:k]
         if ranked:
             filled = [[names.get(eid, eid), slugs.get(eid, eid)] for eid, _ in ranked]
             while len(filled) < k:

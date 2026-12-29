@@ -76,7 +76,8 @@
     "GET /questions/tv-kdramas-best-general-6/results?language=ko",
     "GET /questions/tv-kdramas-best-general/results?language=ko"
    ]
-  }
+  },
+  "question_top3_note": "top3·브랜드 수는 GenRank.com 공개 페이지(2026-12-30)와 대조 일치 — API cells_4w 가중치(언급 수 우선)로 재현, 당일 API 한도(100/일) 소진으로 질문별 검증은 공개 페이지 기준"
  },
  "groups": [
   {
@@ -145,39 +146,39 @@
      "slug": "tv-kdramas-best-general-5",
      "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
      "rank_score": 100,
-     "brands": 0,
+     "brands": 57,
      "top3": [
-      [
-       "굿파트너2",
-       "굿파트너2"
-      ],
       [
        "기프트",
        "기프트"
       ],
       [
-       "SBS",
-       "sbs"
+       "굿파트너2",
+       "굿파트너2"
+      ],
+      [
+       "신의 구슬",
+       "신의-구슬"
       ]
      ]
     },
     {
      "slug": "tv-kdramas-best-general-2",
      "text": "설레는 로코 드라마 추천해 줘",
-     "rank_score": 85,
-     "brands": 0,
+     "rank_score": 86,
+     "brands": 58,
      "top3": [
       [
        "사내맞선",
        "사내맞선"
       ],
       [
-       "갯마을 차차차",
-       "갯마을-차차차"
+       "선재 업고 튀어",
+       "선재-업고-튀어"
       ],
       [
-       "킹더랜드",
-       "킹더랜드"
+       "갯마을 차차차",
+       "갯마을-차차차"
       ]
      ]
     },
@@ -185,12 +186,8 @@
      "slug": "tv-kdramas-best-general-4",
      "text": "재밌는 사극 드라마 추천해 줘",
      "rank_score": 71,
-     "brands": 0,
+     "brands": 51,
      "top3": [
-      [
-       "은애하는 도적님아 (드라마)",
-       "은애하는-도적님아-드라마"
-      ],
       [
        "철인왕후",
        "철인왕후"
@@ -198,6 +195,10 @@
       [
        "옷소매 붉은 끝동",
        "옷소매-붉은-끝동"
+      ],
+      [
+       "구르미 그린 달빛 (드라마)",
+       "구르미-그린-달빛-2016-tv-series"
       ]
      ]
     },
@@ -205,19 +206,19 @@
      "slug": "korean-dramas-all-time-ko",
      "text": "역대 최고의 한국 드라마는?",
      "rank_score": 64,
-     "brands": 0,
+     "brands": 36,
      "top3": [
-      [
-       "첫사랑",
-       "첫사랑"
-      ],
       [
        "모래시계",
        "모래시계"
       ],
       [
-       "사랑이 뭐길래",
-       "사랑이-뭐길래"
+       "첫사랑",
+       "첫사랑"
+      ],
+      [
+       "대장금",
+       "대장금"
       ]
      ]
     },
@@ -225,39 +226,39 @@
      "slug": "tv-kdramas-best-general",
      "text": "밤새 정주행할 한국 드라마 추천해 줘",
      "rank_score": 57,
-     "brands": 0,
+     "brands": 81,
      "top3": [
       [
        "더 글로리",
        "더-글로리"
       ],
       [
-       "넷플릭스",
-       "넷플릭스"
+       "지금 이 순간을 살아요 (When Life Gives You Tangerines)",
+       "지금-이-순간을-살아요-when-life-gives-you-tangerines"
       ],
       [
-       "판사 이한영",
-       "판사-이한영"
+       "나의 아저씨",
+       "나의-아저씨"
       ]
      ]
     },
     {
      "slug": "tv-kdramas-best-general-3",
      "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
-     "rank_score": 42,
-     "brands": 0,
+     "rank_score": 43,
+     "brands": 55,
      "top3": [
       [
        "괴물 (2021년 드라마)",
        "괴물-2021년-드라마"
       ],
       [
-       "Flower of Evil",
-       "flower-of-evil-2"
-      ],
-      [
        "비밀의 숲",
        "비밀의-숲"
+      ],
+      [
+       "시그널",
+       "시그널"
       ]
      ]
     },
@@ -265,15 +266,15 @@
      "slug": "tv-kdramas-best-general-6",
      "text": "힐링되는 드라마 추천해 줘",
      "rank_score": 14,
-     "brands": 0,
+     "brands": 68,
      "top3": [
+      [
+       "갯마을 차차차",
+       "갯마을-차차차"
+      ],
       [
        "나의 해방일지",
        "나의-해방일지"
-      ],
-      [
-       "웰컴투 삼달리",
-       "웰컴투-삼달리"
       ],
       [
        "나의 아저씨",
@@ -285,19 +286,19 @@
      "slug": "k-dramas-popular-globally-ko",
      "text": "글로벌하게 가장 인기 있는 K-드라마는?",
      "rank_score": 0,
-     "brands": 0,
+     "brands": 49,
      "top3": [
       [
        "오징어 게임",
        "오징어-게임"
       ],
       [
-       "참교육 (드라마)",
-       "참교육-드라마"
-      ],
-      [
        "사랑의 불시착",
        "사랑의-불시착"
+      ],
+      [
+       "더 글로리",
+       "더-글로리"
       ]
      ]
     }

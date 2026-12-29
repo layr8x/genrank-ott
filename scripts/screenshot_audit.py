@@ -174,37 +174,37 @@ def main():
             on: document.querySelectorAll('.seat--on').length, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length,
             states: { on: document.querySelectorAll('.show--on').length, free: document.querySelectorAll('.show--free').length, off: document.querySelectorAll('.show--off').length }
         })""")
-        ok(init == {"w": "7", "m": "1", "f": "1", "on": 7, "free": 1, "off": 1, "states": {"on": 7, "free": 1, "off": 1}},
-           f"default state: 7 on / 1 free / 1 off — seats and rows match ({init})")
+        ok(init == {"w": "8", "m": "1", "f": "0", "on": 8, "free": 0, "off": 1, "states": {"on": 8, "free": 0, "off": 1}},
+           f"default state: 8 on / 0 free / 1 off — seats and rows match ({init})")
 
         # 넷플릭스 선택 → 좌석표·현황판·목록·힌트가 즉시 바뀐다
         page.click('.chip[data-ott="netflix"]')
         page.wait_for_timeout(450)
         check(page, "home-1280-netflix", errs)
         sr1 = page.inner_text("#srStatus")
-        ok("넷플릭스" in sr1 and "볼 수 있음 5편" in sr1 and "무료 1편" in sr1 and "못 봄 3편" in sr1, f"chip change announced ({sr1})")
+        ok("넷플릭스" in sr1 and "볼 수 있음 7편" in sr1 and "무료 0편" in sr1 and "못 봄 2편" in sr1, f"chip change announced ({sr1})")
         nx = page.evaluate("""() => ({
             w: document.querySelector('#cntWatch').textContent, m: document.querySelector('#cntMiss').textContent, f: document.querySelector('#cntFree').textContent,
             on: document.querySelectorAll('.seat--on').length, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length,
             hero: document.querySelector('#heroOtt').textContent,
             bars: { on: document.querySelector('#barOn').style.flexGrow, free: document.querySelector('#barFree').style.flexGrow, off: document.querySelector('#barOff').style.flexGrow },
             seatHome: document.querySelector('.seat[data-seat="hometown-cha-cha-cha"]').className,
-            seatMiss: document.querySelector('.seat[data-seat="friends"]').className,
+            seatMiss: document.querySelector('.seat[data-seat="fma-brotherhood"]').className,
             seatFree: document.querySelector('.seat[data-seat="pinggyego"]').className,
             stateOn: document.querySelector('.show[data-work="hometown-cha-cha-cha"] .state').innerText,
-            stateMiss: document.querySelector('.show[data-work="friends"] .state').innerText,
+            stateMiss: document.querySelector('.show[data-work="fma-brotherhood"] .state').innerText,
             stateFree: document.querySelector('.show[data-work="pinggyego"] .state').innerText,
             tabs: [...document.querySelectorAll('.tab')].map(t => t.innerText.replace(/\\s+/g, ' ').trim())
         })""")
-        ok(nx["w"] == "5" and nx["f"] == "1" and nx["m"] == "3" and nx["on"] == 5 and nx["free"] == 1 and nx["off"] == 3,
-           f"넷플릭스: board 5/1/3 and 9 seats 5 on · 1 free · 3 off ({nx['w']}/{nx['f']}/{nx['m']} seats {nx['on']}/{nx['free']}/{nx['off']})")
-        ok(nx["bars"] == {"on": "5", "free": "1", "off": "3"}, f"ratio bar redraws 5/1/3 ({nx['bars']})")
+        ok(nx["w"] == "7" and nx["f"] == "0" and nx["m"] == "2" and nx["on"] == 7 and nx["free"] == 0 and nx["off"] == 2,
+           f"넷플릭스: board 7/0/2 and 9 seats 7 on · 0 free · 2 off ({nx['w']}/{nx['f']}/{nx['m']} seats {nx['on']}/{nx['free']}/{nx['off']})")
+        ok(nx["bars"] == {"on": "7", "free": "0", "off": "2"}, f"ratio bar redraws 7/0/2 ({nx['bars']})")
         ok(nx["hero"] == "넷플릭스", f"hero headline swaps in the OTT name ({nx['hero']})")
-        ok("seat--on" in nx["seatHome"] and "seat--off" in nx["seatMiss"] and "seat--free" in nx["seatFree"],
-           f"seat map recolors: hometown on, friends off, pinggyego free ({nx['seatHome']} | {nx['seatMiss']} | {nx['seatFree']})")
-        ok("볼 수 있음" in nx["stateOn"] and "넷플릭스" in nx["stateOn"] and "못 봄" in nx["stateMiss"] and "웨이브" in nx["stateMiss"] and "무료" in nx["stateFree"] and "유튜브" in nx["stateFree"],
+        ok("seat--on" in nx["seatHome"] and "seat--off" in nx["seatMiss"] and "seat--off" in nx["seatFree"],
+           f"seat map recolors: hometown on, fma-brotherhood off, pinggyego off ({nx['seatHome']} | {nx['seatMiss']} | {nx['seatFree']})")
+        ok("볼 수 있음" in nx["stateOn"] and "넷플릭스" in nx["stateOn"] and "못 봄" in nx["stateMiss"] and "티빙" in nx["stateMiss"] and "못 봄" in nx["stateFree"] and "국내 OTT 없음" in nx["stateFree"],
            f"row states: {nx['stateOn']} | {nx['stateMiss']} | {nx['stateFree']}")
-        ok(nx["tabs"] == ["전체 9", "볼 수 있음 5", "못 봄 3", "무료 1"], f"filter tab counts partition 9 = 5+3+1 ({nx['tabs']})")
+        ok(nx["tabs"] == ["전체 9", "볼 수 있음 7", "못 봄 2", "무료 0"], f"filter tab counts partition 9 = 7+2+0 ({nx['tabs']})")
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(250)
         page.screenshot(path=str(SHOTS / "03-desktop-home-netflix.png"))
@@ -233,15 +233,15 @@ def main():
         page.click('.tab[data-status="miss"]')
         page.wait_for_timeout(300)
         miss_n = page.evaluate("() => ({n: document.querySelectorAll('#tickets .show').length, count: document.querySelector('#listCount').textContent})")
-        ok(miss_n == {"n": 3, "count": "3편"}, f"못 봄 filter shows 3 rows ({miss_n})")
+        ok(miss_n == {"n": 2, "count": "2편"}, f"못 봄 filter shows 2 rows ({miss_n})")
         page.screenshot(path=str(SHOTS / "05-desktop-filter-miss.png"))
         page.click('.tab[data-status="free"]')
         page.wait_for_timeout(300)
         free_n = page.evaluate("() => ({n: document.querySelectorAll('#tickets .show').length, t: (document.querySelector('#tickets .show__title') || {}).textContent})")
-        ok(free_n == {"n": 1, "t": "핑계고"}, f"무료 filter shows 핑계고 only ({free_n})")
+        ok(free_n == {"n": 0, "t": None}, f"무료 filter shows 0 rows — TMDB KR 에 무료 제공처가 없다 ({free_n})")
         page.click('.tab[data-status="watch"]')
         page.wait_for_timeout(300)
-        ok(page.evaluate("() => document.querySelectorAll('#tickets .show').length") == 5, "볼 수 있음 filter shows 5 rows for 넷플릭스")
+        ok(page.evaluate("() => document.querySelectorAll('#tickets .show').length") == 7, "볼 수 있음 filter shows 7 rows for 넷플릭스")
         page.click('.tab[data-status="all"]')
         page.click('.pill[data-group="kdrama"]')
         page.wait_for_timeout(300)
@@ -254,7 +254,7 @@ def main():
         page.click('.seg[data-scope="all"]')
         page.wait_for_timeout(350)
         check(page, "home-1280-all", errs)
-        ok(page.evaluate("() => document.querySelector('#listCount').textContent") == "43편", "1~5위까지 scope lists 43 works")
+        ok(page.evaluate("() => document.querySelector('#listCount').textContent") == "44편", "1~5위까지 scope lists 44 works")
         page.evaluate("document.querySelector('#list').scrollIntoView()")
         page.wait_for_timeout(250)
         page.screenshot(path=str(SHOTS / "06-desktop-home-all-ranks.png"))
@@ -295,7 +295,7 @@ def main():
         # 내 성적표 입장권 — 문구 복사 + PNG 저장
         page.evaluate("document.querySelector('#sharecard').scrollIntoView()")
         page.wait_for_timeout(300)
-        ok(page.inner_text("#shareLine").find("3편 못 봄") >= 0, "share line: 넷플릭스 → 3편 못 봄 · 무료 1편")
+        ok(page.inner_text("#shareLine").find("2편 못 봄") >= 0, "share line: 넷플릭스 → 2편 못 봄 · 무료 0편")
         page.locator("#sharecard").screenshot(path=str(SHOTS / "08-desktop-sharecard-netflix.png"))
         canvas_px = page.evaluate(
             """() => {
@@ -341,19 +341,19 @@ def main():
         check(page, "home-1280-addone", errs)
         page.screenshot(path=str(SHOTS / "09-desktop-addone-netflix.png"))
         first_row = page.evaluate("() => { const r = document.querySelector('#addOneList .mrow__btn'); return {name: r.querySelector('.mrow__name').textContent, gain: r.querySelector('.mrow__gain b').textContent, count: document.querySelector('#addOneCount').textContent}; }")
-        ok(first_row["name"] == "웨이브" and first_row["gain"] == "+1", f"marginal top candidate after 넷플릭스 = 웨이브 +1 ({first_row['name']} {first_row['gain']})")
-        ok("5편 볼 수 있음" in first_row["count"] and "4편 못 봄" in first_row["count"], f"marginal count line ({first_row['count']})")
-        page.click('#addOneList [data-add-ott="wavve"]')
+        ok(first_row["name"] == "티빙" and first_row["gain"] == "+1", f"marginal top candidate after 넷플릭스 = 티빙 +1 ({first_row['name']} {first_row['gain']})")
+        ok("7편 볼 수 있음" in first_row["count"] and "2편 못 봄" in first_row["count"], f"marginal count line ({first_row['count']})")
+        page.click('#addOneList [data-add-ott="tving"]')
         page.wait_for_timeout(400)
-        after = page.evaluate("() => ({watch: document.querySelector('#cntWatch').textContent, miss: document.querySelector('#cntMiss').textContent, free: document.querySelector('#cntFree').textContent, chips: Array.from(document.querySelectorAll('#addOneNow .mchip')).map(x => x.getAttribute('data-rm-ott')), status: document.querySelector('#addOneStatus').textContent, pressed: document.querySelector('.chip[data-ott=\"wavve\"]').getAttribute('aria-pressed')})")
-        ok(after["watch"] == "6" and after["miss"] == "2" and after["free"] == "1", f"adding 웨이브 from calculator flips board to 6/1/2 ({after['watch']}/{after['free']}/{after['miss']})")
-        ok(after["chips"] == ["netflix", "wavve"] and after["pressed"] == "true", f"chips/strip sync ({after['chips']}, aria-pressed={after['pressed']})")
-        ok("웨이브" in after["status"] and "6편" in after["status"], f"calculator announces result ({after['status']})")
-        page.screenshot(path=str(SHOTS / "09b-desktop-addone-added-wavve.png"))
-        page.click('#addOneNow [data-rm-ott="wavve"]')
+        after = page.evaluate("() => ({watch: document.querySelector('#cntWatch').textContent, miss: document.querySelector('#cntMiss').textContent, free: document.querySelector('#cntFree').textContent, chips: Array.from(document.querySelectorAll('#addOneNow .mchip')).map(x => x.getAttribute('data-rm-ott')), status: document.querySelector('#addOneStatus').textContent, pressed: document.querySelector('.chip[data-ott=\"tving\"]').getAttribute('aria-pressed')})")
+        ok(after["watch"] == "8" and after["miss"] == "1" and after["free"] == "0", f"adding 티빙 from calculator flips board to 8/0/1 ({after['watch']}/{after['free']}/{after['miss']})")
+        ok(after["chips"] == ["netflix", "tving"] and after["pressed"] == "true", f"chips/strip sync ({after['chips']}, aria-pressed={after['pressed']})")
+        ok("티빙" in after["status"] and "8편" in after["status"], f"calculator announces result ({after['status']})")
+        page.screenshot(path=str(SHOTS / "09b-desktop-addone-added-tving.png"))
+        page.click('#addOneNow [data-rm-ott="tving"]')
         page.wait_for_timeout(400)
         back = page.evaluate("() => ({watch: document.querySelector('#cntWatch').textContent, chips: Array.from(document.querySelectorAll('#addOneNow .mchip')).map(x => x.getAttribute('data-rm-ott'))})")
-        ok(back["watch"] == "5" and back["chips"] == ["netflix"], f"removing 웨이브 restores 넷플릭스 only ({back['watch']}, {back['chips']})")
+        ok(back["watch"] == "7" and back["chips"] == ["netflix"], f"removing 티빙 restores 넷플릭스 only ({back['watch']}, {back['chips']})")
 
         # 6곳 표심 히트맵
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -535,7 +535,7 @@ def main():
         page2.wait_for_timeout(350)
         check(page2, "home-390-empty", errs2)
         empty_bits = page2.evaluate("() => ({kick: document.querySelector('#emptyKicker').textContent, sub: document.querySelector('#fallbackTitle').textContent, subH: !document.querySelector('#fallbackTitle').hidden})")
-        ok(empty_bits["kick"] == "디즈니+" and empty_bits["subH"] and "2~5위" in empty_bits["sub"], f"empty state has bespoke kicker + fallback heading ({empty_bits})")
+        ok(empty_bits["kick"] == "디즈니+" and not empty_bits["subH"], f"empty state has bespoke kicker; 디즈니+ has no 2~5위 works in TMDB KR so no fallback list ({empty_bits})")
         page2.evaluate("document.querySelector('#list').scrollIntoView()")
         page2.wait_for_timeout(250)
         page2.screenshot(path=str(SHOTS / "20-mobile-empty-disneyplus.png"))
@@ -548,7 +548,7 @@ def main():
         page2.wait_for_timeout(300)
         check(page2, "home-390-none", errs2)
         none_state = page2.evaluate("() => ({w: document.querySelector('#cntWatch').textContent, f: document.querySelector('#cntFree').textContent, m: document.querySelector('#cntMiss').textContent, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length})")
-        ok(none_state == {"w": "0", "f": "1", "m": "8", "free": 1, "off": 8}, f"다 없다: 0/1/8 seats ({none_state})")
+        ok(none_state == {"w": "0", "f": "0", "m": "9", "free": 0, "off": 9}, f"다 없다: 0/0/9 seats ({none_state})")
         page2.evaluate("window.scrollTo(0,0)")
         page2.wait_for_timeout(200)
         page2.screenshot(path=str(SHOTS / "21-mobile-none-free.png"))

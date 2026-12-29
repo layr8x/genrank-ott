@@ -171,8 +171,9 @@ def build() -> dict:
                     "note": a.get("note", ""),
                     "availability_verified_at": avail.get("verified_at"),
                     "availability_source": avail_source,
-                    # proved: TMDB 에서 이 작품을 찾았고 제공 정보를 확인함. False 면 "없다"가 아니라 "확인 못 함"
-                    "availability_checked": wid not in unmatched_ids,
+                    # proved: TMDB 에서 이 작품을 찾아 제공 정보를 받음. False 면 "없다"가 아니라 "확인 못 함"
+                    # (미매칭이거나 match.json 에 아직 없는 새 작품)
+                    "availability_checked": (wid in avail["works"]) if avail_source == "tmdb" else True,
                     "offers": offers,
                     "appearances": [],
                 }

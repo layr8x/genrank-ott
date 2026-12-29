@@ -2,189 +2,189 @@
  "pages": [
   {
    "name": "home-1280",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6133
+   "bodyH": 6143
   },
   {
    "name": "home-1280-netflix",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6055
+   "bodyH": 6064
   },
   {
    "name": "home-1280-seat-drawer",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6055
+   "bodyH": 6064
   },
   {
    "name": "home-1280-all",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 10007
+   "bodyH": 10112
   },
   {
    "name": "home-1280-addone",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6055
+   "bodyH": 6064
   },
   {
    "name": "12-desktop-category-kdrama.png",
-   "url": "http://127.0.0.1:34305/c/content-tv-kdramas/index.html",
+   "url": "http://127.0.0.1:44125/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
    "bodyH": 2770
   },
   {
    "name": "13-desktop-work.png",
-   "url": "http://127.0.0.1:34305/w/hometown-cha-cha-cha/index.html",
+   "url": "http://127.0.0.1:44125/w/hometown-cha-cha-cha/index.html",
    "overflow_px": 0,
-   "title": "갯마을 차차차 어디서 봐? — 넷플릭스에서 볼 수 있음 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 2195
+   "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있음 (AI 6곳 K-드라마 1위, 2026-53주)",
+   "bodyH": 2264
   },
   {
    "name": "14-desktop-ott.png",
-   "url": "http://127.0.0.1:34305/ott/netflix/index.html",
+   "url": "http://127.0.0.1:44125/ott/netflix/index.html",
    "overflow_px": 0,
-   "title": "넷플릭스에서 볼 수 있는 AI 1위 5편 — GenRank.com 2026-53주",
-   "bodyH": 3062
+   "title": "넷플릭스에서 볼 수 있는 AI 1위 7편 — GenRank.com 2026-53주",
+   "bodyH": 3329
   },
   {
    "name": "15-desktop-question.png",
-   "url": "http://127.0.0.1:34305/q/content-tv-kdramas-1/index.html",
+   "url": "http://127.0.0.1:44125/q/content-tv-kdramas-1/index.html",
    "overflow_px": 0,
    "title": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야? — AI 6곳 1위는 「기프트」 (GenRank.com 2026-53주)",
-   "bodyH": 1002
+   "bodyH": 968
   },
   {
    "name": "home-390",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 9004
+  },
+  {
+   "name": "home-390-sharecard",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8855
+  },
+  {
+   "name": "home-390-addone",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8855
+  },
+  {
+   "name": "home-390-seat-drawer",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8856
+  },
+  {
+   "name": "home-390-heatmap-col",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8851
+  },
+  {
+   "name": "home-390-qboard",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8851
+  },
+  {
+   "name": "home-390-empty",
+   "url": "http://127.0.0.1:44125/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 7452
+  },
+  {
+   "name": "home-390-none",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
    "bodyH": 8959
   },
   {
-   "name": "home-390-sharecard",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8828
-  },
-  {
-   "name": "home-390-addone",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8828
-  },
-  {
-   "name": "home-390-seat-drawer",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8830
-  },
-  {
-   "name": "home-390-heatmap-col",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8824
-  },
-  {
-   "name": "home-390-qboard",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8824
-  },
-  {
-   "name": "home-390-empty",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 7506
-  },
-  {
-   "name": "home-390-none",
-   "url": "http://127.0.0.1:34305/index.html",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 8914
-  },
-  {
    "name": "22-mobile-category.png",
-   "url": "http://127.0.0.1:34305/c/content-tv-kdramas/index.html",
+   "url": "http://127.0.0.1:44125/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3510
+   "bodyH": 3471
   },
   {
    "name": "22b-mobile-work-unavailable.png",
-   "url": "http://127.0.0.1:34305/w/unnatural/index.html",
+   "url": "http://127.0.0.1:44125/w/unnatural/index.html",
    "overflow_px": 0,
-   "title": "언내추럴 어디서 봐? — 국내 OTT 제공 정보 없음 (AI 6곳 일본 드라마 1위, 2026-53주)",
-   "bodyH": 2533
+   "title": "언내추럴 어디서 봐? — 넷플릭스 · 티빙 · 웨이브 · 왓챠에서 볼 수 있음 (AI 6곳 일본 드라마 1위, 2026-53주)",
+   "bodyH": 2693
   },
   {
    "name": "22c-mobile-ott.png",
-   "url": "http://127.0.0.1:34305/ott/tving/index.html",
+   "url": "http://127.0.0.1:44125/ott/tving/index.html",
    "overflow_px": 0,
-   "title": "티빙에서 볼 수 있는 AI 1위 1편 — GenRank.com 2026-53주",
-   "bodyH": 3208
+   "title": "티빙에서 볼 수 있는 AI 1위 3편 — GenRank.com 2026-53주",
+   "bodyH": 4087
   },
   {
    "name": "home-320",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 9689
+   "bodyH": 9775
   },
   {
    "name": "home-320-netflix",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 9528
+   "bodyH": 9596
   },
   {
    "name": "home-320-heatmap-col",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 9528
+   "bodyH": 9596
   },
   {
    "name": "home-1440",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6133
+   "bodyH": 6143
   },
   {
    "name": "home-1280-dark",
-   "url": "http://127.0.0.1:34305/index.html",
+   "url": "http://127.0.0.1:44125/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
-   "bodyH": 6133
+   "bodyH": 6143
   },
   {
    "name": "404-1280",
-   "url": "http://127.0.0.1:34305/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:44125/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
    "bodyH": 1787
   },
   {
    "name": "404-390",
-   "url": "http://127.0.0.1:34305/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:44125/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
    "bodyH": 2536
@@ -210,19 +210,19 @@
   },
   {
    "ok": true,
-   "msg": "default state: 7 on / 1 free / 1 off — seats and rows match ({'w': '7', 'm': '1', 'f': '1', 'on': 7, 'free': 1, 'off': 1, 'states': {'on': 7, 'free': 1, 'off': 1}})"
+   "msg": "default state: 8 on / 0 free / 1 off — seats and rows match ({'w': '8', 'm': '1', 'f': '0', 'on': 8, 'free': 0, 'off': 1, 'states': {'on': 8, 'free': 0, 'off': 1}})"
   },
   {
    "ok": true,
-   "msg": "chip change announced (넷플릭스 선택. 1위 9편 가운데 볼 수 있음 5편, 무료 1편, 못 봄 3편. 목록에 9편 보임.)"
+   "msg": "chip change announced (넷플릭스 선택. 1위 9편 가운데 볼 수 있음 7편, 무료 0편, 못 봄 2편. 목록에 9편 보임.)"
   },
   {
    "ok": true,
-   "msg": "넷플릭스: board 5/1/3 and 9 seats 5 on · 1 free · 3 off (5/1/3 seats 5/1/3)"
+   "msg": "넷플릭스: board 7/0/2 and 9 seats 7 on · 0 free · 2 off (7/0/2 seats 7/0/2)"
   },
   {
    "ok": true,
-   "msg": "ratio bar redraws 5/1/3 ({'on': '5', 'free': '1', 'off': '3'})"
+   "msg": "ratio bar redraws 7/0/2 ({'on': '7', 'free': '0', 'off': '2'})"
   },
   {
    "ok": true,
@@ -230,15 +230,15 @@
   },
   {
    "ok": true,
-   "msg": "seat map recolors: hometown on, friends off, pinggyego free (seat seat--on | seat seat--off | seat seat--free)"
+   "msg": "seat map recolors: hometown on, fma-brotherhood off, pinggyego off (seat seat--on | seat seat--off | seat seat--off)"
   },
   {
    "ok": true,
-   "msg": "row states: 볼 수 있음\n넷플릭스 | 못 봄\n웨이브에 있음 | 무료\n유튜브"
+   "msg": "row states: 볼 수 있음\n넷플릭스 | 못 봄\n티빙 · 쿠팡플레이 · 왓챠에 있음 | 못 봄\n국내 OTT 없음"
   },
   {
    "ok": true,
-   "msg": "filter tab counts partition 9 = 5+3+1 (['전체 9', '볼 수 있음 5', '못 봄 3', '무료 1'])"
+   "msg": "filter tab counts partition 9 = 7+2+0 (['전체 9', '볼 수 있음 7', '못 봄 2', '무료 0'])"
   },
   {
    "ok": true,
@@ -250,15 +250,15 @@
   },
   {
    "ok": true,
-   "msg": "못 봄 filter shows 3 rows ({'n': 3, 'count': '3편'})"
+   "msg": "못 봄 filter shows 2 rows ({'n': 2, 'count': '2편'})"
   },
   {
    "ok": true,
-   "msg": "무료 filter shows 핑계고 only ({'n': 1, 't': '핑계고'})"
+   "msg": "무료 filter shows 0 rows — TMDB KR 에 무료 제공처가 없다 ({'n': 0, 't': None})"
   },
   {
    "ok": true,
-   "msg": "볼 수 있음 filter shows 5 rows for 넷플릭스"
+   "msg": "볼 수 있음 filter shows 7 rows for 넷플릭스"
   },
   {
    "ok": true,
@@ -266,7 +266,7 @@
   },
   {
    "ok": true,
-   "msg": "1~5위까지 scope lists 43 works"
+   "msg": "1~5위까지 scope lists 44 works"
   },
   {
    "ok": true,
@@ -290,7 +290,7 @@
   },
   {
    "ok": true,
-   "msg": "share line: 넷플릭스 → 3편 못 봄 · 무료 1편"
+   "msg": "share line: 넷플릭스 → 2편 못 봄 · 무료 0편"
   },
   {
    "ok": true,
@@ -298,7 +298,7 @@
   },
   {
    "ok": true,
-   "msg": "ticket canvas: white card + ink header + cinema red + teal seats ({'red': 947, 'teal': 1965, 'ink': 4439, 'white': 25079})"
+   "msg": "ticket canvas: white card + ink header + cinema red + teal seats ({'red': 559, 'teal': 2756, 'ink': 4421, 'white': 25084})"
   },
   {
    "ok": true,
@@ -310,7 +310,7 @@
   },
   {
    "ok": true,
-   "msg": "downloaded ticket PNG is 1080×1350 ((1080, 1350), 174612 bytes)"
+   "msg": "downloaded ticket PNG is 1080×1350 ((1080, 1350), 172062 bytes)"
   },
   {
    "ok": true,
@@ -322,31 +322,31 @@
   },
   {
    "ok": true,
-   "msg": "marginal top candidate after 넷플릭스 = 웨이브 +1 (웨이브 +1)"
+   "msg": "marginal top candidate after 넷플릭스 = 티빙 +1 (티빙 +1)"
   },
   {
    "ok": true,
-   "msg": "marginal count line (지금 1위 5편 볼 수 있음 · 4편 못 봄)"
+   "msg": "marginal count line (지금 1위 7편 볼 수 있음 · 2편 못 봄)"
   },
   {
    "ok": true,
-   "msg": "adding 웨이브 from calculator flips board to 6/1/2 (6/1/2)"
+   "msg": "adding 티빙 from calculator flips board to 8/0/1 (8/0/1)"
   },
   {
    "ok": true,
-   "msg": "chips/strip sync (['netflix', 'wavve'], aria-pressed=true)"
+   "msg": "chips/strip sync (['netflix', 'tving'], aria-pressed=true)"
   },
   {
    "ok": true,
-   "msg": "calculator announces result (웨이브 추가 — 지금 1위 6편을 볼 수 있습니다.)"
+   "msg": "calculator announces result (티빙 추가 — 지금 1위 8편을 볼 수 있습니다.)"
   },
   {
    "ok": true,
-   "msg": "removing 웨이브 restores 넷플릭스 only (5, ['netflix'])"
+   "msg": "removing 티빙 restores 넷플릭스 only (7, ['netflix'])"
   },
   {
    "ok": true,
-   "msg": "heatmap column click shows model profile (Gemini — 이 10편에서 합쳐 64회 언급 · 10편 모두에서 언급 · 가장 많이 부른 작품 「시그널」…)"
+   "msg": "heatmap column click shows model profile (Gemini — 이 10편에서 합쳐 65회 언급 · 10편 모두에서 언급 · 가장 많이 부른 작품 「시그널」…)"
   },
   {
    "ok": true,
@@ -378,7 +378,7 @@
   },
   {
    "ok": true,
-   "msg": "work page copy-link button announces (이 페이지 링크를 복사했습니다 — http://127.0.0.1:3430)"
+   "msg": "work page copy-link button announces (이 페이지 링크를 복사했습니다 — http://127.0.0.1:4412)"
   },
   {
    "ok": true,
@@ -410,11 +410,11 @@
   },
   {
    "ok": true,
-   "msg": "empty state has bespoke kicker + fallback heading ({'kick': '디즈니+', 'sub': '대신, 2~5위 가운데 지금 볼 수 있는 것 — 2편', 'subH': True})"
+   "msg": "empty state has bespoke kicker; 디즈니+ has no 2~5위 works in TMDB KR so no fallback list ({'kick': '디즈니+', 'sub': '', 'subH': False})"
   },
   {
    "ok": true,
-   "msg": "다 없다: 0/1/8 seats ({'w': '0', 'f': '1', 'm': '8', 'free': 1, 'off': 8})"
+   "msg": "다 없다: 0/0/9 seats ({'w': '0', 'f': '0', 'm': '9', 'free': 0, 'off': 9})"
   },
   {
    "ok": true,

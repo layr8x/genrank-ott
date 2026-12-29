@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+data/cache/
+data/availability.json.tmp
+.DS_Store

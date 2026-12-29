@@ -1,0 +1,264 @@
+{
+ "_note": "로컬 slug → TMDB id 매칭표. tmdb_id 가 null 이면 scripts/fetch_tmdb.py 가 /search 를 불러 제목·연도를 비교해 채운다. 첫 실측 실행 뒤 눈으로 한 번 검수한다.",
+ "region": "KR",
+ "works": {
+  "hometown-cha-cha-cha": {
+   "title": "갯마을 차차차",
+   "year": 2021,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "squid-game": {
+   "title": "오징어 게임",
+   "year": 2021,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "my-mister": {
+   "title": "나의 아저씨",
+   "year": 2018,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "the-glory": {
+   "title": "더 글로리",
+   "year": 2022,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "stranger": {
+   "title": "비밀의 숲",
+   "year": 2017,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "breaking-bad": {
+   "title": "Breaking Bad",
+   "year": 2008,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "suits": {
+   "title": "슈츠",
+   "year": 2011,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "the-wire": {
+   "title": "The Wire",
+   "year": 2002,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "mindhunter": {
+   "title": "Mindhunter",
+   "year": 2017,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "better-call-saul": {
+   "title": "Better Call Saul",
+   "year": 2015,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "friends": {
+   "title": "프렌즈",
+   "year": 1994,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "seinfeld": {
+   "title": "Seinfeld",
+   "year": 1989,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "high-kick": {
+   "title": "거침없이 하이킥",
+   "year": 2006,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "soonpoong-clinic": {
+   "title": "순풍산부인과",
+   "year": 1998,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "the-office": {
+   "title": "The Office",
+   "year": 2005,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "unnatural": {
+   "title": "언내추럴",
+   "year": 2018,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "love-will-continue-anyway": {
+   "title": "사랑은 계속될 거야 어디까지나",
+   "year": 2025,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "midnight-diner": {
+   "title": "심야식당 (드라마)",
+   "year": 2009,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "kodoku-no-gurume": {
+   "title": "고독한 미식가 (드라마)",
+   "year": 2012,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "miu404": {
+   "title": "MIU404",
+   "year": 2020,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "fma-brotherhood": {
+   "title": "강철의 연금술사: BROTHERHOOD",
+   "year": 2009,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "attack-on-titan": {
+   "title": "진격의 거인 (애니메이션)",
+   "year": 2013,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "spy-x-family": {
+   "title": "스파이×가족",
+   "year": 2022,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "frieren": {
+   "title": "장송의 프리렌",
+   "year": 2023,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "apothecary-diaries-3": {
+   "title": "약사의 혼잣말 3기",
+   "year": 2025,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "i-am-solo": {
+   "title": "나는 SOLO",
+   "year": 2021,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "black-white-chef": {
+   "title": "흑백요리사: 요리 계급 전쟁",
+   "year": 2024,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "transit-love": {
+   "title": "환승연애",
+   "year": 2021,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "i-live-alone": {
+   "title": "나 혼자 산다",
+   "year": 2013,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "earth-arcade": {
+   "title": "지구마불 세계여행",
+   "year": 2023,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "pinggyego": {
+   "title": "핑계고",
+   "year": 2022,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "salon-drip": {
+   "title": "살롱드립",
+   "year": 2023,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "jjanhanhyung": {
+   "title": "짠한형 신동엽",
+   "year": 2024,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "you-quiz": {
+   "title": "유 퀴즈 온 더 블록",
+   "year": 2018,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "knee-park-doctor": {
+   "title": "무릎팍도사",
+   "year": 2007,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "our-planet": {
+   "title": "Our Planet",
+   "year": 2019,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "planet-earth-2": {
+   "title": "플래닛 어스 2",
+   "year": 2016,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "planet-earth": {
+   "title": "플래닛 어스",
+   "year": 2006,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "chama-godo": {
+   "title": "KBS 〈인사이트 아시아 - 차마고도〉",
+   "year": 2007,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "running-man": {
+   "title": "런닝맨",
+   "year": 2010,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "infinite-challenge": {
+   "title": "무한도전",
+   "year": 2005,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "new-journey-to-the-west": {
+   "title": "신서유기",
+   "year": 2015,
+   "media_type": "tv",
+   "tmdb_id": null
+  },
+  "earth-arcade-room": {
+   "title": "뿅뿅 지구오락실",
+   "year": 2022,
+   "media_type": "tv",
+   "tmdb_id": null
+  }
+ }
+}

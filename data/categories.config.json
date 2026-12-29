@@ -1,0 +1,15 @@
+{
+  "_note": "수집할 GenRank.com 한국어 지수 카테고리. key·group·label 은 공개 페이지에서 확인한 값(2026-12-30). question_results: 질문별 상위 3개를 /questions/{slug}/results 로 받을 최대 질문 수(질문 1개당 1회 차감).",
+  "language": "ko",
+  "categories": [
+    {"key": "content-tv-kdramas", "group": "kdrama", "label": "K-드라마", "question_results": 8, "fetch_matrix": true},
+    {"key": "content-tv-drama", "group": "global", "label": "드라마 시리즈", "question_results": 0},
+    {"key": "content-tv-comedy", "group": "global", "label": "코미디 시리즈", "question_results": 0},
+    {"key": "content-tv-jdramas", "group": "global", "label": "일본 드라마", "question_results": 0},
+    {"key": "content-tv-anime", "group": "anime", "label": "애니메이션 시리즈", "question_results": 0},
+    {"key": "content-tv-reality", "group": "show", "label": "리얼리티 TV", "question_results": 0},
+    {"key": "content-tv-talk", "group": "show", "label": "토크쇼", "question_results": 0},
+    {"key": "content-tv-docseries", "group": "show", "label": "다큐멘터리 시리즈", "question_results": 0},
+    {"key": "content-tv-variety", "group": "show", "label": "예능 프로그램", "question_results": 0}
+  ]
+}

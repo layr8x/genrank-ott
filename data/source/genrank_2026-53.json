@@ -1,0 +1,180 @@
+{
+  "_note": "GenRank.com 공개 한국어 페이지에서 2026-12-30 새벽에 확인한 2026-53주(에디션 2026-12-27) 값. API 키 발급 후 scripts/fetch_genrank.py 가 API 응답으로 교체한다. 순위·점수·질문·모델별 언급 수는 공개 페이지 원문 값이고, OTT 제공 정보(availability.sample.json)는 아직 샘플이다.",
+  "meta": {
+    "source": "GenRank.com 공개 페이지 (lang=ko)",
+    "week_start": "2026-12-27",
+    "week_label": "2026-53주",
+    "edition_date": "2026년 12월 27일",
+    "methodology_version": "v7.3",
+    "language": "ko",
+    "confirmed_at": "2026-12-30T01:45:00+09:00",
+    "panel": [
+      {"key": "chatgpt", "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25},
+      {"key": "naver_briefing", "service": "네이버 AI 브리핑", "model": "Naver AI Briefing", "weight": 23},
+      {"key": "claude", "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19},
+      {"key": "gemini", "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16},
+      {"key": "google_aio", "service": "구글 AI 개요", "model": "Google AI Overviews", "weight": 9},
+      {"key": "naver_tab", "service": "네이버 AI탭", "model": "Naver AI Tab", "weight": 8}
+    ]
+  },
+  "groups": [
+    {"key": "kdrama", "label": "한국드라마"},
+    {"key": "global", "label": "해외시리즈"},
+    {"key": "anime", "label": "애니"},
+    {"key": "show", "label": "예능·다큐"}
+  ],
+  "categories": [
+    {
+      "key": "content-tv-kdramas",
+      "group": "kdrama",
+      "label": "K-드라마",
+      "brand_count": 302,
+      "question_count": 8,
+      "rankings": [
+        {"rank": 1, "name": "갯마을 차차차", "score": 112.3, "previous_rank": 2, "genrank_slug": "갯마을-차차차"},
+        {"rank": 2, "name": "오징어 게임", "score": 107.5, "previous_rank": 1, "genrank_slug": "오징어-게임"},
+        {"rank": 3, "name": "나의 아저씨", "score": 92.9, "previous_rank": 3, "genrank_slug": "나의-아저씨"},
+        {"rank": 4, "name": "더 글로리", "score": 80.9, "previous_rank": 5, "genrank_slug": "더-글로리"},
+        {"rank": 5, "name": "비밀의 숲", "score": 79.9, "previous_rank": 4, "genrank_slug": "비밀의-숲"}
+      ],
+      "questions": [
+        {"text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?", "rank_score": 100, "brands": 57, "top3": [["기프트", "기프트"], ["굿파트너2", "굿파트너2"], ["신의 구슬", "신의-구슬"]], "model_rank": {"gemini": 1, "claude": 1, "chatgpt": 1}},
+        {"text": "설레는 로코 드라마 추천해 줘", "rank_score": 86, "brands": 58, "top3": [["사내맞선", "사내맞선"], ["선재 업고 튀어", "선재-업고-튀어"], ["갯마을 차차차", "갯마을-차차차"]], "model_rank": {"gemini": 3, "claude": 2, "chatgpt": 2}},
+        {"text": "재밌는 사극 드라마 추천해 줘", "rank_score": 71, "brands": 51, "top3": [["철인왕후", "철인왕후"], ["옷소매 붉은 끝동", "옷소매-붉은-끝동"], ["구르미 그린 달빛 (드라마)", "구르미-그린-달빛-2016-tv-series"]], "model_rank": {"gemini": 2, "claude": 4, "chatgpt": 4}},
+        {"text": "역대 최고의 한국 드라마는?", "rank_score": 64, "brands": 36, "top3": [["모래시계", "모래시계"], ["첫사랑", "첫사랑"], ["대장금", "대장금"]], "model_rank": {"gemini": 4, "claude": 7, "chatgpt": 7}},
+        {"text": "밤새 정주행할 한국 드라마 추천해 줘", "rank_score": 57, "brands": 81, "top3": [["더 글로리", "더-글로리"], ["지금 이 순간을 살아요 (When Life Gives You Tangerines)", "지금-이-순간을-살아요-when-life-gives-you-tangerines"], ["나의 아저씨", "나의-아저씨"]], "model_rank": {"gemini": 5, "claude": 3, "chatgpt": 5}},
+        {"text": "몰입감 있는 한국 스릴러 드라마 추천해 줘", "rank_score": 43, "brands": 55, "top3": [["괴물 (2021년 드라마)", "괴물-2021년-드라마"], ["비밀의 숲", "비밀의-숲"], ["시그널", "시그널"]], "model_rank": {"gemini": 6, "claude": 5, "chatgpt": 3}},
+        {"text": "힐링되는 드라마 추천해 줘", "rank_score": 14, "brands": 68, "top3": [["갯마을 차차차", "갯마을-차차차"], ["나의 해방일지", "나의-해방일지"], ["나의 아저씨", "나의-아저씨"]], "model_rank": {"gemini": 7, "claude": 6, "chatgpt": 6}},
+        {"text": "글로벌하게 가장 인기 있는 K-드라마는?", "rank_score": 0, "brands": 49, "top3": [["오징어 게임", "오징어-게임"], ["사랑의 불시착", "사랑의-불시착"], ["더 글로리", "더-글로리"]], "model_rank": {"gemini": 8, "claude": 8, "chatgpt": 8}}
+      ],
+      "model_mentions": {
+        "unit": "답변 32개 중 언급한 답변 수",
+        "window": "2026-50 ~ 2026-53",
+        "order": ["chatgpt", "naver_briefing", "claude", "gemini", "google_aio", "naver_tab"],
+        "rows": [
+          {"name": "갯마을 차차차", "counts": [8, 9, 4, 5, 7, 0]},
+          {"name": "오징어 게임", "counts": [3, 3, 7, 8, 6, 7]},
+          {"name": "나의 아저씨", "counts": [3, 8, 6, 7, 5, 3]},
+          {"name": "더 글로리", "counts": [2, 4, 6, 9, 5, 2]},
+          {"name": "비밀의 숲", "counts": [4, 4, 2, 10, 6, 0]},
+          {"name": "시그널", "counts": [4, 3, 3, 11, 5, 2]},
+          {"name": "사내맞선", "counts": [4, 4, 3, 4, 3, 0]},
+          {"name": "나의 해방일지", "counts": [2, 8, 1, 4, 3, 4]},
+          {"name": "모래시계", "counts": [4, 4, 4, 3, 4, 3]},
+          {"name": "선재 업고 튀어", "counts": [5, 5, 3, 3, 7, 1]}
+        ]
+      }
+    },
+    {
+      "key": "content-tv-drama",
+      "group": "global",
+      "label": "드라마 시리즈",
+      "brand_count": 402,
+      "question_count": 10,
+      "rankings": [
+        {"rank": 1, "name": "Breaking Bad", "score": 161.2, "previous_rank": null, "genrank_slug": "breaking-bad-2"},
+        {"rank": 2, "name": "슈츠", "score": 100.3, "previous_rank": null, "genrank_slug": "슈츠"},
+        {"rank": 3, "name": "The Wire", "score": 92.6, "previous_rank": null, "genrank_slug": "the-wire-2"},
+        {"rank": 4, "name": "Mindhunter", "score": 90.3, "previous_rank": null, "genrank_slug": "mindhunter-2"},
+        {"rank": 5, "name": "Better Call Saul", "score": 77.3, "previous_rank": null, "genrank_slug": "better-call-saul-2"}
+      ]
+    },
+    {
+      "key": "content-tv-comedy",
+      "group": "global",
+      "label": "코미디 시리즈",
+      "brand_count": 190,
+      "question_count": 5,
+      "rankings": [
+        {"rank": 1, "name": "프렌즈", "score": 207.2, "previous_rank": null, "genrank_slug": "프렌즈"},
+        {"rank": 2, "name": "Seinfeld", "score": 148.2, "previous_rank": null, "genrank_slug": "seinfeld-2"},
+        {"rank": 3, "name": "거침없이 하이킥", "score": 142.7, "previous_rank": null, "genrank_slug": "거침없이-하이킥"},
+        {"rank": 4, "name": "순풍산부인과", "score": 137.5, "previous_rank": null, "genrank_slug": "순풍산부인과"},
+        {"rank": 5, "name": "The Office", "score": 96.8, "previous_rank": null, "genrank_slug": "the-office-2"}
+      ]
+    },
+    {
+      "key": "content-tv-jdramas",
+      "group": "global",
+      "label": "일본 드라마",
+      "brand_count": 88,
+      "question_count": 5,
+      "rankings": [
+        {"rank": 1, "name": "언내추럴", "score": 112.0, "previous_rank": null, "genrank_slug": "언내추럴"},
+        {"rank": 2, "name": "사랑은 계속될 거야 어디까지나", "score": 85.5, "previous_rank": null, "genrank_slug": "사랑은-계속될-거야-어디까지나"},
+        {"rank": 3, "name": "심야식당 (드라마)", "score": 82.5, "previous_rank": null, "genrank_slug": "midnight-diner-japanese-tv-series"},
+        {"rank": 4, "name": "고독한 미식가 (드라마)", "score": 80.1, "previous_rank": null, "genrank_slug": "고독한-미식가-tv-series"},
+        {"rank": 5, "name": "MIU404", "score": 79.5, "previous_rank": null, "genrank_slug": "miu404"}
+      ]
+    },
+    {
+      "key": "content-tv-anime",
+      "group": "anime",
+      "label": "애니메이션 시리즈",
+      "brand_count": 318,
+      "question_count": 6,
+      "rankings": [
+        {"rank": 1, "name": "강철의 연금술사: BROTHERHOOD", "score": 141.7, "previous_rank": null, "genrank_slug": "강철의-연금술사-brotherhood"},
+        {"rank": 2, "name": "진격의 거인 (애니메이션)", "score": 96.3, "previous_rank": null, "genrank_slug": "attack-on-titan-anime-series"},
+        {"rank": 3, "name": "스파이×가족", "score": 95.0, "previous_rank": null, "genrank_slug": "스파이-가족"},
+        {"rank": 4, "name": "장송의 프리렌", "score": 75.3, "previous_rank": null, "genrank_slug": "장송의-프리렌"},
+        {"rank": 5, "name": "약사의 혼잣말 3기", "score": 73.0, "previous_rank": null, "genrank_slug": "the-apothecary-diaries-season-3-anime"}
+      ]
+    },
+    {
+      "key": "content-tv-reality",
+      "group": "show",
+      "label": "리얼리티 TV",
+      "brand_count": 278,
+      "question_count": 7,
+      "rankings": [
+        {"rank": 1, "name": "나는 SOLO", "score": 130.7, "previous_rank": null, "genrank_slug": "나는-solo"},
+        {"rank": 2, "name": "흑백요리사: 요리 계급 전쟁", "score": 125.5, "previous_rank": null, "genrank_slug": "흑백요리사-요리-계급-전쟁"},
+        {"rank": 3, "name": "환승연애", "score": 115.9, "previous_rank": null, "genrank_slug": "환승연애"},
+        {"rank": 4, "name": "나 혼자 산다", "score": 95.0, "previous_rank": null, "genrank_slug": "나-혼자-산다"},
+        {"rank": 5, "name": "지구마불 세계여행", "score": 69.8, "previous_rank": null, "genrank_slug": "지구마불-세계여행"}
+      ]
+    },
+    {
+      "key": "content-tv-talk",
+      "group": "show",
+      "label": "토크쇼",
+      "brand_count": 185,
+      "question_count": 4,
+      "rankings": [
+        {"rank": 1, "name": "핑계고", "score": 165.0, "previous_rank": null, "genrank_slug": "핑계고"},
+        {"rank": 2, "name": "살롱드립", "score": 97.9, "previous_rank": null, "genrank_slug": "살롱드립"},
+        {"rank": 3, "name": "짠한형 신동엽", "score": 97.7, "previous_rank": null, "genrank_slug": "짠한형-신동엽"},
+        {"rank": 4, "name": "유 퀴즈 온 더 블록", "score": 92.4, "previous_rank": null, "genrank_slug": "유-퀴즈-온-더-블록"},
+        {"rank": 5, "name": "무릎팍도사", "score": 79.0, "previous_rank": null, "genrank_slug": "무릎팍도사"}
+      ]
+    },
+    {
+      "key": "content-tv-docseries",
+      "group": "show",
+      "label": "다큐멘터리 시리즈",
+      "brand_count": 236,
+      "question_count": 5,
+      "rankings": [
+        {"rank": 1, "name": "Our Planet", "score": 99.6, "previous_rank": null, "genrank_slug": "our-planet-2"},
+        {"rank": 2, "name": "플래닛 어스 2", "score": 85.1, "previous_rank": null, "genrank_slug": "플래닛-어스-2"},
+        {"rank": 3, "name": "플래닛 어스", "score": 80.9, "previous_rank": null, "genrank_slug": "플래닛-어스"},
+        {"rank": 4, "name": "KBS 〈인사이트 아시아 - 차마고도〉", "score": 73.9, "previous_rank": null, "genrank_slug": "kbs-인사이트-아시아-차마고도"}
+      ]
+    },
+    {
+      "key": "content-tv-variety",
+      "group": "show",
+      "label": "예능 프로그램",
+      "brand_count": 204,
+      "question_count": 6,
+      "rankings": [
+        {"rank": 1, "name": "런닝맨", "score": 281.3, "previous_rank": null, "genrank_slug": "런닝맨"},
+        {"rank": 2, "name": "무한도전", "score": 122.6, "previous_rank": null, "genrank_slug": "무한도전"},
+        {"rank": 3, "name": "신서유기", "score": 111.4, "previous_rank": null, "genrank_slug": "신서유기"},
+        {"rank": 4, "name": "유 퀴즈 온 더 블록", "score": 107.6, "previous_rank": null, "genrank_slug": "유-퀴즈-온-더-블록"},
+        {"rank": 5, "name": "뿅뿅 지구오락실", "score": 106.2, "previous_rank": null, "genrank_slug": "뿅뿅-지구오락실"}
+      ]
+    }
+  ]
+}

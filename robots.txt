@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://layr8x.github.io/genrank-ott/sitemap.xml

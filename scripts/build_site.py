@@ -1,0 +1,1339 @@
+#!/usr/bin/env python3
+"""Static site generator for 《1위인데, 못 봅니다》.
+
+Reads data/dataset.json (built by scripts/build_dataset.py) and writes:
+  index.html, c/{key}/, w/{id}/, ott/{key}/, q/{key}/, q/{key}-{n}/
+  og/*.png (1200x630), sitemap.xml, robots.txt
+
+All content is baked into the first HTML (no client fetch) so search engines read it.
+Run:  python3 scripts/build_site.py
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import shutil
+import urllib.parse
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+
+# 배포 뒤 실제 주소로 바꾼다 (canonical / og:url / sitemap 에만 쓰이고, 내부 링크는 전부 상대 경로)
+PUBLIC_ORIGIN = "https://layr8x.github.io/genrank-ott"
+ORIGIN_SHORT = PUBLIC_ORIGIN.replace("https://", "").replace("http://", "").rstrip("/")
+
+# 6곳 표심 표에서 좁은 화면용 짧은 이름
+PANEL_SHORT = {
+    "chatgpt": "ChatGPT",
+    "naver_briefing": "네이버 브리핑",
+    "claude": "Claude",
+    "gemini": "Gemini",
+    "google_aio": "구글 개요",
+    "naver_tab": "네이버 AI탭",
+}
+# 320~390px 에서 한 줄에 들어가는 아주 짧은 이름
+PANEL_TINY = {
+    "chatgpt": "챗GPT",
+    "naver_briefing": "네이버",
+    "claude": "클로드",
+    "gemini": "Gemini",
+    "google_aio": "구글",
+    "naver_tab": "AI탭",
+}
+
+SITE = DATA["site"]
+META = DATA["meta"]
+OTTS = DATA["otts"]
+PROVIDERS = DATA["providers"]
+OTT_KEYS = [o["key"] for o in OTTS]
+PROVIDER = {p["key"]: p for p in PROVIDERS}
+OTT_NAME = {p["key"]: p["name"] for p in PROVIDERS}
+CATS = DATA["categories"]
+WORKS = DATA["works"]
+WORK = {w["id"]: w for w in WORKS}
+CAT = {c["key"]: c for c in CATS}
+TOP1 = [WORK[i] for i in DATA["top1_ids"]]
+GROUPS = DATA["groups"]
+GROUP_LABEL = {g["key"]: g["label"] for g in GROUPS}
+STATS = DATA["stats"]
+
+WEEK = META["week_label"]
+EDITION = META["edition_date"]
+METHOD = META["methodology_version"]
+AVAIL_SRC = META["availability_source"]
+SAMPLE = AVAIL_SRC == "sample"
+
+FONT_SERIF = ROOT / "assets/fonts/NanumMyeongjo-ExtraBold.ttf"
+FONT_SANS = ROOT / "assets/fonts/NanumGothic-Bold.ttf"
+FONT_SANS_R = ROOT / "assets/fonts/NanumGothic-Regular.ttf"
+if not FONT_SANS_R.exists():
+    FONT_SANS_R = FONT_SANS
+
+
+def esc(s) -> str:
+    return html.escape(str(s), quote=True)
+
+
+def qs(s: str) -> str:
+    return urllib.parse.quote(str(s))
+
+
+def clean_query(title: str) -> str:
+    t = re.sub(r"\s*\(.*?\)\s*", " ", title)
+    t = re.sub(r"[〈〉<>]", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def ott_offers(w):
+    return [o for o in w["offers"] if o["ott"] in OTT_KEYS]
+
+
+def free_offers(w):
+    return [o for o in w["offers"] if o["kind"] in ("free", "ads")]
+
+
+def offer_names(offers):
+    seen, out = set(), []
+    for o in offers:
+        n = OTT_NAME.get(o["ott"], o["ott"])
+        if n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
+
+
+def default_avail(w):
+    """선택 없음(국내 OTT 전체 기준) 판정."""
+    oo = ott_offers(w)
+    fr = free_offers(w)
+    if oo:
+        return {"cls": "on", "k": "볼 수 있음", "v": " · ".join(offer_names(oo)), "matched": oo}
+    if fr:
+        return {"cls": "free", "k": "무료", "v": "OTT 없음 · " + " · ".join(offer_names(fr)), "matched": fr}
+    return {"cls": "off", "k": "못 봄", "v": "국내 OTT 없음", "matched": []}
+
+
+def status_short(w):
+    """제목·설명용 짧은 상태 문구."""
+    oo = ott_offers(w)
+    fr = free_offers(w)
+    if oo:
+        return " · ".join(offer_names(oo)) + "에서 볼 수 있음"
+    if fr:
+        return " · ".join(offer_names(fr)) + " 무료 공개 (OTT 없음)"
+    return "국내 OTT 제공 정보 없음"
+
+
+SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>'
+SVG_PLAY_FILL = '<svg viewBox="0 0 12 12" aria-hidden="true" style="fill:currentColor"><path d="M2 1l9 5-9 5z"/></svg>'
+
+
+def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict | None = None, extra_head: str = "") -> str:
+    canonical = f"{PUBLIC_ORIGIN}/{path}"
+    og_url = f"{PUBLIC_ORIGIN}/og/{og}.png"
+    ld = ""
+    if jsonld:
+        ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + "</script>\n"
+    return (
+        "<!doctype html>\n"
+        '<html lang="ko">\n<head>\n'
+        '<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+        f"<title>{esc(page_title)}</title>\n"
+        f'<meta name="description" content="{esc(desc)}">\n'
+        f'<link rel="canonical" href="{esc(canonical)}">\n'
+        '<meta name="theme-color" content="#0b0b0c">\n'
+        '<meta name="color-scheme" content="dark light">\n'
+        '<meta property="og:type" content="website">\n'
+        f'<meta property="og:site_name" content="{esc(SITE["name"])}">\n'
+        f'<meta property="og:title" content="{esc(page_title)}">\n'
+        f'<meta property="og:description" content="{esc(desc)}">\n'
+        f'<meta property="og:url" content="{esc(canonical)}">\n'
+        f'<meta property="og:image" content="{esc(og_url)}">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:locale" content="ko_KR">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        f'<meta name="twitter:title" content="{esc(page_title)}">\n'
+        f'<meta name="twitter:description" content="{esc(desc)}">\n'
+        f'<meta name="twitter:image" content="{esc(og_url)}">\n'
+        f'<link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">\n'
+        '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&display=swap">\n'
+        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n'
+        f'<link rel="stylesheet" href="{rel}assets/style.css">\n'
+        + extra_head
+        + ld
+        + "</head>\n"
+    )
+
+
+def jsonld_site() -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE["name"],
+        "url": f"{PUBLIC_ORIGIN}/",
+        "description": SITE["tagline"],
+        "inLanguage": "ko-KR",
+    }
+
+
+def modebar() -> str:
+    if SAMPLE:
+        tag = "샘플 OTT 정보"
+        txt = (
+            f"GenRank 순위·질문·표심은 {esc(WEEK)} 공개 페이지 실측 · OTT 제공 정보(어디서 보나)는 아직 샘플(가상)이며 TMDB 키 연결 후 실측으로 바뀝니다."
+        )
+    else:
+        tag = "실측"
+        txt = f"GenRank.com API {esc(WEEK)} 스냅샷과 TMDB 국내 제공 정보로 만들었습니다."
+    return (
+        '<div class="modebar" role="note"><div class="wrap">'
+        f'<span class="modebar__tag">{esc(tag)}</span>'
+        f'<span class="modebar__txt">{txt}</span>'
+        "</div></div>\n"
+    )
+
+
+def topbar(rel: str) -> str:
+    return (
+        '<header class="topbar"><div class="wrap">'
+        f'<a class="brand" href="{rel}index.html" aria-label="{esc(SITE["name"])} 홈">'
+        '<span class="brand__dot" aria-hidden="true"></span>'
+        f'<span class="brand__name">{esc(SITE["name"])}</span></a>'
+        '<nav class="topnav" aria-label="주요">'
+        f'<a class="hide-sm" href="{rel}index.html#addone">1곳 더 구독</a>'
+        f'<a class="hide-sm" href="{rel}index.html#taste">6곳의 답</a>'
+        f'<a class="hide-xs hide-sm" href="{rel}index.html#data">데이터</a>'
+        '<a class="gnlink" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener"><span class="txt">GenRank.com</span><span class="txt-sm">GenRank</span> <span aria-hidden="true">↗</span></a>'
+        '<button type="button" class="lightswitch" id="themeToggle" aria-pressed="false">객석 불 켜기</button>'
+        "</nav></div></header>\n"
+    )
+
+
+def footer(rel: str) -> str:
+    src_line = (
+        f"OTT 제공 정보는 <b>샘플(가상)</b> · 확인일 {esc(META.get('availability_verified_at') or '')}. TMDB 키 연결 후 "
+        "TMDB/JustWatch 실측으로 교체됩니다. "
+        if SAMPLE
+        else f"OTT 제공 정보: TMDB/JustWatch 실측 · 확인일 {esc(META.get('availability_verified_at') or '')}. "
+    )
+    genrank_src = "공개 페이지에서 2026-12-30 확인 (API 스냅샷으로 교체 가능)" if META["genrank_source"] == "public-pages" else "GenRank.com API v2 스냅샷"
+    return (
+        '<footer class="foot"><div class="wrap wrap--narrow">'
+        f'<p class="foot__source"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">출처: GenRank.com</a></p>'
+        '<div class="foot__row">'
+        f'<span>GenRank.com 한국어 지수 {esc(WEEK)} · 에디션 {esc(EDITION)} · 방법론 {esc(METHOD)}</span>'
+        '<a href="https://www.genrank.com/ko-kr/data" target="_blank" rel="noopener">데이터 &amp; API</a>'
+        '<a href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">API 문서</a>'
+        '<a href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">공모전 2027</a>'
+        f'<a href="{esc(SITE["repo"])}" target="_blank" rel="noopener">GitHub</a>'
+        "</div>"
+        "<details><summary>AI 도구와 쓴 범위 · 데이터 출처 · 고지</summary>"
+        '<table class="disclosure"><tbody>'
+        "<tr><th>AI 코딩 도구</th><td>Claude Code (Anthropic) — 코드 작성·테스트·문구 초안 보조. 기획·기능 결정·디자인 방향·최종 검수는 사람.</td></tr>"
+        f"<tr><th>GenRank.com</th><td>AI 추천 지수 한국어 ({esc(WEEK)}, 방법론 {esc(METHOD)}) — 카테고리 순위·질문별 1~3위·AI 6곳 언급 수. {esc(genrank_src)}. 출처 표시 조건으로 이용(GenRank.com 이용약관 §3).</td></tr>"
+        "<tr><th>TMDB · JustWatch</th><td>국내 OTT 제공 정보(구독·무료·대여·구매). This product uses the TMDB API but is not endorsed or certified by TMDB. This product uses the TMDB API to show watch providers data provided by JustWatch.</td></tr>"
+        "<tr><th>외부 링크</th><td>각 OTT의 검색 주소로 넘겨 해당 작품을 찾습니다. 제휴·광고 없음.</td></tr>"
+        "<tr><th>글꼴</th><td>Noto Serif KR, Pretendard, Instrument Serif, 나눔명조·나눔고딕 (OFL 등 무료 라이선스).</td></tr>"
+        "</tbody></table></details>"
+        f'<p class="foot__fine">{src_line}'
+        "이 서비스는 GenRank.com과 제휴하지 않았습니다. AI가 추천한 순위는 품질·판매 순위가 아니며, 같은 카테고리·같은 주 안에서만 비교할 수 있습니다. "
+        "작품 소개·OTT 정보는 바뀔 수 있어 확인일을 함께 적습니다.</p>"
+        "</div></footer>\n"
+    )
+
+
+def script_tags(rel: str, dataset: dict | None = None) -> str:
+    out = ""
+    if dataset is not None:
+        payload = json.dumps(dataset, ensure_ascii=False).replace("</", "<\\/")
+        out += f'<script id="dataset" type="application/json">{payload}</script>\n'
+    out += f'<script src="{rel}assets/app.js" defer></script>\n'
+    return out
+
+
+def drawer_shell(rel: str) -> str:
+    return (
+        '<div class="scrim" id="scrim" hidden></div>'
+        '<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>'
+        '<button class="drawer__close" id="drawerClose" type="button">닫기</button>'
+        '<div class="drawer__body" id="drawerBody"></div>'
+        "</aside>\n"
+    )
+
+
+def verdict_html(w) -> str:
+    a = default_avail(w)
+    return (
+        f'<p class="verdict verdict--{a["cls"]}" data-verdict>'
+        f'<span class="verdict__k">{esc(a["k"])}</span><span class="verdict__v">{esc(a["v"])}</span></p>'
+    )
+
+
+def actions_html(w) -> str:
+    a = default_avail(w)
+    h = ""
+    if a["cls"] in ("on", "free") and a["matched"]:
+        o = a["matched"][0]
+        h += f'<a class="play" href="{esc(o["url"])}" target="_blank" rel="noopener">{SVG_PLAY}{esc((OTT_NAME[o["ott"]]) + "에서 보기")}</a>'
+    else:
+        h += f'<a class="play play--ghost" href="{esc(w["genrank_url"])}" target="_blank" rel="noopener">GenRank에서 보기</a>'
+    h += f'<button class="more" type="button" data-open="{esc(w["id"])}" aria-haspopup="dialog" aria-controls="drawer">어디서 보기</button>'
+    return h
+
+
+def ticket_ssr(w, rel: str) -> str:
+    p = w["appearances"][0]
+    rest = p["rank"] > 1
+    moved = ""
+    if p.get("previous_rank") and p["previous_rank"] != p["rank"]:
+        moved = f'<span class="k-up">지난주 {p["previous_rank"]}위에서 {p["rank"]}위</span>'
+    extra = ""
+    if w.get("year"):
+        extra += f'<span>{esc(w["year"])}</span>'
+    if w.get("note"):
+        extra += f'<span>{esc(w["note"])}</span>'
+    return (
+        f'<li class="ticket{" ticket--rest" if rest else ""}" data-work="{esc(w["id"])}" data-rank="{p["rank"]}" data-group="{esc(p["group"])}">'
+        '<div class="ticket__stub" aria-hidden="true">'
+        '<span class="ticket__no">No.</span>'
+        f'<span class="ticket__rank">{p["rank"]}</span>'
+        f'<span class="ticket__unit">{p["rank"]}위</span>'
+        f'<span class="ticket__week">{esc(WEEK)}</span>'
+        "</div>"
+        '<div class="ticket__main">'
+        '<p class="ticket__kicker">'
+        f'<a class="ticket__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(p["category_label"])}</a>'
+        f'<span>점수 {p["score"]:.1f}</span>{moved}'
+        "</p>"
+        f'<h3 class="ticket__title"><a href="{rel}w/{esc(w["id"])}/index.html">{esc(w["title"])}</a></h3>'
+        f'<p class="ticket__meta">{extra}</p>'
+        "</div>"
+        f'<div class="ticket__side">{verdict_html(w)}<div class="ticket__actions">{actions_html(w)}</div></div>'
+        "</li>"
+    )
+
+
+def mini_row(w, rel: str, show_stamp=True) -> str:
+    """안쪽 페이지의 한 줄 목록."""
+    p = w["appearances"][0]
+    a = default_avail(w)
+    cls = {"on": "stamp--on", "off": "stamp--off", "free": "stamp--free"}[a["cls"]]
+    side = ""
+    if show_stamp:
+        side += f'<span class="mini__stamp {cls}">{esc(a["k"])} · {esc(a["v"])}</span>'
+    if a["cls"] in ("on", "free") and a["matched"]:
+        o = a["matched"][0]
+        side += f'<a class="mini__play" href="{esc(o["url"])}" target="_blank" rel="noopener">{esc(OTT_NAME[o["ott"]] + "에서 보기")} ↗</a>'
+    return (
+        '<li class="mini">'
+        f'<span class="mini__rank{" mini__rank--1" if p["rank"] == 1 else ""}">{p["rank"]}</span>'
+        f'<span class="mini__t"><a href="{rel}w/{esc(w["id"])}/index.html">{esc(w["title"])}</a></span>'
+        f'<span class="mini__meta">{esc(p["category_label"])} · 점수 {p["score"]:.1f}'
+        + (f' · 지난주 {p["previous_rank"]}위' if p.get("previous_rank") and p["previous_rank"] != p["rank"] else "")
+        + (f' · {esc(w.get("note") or "")}' if w.get("note") else "")
+        + f"</span>"
+        f"<span class=\"mini__side\">{side}</span>"
+        "</li>"
+    )
+
+
+def matrix_html(cat) -> str:
+    """AI 6곳 표심 히트맵 — 계단식 앰버 5단계 · 열(모델)/행(작품) 눌러 보기 · 불일치 순 정렬."""
+    mm = cat.get("model_mentions")
+    if not mm:
+        return ""
+    panel = {p["key"]: p for p in META["panel"]}
+    order = mm["order"]
+    maxc = max(max(r["counts"]) for r in mm["rows"])
+    b1 = max(1, int(maxc * 0.25))
+    b2 = max(b1 + 1, int(maxc * 0.5))
+    b3 = max(b2 + 1, int(maxc * 0.75))
+
+    def lvl(c):
+        if c == 0:
+            return 0
+        if c <= b1:
+            return 1
+        if c <= b2:
+            return 2
+        if c <= b3:
+            return 3
+        return 4
+
+    thead = "".join(
+        f'<th scope="col"><button class="heat__col" type="button" data-heat-col="{i}" data-name="{esc(panel[k]["service"])}" aria-pressed="false">'
+        f'<span class="heat__long">{esc(panel[k]["service"])}</span><span class="heat__short">{esc(PANEL_SHORT.get(k, panel[k]["service"]))}</span>'
+        f'<span class="heat__tiny">{esc(PANEL_TINY.get(k, PANEL_SHORT.get(k, panel[k]["service"])))}</span>'
+        f'<small>{esc(panel[k]["model"].replace("Naver AI ", "").replace("Google AI ", ""))}</small></button></th>'
+        for i, k in enumerate(order)
+    )
+    rows = []
+    for idx, r in enumerate(mm["rows"]):
+        counts = r["counts"]
+        mentioned = sum(1 for c in counts if c > 0)
+        zeros = len(counts) - mentioned
+        spread = max(counts) - min(counts)
+        tds = []
+        for ci, c in enumerate(counts):
+            if c == 0:
+                tds.append(f'<td class="zero" data-c="{ci}">0</td>')
+            else:
+                tds.append(f'<td class="h{lvl(c)}" data-c="{ci}"><b>{c}</b></td>')
+        rows.append(
+            f'<tr data-heat-row="{idx}" data-zero="{zeros}" data-spread="{spread}">'
+            f'<th scope="row"><button class="heat__row" type="button" data-heat-row="{idx}" aria-pressed="false">{esc(r["name"])}</button></th>'
+            + "".join(tds)
+            + f'<td class="agree"><span class="agree__m"><b>{mentioned}</b>/{len(counts)}</span><span class="agree__z">0회 <b>{zeros}</b>곳</span></td></tr>'
+        )
+    legend = (
+        '<div class="heat__legend" aria-label="색 범례">'
+        '<span class="heat__lg"><i class="h0"></i>0회</span>'
+        f'<span class="heat__lg"><i class="h1"></i>1–{b1}</span>'
+        f'<span class="heat__lg"><i class="h2"></i>{b1 + 1}–{b2}</span>'
+        f'<span class="heat__lg"><i class="h3"></i>{b2 + 1}–{b3}</span>'
+        f'<span class="heat__lg"><i class="h4"></i>{b3 + 1}–{maxc}</span>'
+        f'<span class="heat__lgu">{esc(mm["unit"])}</span>'
+        "</div>"
+    )
+    return (
+        '<div class="heat" data-heat>'
+        '<div class="heat__bar">'
+        + legend
+        + '<div class="switch heat__sort" role="group" aria-label="정렬">'
+        '<button class="seg" type="button" data-heat-sort="rank" aria-pressed="true">순위 순</button>'
+        '<button class="seg" type="button" data-heat-sort="split" aria-pressed="false">불일치 순</button>'
+        "</div></div>"
+        '<div class="tablewrap"><table class="matrix matrix--heat">'
+        '<caption class="blocktitle">AI 6곳이 이 작품을 언급한 답변 수'
+        f'<small>{esc(cat["label"])} 상위 {len(mm["rows"])}개 · {esc(mm["window"])} · 칸이 진할수록 많이 언급 · 칸이나 이름을 눌러 보세요</small></caption>'
+        f'<thead><tr><th scope="col" class="heat__corner">작품</th>{thead}<th scope="col" class="heat__agreeh">언급</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+        '<p class="heat__detail" id="heatDetail" aria-live="polite"><span class="heat__hint">칸을 누르면 그 AI의 표심을, 작품 이름을 누르면 그 작품의 6곳 표심을 보여 드립니다. '
+        '예: 「갯마을 차차차」는 6곳 중 5곳이 언급했고, 네이버 AI탭은 0회.</span></p>'
+        "</div>"
+    )
+
+
+def questions_block(cat, rel: str) -> str:
+    """질문별 1위 역전 보드 — 질문 8개 타일 + 선택한 질문의 상위 3개 패널(전부 SSR, JS는 전환만)."""
+    qs_ = cat.get("questions")
+    if not qs_:
+        return ""
+    key = cat["key"]
+    overall = WORK[cat["top"][0]["work"]]["title"]
+    distinct = len({q["top3"][0][0] for q in qs_})
+    t1_count = sum(1 for q in qs_ if q["top3"][0][0] == overall)
+    model_name = {"gemini": "Gemini", "claude": "Claude", "chatgpt": "ChatGPT"}
+    tiles, panels = [], []
+    for i, q in enumerate(qs_, 1):
+        sel = i == 1
+        t1 = q["top3"][0][0]
+        tiles.append(
+            f'<button class="qtile" type="button" role="tab" id="qt-{i}" aria-controls="qp-{i}" aria-selected="{"true" if sel else "false"}" '
+            f'data-qi="{i}" tabindex="{"0" if sel else "-1"}">'
+            f'<span class="qtile__no">Q{i:02d}</span>'
+            f'<span class="qtile__top">{esc(t1)}</span>'
+            f'<span class="qtile__q">{esc(q["text"])}</span>'
+            "</button>"
+        )
+        prows = []
+        pos = None
+        for j, (name, _slug) in enumerate(q["top3"], 1):
+            if name == overall and pos is None:
+                pos = j
+            cls = " podium__row--1" if j == 1 else ""
+            tag = '<span class="podium__tag">이 질문의 1위</span>' if j == 1 else ""
+            prows.append(
+                f'<li class="podium__row{cls}"><span class="podium__r">{j}</span>'
+                f'<span class="podium__name">{esc(name)}</span>{tag}</li>'
+            )
+        if pos == 1:
+            cmp_ = f'종합 1위 「{esc(overall)}」가 이 질문에서도 1위입니다.'
+        elif pos:
+            cmp_ = f'종합 1위 「{esc(overall)}」는 이 질문에서 <b>{pos}위</b>입니다.'
+        else:
+            cmp_ = f'종합 1위 「{esc(overall)}」는 이 질문의 상위 3개에 없습니다.'
+        mr = q.get("model_rank") or {}
+        mr_line = " · ".join(f"{model_name.get(k, k)} {v}위" for k, v in mr.items())
+        panels.append(
+            f'<section class="qpanel" id="qp-{i}" role="tabpanel" aria-labelledby="qt-{i}" data-qi="{i}"{" hidden" if not sel else ""}>'
+            f'<p class="qpanel__meta">질문 {i:02d}/{len(qs_)} · 질문 랭킹 점수 {q["rank_score"]} · 답변에 나온 브랜드 {q["brands"]}개'
+            + (f" · 모델별 질문 순위 {esc(mr_line)}" if mr_line else "")
+            + "</p>"
+            f'<h4 class="qpanel__q"><a href="{rel}q/{esc(key)}-{i}/index.html">{esc(q["text"])}</a></h4>'
+            f'<ol class="podium">{"".join(prows)}</ol>'
+            f'<p class="qpanel__cmp">{cmp_}</p>'
+            f'<div class="qpanel__links"><a class="btn" href="{rel}q/{esc(key)}-{i}/index.html">이 질문의 답변 자세히 보기 →</a></div>'
+            "</section>"
+        )
+    return (
+        '<div class="qboard" data-qboard>'
+        f'<h3 class="blocktitle">질문 {len(qs_)}개, 1위는 {distinct}번 달랐다<small>GenRank.com이 매주 같은 질문을 6곳에 묻습니다. 질문이 바뀌면 1위도 바뀝니다. 질문을 누르면 그 질문의 상위 3개가 열립니다.</small></h3>'
+        f'<p class="qboard__stat">질문 {len(qs_)}개 가운데 <b>{distinct}개</b>에서 1위가 서로 달랐습니다. 카테고리 종합 1위 「{esc(overall)}」가 1위로 꼽힌 질문은 {len(qs_)}개 중 <b>{t1_count}개</b>입니다.</p>'
+        f'<div class="qboard__strip" role="tablist" aria-label="질문 선택">{"".join(tiles)}</div>'
+        f'<div class="qboard__panels">{"".join(panels)}</div>'
+        "</div>"
+    )
+
+
+def taste_section(rel_home: str = "") -> str:
+    kd = CAT.get("content-tv-kdramas")
+    if not kd:
+        return ""
+    panel = META["panel"]
+    panel_html = "".join(
+        f'<span><b>{esc(p["service"])}</b> {esc(p["model"])} {p["weight"]}%</span>' for p in panel
+    )
+    qs_ = kd.get("questions") or []
+    distinct = len({q["top3"][0][0] for q in qs_})
+    return (
+        '<section class="section" id="taste" aria-labelledby="tasteTitle"><div class="wrap wrap--narrow">'
+        '<p class="section__eyebrow">AI 6곳 합의 vs 불일치</p>'
+        '<h2 class="section__title" id="tasteTitle">"1위"는 6곳이 같은 답을 냈다는 뜻이 아닙니다</h2>'
+        '<p class="section__lede">GenRank.com은 한국어 지수에서 AI 서비스 6곳에 같은 질문을 매주 묻고, 언급 횟수와 순서를 가중 합산해 카테고리 순위를 만듭니다. '
+        f'<b>K-드라마 상위 10개 작품</b>의 6곳 표심을 히트맵으로, <b>질문 {len(qs_)}개에서 1위가 {distinct}번 바뀐 기록</b>을 질문 보드로 정리했습니다. 칸과 질문을 눌러 보세요.</p>'
+        f'<div class="panel-list">{panel_html}</div>'
+        f'<div class="taste-heat">{matrix_html(kd)}</div>'
+        '<p class="note">칸의 숫자는 AI 서비스마다 답변 32개 중 그 작품을 언급한 답변 수입니다. 0인 칸은 점선으로 두었습니다. '
+        '예를 들어 「갯마을 차차차」는 6곳 중 5곳이 언급했고, 네이버 AI탭은 한 번도 언급하지 않았습니다. 출처: GenRank.com 2026-53주.</p>'
+        f'<div class="taste-q">{questions_block(kd, rel_home)}</div>'
+        f'<p class="note">다른 카테고리의 6곳 표심과 질문별 결과는 GenRank.com API <code>/questions/{{slug}}/results</code>로 받아 주 1회 갱신합니다. '
+        f'지금은 K-드라마만 공개 페이지에서 확인한 값입니다. <a href="{esc(kd["genrank_url"])}" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com K-드라마 순위 ↗</a></p>'
+        "</div></section>\n"
+    )
+
+
+def _min_cover() -> list[str]:
+    """OTT에 있는 1위 작품을 모두 덮는 최소 OTT 조합(2^7 탐색)."""
+    need = [w for w in TOP1 if w.get("ott_keys")]
+    best: list[str] | None = None
+    best_n = len(OTT_KEYS) + 1
+    for mask in range(1, 1 << len(OTT_KEYS)):
+        keys = [OTT_KEYS[i] for i in range(len(OTT_KEYS)) if mask >> i & 1]
+        if len(keys) >= best_n:
+            continue
+        if all(any(k in keys for k in w["ott_keys"]) for w in need):
+            best, best_n = keys, len(keys)
+    return best or []
+
+
+def sharecard_html() -> str:
+    """내 성적표 이미지 저장 — 캔버스 미리보기 + PNG 저장 + 문구 복사."""
+    miss = len(STATS["top1_no_ott"])
+    return (
+        '<section class="sharecard" id="sharecard" aria-labelledby="shareTitle" data-site-url="' + esc(ORIGIN_SHORT) + '">'
+        '<div class="sharecard__prev">'
+        '<canvas class="sharecard__canvas" id="shareCanvas" width="1080" height="1350" role="img" '
+        'aria-label="내 OTT 성적표 이미지 미리보기"></canvas>'
+        '</div>'
+        '<div class="sharecard__body">'
+        '<p class="sharecard__k">내 성적표 저장 · 1080×1350 PNG</p>'
+        '<h2 class="sharecard__title" id="shareTitle">이 결과를 그대로, 이미지 한 장으로</h2>'
+        f'<p class="sharecard__line" id="shareLine"><span class="sharecard__scope">국내 OTT 전체 기준</span> '
+        f'AI 6곳이 1위로 뽑은 {len(TOP1)}편 중 <strong>{miss}편 못 봄</strong> — OTT를 고르면 「내 OTT: 넷플릭스」처럼 문구와 그림이 바로 바뀝니다.</p>'
+        "</div>"
+        '<div class="sharecard__acts">'
+        '<button class="btn btn--solid sharecard__save" id="shareSave" type="button">내 성적표 이미지 저장 <span>PNG 1080×1350</span></button>'
+        '<button class="btn" id="shareCopy" type="button">성적표 문구 복사</button>'
+        '<button class="btn" id="shareNative" type="button" hidden>공유…</button>'
+        "</div>"
+        '<p class="sharecard__status" id="shareStatus" role="status" aria-live="polite"></p>'
+        "</section>"
+    )
+
+
+def marginal_html() -> str:
+    """OTT 1개 더 구독하면? — 한계가치 계산기 껍데기(첫 HTML에는 OTT 7곳 1위 편수로 채워 둔다)."""
+    by = STATS["top1_by_ott"]
+    all_counts = {k: 0 for k in OTT_KEYS}
+    for w in WORKS:
+        for k in w.get("ott_keys") or []:
+            if k in all_counts:
+                all_counts[k] += 1
+    order = sorted(OTTS, key=lambda o: (-by.get(o["key"], 0), OTT_KEYS.index(o["key"])))
+    rows = []
+    for o in order:
+        k = o["key"]
+        n = by.get(k, 0)
+        titles = [w["title"] for w in TOP1 if k in w["ott_keys"]]
+        newtxt = (" · ".join(titles[:2]) + (f" 외 {len(titles) - 2}편" if len(titles) > 2 else "")) if titles else "새로 열리는 1위 없음"
+        rows.append(
+            f'<li class="mrow"><button class="mrow__btn" type="button" data-add-ott="{esc(k)}" aria-pressed="false">'
+            f'<span class="mrow__name">{esc(o["name"])}</span>'
+            f'<span class="mrow__gain"><b>{n}편</b><span>1위 중</span><small>1~5위 {all_counts.get(k, 0)}편</small></span>'
+            f'<span class="mrow__new">{esc(newtxt)}</span>'
+            f'<span class="mrow__cta" aria-hidden="true">추가</span>'
+            "</button></li>"
+        )
+    cover = _min_cover()
+    cover_names = " · ".join(OTT_NAME[k] for k in cover)
+    no_ott = len(STATS["top1_no_ott"])
+    return (
+        '<section class="marginal" id="addone" aria-labelledby="addOneTitle">'
+        '<div class="marginal__head">'
+        '<p class="section__eyebrow">OTT 1개 더 구독하면?</p>'
+        '<h2 class="marginal__title" id="addOneTitle">다음 한 곳을 더하면, 1위가 몇 편 새로 열릴까</h2>'
+        '<p class="marginal__lede">지금 고른 OTT를 기준으로 남은 곳마다 <b>새로 열리는 1위</b>를 세어 순서대로 늘어놓았습니다. 한 줄을 누르면 그 자리에서 하나 더해 보고, 또 눌러 빼 볼 수 있습니다.</p>'
+        "</div>"
+        '<div class="marginal__board">'
+        '<div class="marginal__now">'
+        '<span class="marginal__nowk">지금 구독 중</span>'
+        '<div class="marginal__chips" id="addOneNow"><span class="marginal__nochip">아직 없음 — OTT를 하나 고르면 다음 후보를 계산합니다</span></div>'
+        '<span class="marginal__count" id="addOneCount"></span>'
+        "</div>"
+        f'<ol class="mrows" id="addOneList">{"".join(rows)}</ol>'
+        '<p class="marginal__empty" id="addOneEmpty" hidden></p>'
+        "</div>"
+        '<p class="marginal__status" id="addOneStatus" role="status" aria-live="polite"></p>'
+        f'<p class="marginal__cover"><b>다 보려면 최소 {len(cover)}곳</b> — OTT에 있는 1위 {len(TOP1) - no_ott}편을 한 번에 보려면 {esc(cover_names)}. '
+        f'나머지 {no_ott}편은 국내 OTT에 없습니다.</p>'
+        f'<p class="note">계산 기준: GenRank.com {esc(WEEK)} AI 6곳 합의 1위 {len(TOP1)}편과 이 사이트의 OTT 제공 정보(샘플)입니다. '
+        '"새로 열림"은 지금 고른 OTT에서는 볼 수 없고 그 OTT에는 있는 1위 작품 수입니다. 아래쪽 <b>1~5위까지</b> 수치는 43편 전체 기준입니다. 출처: GenRank.com</p>'
+        "</section>"
+    )
+
+
+def data_section() -> str:
+    oo = STATS["top1_by_ott"]
+    by_ott = " · ".join(f"{OTT_NAME[k]} {v}편" for k, v in oo.items())
+    return (
+        '<section class="section" id="data" aria-labelledby="dataTitle"><div class="wrap wrap--narrow">'
+        '<p class="section__eyebrow">데이터</p>'
+        '<h2 class="section__title" id="dataTitle">어디서 왔고, 언제 다시 바뀌는가</h2>'
+        '<dl class="facts">'
+        f"<dt>순위·질문·표심</dt><dd>GenRank.com 한국어 지수 {esc(WEEK)} ({esc(EDITION)} 에디션) · 방법론 {esc(METHOD)} · "
+        + ("공개 페이지에서 2026-12-30 확인" if META["genrank_source"] == "public-pages" else "API v2 스냅샷")
+        + ' · <a href="https://www.genrank.com/ko-kr/data" target="_blank" rel="noopener">GenRank.com 데이터 &amp; API</a></dd>'
+        f"<dt>OTT 제공 정보</dt><dd>{'샘플(가상) · 확인일 ' + esc(META.get('availability_verified_at') or '') + ' · TMDB 키 연결 후 실측으로 교체' if SAMPLE else 'TMDB/JustWatch 실측 · 확인일 ' + esc(META.get('availability_verified_at') or '')}</dd>"
+        "<dt>언제 바뀌나</dt><dd>GenRank 한국어 지수는 주간 측정입니다(일요일에 새 주 시작). 이 서비스는 매주 <b>월요일 06:00 KST</b>에 새 주를 읽어 다시 배포합니다. "
+        "GenRank API는 일요일에 한도가 낮아(분 10·일 100) 일요일 수집을 피합니다.</dd>"
+        "<dt>수치 옆의 측정 주</dt><dd>모든 수치 옆에 측정 주(" + esc(WEEK) + ")와 그 수치가 나온 GenRank.com 페이지 링크를 붙입니다. 점수는 같은 카테고리·같은 주 안에서만 비교합니다.</dd>"
+        "<dt>AI 추천의 뜻</dt><dd>\"1위\"는 6곳이 같은 질문에 그 작품을 가장 자주·앞서 언급했다는 뜻입니다. 품질이나 판매 순위가 아닙니다.</dd>"
+        "</dl>"
+        f'<p class="note">이번 주 1위 9편의 국내 OTT 분포 — {esc(by_ott)}. 한 곳에서만 볼 수 있는 1위 {len(STATS["top1_single_ott"])}편.</p>'
+        '<div class="links">'
+        '<a class="btn" href="https://www.genrank.com/ko-kr/contest" target="_blank" rel="noopener">GenRank.com 개발·영상 공모전 2027</a>'
+        '<a class="btn" href="https://www.genrank.com/ko-kr/data" target="_blank" rel="noopener">GenRank.com 데이터 &amp; API</a>'
+        '<a class="btn" href="https://www.genrank.com/api/v2/docs.md" target="_blank" rel="noopener">API v2 문서</a>'
+        "</div>"
+        "</div></section>\n"
+    )
+
+
+def finding_html() -> str:
+    no_ott = [WORK[i] for i in STATS["top1_no_ott"]]
+    parts = []
+    for w in no_ott:
+        fr = free_offers(w)
+        if fr:
+            parts.append(f'「{esc(w["title"])}」은 {esc(offer_names(fr)[0])}에 무료 공개')
+        else:
+            parts.append(f'「{esc(w["title"])}」은 어디에도 없음')
+    by_ott = STATS["top1_by_ott"]
+    top_ott_key = max(by_ott, key=lambda k: by_ott[k])
+    changed = STATS["changed_top1"]
+    chg = ""
+    if changed:
+        c = changed[0]
+        chg = f' <b>이번 주 1위가 바뀐 곳</b>: {esc(c["category_label"])} — {esc(c["old_title"] or "")} → {esc(c["new_title"])}.'
+    return (
+        '<section class="finding" aria-labelledby="findingTitle">'
+        '<h2 class="finding__title" id="findingTitle">이번 주 발견</h2>'
+        f'<p class="finding__main">AI 6곳이 1위로 뽑은 {len(TOP1)}편 가운데 <strong>{len(no_ott)}편</strong>은 국내 OTT 어디에도 없습니다. '
+        + (". " + " · ".join(parts) if parts else "")
+        + ".</p>"
+        f'<p class="finding__sub"><b>{esc(OTT_NAME[top_ott_key])}</b> 하나로 {len(TOP1)}편 중 {by_ott[top_ott_key]}편을 볼 수 있고, '
+        f'{len(STATS["top1_single_ott"])}편은 한 곳에서만 볼 수 있습니다.{chg}</p>'
+        "</section>"
+    )
+
+
+# ─────────────────────────────────────────────────────────────
+# 페이지 쓰기
+# ─────────────────────────────────────────────────────────────
+
+def write(path: Path, text: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def build_home():
+    title = f"{SITE['name']} — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?"
+    no_ott = len(STATS["top1_no_ott"])
+    desc = (
+        f"GenRank.com {WEEK}. AI 6곳이 1위로 뽑은 드라마·애니·예능 {len(TOP1)}편 가운데 "
+        f"내 OTT에서 지금 볼 수 있는 것과 없는 것을 가려 주고, 볼 수 있으면 ▶ 바로 보기로 잇습니다. "
+        f"{len(TOP1)}편 중 {no_ott}편은 국내 OTT 어디에도 없습니다."
+    )
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": f"AI 6곳이 1위로 뽑은 작품 {len(TOP1)}편 ({WEEK})",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": w["title"], "url": f"{PUBLIC_ORIGIN}/w/{w['id']}/"}
+            for i, w in enumerate(TOP1)
+        ],
+    }
+    bulbs = "".join("<i></i>" for _ in range(28))
+    chips = "".join(
+        f'<button class="chip" type="button" data-ott="{esc(o["key"])}" aria-pressed="false">{esc(o["name"])}</button>' for o in OTTS
+    )
+    chips += '<button class="chip chip--none" type="button" data-ott="none" aria-pressed="false">다 없다</button>'
+    tabs = (
+        f'<button class="tab" type="button" data-status="all" aria-pressed="true">전체 <span>{len(TOP1)}</span></button>'
+        f'<button class="tab" type="button" data-status="watch" aria-pressed="false">볼 수 있음 <span>{len(TOP1) - no_ott}</span></button>'
+        f'<button class="tab" type="button" data-status="miss" aria-pressed="false">못 봄 <span>{no_ott}</span></button>'
+        f'<button class="tab" type="button" data-status="free" aria-pressed="false">무료 <span>{len(STATS["top1_free"])}</span></button>'
+    )
+    pills = '<button class="pill" type="button" data-group="all" aria-pressed="true">전체</button>' + "".join(
+        f'<button class="pill" type="button" data-group="{esc(g["key"])}" aria-pressed="false">{esc(g["label"])}</button>' for g in GROUPS
+    )
+    tickets = "".join(ticket_ssr(w, "") for w in TOP1)
+    body = (
+        '<a class="skip" href="#list">목록으로 건너뛰기</a>\n'
+        + modebar()
+        + topbar("")
+        + '<main>\n'
+        '<section class="hero"><div class="wrap wrap--narrow">'
+        f'<p class="eyebrow"><span class="bulb" aria-hidden="true"></span>GenRank.com {esc(WEEK)} · AI 6곳 합의 1위 {len(TOP1)}편</p>'
+        '<h1 class="hero__h1" id="h1">AI 6곳이 1위로 뽑은 그거,<br><span class="hero__ott" id="heroOtt">내 OTT</span>에 있나?</h1>'
+        f'<p class="hero__lede">OTT를 고르면 GenRank.com이 AI 6곳의 답을 합산해 1위로 꼽은 {len(TOP1)}편 가운데 '
+        "<strong>지금 볼 수 있는 것</strong>과 <strong>없는 것</strong>을 바로 가려 드립니다. "
+        "여는 순간은 금요일 밤 10시, 소파에서 OTT 앱을 켜기 직전입니다.</p>"
+        '<div class="picker" role="group" aria-labelledby="pickerLabel">'
+        '<p class="picker__label" id="pickerLabel">내가 가진 OTT <span class="picker__hint">여러 개 고를 수 있어요 · 이 기기에 저장됩니다</span></p>'
+        f'<div class="chips" id="ottChips">{chips}</div>'
+        "</div>"
+        '<section class="board" id="board">'
+        f'<div class="board__bulbs" aria-hidden="true">{bulbs}</div>'
+        '<p class="board__scope" id="boardScope">OTT를 아직 고르지 않음 — 국내 OTT 전체 기준</p>'
+        '<div class="board__figures">'
+        f'<div class="figure figure--on"><span class="figure__num" id="cntWatch">{len(TOP1) - no_ott}</span><span class="figure__label">볼 수 있음</span></div>'
+        f'<div class="figure figure--off"><span class="figure__num" id="cntMiss">{no_ott}</span><span class="figure__label">못 봄</span></div>'
+        f'<div class="figure"><span class="figure__num" id="cntFree">{len(STATS["top1_free"])}</span><span class="figure__label">무료</span></div>'
+        "</div>"
+        '<p class="board__line" id="boardLine">OTT를 하나 고르면 내 기준으로 바로 다시 셉니다. 아래 <strong>'
+        f'{len(TOP1)}편</strong>의 국내 제공 현황을 먼저 보여 드립니다.</p>'
+        "</section>"
+        '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>'
+        + sharecard_html()
+        + finding_html()
+        + marginal_html()
+        + "</div></section>\n"
+        '<section class="feed" id="list"><div class="wrap wrap--narrow">'
+        '<div class="feedbar">'
+        '<div class="feedbar__top">'
+        f'<h2 class="feed__title" id="listTitle">이번 주 1위 <span id="listCount">{len(TOP1)}편</span></h2>'
+        '<div class="switch" role="group" aria-label="범위">'
+        '<button class="seg" type="button" data-scope="top1" aria-pressed="true">1위만</button>'
+        f'<button class="seg" type="button" data-scope="all" aria-pressed="false">1~5위까지</button>'
+        "</div></div>"
+        f'<div class="feedbar__filters"><div class="tabs" role="group" aria-label="상태">{tabs}</div><div class="groups" role="group" aria-label="분야">{pills}</div></div>'
+        "</div>"
+        f'<ol class="tickets" id="tickets">{tickets}</ol>'
+        '<div class="empty" id="empty" hidden><p class="empty__kicker" id="emptyKicker"></p><p class="empty__title" id="emptyTitle"></p><p class="empty__txt" id="emptyTxt"></p>'
+        '<div class="empty__actions" id="emptyActions"></div><p class="empty__sub" id="fallbackTitle" hidden></p><ul class="fallback" id="fallback"></ul></div>'
+        "</div></section>\n"
+        + taste_section("")
+        + data_section()
+        + "</main>\n"
+        + footer("")
+        + drawer_shell("")
+        + "<noscript><div class=\"wrap wrap--narrow\"><p class=\"note\">OTT 선택과 필터는 JavaScript가 켜져 있을 때 동작합니다. "
+        "OTT별 페이지(" + " · ".join(f'<a href="ott/{esc(o["key"])}/index.html" style="color:var(--amber)">{esc(o["name"])}</a>' for o in OTTS) + ")는 스크립트 없이도 열립니다.</p></div></noscript>\n"
+        + script_tags("", dataset=DATA)
+    )
+    html_doc = (
+        head(title, desc, "", "index.html", "home", jsonld=ld)
+        + '<body class="page page--home" data-page="home">\n'
+        + body
+        + "</body>\n</html>\n"
+    )
+    write(ROOT / "index.html", html_doc)
+
+
+def build_category(cat):
+    rel = "../../"
+    key = cat["key"]
+    top = [WORK[t["work"]] for t in cat["top"]]
+    t1 = top[0]
+    t1p = t1["appearances"][0]
+    title = f"{cat['label']} 1위는 「{t1['title']}」 — AI 6곳이 1위로 뽑은 {cat['label']} ({WEEK})"
+    desc = (
+        f"GenRank.com {WEEK} 한국어 지수. AI 6곳이 1위로 뽑은 {cat['label']} 1위 「{t1['title']}」({t1p['score']:.1f}점). "
+        f"{status_short(t1)}. 1~5위 국내 OTT 현황"
+        + (f"과 질문 {len(cat['questions'])}개별 1위, AI 6곳 표심" if cat.get("questions") else "")
+        + ". 출처: GenRank.com"
+    )
+    has_q = bool(cat.get("questions"))
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": f"GenRank.com {WEEK} {cat['label']} 순위",
+        "itemListElement": [
+            {"@type": "ListItem", "position": t["rank"], "name": WORK[t["work"]]["title"], "url": f"{PUBLIC_ORIGIN}/w/{t['work']}/"}
+            for t in cat["top"]
+        ],
+    }
+    items = "".join(mini_row(w, rel) for w in top)
+    qblock = ""
+    if has_q:
+        distinct = len({q["top3"][0][0] for q in cat["questions"]})
+        qblock = (
+            '<section class="subsec">'
+            f'<h2 class="subsec__title">AI 6곳 합의 vs 불일치</h2>'
+            + questions_block(cat, rel)
+            + f'<p class="note"><a href="{rel}q/{esc(key)}/index.html" style="color:var(--amber)">질문별 기록 전체 보기 →</a></p>'
+            + "</section>"
+        )
+    mblock = ""
+    if cat.get("model_mentions"):
+        mblock = (
+            f'<section class="subsec" id="taste"><h2 class="subsec__title">AI 6곳 표심</h2>'
+            f'{matrix_html(cat)}'
+            f'<p class="note">{esc(cat["label"])} 상위 10개 작품을 6곳이 각각 몇 번 언급했는지 보여 줍니다. 0인 칸이 곧 불일치입니다. 출처: GenRank.com {esc(WEEK)}.</p>'
+            "</section>"
+        )
+    siblings = [c for c in CATS if c["group"] == cat["group"] and c["key"] != key]
+    sib_html = ""
+    if siblings:
+        sib_html = (
+            '<section class="subsec"><h2 class="subsec__title">같은 분야</h2><div class="links">'
+            + "".join(
+                f'<a class="btn" href="{rel}c/{esc(c["key"])}/index.html">{esc(c["label"])} 1위 「{esc(WORK[c["top"][0]["work"]]["title"])}」</a>'
+                for c in siblings
+            )
+            + "</div></section>"
+        )
+    body = (
+        '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + modebar() + topbar(rel) +
+        '<main><div class="wrap wrap--narrow sub" id="top">'
+        f'<nav class="crumb" aria-label="위치"><a href="{rel}index.html">홈</a><span aria-hidden="true">/</span>'
+        f'<a href="{rel}index.html">{esc(GROUP_LABEL.get(cat["group"], ""))}</a><span aria-hidden="true">/</span><span>{esc(cat["label"])}</span></nav>'
+        f'<h1 class="sub__h1">AI 6곳이 1위로 뽑은 {esc(cat["label"])}</h1>'
+        '<p class="sub__meta">'
+        f'<span>GenRank.com <b>{esc(WEEK)}</b> ({esc(EDITION)})</span>'
+        f'<span>질문 <b>{esc(cat.get("question_count") or "")}</b>개 합산</span>'
+        f'<span>브랜드 <b>{esc(cat.get("brand_count") or "")}</b>개 순위</span>'
+        f'<span>방법론 {esc(METHOD)}</span>'
+        f'<span><a href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com 원문 순위 ↗</a></span>'
+        "</p>"
+        f'<p class="sub__lede">1위는 「{esc(t1["title"])}」 ({t1p["score"]:.1f}점). {esc(status_short(t1))}. '
+        "아래 1~5위의 국내 OTT 제공 현황은 " + ("샘플(가상) · 확인일 " + esc(META.get("availability_verified_at") or "") if SAMPLE else "TMDB 실측 · 확인일 " + esc(META.get("availability_verified_at") or "")) + "입니다.</p>"
+        f'<ol class="minilist" style="margin-top:26px">{items}</ol>'
+        + qblock + mblock +
+        '<section class="subsec"><p class="note">출처: GenRank.com · '
+        f'<a href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com 「{esc(cat["label"])}」 순위 ({esc(WEEK)}) ↗</a></p>'
+        f'<div class="links"><a class="btn btn--solid" href="{rel}index.html">홈에서 내 OTT로 1위 거르기</a>'
+        + (f'<a class="btn" href="{rel}q/{esc(key)}/index.html">질문 {len(cat["questions"])}개 기록</a>' if has_q else "")
+        + "</div></section>"
+        + sib_html +
+        "</div></main>\n" + footer(rel) + script_tags(rel)
+    )
+    doc = head(title, desc, rel, f"c/{key}/", f"c-{key}", jsonld=ld) + f'<body class="page page--category" data-page="category">\n' + body + "</body>\n</html>\n"
+    write(ROOT / "c" / key / "index.html", doc)
+
+
+def build_work(w):
+    rel = "../../"
+    p = w["appearances"][0]
+    cat = CAT[p["category"]]
+    a = default_avail(w)
+    title = f"{w['title']} 어디서 봐? — {status_short(w)} (AI 6곳 {p['category_label']} {p['rank']}위, {WEEK})"
+    desc = (
+        f"GenRank.com {WEEK}. AI 6곳이 {p['category_label']} {p['rank']}위로 뽑은 「{w['title']}」. {status_short(w)}. "
+        + (w.get("note") + ". " if w.get("note") else "")
+        + "OTT별 보기 링크와 AI 6곳 표심, GenRank.com 원문 링크. 출처: GenRank.com"
+    )
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "TVSeries" if p["group"] in ("kdrama", "global", "anime") or p["category"].endswith(("talk", "variety", "reality", "docseries")) else "CreativeWork",
+        "name": w["title"],
+        "url": f"{PUBLIC_ORIGIN}/w/{w['id']}/",
+        "inLanguage": "ko-KR",
+        "description": desc,
+    }
+    # 판정 상자
+    if a["cls"] in ("on", "free"):
+        vb_cls = "verdictbox--on"
+        state = "지금 볼 수 있습니다" if a["cls"] == "on" else "무료로 볼 수 있습니다"
+        sub = " · ".join(offer_names(a["matched"])) + ("에서 구독으로 볼 수 있습니다." if a["cls"] == "on" else "에서 무료로 공개 중입니다.") + (" OTT에는 없습니다." if a["cls"] == "free" and not ott_offers(w) else "")
+    else:
+        vb_cls = "verdictbox--off"
+        state = "국내 OTT에서 볼 수 없습니다"
+        sub = "국내 OTT 제공 정보가 확인되지 않았습니다. 제공처가 생기면 주 1회 갱신에서 반영됩니다."
+    offers_html = ""
+    if w["offers"]:
+        rows = []
+        for o in sorted(w["offers"], key=lambda x: 0 if x["ott"] in OTT_KEYS else 1):
+            rows.append(
+                '<li class="offer">'
+                f'<div><span class="offer__ott">{esc(OTT_NAME[o["ott"]])}</span><span class="offer__kind">{esc(o["kind_label"])}'
+                + (f' · {esc(o["note"])}' if o.get("note") else "")
+                + "</span></div>"
+                f'<a class="play" href="{esc(o["url"])}" target="_blank" rel="noopener">{SVG_PLAY}{esc(OTT_NAME[o["ott"]] + "에서 찾기")}</a>'
+                "</li>"
+            )
+        offers_html = f'<ul class="offers" style="margin-top:16px">{"".join(rows)}</ul>'
+    else:
+        offers_html = (
+            '<ul class="offers" style="margin-top:16px"><li class="offer"><div>'
+            '<span class="offer__ott">확인된 곳 없음</span>'
+            '<span class="offer__kind">국내 OTT 제공 정보 확인 안 됨 · 확인일 ' + esc(w["availability_verified_at"] or "") + "</span></div>"
+            f'<a class="play" href="{esc(w["genrank_url"])}" target="_blank" rel="noopener">GenRank.com에서 이 작품 보기 ↗</a></li></ul>'
+        )
+    sample_note = (
+        '<p class="verdictbox__note">샘플 모드 — OTT 제공 정보는 아직 가상(샘플)이며 TMDB 키 연결 후 실측으로 바뀝니다. 확인일 '
+        + esc(w["availability_verified_at"] or "") + ".</p>"
+        if w["availability_source"] == "sample" else
+        '<p class="verdictbox__note">OTT 제공 정보 확인일 ' + esc(w["availability_verified_at"] or "") + " (TMDB/JustWatch).</p>"
+    )
+    # 표심
+    vote = ""
+    mm = cat.get("model_mentions")
+    if mm:
+        row = next((r for r in mm["rows"] if r["name"] == w["title"]), None)
+        if row:
+            panel = {x["key"]: x for x in META["panel"]}
+            th = "".join(f'<th scope="col">{esc(panel[k]["service"])}</th>' for k in mm["order"])
+            maxc = max(row["counts"])
+            tds = ""
+            for c in row["counts"]:
+                if c == 0:
+                    tds += '<td class="zero">0</td>'
+                else:
+                    alpha = 0.10 + 0.62 * (c / (maxc or 1))
+                    tds += f'<td class="hot" style="background:rgba(255,176,0,{alpha:.2f})">{c}</td>'
+            mentioned = sum(1 for c in row["counts"] if c > 0)
+            vote = (
+                '<section class="subsec"><h2 class="subsec__title">AI 6곳 표심</h2>'
+                f'<p class="subsec__h">{esc(cat["label"])} · {esc(mm["unit"])} ({esc(mm["window"])})</p>'
+                f'<div style="overflow-x:auto"><table class="dw__votes" style="margin-top:12px"><thead><tr><th scope="col">작품</th>{th}</tr></thead>'
+                f'<tbody><tr><th scope="row">{esc(w["title"])}</th>{tds}</tr></tbody></table></div>'
+                f'<p class="note">6곳 중 {mentioned}곳이 답변에서 이 작품을 언급했습니다. '
+                f'<a href="{rel}c/{esc(cat["key"])}/index.html#taste" style="color:var(--amber)">{esc(cat["label"])} 표심 전체 보기 →</a></p></section>'
+            )
+    # 같은 카테고리 1~5위
+    sibs = "".join(mini_row(WORK[t["work"]], rel) for t in cat["top"])
+    apps = ""
+    if len(w["appearances"]) > 1:
+        app_rows = "".join(
+            f'<li class="mini"><span class="mini__rank{" mini__rank--1" if x["rank"] == 1 else ""}">{x["rank"]}</span>'
+            f'<span class="mini__t"><a href="{rel}c/{esc(x["category"])}/index.html">{esc(x["category_label"])}</a></span>'
+            f'<span class="mini__meta">점수 {x["score"]:.1f}</span></li>'
+            for x in w["appearances"]
+        )
+        apps = f'<section class="subsec"><h2 class="subsec__title">이 작품이 오른 카테고리</h2><ul class="minilist">{app_rows}</ul></section>'
+    body = (
+        '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + modebar() + topbar(rel) +
+        '<main><div class="wrap wrap--narrow sub" id="top">'
+        f'<nav class="crumb" aria-label="위치"><a href="{rel}index.html">홈</a><span aria-hidden="true">/</span>'
+        f'<a href="{rel}c/{esc(p["category"])}/index.html">{esc(p["category_label"])}</a><span aria-hidden="true">/</span><span>{esc(w["title"])}</span></nav>'
+        f'<h1 class="sub__h1">{esc(w["title"])}</h1>'
+        '<p class="sub__meta">'
+        f'<span><b>{esc(p["category_label"])} {p["rank"]}위</b></span>'
+        f'<span>GenRank 점수 <b>{p["score"]:.1f}</b></span>'
+        f'<span>{esc(WEEK)} ({esc(EDITION)})</span>'
+        + (f'<span>지난주 {p["previous_rank"]}위</span>' if p.get("previous_rank") else "")
+        + (f'<span>{esc(w["year"])}</span>' if w.get("year") else "")
+        + (f'<span>{esc(w["note"])}</span>' if w.get("note") else "")
+        + "</p>"
+        f'<div class="verdictbox {vb_cls}">'
+        f'<p class="verdictbox__state">{esc(state)}</p>'
+        f'<p class="verdictbox__sub">{esc(sub)}</p>'
+        f"{sample_note}"
+        f"{offers_html}"
+        "</div>"
+        f'<section class="subsec"><h2 class="subsec__title">출처 · 측정 주</h2>'
+        '<div class="dw__src" style="margin-top:12px">'
+        f'<a href="{esc(w["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 「{esc(w["title"])}」 엔티티 ({esc(WEEK)})<small>이 작품이 언급된 질문·답변·순위 기록</small></a>'
+        f'<a href="{esc(p["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 「{esc(p["category_label"])}」 카테고리 순위 ({esc(WEEK)})<small>질문 {esc(cat.get("question_count") or "")}개 합산 · 1~50위</small></a>'
+        + (f'<a href="{rel}q/{esc(cat["key"])}/index.html">「{esc(cat["label"])}」 질문 {len(cat["questions"])}개 — 질문마다 1위</a>' if cat.get("questions") else "")
+        + "</div></section>"
+        + vote + apps +
+        f'<section class="subsec"><h2 class="subsec__title">{esc(p["category_label"])} 1~5위</h2><ol class="minilist">{sibs}</ol>'
+        f'<div class="links"><a class="btn btn--solid" href="{rel}index.html">홈에서 내 OTT로 거르기</a>'
+        f'<a class="btn" href="{rel}ott/{esc(OTT_KEYS[0])}/index.html">{esc(OTT_NAME[OTT_KEYS[0]])} 1위 보기</a></div></section>'
+        f'<p class="note" style="margin-top:30px">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com</a> · '
+        "AI가 추천한 순위는 품질·판매 순위가 아닙니다.</p>"
+        "</div></main>\n" + footer(rel) + script_tags(rel)
+    )
+    doc = head(title, desc, rel, f"w/{w['id']}/", f"w-{w['id']}", jsonld=ld) + '<body class="page page--work" data-page="work">\n' + body + "</body>\n</html>\n"
+    write(ROOT / "w" / w["id"] / "index.html", doc)
+
+
+def build_ott(ott):
+    rel = "../../"
+    k = ott["key"]
+    name = ott["name"]
+    watch = [w for w in TOP1 if k in w["ott_keys"]]
+    miss = [w for w in TOP1 if k not in w["ott_keys"]]
+    rest = [w for w in WORKS if w["appearances"][0]["rank"] > 1 and k in w["ott_keys"]]
+    title = f"{name}에서 볼 수 있는 AI 1위 {len(watch)}편 — GenRank.com {WEEK}"
+    desc = (
+        f"GenRank.com {WEEK}. AI 6곳이 1위로 뽑은 {len(TOP1)}편 가운데 {name}에서 지금 볼 수 있는 1위 {len(watch)}편과 "
+        f"없는 {len(miss)}편. 2~5위까지 넓히면 {len(rest)}편. 출처: GenRank.com"
+    )
+    if watch:
+        wlist_html = f'<ol class="minilist">{"".join(mini_row(w, rel) for w in watch)}</ol>'
+    else:
+        # 이 OTT 에서 1위가 0편인 경우의 전용 빈 화면
+        wlist_html = (
+            '<div class="empty">'
+            f'<p class="empty__kicker">{esc(name)} · 이번 주 1위 0편</p>'
+            f'<p class="empty__title">{esc(name)}에서는 이번 주 AI 1위 {len(TOP1)}편을 하나도 볼 수 없습니다</p>'
+            f'<p class="empty__txt">아래 “못 봄” 목록에서 어디에 있는지 확인하거나, 2~5위까지 넓히면 {len(rest)}편이 있습니다.</p>'
+            f'<div class="empty__actions"><a class="btn btn--solid" href="#rest">2~5위 {len(rest)}편 보기</a>'
+            '<a class="btn" href="#other">다른 OTT 보기</a></div>'
+            '</div>'
+        )
+    mlist = "".join(mini_row(w, rel) for w in miss)
+    rlist = "".join(mini_row(w, rel) for w in rest)
+    others = "".join(
+        f'<a class="btn{" btn--solid" if o["key"] == k else ""}" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {len([w for w in TOP1 if o["key"] in w["ott_keys"]])}편</a>'
+        for o in OTTS
+    )
+    body = (
+        '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + modebar() + topbar(rel) +
+        '<main><div class="wrap wrap--narrow sub" id="top">'
+        f'<nav class="crumb" aria-label="위치"><a href="{rel}index.html">홈</a><span aria-hidden="true">/</span><span>{esc(name)}</span></nav>'
+        f'<h1 class="sub__h1">{esc(name)}에서 지금 볼 수 있는<br>AI 1위 {len(watch)}편</h1>'
+        f'<p class="sub__meta"><span>GenRank.com <b>{esc(WEEK)}</b></span><span>AI 6곳 합의 1위 <b>{len(TOP1)}</b>편 중</span>'
+        f'<a href="{rel}index.html" style="color:var(--amber)">내 OTT 전부 고르기 →</a></p>'
+        f'<p class="sub__lede">{esc(name)}에서 볼 수 있는 1위는 {len(watch)}편, 없는 1위는 {len(miss)}편입니다. '
+        "없는 1위는 어디에 있는지 함께 적었습니다. " + ("OTT 제공 정보는 샘플(가상) · 확인일 " + esc(META.get("availability_verified_at") or "") + "." if SAMPLE else "OTT 제공 정보 확인일 " + esc(META.get("availability_verified_at") or "") + ".") + "</p>"
+        f'<section class="subsec"><h2 class="subsec__title">볼 수 있음 · {len(watch)}편</h2>{wlist_html}</section>'
+        f'<section class="subsec"><h2 class="subsec__title">못 봄 · {len(miss)}편</h2><ol class="minilist">{mlist}</ol></section>'
+        f'<section class="subsec" id="rest"><h2 class="subsec__title">2~5위까지 넓히면 · {len(rest)}편</h2><ol class="minilist">{rlist}</ol></section>'
+        f'<section class="subsec" id="other"><h2 class="subsec__title">다른 OTT</h2><div class="links">{others}</div></section>'
+        f'<p class="note" style="margin-top:30px">출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com</a> · '
+        "OTT 제공 정보 확인일 " + esc(META.get("availability_verified_at") or "") + " · AI가 추천한 순위는 품질·판매 순위가 아닙니다.</p>"
+        "</div></main>\n" + footer(rel) + script_tags(rel)
+    )
+    doc = head(title, desc, rel, f"ott/{k}/", f"ott-{k}") + '<body class="page page--ott" data-page="ott">\n' + body + "</body>\n</html>\n"
+    write(ROOT / "ott" / k / "index.html", doc)
+
+
+def build_questions(cat):
+    rel = "../../"
+    qs_ = cat.get("questions") or []
+    key = cat["key"]
+    # 질문 목록(인덱스)
+    items = []
+    for i, q in enumerate(qs_, 1):
+        items.append(
+            f'<li class="qitem"><span class="qitem__no">{i:02d}</span>'
+            f'<span class="qitem__q"><a href="{rel}q/{esc(key)}-{i}/index.html">{esc(q["text"])}</a></span>'
+            f'<span class="qitem__a"><span>1위 <b>{esc(q["top3"][0][0])}</b></span><span>2위 {esc(q["top3"][1][0])}</span><span>3위 {esc(q["top3"][2][0])}</span></span></li>'
+        )
+    distinct = len({q["top3"][0][0] for q in qs_})
+    title = f"{cat['label']} 질문 {len(qs_)}개 — 질문마다 1위가 달랐다 (GenRank.com {WEEK})"
+    desc = f"GenRank.com {WEEK}, AI 6곳에 {cat['label']} 질문 {len(qs_)}개를 묻고 상위 3개를 정리했습니다. 1위는 {distinct}번 바뀌었습니다. 출처: GenRank.com"
+    body = (
+        '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + modebar() + topbar(rel) +
+        '<main><div class="wrap wrap--narrow sub" id="top">'
+        f'<nav class="crumb"><a href="{rel}index.html">홈</a><span aria-hidden="true">/</span>'
+        f'<a href="{rel}c/{esc(key)}/index.html">{esc(cat["label"])}</a><span aria-hidden="true">/</span><span>질문 {len(qs_)}개</span></nav>'
+        f'<h1 class="sub__h1">{esc(cat["label"])} 질문 {len(qs_)}개,<br>1위는 {distinct}번 달랐다</h1>'
+        f'<p class="sub__meta"><span>GenRank.com <b>{esc(WEEK)}</b></span><span>질문 {len(qs_)}개 · 질문별 상위 3개</span>'
+        f'<a href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener" style="color:var(--amber)">GenRank.com 원문 ↗</a></p>'
+        f'<p class="sub__lede">같은 {esc(cat["label"])} 카테고리라도 어떤 질문을 던지느냐에 따라 AI가 1위로 부르는 작품이 달라집니다. '
+        f'카테고리 종합 1위 「{esc(WORK[cat["top"][0]["work"]]["title"])}」가 1위로 꼽힌 질문은 그중 일부입니다.</p>'
+        f'<ol class="questions" style="margin-top:24px">{"".join(items)}</ol>'
+        f'<div class="links"><a class="btn btn--solid" href="{rel}c/{esc(key)}/index.html">{esc(cat["label"])} 종합 순위 보기</a>'
+        f'<a class="btn" href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 질문 원문</a></div>'
+        f'<p class="note">출처: GenRank.com {esc(WEEK)} · 방법론 {esc(METHOD)}</p>'
+        "</div></main>\n" + footer(rel) + script_tags(rel)
+    )
+    doc = head(title, desc, rel, f"q/{key}/", f"q-{key}") + '<body class="page page--q" data-page="q">\n' + body + "</body>\n</html>\n"
+    write(ROOT / "q" / key / "index.html", doc)
+
+    # 질문 하나씩
+    for i, q in enumerate(qs_, 1):
+        title = f"{q['text']} — AI 6곳 1위는 「{q['top3'][0][0]}」 (GenRank.com {WEEK})"
+        desc = (
+            f"GenRank.com {WEEK} {cat['label']} 질문. AI 6곳의 답에서 상위 3개는 {q['top3'][0][0]}, {q['top3'][1][0]}, {q['top3'][2][0]}. "
+            f"질문 랭킹 점수 {q['rank_score']} · 답변에 나온 브랜드 {q['brands']}개. 출처: GenRank.com"
+        )
+        trs = ""
+        for j, (nm, slug) in enumerate(q["top3"], 1):
+            trs += (
+                f'<li class="mini"><span class="mini__rank{" mini__rank--1" if j == 1 else ""}">{j}</span>'
+                f'<span class="mini__t">{esc(nm)}</span>'
+                f'<span class="mini__meta">{esc(cat["label"])} 질문 답변 {j}위</span>'
+                f'<span class="mini__side"><a class="mini__play" href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(slug)}" target="_blank" rel="noopener">GenRank.com에서 보기 ↗</a></span></li>'
+            )
+        mr = q.get("model_rank", {})
+        mr_line = " · ".join(f"{ {'gemini': 'Gemini', 'claude': 'Claude', 'chatgpt': 'ChatGPT'}.get(k, k)} {v}위" for k, v in mr.items())
+        mr_note = (f'<p class="note">이 질문의 카테고리 내 질문 순위 — {esc(mr_line)}. (같은 카테고리 질문들 사이에서 이 질문이 AI에게 얼마나 자주·앞서 물어졌는지)</p>'
+                   if mr_line else '')
+        body = (
+            '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + modebar() + topbar(rel) +
+            '<main><div class="wrap wrap--narrow sub" id="top">'
+            f'<nav class="crumb"><a href="{rel}index.html">홈</a><span aria-hidden="true">/</span>'
+            f'<a href="{rel}c/{esc(key)}/index.html">{esc(cat["label"])}</a><span aria-hidden="true">/</span>'
+            f'<a href="{rel}q/{esc(key)}/index.html">질문 {len(qs_)}개</a><span aria-hidden="true">/</span><span>질문 {i}</span></nav>'
+            f'<h1 class="sub__h1">{esc(q["text"])}</h1>'
+            f'<p class="sub__meta"><span>GenRank.com <b>{esc(WEEK)}</b></span><span>{esc(cat["label"])} 질문 {i}/{len(qs_)}</span>'
+            f'<span>질문 랭킹 점수 <b>{q["rank_score"]}</b></span><span>답변에 나온 브랜드 <b>{q["brands"]}</b>개</span></p>'
+            f'<p class="sub__lede">AI 6곳의 답을 합산했을 때 이 질문의 1위는 「{esc(q["top3"][0][0])}」입니다. '
+            f'질문별 상위 3개가 나온 그대로입니다. 출처: GenRank.com</p>'
+            f'<ol class="minilist" style="margin-top:22px">{trs}</ol>'
+            + mr_note +
+            f'<div class="links"><a class="btn" href="{rel}q/{esc(key)}/index.html">{esc(cat["label"])} 질문 {len(qs_)}개 전체</a>'
+            f'<a class="btn" href="{rel}c/{esc(key)}/index.html">{esc(cat["label"])} 종합 순위</a>'
+            f'<a class="btn" href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 원문</a></div>'
+            f'<p class="note">출처: GenRank.com {esc(WEEK)} · 방법론 {esc(METHOD)}</p>'
+            "</div></main>\n" + footer(rel) + script_tags(rel)
+        )
+        doc = head(title, desc, rel, f"q/{key}-{i}/", f"q-{key}-{i}") + '<body class="page page--q" data-page="q">\n' + body + "</body>\n</html>\n"
+        write(ROOT / "q" / f"{key}-{i}" / "index.html", doc)
+
+
+# ─────────────────────────────────────────────────────────────
+# OG 이미지 (1200×630 PNG, Pillow)
+# ─────────────────────────────────────────────────────────────
+
+OG_DIR = ROOT / "og"
+_og_cache = {}
+
+
+def og_fonts():
+    if not _og_cache:
+        _og_cache["h"] = FONT_SERIF
+        _og_cache["b"] = FONT_SANS
+    return _og_cache
+
+
+OG_PAIR = re.compile(r"[「〈(\[][^」〉)\]]*[」〉)\]]|\S+")
+OG_DROP_PAREN = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def og_title(t: str) -> str:
+    """OG 헤드라인용 제목 — 꼬리에 붙은 괄호 설명은 뺀다 (예: '진격의 거인 (애니메이션)' → '진격의 거인')."""
+    return OG_DROP_PAREN.sub("", str(t)).strip()
+
+
+def og_wrap(draw, text, font, maxw, max_lines=2):
+    """공백 기준 줄바꿈. 「」〈〉() 안은 한 덩어리로 묶고, 줄 길이를 고르게 맞춘다(최소 제곱 잔여폭).
+    max_lines 안에 다 넣지 못하면 None — 호출한 쪽에서 글자를 줄인다."""
+    space = draw.textlength(" ", font=font)
+    out = []
+    for para in str(text).split("\n"):
+        toks = OG_PAIR.findall(para)
+        if not toks:
+            continue
+        n = len(toks)
+        widths = [draw.textlength(t, font=font) for t in toks]
+        if any(w > maxw for w in widths):
+            return None
+        dp = [None] * (n + 1)
+        dp[n] = (0.0, [])
+        for i in range(n - 1, -1, -1):
+            best = None
+            width = 0.0
+            for j in range(i, n):
+                width += widths[j] + (space if j > i else 0.0)
+                if width > maxw:
+                    break
+                rest = dp[j + 1]
+                if rest is None or len(rest[1]) + 1 > max_lines:
+                    continue
+                cost = (maxw - width) ** 2 + rest[0]
+                if best is None or cost < best[0]:
+                    best = (cost, [" ".join(toks[i:j + 1])] + rest[1])
+            dp[i] = best
+        if dp[0] is None:
+            return None
+        out += dp[0][1]
+    return out or None
+
+
+def make_og(name, kicker, headline, sub, big=None):
+    W, H = 1200, 630
+    BG = (11, 11, 12)
+    PAPER = (241, 235, 221)
+    AMBER = (255, 176, 0)
+    DIM = (150, 144, 130)
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    # 전구 줄
+    for i in range(30):
+        x = 56 + i * 37.4
+        d.ellipse([x - 4, 30 - 4, x + 4, 30 + 4], fill=AMBER if i % 7 else (120, 84, 0))
+    d.rectangle([0, 62, W, 64], fill=(48, 44, 36))
+    f_k = ImageFont.truetype(str(FONT_SANS), 22)
+    f_s = ImageFont.truetype(str(FONT_SANS_R), 27)
+    f_w = ImageFont.truetype(str(FONT_SANS), 22)
+    f_w2 = ImageFont.truetype(str(FONT_SANS_R), 20)
+    f_big = ImageFont.truetype(str(FONT_SANS), 54)
+    # 상단 워드마크
+    d.text((60, 94), "1위인데, 못 봅니다", font=f_w, fill=PAPER)
+    d.text((60, 128), kicker, font=f_k, fill=AMBER)
+    # 헤드라인 — 오른쪽 큰 숫자 자리를 비워 두고, 74px부터 줄여 가며 두 줄 안에 맞춘다
+    TOP = 196
+    big_w = d.textlength(big, font=f_big) if big else 0
+    avail = W - 120 - (big_w + 44 if big else 0)
+    size = 74
+    lines = None
+    head_font = None
+    while size >= 44:
+        head_font = ImageFont.truetype(str(FONT_SERIF), size)
+        lines = og_wrap(d, headline, head_font, avail, max_lines=2)
+        if lines:
+            break
+        size -= 2
+    if not lines:
+        size = 44
+        head_font = ImageFont.truetype(str(FONT_SERIF), size)
+        lines = og_wrap(d, headline, head_font, avail, max_lines=3) or [str(headline)]
+    y = TOP
+    for ln in lines:
+        d.text((60, y), ln, font=head_font, fill=PAPER)
+        y += int(size * 1.27)
+    if big:
+        d.text((W - 60 - big_w, TOP - 2), big, font=f_big, fill=AMBER)
+    # 구분선 + 서브 (길면 두 줄까지 — 자르지 않는다)
+    RULE = 452
+    d.rectangle([60, RULE, W - 60, RULE + 2], fill=AMBER)
+    sub_lines = og_wrap(d, sub, f_s, W - 120, max_lines=2) or [str(sub)[:40]]
+    sy = RULE + 32
+    for ln in sub_lines:
+        d.text((60, sy), ln, font=f_s, fill=DIM)
+        sy += 34
+    # 하단 출처
+    d.text((60, H - 54), "출처: GenRank.com", font=f_w, fill=AMBER)
+    right = f"GenRank.com {WEEK} · 1위인데, 못 봅니다"
+    d.text((W - 60 - d.textlength(right, font=f_w2), H - 52), right, font=f_w2, fill=DIM)
+    out = OG_DIR / f"{name}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out, optimize=True)
+    return out
+
+
+def build_og():
+    if OG_DIR.exists():
+        shutil.rmtree(OG_DIR)
+    OG_DIR.mkdir(parents=True, exist_ok=True)
+    no_ott = len(STATS["top1_no_ott"])
+    make_og("home", f"GenRank.com {WEEK} · AI 6곳 합의 1위 {len(TOP1)}편", "AI 6곳이 1위로 뽑은 그거,\n내 OTT에 있나?", f"{len(TOP1)}편 중 {no_ott}편은 국내 OTT 어디에도 없습니다", big=f"{no_ott}/{len(TOP1)}")
+    for cat in CATS:
+        t1 = WORK[cat["top"][0]["work"]]
+        make_og(f"c-{cat['key']}", f"{cat['label']} 1위 · GenRank.com {WEEK}", f"「{og_title(t1['title'])}」", status_short(t1))
+    for w in WORKS:
+        p = w["appearances"][0]
+        make_og(f"w-{w['id']}", f"{p['category_label']} {p['rank']}위 · GenRank.com {WEEK}", og_title(w["title"]), status_short(w), big=f"{p['rank']}위")
+    for ott in OTTS:
+        watch = [w for w in TOP1 if ott["key"] in w["ott_keys"]]
+        miss = len(TOP1) - len(watch)
+        sub = f"{len(TOP1)}편 모두 지금은 볼 수 없습니다" if not watch else f"{len(TOP1)}편 중 {len(watch)}편은 지금 볼 수 있고, {miss}편은 없습니다"
+        make_og(f"ott-{ott['key']}", f"GenRank.com {WEEK} · AI 6곳 합의 1위 {len(TOP1)}편", f"{ott['name']}에서 볼 수 있는 1위", sub, big=f"{len(watch)}/{len(TOP1)}")
+    for cat in CATS:
+        if cat.get("questions"):
+            nq = len(cat["questions"])
+            nd = len({q["top3"][0][0] for q in cat["questions"]})
+            make_og(f"q-{cat['key']}", f"{cat['label']} 질문 {nq}개 · GenRank.com {WEEK}", f"질문 {nq}개, 1위는 {nd}번 달랐다", "질문마다 1위가 바뀐 기록")
+            for i, q in enumerate(cat["questions"], 1):
+                make_og(f"q-{cat['key']}-{i}", f"GenRank.com {WEEK} · {cat['label']} 질문 {i}/{nq}", q["text"], f"1위 「{og_title(q['top3'][0][0])}」 · 2위 {og_title(q['top3'][1][0])} · 3위 {og_title(q['top3'][2][0])}")
+
+
+def build_sitemap():
+    urls = ["index.html"]
+    urls += [f"c/{c['key']}/" for c in CATS]
+    urls += [f"w/{w['id']}/" for w in WORKS]
+    urls += [f"ott/{o['key']}/" for o in OTTS]
+    for c in CATS:
+        if c.get("questions"):
+            urls.append(f"q/{c['key']}/")
+            urls += [f"q/{c['key']}-{i}/" for i in range(1, len(c["questions"]) + 1)]
+    entries = []
+    for u in urls:
+        loc = f"{PUBLIC_ORIGIN}/" + (u if u.endswith("/") else u)
+        entries.append(f"  <url><loc>{esc(loc)}</loc></url>")
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(entries) + "\n</urlset>\n"
+    write(ROOT / "sitemap.xml", sitemap)
+    robots = f"User-agent: *\nAllow: /\n\nSitemap: {PUBLIC_ORIGIN}/sitemap.xml\n"
+    write(ROOT / "robots.txt", robots)
+    return len(urls)
+
+
+def build_favicon():
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+        '<rect width="64" height="64" fill="#0b0b0c"/>'
+        '<path d="M8 18h48v28H40a8 8 0 0 1-16 0H8z" fill="#efe6d2"/>'
+        '<rect x="20" y="24" width="4" height="16" fill="#0b0b0c"/>'
+        '<rect x="28" y="24" width="16" height="4" fill="#0b0b0c"/>'
+        '<rect x="34" y="24" width="4" height="16" fill="#0b0b0c"/>'
+        '<rect x="45" y="10" width="8" height="8" fill="#ffb000"/>'
+        "</svg>\n"
+    )
+    write(ROOT / "assets/favicon.svg", svg)
+
+
+def build_404():
+    # 404 는 어느 깊이의 주소에서도 열릴 수 있어(GitHub Pages 가 요청 경로 끝에 그대로 보여 준다)
+    # 모든 자산·링크를 배포 원본의 절대 주소로 박는다.
+    rel = f"{PUBLIC_ORIGIN}/"
+    title = "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다"
+    desc = "찾으시는 주소가 없습니다. 홈에서 내 OTT로 AI 6곳 1위를 거르거나, 이번 주 1위 목록과 OTT별 페이지로 이어서 보세요."
+    rows = "".join(mini_row(w, rel) for w in TOP1)
+    ott_links = "".join(
+        f'<a class="btn" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {STATS["top1_by_ott"].get(o["key"], 0)}편</a>' for o in OTTS
+    )
+    body = (
+        '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + topbar(rel) +
+        '<main class="p404" id="top"><div class="wrap wrap--narrow sub">'
+        '<p class="section__eyebrow">404 · 상영 없는 자리</p>'
+        '<h1 class="sub__h1">그 쪽에는 아무것도 없습니다</h1>'
+        '<p class="sub__lede">주소가 바뀌었거나, 이번 주 지수에서 빠졌거나, 오타일 수 있습니다. 대신 아래에서 바로 이어서 보세요.</p>'
+        '<div class="p404__ticket">'
+        '<div class="p404__stub" aria-hidden="true"><span class="p404__no">NO.</span><span class="p404__num">404</span><span class="p404__unit">상영 없음</span></div>'
+        '<div class="p404__main">'
+        f'<p class="p404__kicker">GenRank.com {esc(WEEK)} · 1위 {len(TOP1)}편</p>'
+        '<p class="p404__title">이 주소에 걸린 상영표가 없습니다</p>'
+        f'<p class="p404__meta">찾으시던 작품은 이번 주 1위 {len(TOP1)}편 가운데 있을 수 있습니다. 아래 목록에서 고르거나, 홈에서 내 OTT를 골라 한 번에 거르세요.</p>'
+        '<div class="p404__acts">'
+        f'<a class="play" href="{rel}index.html">{SVG_PLAY}홈에서 내 OTT로 거르기</a>'
+        f'<a class="play play--ghost" href="{rel}index.html#taste">6곳 표심 · 질문 보드 보기</a>'
+        '</div></div></div>'
+        '<section class="subsec"><h2 class="subsec__title">이번 주 1위 '
+        f'{len(TOP1)}편</h2><ol class="minilist">{rows}</ol></section>'
+        '<section class="subsec"><h2 class="subsec__title">OTT별로 보기</h2>'
+        f'<div class="links">{ott_links}</div>'
+        f'<p class="note">출처: GenRank.com {esc(WEEK)} ({esc(EDITION)} 에디션, 방법론 {esc(METHOD)}) · OTT 제공 정보는 '
+        f'{"샘플(가상)" if SAMPLE else "TMDB/JustWatch 실측"} · 확인일 {esc(META.get("availability_verified_at") or "")}.</p></section>'
+        '</div></main>\n' + footer(rel) + script_tags(rel)
+    )
+    doc = head(title, desc, rel, "404.html", "home") + '<body class="page page--404" data-page="404">\n' + body + "</body>\n</html>\n"
+    write(ROOT / "404.html", doc)
+
+
+def main():
+    build_favicon()
+    build_404()
+    build_home()
+    for c in CATS:
+        build_category(c)
+        if c.get("questions"):
+            build_questions(c)
+    for w in WORKS:
+        build_work(w)
+    for o in OTTS:
+        build_ott(o)
+    build_og()
+    n = build_sitemap()
+    print(f"built: home + {len(CATS)} categories + {len(WORKS)} works + {len(OTTS)} otts + questions; sitemap {n} urls")
+
+
+if __name__ == "__main__":
+    main()

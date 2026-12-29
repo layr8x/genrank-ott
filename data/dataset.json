@@ -9,11 +9,11 @@
  "meta": {
   "source": "GenRank API v2",
   "week_start": "2026-12-27",
-  "week_label": "2026-53",
+  "week_label": "2026-53주",
   "edition_date": "2026년 12월 27일",
-  "methodology_version": "7.3",
+  "methodology_version": "v7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T06:42:16+09:00",
+  "confirmed_at": "2026-12-30T06:57:59+09:00",
   "panel": [
    {
     "key": "chatgpt",
@@ -87,7 +87,7 @@
   "genrank_source": "api-snapshot",
   "availability_source": "tmdb",
   "availability_verified_at": "2026-12-30",
-  "built_at": "2026-12-30T06:46:09+09:00"
+  "built_at": "2026-12-30T07:00:22+09:00"
  },
  "otts": [
   {
@@ -207,7 +207,7 @@
    "group": "kdrama",
    "label": "K-드라마",
    "brand_count": 302,
-   "question_count": 9,
+   "question_count": 8,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas",
    "top": [
     {
@@ -246,7 +246,7 @@
      "slug": "tv-kdramas-best-general-5",
      "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
      "rank_score": 100,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "굿파트너2",
@@ -266,7 +266,7 @@
      "slug": "tv-kdramas-best-general-2",
      "text": "설레는 로코 드라마 추천해 줘",
      "rank_score": 85,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "사내맞선",
@@ -286,7 +286,7 @@
      "slug": "tv-kdramas-best-general-4",
      "text": "재밌는 사극 드라마 추천해 줘",
      "rank_score": 71,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "은애하는 도적님아 (드라마)",
@@ -306,7 +306,7 @@
      "slug": "korean-dramas-all-time-ko",
      "text": "역대 최고의 한국 드라마는?",
      "rank_score": 64,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "첫사랑",
@@ -326,7 +326,7 @@
      "slug": "tv-kdramas-best-general",
      "text": "밤새 정주행할 한국 드라마 추천해 줘",
      "rank_score": 57,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "더 글로리",
@@ -346,7 +346,7 @@
      "slug": "tv-kdramas-best-general-3",
      "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
      "rank_score": 42,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "괴물 (2021년 드라마)",
@@ -366,7 +366,7 @@
      "slug": "tv-kdramas-best-general-6",
      "text": "힐링되는 드라마 추천해 줘",
      "rank_score": 14,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "나의 해방일지",
@@ -386,7 +386,7 @@
      "slug": "k-dramas-popular-globally-ko",
      "text": "글로벌하게 가장 인기 있는 K-드라마는?",
      "rank_score": 0,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "오징어 게임",
@@ -402,14 +402,138 @@
       ]
      ]
     }
-   ]
+   ],
+   "model_mentions": {
+    "unit": "답변 32개 중 언급한 답변 수",
+    "window": "2026-12-06 ~ 2026-12-27",
+    "order": [
+     "chatgpt",
+     "naver_briefing",
+     "claude",
+     "gemini",
+     "google_aio",
+     "naver_tab"
+    ],
+    "rows": [
+     {
+      "name": "갯마을 차차차",
+      "counts": [
+       8,
+       9,
+       4,
+       5,
+       7,
+       0
+      ]
+     },
+     {
+      "name": "오징어 게임",
+      "counts": [
+       3,
+       3,
+       7,
+       8,
+       6,
+       7
+      ]
+     },
+     {
+      "name": "나의 아저씨",
+      "counts": [
+       3,
+       8,
+       6,
+       7,
+       5,
+       3
+      ]
+     },
+     {
+      "name": "더 글로리",
+      "counts": [
+       2,
+       4,
+       6,
+       9,
+       5,
+       2
+      ]
+     },
+     {
+      "name": "비밀의 숲",
+      "counts": [
+       4,
+       4,
+       2,
+       10,
+       6,
+       0
+      ]
+     },
+     {
+      "name": "시그널",
+      "counts": [
+       4,
+       3,
+       3,
+       11,
+       5,
+       2
+      ]
+     },
+     {
+      "name": "사내맞선",
+      "counts": [
+       4,
+       4,
+       3,
+       4,
+       3,
+       0
+      ]
+     },
+     {
+      "name": "넷플릭스",
+      "counts": [
+       3,
+       4,
+       8,
+       4,
+       6,
+       3
+      ]
+     },
+     {
+      "name": "나의 해방일지",
+      "counts": [
+       2,
+       8,
+       1,
+       4,
+       3,
+       4
+      ]
+     },
+     {
+      "name": "모래시계",
+      "counts": [
+       4,
+       4,
+       4,
+       3,
+       4,
+       3
+      ]
+     }
+    ]
+   }
   },
   {
    "key": "content-tv-drama",
    "group": "global",
    "label": "드라마 시리즈",
    "brand_count": 402,
-   "question_count": 12,
+   "question_count": 10,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama",
    "top": [
     {
@@ -449,7 +573,7 @@
    "group": "global",
    "label": "코미디 시리즈",
    "brand_count": 190,
-   "question_count": 6,
+   "question_count": 5,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy",
    "top": [
     {
@@ -529,7 +653,7 @@
    "group": "anime",
    "label": "애니메이션 시리즈",
    "brand_count": 318,
-   "question_count": 7,
+   "question_count": 6,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime",
    "top": [
     {
@@ -569,7 +693,7 @@
    "group": "show",
    "label": "리얼리티 TV",
    "brand_count": 278,
-   "question_count": 9,
+   "question_count": 7,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality",
    "top": [
     {
@@ -609,7 +733,7 @@
    "group": "show",
    "label": "토크쇼",
    "brand_count": 185,
-   "question_count": 6,
+   "question_count": 4,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk",
    "top": [
     {
@@ -649,7 +773,7 @@
    "group": "show",
    "label": "다큐멘터리 시리즈",
    "brand_count": 236,
-   "question_count": 6,
+   "question_count": 5,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries",
    "top": [
     {
@@ -736,6 +860,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -791,6 +916,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -838,6 +964,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -893,6 +1020,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -940,6 +1068,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1011,6 +1140,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1058,6 +1188,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1105,6 +1236,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -1142,6 +1274,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1189,6 +1322,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1236,6 +1370,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1283,6 +1418,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1330,6 +1466,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -1385,6 +1522,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1432,6 +1570,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1479,6 +1618,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1550,6 +1690,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -1583,11 +1724,27 @@
    "title": "심야식당 (드라마)",
    "genrank_slug": "midnight-diner-japanese-tv-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/midnight-diner-japanese-tv-series",
-   "year": null,
+   "year": 2009,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%8B%AC%EC%95%BC%EC%8B%9D%EB%8B%B9%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%8B%AC%EC%95%BC%EC%8B%9D%EB%8B%B9%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-jdramas",
@@ -1601,9 +1758,12 @@
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix",
+    "watcha"
+   ],
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
@@ -1620,11 +1780,34 @@
    "title": "고독한 미식가 (드라마)",
    "genrank_slug": "고독한-미식가-tv-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/고독한-미식가-tv-series",
-   "year": null,
+   "year": 2012,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EA%B3%A0%EB%8F%85%ED%95%9C%20%EB%AF%B8%EC%8B%9D%EA%B0%80%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=%EA%B3%A0%EB%8F%85%ED%95%9C%20%EB%AF%B8%EC%8B%9D%EA%B0%80%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EA%B3%A0%EB%8F%85%ED%95%9C%20%EB%AF%B8%EC%8B%9D%EA%B0%80%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-jdramas",
@@ -1638,9 +1821,13 @@
    ],
    "best_rank": 4,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "tving",
+    "wavve",
+    "watcha"
+   ],
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
@@ -1661,6 +1848,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1724,6 +1912,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -1783,11 +1972,34 @@
    "title": "진격의 거인 (애니메이션)",
    "genrank_slug": "attack-on-titan-anime-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/attack-on-titan-anime-series",
-   "year": null,
+   "year": 2013,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20%28%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98%29"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20%28%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98%29"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20%28%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98%29"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-anime",
@@ -1801,9 +2013,13 @@
    ],
    "best_rank": 2,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix",
+    "tving",
+    "watcha"
+   ],
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
@@ -1824,6 +2040,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -1861,6 +2078,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -1924,6 +2142,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -1961,6 +2180,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -2024,6 +2244,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -2071,6 +2292,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -2118,6 +2340,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -2181,6 +2404,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -2244,6 +2468,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2281,6 +2506,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2318,6 +2544,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -2355,6 +2582,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -2401,6 +2629,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "wavve",
@@ -2448,6 +2677,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -2495,6 +2725,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -2532,6 +2763,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": false,
    "offers": [],
    "appearances": [
     {
@@ -2569,6 +2801,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2602,10 +2835,11 @@
    "title": "KBS 〈인사이트 아시아 - 차마고도〉",
    "genrank_slug": "kbs-인사이트-아시아-차마고도",
    "genrank_url": "https://www.genrank.com/ko-kr/e/kbs-인사이트-아시아-차마고도",
-   "year": null,
+   "year": 2007,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2643,6 +2877,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "netflix",
@@ -2698,6 +2933,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "wavve",
@@ -2753,6 +2989,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -2808,6 +3045,7 @@
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
+   "availability_checked": true,
    "offers": [
     {
      "ott": "tving",
@@ -2891,9 +3129,6 @@
   "all_no_ott": [
    "the-wire",
    "love-will-continue-anyway",
-   "midnight-diner",
-   "kodoku-no-gurume",
-   "attack-on-titan",
    "spy-x-family",
    "apothecary-diaries-3",
    "pinggyego",

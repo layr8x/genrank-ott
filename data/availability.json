@@ -234,6 +234,45 @@
    ],
    "justwatch_url": "https://www.themoviedb.org/tv/75701-annachiyuraru/watch?locale=KR"
   },
+  "midnight-diner": {
+   "year": 2009,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/47008-shen-ye-shi-tang/watch?locale=KR"
+  },
+  "kodoku-no-gurume": {
+   "year": 2012,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/55582-gu-du-nogurume/watch?locale=KR"
+  },
   "miu404": {
    "year": 2020,
    "note": "",
@@ -277,6 +316,28 @@
     }
    ],
    "justwatch_url": "https://www.themoviedb.org/tv/31911-fullmetal-alchemist/watch?locale=KR"
+  },
+  "attack-on-titan": {
+   "year": 2013,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/1429-jin-ji-no-ju-ren/watch?locale=KR"
   },
   "frieren": {
    "year": 2023,
@@ -423,6 +484,11 @@
     }
    ],
    "justwatch_url": "https://www.themoviedb.org/tv/83880-our-planet/watch?locale=KR"
+  },
+  "chama-godo": {
+   "year": 2007,
+   "note": "",
+   "offers": []
   },
   "running-man": {
    "year": 2010,

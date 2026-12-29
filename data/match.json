@@ -140,13 +140,17 @@
    "title": "심야식당 (드라마)",
    "year": 2009,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 47008,
+   "tmdb_name": "심야식당",
+   "tmdb_year": 2009
   },
   "kodoku-no-gurume": {
    "title": "고독한 미식가 (드라마)",
    "year": 2012,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 55582,
+   "tmdb_name": "고독한 미식가",
+   "tmdb_year": 2012
   },
   "miu404": {
    "title": "MIU404",
@@ -168,7 +172,9 @@
    "title": "진격의 거인 (애니메이션)",
    "year": 2013,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1429,
+   "tmdb_name": "진격의 거인",
+   "tmdb_year": 2013
   },
   "spy-x-family": {
    "title": "스파이×가족",
@@ -290,7 +296,9 @@
    "title": "KBS 〈인사이트 아시아 - 차마고도〉",
    "year": 2007,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 110185,
+   "tmdb_name": "차마고도",
+   "tmdb_year": 2007
   },
   "running-man": {
    "title": "런닝맨",

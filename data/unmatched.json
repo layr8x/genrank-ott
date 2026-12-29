@@ -6,24 +6,6 @@
   "why": "search no strong match"
  },
  {
-  "slug": "midnight-diner",
-  "title": "심야식당 (드라마)",
-  "year": 2009,
-  "why": "search no strong match"
- },
- {
-  "slug": "kodoku-no-gurume",
-  "title": "고독한 미식가 (드라마)",
-  "year": 2012,
-  "why": "search no strong match"
- },
- {
-  "slug": "attack-on-titan",
-  "title": "진격의 거인 (애니메이션)",
-  "year": 2013,
-  "why": "search no strong match"
- },
- {
   "slug": "spy-x-family",
   "title": "스파이×가족",
   "year": 2022,
@@ -57,12 +39,6 @@
   "slug": "planet-earth",
   "title": "플래닛 어스",
   "year": 2006,
-  "why": "search no strong match"
- },
- {
-  "slug": "chama-godo",
-  "title": "KBS 〈인사이트 아시아 - 차마고도〉",
-  "year": 2007,
   "why": "search no strong match"
  }
 ]

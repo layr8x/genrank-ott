@@ -6,7 +6,7 @@
   "edition_date": "2026년 12월 27일",
   "methodology_version": "7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T06:42:16+09:00",
+  "confirmed_at": "2026-12-30T06:57:59+09:00",
   "panel": [
    {
     "key": "chatgpt",
@@ -102,7 +102,7 @@
    "group": "kdrama",
    "label": "K-드라마",
    "brand_count": 302,
-   "question_count": 9,
+   "question_count": 8,
    "rankings": [
     {
      "rank": 1,
@@ -145,7 +145,7 @@
      "slug": "tv-kdramas-best-general-5",
      "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
      "rank_score": 100,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "굿파트너2",
@@ -165,7 +165,7 @@
      "slug": "tv-kdramas-best-general-2",
      "text": "설레는 로코 드라마 추천해 줘",
      "rank_score": 85,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "사내맞선",
@@ -185,7 +185,7 @@
      "slug": "tv-kdramas-best-general-4",
      "text": "재밌는 사극 드라마 추천해 줘",
      "rank_score": 71,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "은애하는 도적님아 (드라마)",
@@ -205,7 +205,7 @@
      "slug": "korean-dramas-all-time-ko",
      "text": "역대 최고의 한국 드라마는?",
      "rank_score": 64,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "첫사랑",
@@ -225,7 +225,7 @@
      "slug": "tv-kdramas-best-general",
      "text": "밤새 정주행할 한국 드라마 추천해 줘",
      "rank_score": 57,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "더 글로리",
@@ -245,7 +245,7 @@
      "slug": "tv-kdramas-best-general-3",
      "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
      "rank_score": 42,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "괴물 (2021년 드라마)",
@@ -265,7 +265,7 @@
      "slug": "tv-kdramas-best-general-6",
      "text": "힐링되는 드라마 추천해 줘",
      "rank_score": 14,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "나의 해방일지",
@@ -285,7 +285,7 @@
      "slug": "k-dramas-popular-globally-ko",
      "text": "글로벌하게 가장 인기 있는 K-드라마는?",
      "rank_score": 0,
-     "brands": 6,
+     "brands": 0,
      "top3": [
       [
        "오징어 게임",
@@ -301,14 +301,138 @@
       ]
      ]
     }
-   ]
+   ],
+   "model_mentions": {
+    "unit": "답변 32개 중 언급한 답변 수",
+    "window": "2026-12-06 ~ 2026-12-27",
+    "order": [
+     "chatgpt",
+     "naver_briefing",
+     "claude",
+     "gemini",
+     "google_aio",
+     "naver_tab"
+    ],
+    "rows": [
+     {
+      "name": "갯마을 차차차",
+      "counts": [
+       8,
+       9,
+       4,
+       5,
+       7,
+       0
+      ]
+     },
+     {
+      "name": "오징어 게임",
+      "counts": [
+       3,
+       3,
+       7,
+       8,
+       6,
+       7
+      ]
+     },
+     {
+      "name": "나의 아저씨",
+      "counts": [
+       3,
+       8,
+       6,
+       7,
+       5,
+       3
+      ]
+     },
+     {
+      "name": "더 글로리",
+      "counts": [
+       2,
+       4,
+       6,
+       9,
+       5,
+       2
+      ]
+     },
+     {
+      "name": "비밀의 숲",
+      "counts": [
+       4,
+       4,
+       2,
+       10,
+       6,
+       0
+      ]
+     },
+     {
+      "name": "시그널",
+      "counts": [
+       4,
+       3,
+       3,
+       11,
+       5,
+       2
+      ]
+     },
+     {
+      "name": "사내맞선",
+      "counts": [
+       4,
+       4,
+       3,
+       4,
+       3,
+       0
+      ]
+     },
+     {
+      "name": "넷플릭스",
+      "counts": [
+       3,
+       4,
+       8,
+       4,
+       6,
+       3
+      ]
+     },
+     {
+      "name": "나의 해방일지",
+      "counts": [
+       2,
+       8,
+       1,
+       4,
+       3,
+       4
+      ]
+     },
+     {
+      "name": "모래시계",
+      "counts": [
+       4,
+       4,
+       4,
+       3,
+       4,
+       3
+      ]
+     }
+    ]
+   }
   },
   {
    "key": "content-tv-drama",
    "group": "global",
    "label": "드라마 시리즈",
    "brand_count": 402,
-   "question_count": 12,
+   "question_count": 10,
    "rankings": [
     {
      "rank": 1,
@@ -352,7 +476,7 @@
    "group": "global",
    "label": "코미디 시리즈",
    "brand_count": 190,
-   "question_count": 6,
+   "question_count": 5,
    "rankings": [
     {
      "rank": 1,
@@ -440,7 +564,7 @@
    "group": "anime",
    "label": "애니메이션 시리즈",
    "brand_count": 318,
-   "question_count": 7,
+   "question_count": 6,
    "rankings": [
     {
      "rank": 1,
@@ -484,7 +608,7 @@
    "group": "show",
    "label": "리얼리티 TV",
    "brand_count": 278,
-   "question_count": 9,
+   "question_count": 7,
    "rankings": [
     {
      "rank": 1,
@@ -528,7 +652,7 @@
    "group": "show",
    "label": "토크쇼",
    "brand_count": 185,
-   "question_count": 6,
+   "question_count": 4,
    "rankings": [
     {
      "rank": 1,
@@ -572,7 +696,7 @@
    "group": "show",
    "label": "다큐멘터리 시리즈",
    "brand_count": 236,
-   "question_count": 6,
+   "question_count": 5,
    "rankings": [
     {
      "rank": 1,

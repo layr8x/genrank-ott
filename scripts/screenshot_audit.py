@@ -89,6 +89,22 @@ def main():
         page.wait_for_timeout(900)
         page.evaluate("document.documentElement.style.scrollBehavior='auto'")
         check(page, "home-1280", errs)
+        # 로컬 서브셋 woff2 세 종이 실제로 로드되는지
+        fonts_ok = page.evaluate("""() => ({
+            h: document.fonts.check('600 24px Hahmlet'),
+            p: document.fonts.check('400 16px Pretendard'),
+            m: document.fonts.check('500 12px "IBM Plex Mono"'),
+            faces: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).filter((v, i, a) => a.indexOf(v) === i)
+        })""")
+        ok(fonts_ok["h"] and fonts_ok["p"] and fonts_ok["m"] and len(fonts_ok["faces"]) >= 3,
+           f"local fonts loaded: Hahmlet · Pretendard · IBM Plex Mono ({fonts_ok})")
+        # 첫 화면(1280×900) 높이: 히어로·보드·필터줄과 첫 티켓 상단이 한눈에
+        fold = page.evaluate("""() => {
+            const r = s => { const el = document.querySelector(s); return el ? el.getBoundingClientRect() : null; };
+            return { vh: window.innerHeight, board: Math.round(r('#board').bottom), firstTicket: Math.round(r('.ticket').top) };
+        }""")
+        ok(fold["board"] <= fold["vh"] and fold["firstTicket"] < fold["vh"],
+           f"above the fold @1280×900: board bottom {fold['board']}px · first ticket top {fold['firstTicket']}px (vh {fold['vh']})")
         page.screenshot(path=str(SHOTS / "01-desktop-home-hero.png"))
         page.evaluate("document.querySelector('#list').scrollIntoView()")
         page.wait_for_timeout(300)
@@ -100,6 +116,8 @@ def main():
         check(page, "home-1280-netflix", errs)
         sr1 = page.inner_text("#srStatus")
         ok("넷플릭스" in sr1 and "볼 수 있음 5편" in sr1 and "못 봄 4편" in sr1, f"chip change announced to screen readers ({sr1})")
+        bars = page.evaluate("() => ({on: document.querySelector('#barOn').style.flexGrow, free: document.querySelector('#barFree').style.flexGrow, off: document.querySelector('#barOff').style.flexGrow})")
+        ok(bars == {"on": "5", "free": "1", "off": "3"}, f"ratio bar redraws for 넷플릭스 5/1/3 ({bars})")
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(250)
         page.screenshot(path=str(SHOTS / "03-desktop-home-netflix.png"))
@@ -111,19 +129,19 @@ def main():
             """() => {
               const c = document.querySelector('#shareCanvas');
               const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-              let amber = 0, paper = 0, dark = 0;
+              let accent = 0, paper = 0, dark = 0;
               for (let i = 0; i < d.length; i += 4 * 37) {
                 const r = d[i], g = d[i+1], bl = d[i+2];
-                if (r > 220 && g > 140 && bl < 60) amber++;
-                else if (r > 220 && g > 210 && bl > 190) paper++;
-                else if (r < 30 && g < 30 && bl < 30) dark++;
+                if (r > 140 && g < 100 && bl < 80) accent++;
+                else if (r > 225 && g > 220 && bl > 205) paper++;
+                else if (r < 70 && g < 70 && bl < 70) dark++;
               }
-              return {w: c.width, h: c.height, amber, paper, dark};
+              return {w: c.width, h: c.height, accent, paper, dark};
             }"""
         )
         ok(canvas_px["w"] == 1080 and canvas_px["h"] == 1350, f"share canvas 1080×1350 ({canvas_px['w']}×{canvas_px['h']})")
-        ok(canvas_px["amber"] > 50 and canvas_px["paper"] > 200 and canvas_px["dark"] > 200,
-           f"share canvas drawn (amber={canvas_px['amber']} paper={canvas_px['paper']} dark={canvas_px['dark']})")
+        ok(canvas_px["accent"] > 50 and canvas_px["paper"] > 200 and canvas_px["dark"] > 200,
+           f"share canvas drawn on paper with vermilion accent (accent={canvas_px['accent']} paper={canvas_px['paper']} ink={canvas_px['dark']})")
 
         try:
             page.click("#shareCopy")
@@ -195,15 +213,15 @@ def main():
         page.wait_for_timeout(500)
         esc_state = page.evaluate("() => ({hidden: document.querySelector('#drawer').hidden, inert: document.querySelector('main').inert === true, back: !!(document.activeElement && document.activeElement.getAttribute('data-open'))})")
         ok(esc_state["hidden"] and not esc_state["inert"] and esc_state["back"], f"Esc closes drawer, releases inert, returns focus to opener ({esc_state})")
-        # 키보드 포커스 링: 칩에는 앰버, 종이 티켓 안 링크에는 종이용 앰버
+        # 키보드 포커스 링: 버밀리온, 종이 티켓 안 링크에는 진한 버밀리온
         page.evaluate("document.querySelector('#ottChips .chip').focus()")
         page.keyboard.press("Tab")
         page.wait_for_timeout(100)
         ring1 = page.evaluate("() => { const c = getComputedStyle(document.activeElement); return c.outlineStyle + ' ' + c.outlineWidth + ' ' + c.outlineColor; }")
-        ok("solid 2px rgb(255, 176, 0)" == ring1, f"keyboard focus ring is 2px amber ({ring1})")
+        ok("solid 2px rgb(175, 54, 30)" == ring1, f"keyboard focus ring is 2px vermilion ({ring1})")
         page.evaluate("document.querySelector('.ticket__title a').focus()")
         ring2 = page.evaluate("() => { const c = getComputedStyle(document.activeElement); return c.outlineStyle + ' ' + c.outlineWidth + ' ' + c.outlineColor; }")
-        ok("solid 2px rgb(138, 92, 0)" == ring2, f"focus ring on paper ticket uses paper-amber for contrast ({ring2})")
+        ok("solid 2px rgb(142, 40, 21)" == ring2, f"focus ring on paper ticket uses deep vermilion for contrast ({ring2})")
 
         # 6곳 표심 히트맵 — 열(Gemini) 누르기 · 불일치 순 · 행 누르기
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -262,6 +280,16 @@ def main():
             page.wait_for_timeout(400)
             check(page, name, errs)
             page.screenshot(path=str(SHOTS / name))
+        # 작품 페이지: “왜 1위였나” 시트 + 링크 복사 버튼
+        page.goto(base + "/w/hometown-cha-cha-cha/index.html", wait_until="networkidle")
+        page.wait_for_timeout(350)
+        ok(page.locator(".sheet__cell").count() == 3, "work page shows the why-1st editorial sheet (3 cells)")
+        try:
+            page.click("[data-copy-url]")
+            page.wait_for_timeout(250)
+            ok("복사" in page.inner_text("#copyStatus"), f"work page copy-link button announces ({page.inner_text('#copyStatus')[:40]})")
+        except Exception as e:
+            ok(False, f"copy-link button failed: {e}")
         page.goto(base + "/c/content-tv-kdramas/index.html", wait_until="networkidle")
         page.evaluate("document.documentElement.style.scrollBehavior='auto'")
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -306,6 +334,13 @@ def main():
         page2.wait_for_timeout(900)
         page2.evaluate("document.documentElement.style.scrollBehavior='auto'")
         check(page2, "home-390", errs2)
+        mfold = page2.evaluate("""() => {
+            const b = document.querySelector('#board').getBoundingClientRect();
+            const c = document.querySelector('#ottChips .chip').getBoundingClientRect();
+            return { vh: window.innerHeight, boardBottom: Math.round(b.bottom), chipTop: Math.round(c.top) };
+        }""")
+        ok(mfold["boardBottom"] <= mfold["vh"] and mfold["chipTop"] < mfold["vh"],
+           f"above the fold @390×844: picker + board visible without scroll (chip top {mfold['chipTop']}px · board bottom {mfold['boardBottom']}px · vh {mfold['vh']})")
         page2.screenshot(path=str(SHOTS / "10-mobile-home-hero.png"))
         # 모바일 탭 타깃: 눈에 보이는 버튼·탭·칩·칩 링크는 44px 이상 (히트맵 열 머리는 6칸 표 안이라 예외)
         small = page2.evaluate("""() => Array.from(document.querySelectorAll('button, .btn, .chip, .tab, .pill, .seg, .more, .mchip, summary, .ticket__cat, .ticket__title a, .mini__t a, .mini__play, .foot__row a, .foot__source a, .crumb a'))
@@ -424,46 +459,54 @@ def main():
         if errs3:
             report["errors"] += errs3
 
-        ctx4 = b.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR", color_scheme="light")
+        ctx4 = b.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR", color_scheme="dark")
         page4 = ctx4.new_page()
-        page4.add_init_script("try{localStorage.setItem('gr-ott:theme','light')}catch(e){}")
+        page4.add_init_script("try{localStorage.setItem('gr-ott:theme','dark')}catch(e){}")
         errs4 = []
         page4.on("pageerror", lambda e: errs4.append(str(e)))
         page4.on("console", lambda m: errs4.append("console: " + m.text) if m.type == "error" else None)
         page4.goto(base + "/index.html", wait_until="networkidle")
         page4.wait_for_timeout(800)
         page4.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        check(page4, "home-1280-light", errs4)
-        page4.screenshot(path=str(SHOTS / "20-desktop-light.png"))
+        check(page4, "home-1280-dark", errs4)
+        dark_bg = page4.evaluate("() => ({theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, label: document.querySelector('#themeToggle').textContent})")
+        ok(dark_bg["theme"] == "dark" and dark_bg["bg"] == "rgb(22, 21, 19)", f"심야 상영관 dark theme applies (#161513) ({dark_bg})")
+        page4.screenshot(path=str(SHOTS / "20-desktop-dark.png"))
         page4.click('.chip[data-ott="netflix"]')
         page4.wait_for_timeout(350)
         page4.locator("#sharecard").scroll_into_view_if_needed()
         page4.wait_for_timeout(200)
-        page4.locator("#sharecard").screenshot(path=str(SHOTS / "32-desktop-light-sharecard.png"))
+        page4.locator("#sharecard").screenshot(path=str(SHOTS / "32-desktop-dark-sharecard.png"))
         page4.evaluate("document.querySelector('#addone').scrollIntoView()")
         page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "31-desktop-light-addone.png"))
+        page4.screenshot(path=str(SHOTS / "31-desktop-dark-addone.png"))
         page4.evaluate("document.querySelector('.heat').scrollIntoView()")
         page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "30-desktop-light-heatmap.png"))
+        page4.screenshot(path=str(SHOTS / "30-desktop-dark-heatmap.png"))
         page4.click('.heat__col[data-heat-col="3"]')
         page4.wait_for_timeout(200)
-        page4.locator(".heat").screenshot(path=str(SHOTS / "30b-desktop-light-heatmap-col.png"))
+        page4.locator(".heat").screenshot(path=str(SHOTS / "30b-desktop-dark-heatmap-col.png"))
         page4.evaluate("document.querySelector('.qboard').scrollIntoView()")
         page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "30c-desktop-light-qboard.png"))
+        page4.screenshot(path=str(SHOTS / "30c-desktop-dark-qboard.png"))
         page4.evaluate("document.querySelector('#list').scrollIntoView()")
         page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "21-desktop-light-tickets.png"))
+        page4.screenshot(path=str(SHOTS / "21-desktop-dark-tickets.png"))
         if errs4:
             report["errors"] += errs4
+
+        # 테마 토글 버튼으로 라이트(종이) ↔ 다크(심야)가 실제로 바뀐다
+        page4.click("#themeToggle")
+        page4.wait_for_timeout(250)
+        toggled = page4.evaluate("() => ({theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, label: document.querySelector('#themeToggle').textContent, saved: localStorage.getItem('gr-ott:theme')})")
+        ok(toggled["theme"] is None and toggled["bg"] == "rgb(245, 242, 234)" and toggled["saved"] == "light", f"객석 불 켜기 toggle returns to paper (#F5F2EA) and saves ({toggled})")
 
         # ── 404 — 깊은 주소에서도 스타일·링크가 열려야 한다 ─────────────
         # 404.html 은 배포 원본(https://layr8x.github.io/genrank-ott) 절대 주소를 쓰므로
         # 그 원본 요청을 로컬 파일로 돌려 실제와 같은 조건(deep path + 404 상태)으로 시험한다.
         ORIGIN = "https://layr8x.github.io/genrank-ott"
         CT = {".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml", ".png": "image/png",
-              ".ttf": "font/ttf", ".html": "text/html; charset=utf-8"}
+              ".ttf": "font/ttf", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8"}
 
         def origin_handler(route):
             url = route.request.url
@@ -488,7 +531,7 @@ def main():
             p5.wait_for_timeout(600)
             check(p5, name, errs5)
             m5 = p5.evaluate("""() => ({bg: getComputedStyle(document.body).backgroundColor, abs: document.querySelectorAll('a[href^="https://layr8x.github.io/genrank-ott"], link[href^="https://layr8x.github.io/genrank-ott"], script[src^="https://layr8x.github.io/genrank-ott"]').length, h1: (document.querySelector('h1') || {}).innerText})""")
-            ok(m5["bg"] == "rgb(11, 11, 12)" and m5["abs"] >= 20 and "아무것도 없습니다" in m5["h1"], f"404 at deep path is styled with absolute links · {name} ({m5})")
+            ok(m5["bg"] == "rgb(245, 242, 234)" and m5["abs"] >= 20 and "아무것도 없습니다" in m5["h1"], f"404 at deep path is styled with absolute links · {name} ({m5})")
             p5.screenshot(path=str(SHOTS / shot), full_page=(vw == 390))
             if errs5:
                 report["errors"] += errs5

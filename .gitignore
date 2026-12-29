@@ -4,5 +4,6 @@ __pycache__/
 .env.*
 !.env.example
 data/cache/
+data/font-cache/
 data/availability.json.tmp
 .DS_Store

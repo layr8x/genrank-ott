@@ -19,25 +19,53 @@
     set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
   };
 
-  /* ── 객석 불 (테마) ─────────────────────────────── */
+  /* ── 객석 불 (테마) — 기본은 종이 지면(라이트), 다크는 심야 상영관 ── */
   function applyTheme(t) {
-    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
     var btn = $('#themeToggle');
     if (btn) {
-      var light = t === 'light';
+      var light = t !== 'dark';
       btn.setAttribute('aria-pressed', light ? 'true' : 'false');
       btn.textContent = light ? '객석 불 끄기' : '객석 불 켜기';
     }
   }
   function initTheme() {
     var saved = store.get(THEME_KEY);
-    applyTheme(saved === 'light' ? 'light' : 'dark');
+    applyTheme(saved === 'dark' ? 'dark' : 'light');
     var btn = $('#themeToggle');
     if (btn) btn.addEventListener('click', function () {
-      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       store.set(THEME_KEY, next);
       applyTheme(next);
+    });
+  }
+
+  /* ── 링크 복사(작품 페이지 공유 버튼) ── */
+  function copyPlain(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(fallbackCopyPlain(text)); });
+    } else cb(fallbackCopyPlain(text));
+  }
+  function fallbackCopyPlain(t) {
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function initCopyUrl() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-copy-url]') : null;
+      if (!btn) return;
+      var url = window.location.href.split('#')[0];
+      var st = $('#copyStatus');
+      copyPlain(url, function (ok) {
+        if (st) st.textContent = ok ? '이 페이지 링크를 복사했습니다 — ' + url : '복사가 막혔습니다. 주소창의 링크를 직접 복사해 주세요.';
+      });
     });
   }
 
@@ -195,24 +223,25 @@
     });
   }
 
-  /* ── 성적표 캔버스 (1080×1350, 영화관 전광판 + 종이 티켓) ── */
+  /* ── 성적표 캔버스 (1080×1350, 프로그램북 표지 + 실물 티켓) ── */
   var CARD = {
     W: 1080, H: 1350, PAD: 72,
-    BG: '#0b0b0c', PAPER: '#efe6d2', INK: '#141310', AMBER: '#ffb000',
-    DIM: '#a8a294', FAINT: '#77736a', INKDIM: 'rgba(20,19,16,0.62)', INKLINE: 'rgba(20,19,16,0.15)'
+    PAPER: '#F5F2EA', CARD: '#FCFAF5', INK: '#1B1A17', MUTED: '#55514A', FAINT: '#6B675D',
+    RULE: '#D5CFC1', RULE2: '#A9A191', ACCENT: '#AF361E', OK: '#215647', OKINK: '#F3F8F5',
+    ACCINK: '#FFF8F3', OFF: '#757065'
   };
-  var F_SERIF = '"Noto Serif KR", "NanumMyeongjo", serif';
-  var F_SANS = '"Pretendard Variable", "NanumGothic", Pretendard, "Noto Sans KR", sans-serif';
-  var F_LATIN = '"Instrument Serif", "Noto Serif KR", "NanumMyeongjo", serif';
+  var F_SERIF = '"Hahmlet", serif';
+  var F_SANS = '"Pretendard", sans-serif';
+  var F_MONO = '"IBM Plex Mono", "Pretendard", monospace';
   var cardFontsPromise = null;
 
   function ensureCardFonts() {
     if (cardFontsPromise) return cardFontsPromise;
     if (!document.fonts || !document.fonts.load) { cardFontsPromise = Promise.resolve(); return cardFontsPromise; }
     var specs = [
-      '900 56px "Noto Serif KR"', '700 33px "Noto Serif KR"',
-      '700 30px "NanumGothic"', '800 20px "NanumGothic"',
-      '400 128px "Instrument Serif"', '600 24px "Pretendard Variable"'
+      '600 56px "Hahmlet"', '600 30px "Hahmlet"',
+      '700 28px "Pretendard"', '600 17px "Pretendard"', '400 24px "Pretendard"',
+      '600 104px "IBM Plex Mono"', '500 18px "IBM Plex Mono"'
     ];
     var jobs = specs.map(function (sp) {
       try { return document.fonts.load(sp, '가나다 ABC 123').catch(function () {}); }
@@ -235,179 +264,197 @@
     return s;
   }
 
+  function drawCardBarcode(ctx, x, y, w, h, seed) {
+    var hsh = 2166136261;
+    for (var i = 0; i < seed.length; i++) { hsh ^= seed.charCodeAt(i); hsh = (hsh * 16777619) >>> 0; }
+    ctx.fillStyle = CARD.INK;
+    var cx = x;
+    while (cx < x + w) {
+      hsh = (hsh * 1664525 + 1013904223) >>> 0;
+      var bw = 2 + (hsh % 4);
+      var gap = 2 + ((hsh >>> 8) % 3);
+      if (cx + bw > x + w) break;
+      ctx.fillRect(cx, y, bw, h);
+      cx += bw + gap;
+    }
+  }
+
   function drawShareCard(canvas, m) {
     var W = CARD.W, H = CARD.H, PAD = CARD.PAD;
-    var ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = CARD.BG;
-    ctx.fillRect(0, 0, W, H);
+    var c = canvas.getContext('2d');
+    if (!c) return;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.textBaseline = 'alphabetic';
 
-    /* 전구 줄 + 머리말 */
-    var n = 26, i;
-    for (i = 0; i < n; i++) {
-      var bx = PAD + i * (W - 2 * PAD) / (n - 1);
-      ctx.beginPath();
-      ctx.arc(bx, 50, 5, 0, Math.PI * 2);
-      ctx.fillStyle = (i % 6 === 0) ? 'rgba(255,176,0,0.32)' : CARD.AMBER;
-      ctx.fill();
-    }
-    ctx.fillStyle = '#2c2820';
-    ctx.fillRect(PAD, 82, W - 2 * PAD, 2);
+    /* 종이 지면 + 얇은 액자 헤어라인 */
+    c.fillStyle = CARD.PAPER;
+    c.fillRect(0, 0, W, H);
+    c.strokeStyle = CARD.RULE;
+    c.lineWidth = 2;
+    c.strokeRect(28, 28, W - 56, H - 56);
 
-    ctx.textAlign = 'left';
-    ctx.font = '700 30px ' + F_SANS;
-    ctx.fillStyle = CARD.PAPER;
-    ctx.fillText('1위인데, 못 봅니다', PAD, 140);
-    ctx.textAlign = 'right';
-    ctx.font = '600 22px ' + F_SANS;
-    ctx.fillStyle = CARD.DIM;
-    ctx.fillText('GenRank.com ' + m.week + ' · 방법론 ' + m.method, W - PAD, 140);
+    /* 매스트헤드 + 이중 가로선 */
+    c.textAlign = 'left';
+    c.font = '700 28px ' + F_SANS;
+    c.fillStyle = CARD.INK;
+    c.fillText('1위인데, 못 봅니다', PAD, 96);
+    c.textAlign = 'right';
+    c.font = '500 18px ' + F_MONO;
+    c.fillStyle = CARD.MUTED;
+    c.fillText('제' + m.week + ' · GenRank.com', W - PAD, 94);
+    c.fillStyle = CARD.INK;
+    c.fillRect(PAD, 118, W - 2 * PAD, 3);
+    c.fillStyle = CARD.RULE2;
+    c.fillRect(PAD, 126, W - 2 * PAD, 1.5);
 
-    /* 내 OTT 딱지 */
+    /* 내 OTT 딱지 — 버밀리온 1점 */
+    c.textAlign = 'left';
+    c.font = '600 24px ' + F_MONO;
     var kick = m.scopeWord;
-    ctx.textAlign = 'left';
-    ctx.font = '700 30px ' + F_SANS;
-    var kw = ctx.measureText(kick).width;
-    var kx = PAD, ky = 190, kh = 56, kw2 = Math.min(kw + 36, W - 2 * PAD);
-    ctx.strokeStyle = CARD.AMBER;
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(kx + 1.5, ky + 1.5, kw2 - 3, kh - 3);
-    ctx.fillStyle = CARD.AMBER;
-    ctx.fillText(kick, kx + 18, ky + 39);
-    ctx.textAlign = 'right';
-    ctx.font = '600 24px ' + F_SANS;
-    ctx.fillStyle = CARD.DIM;
-    var rightTop = '볼 수 있음 ' + m.watch + '편' + (m.free ? ' · 무료 ' + m.free + '편' : '');
-    ctx.fillText(rightTop, W - PAD, ky + 38);
+    var kw = c.measureText(kick).width;
+    c.strokeStyle = CARD.ACCENT;
+    c.lineWidth = 2.5;
+    c.strokeRect(PAD + 1.5, 156, Math.min(kw + 30, W - 2 * PAD - 3), 50);
+    c.fillStyle = CARD.ACCENT;
+    c.fillText(kick, PAD + 15, 190);
+    c.textAlign = 'right';
+    c.font = '500 22px ' + F_SANS;
+    c.fillStyle = CARD.MUTED;
+    c.fillText('볼 수 있음 ' + m.watch + '편' + (m.free ? ' · 무료 ' + m.free + '편' : ''), W - PAD, 188);
 
     /* 헤드라인 */
-    ctx.textAlign = 'left';
-    ctx.font = '900 56px ' + F_SERIF;
-    ctx.fillStyle = CARD.PAPER;
-    ctx.fillText('AI 6곳이 1위로 뽑은 ' + m.total + '편 중', PAD, 330);
+    c.textAlign = 'left';
+    c.font = '600 50px ' + F_SERIF;
+    c.fillStyle = CARD.INK;
+    c.fillText('AI 6곳이 1위로 뽑은 ' + m.total + '편 중', PAD, 282);
 
+    /* 큰 숫자 (IBM Plex Mono) */
+    c.font = '600 250px ' + F_MONO;
     var numStr = String(m.miss);
-    ctx.font = '400 268px ' + F_LATIN;
-    var nw = ctx.measureText(numStr).width;
-    ctx.fillStyle = CARD.AMBER;
-    ctx.fillText(numStr, PAD - 4, 572);
-    var tx = PAD + nw + 26;
-    ctx.font = '900 96px ' + F_SERIF;
-    ctx.fillStyle = CARD.PAPER;
-    ctx.fillText('편 못 봄', tx, 474);
-    ctx.font = '600 27px ' + F_SANS;
-    ctx.fillStyle = CARD.DIM;
+    var nw = c.measureText(numStr).width;
+    c.fillStyle = CARD.ACCENT;
+    c.fillText(numStr, PAD - 10, 540);
+    var tx = PAD + nw + 24;
+    c.font = '600 86px ' + F_SERIF;
+    c.fillStyle = CARD.INK;
+    c.fillText('편 못 봄', tx, 448);
+    c.font = '400 24px ' + F_SANS;
+    c.fillStyle = CARD.MUTED;
     var subLine = m.miss === 0 ? (m.total + '편 모두 볼 수 있습니다') : ('볼 수 있음 ' + m.watch + '편' + (m.free ? ' (무료 ' + m.free + '편 포함)' : ''));
-    ctx.fillText(subLine, tx, 524);
+    c.fillText(subLine, tx, 496);
 
-    /* 종이 티켓 */
-    var TX = PAD, TY = 614, TW = W - 2 * PAD, TH = 606;
-    ctx.fillStyle = CARD.PAPER;
-    ctx.fillRect(TX, TY, TW, TH);
-    var SX = TX + 108;
+    /* 종이 티켓 — 절취선 + 반달 홈 + 스텁 */
+    var TX = PAD, TY = 600, TW = W - 2 * PAD, TH = 610;
+    c.fillStyle = CARD.CARD;
+    c.fillRect(TX, TY, TW, TH);
+    c.strokeStyle = CARD.RULE2;
+    c.lineWidth = 2;
+    c.strokeRect(TX, TY, TW, TH);
+    var SX = TX + 110;
     [TY, TY + TH].forEach(function (cy) {
-      ctx.beginPath();
-      ctx.arc(SX, cy, 18, 0, Math.PI * 2);
-      ctx.fillStyle = CARD.BG;
-      ctx.fill();
+      c.beginPath();
+      c.arc(SX, cy, 18, 0, Math.PI * 2);
+      c.fillStyle = CARD.PAPER;
+      c.fill();
     });
-    ctx.save();
-    ctx.strokeStyle = 'rgba(20,19,16,0.34)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 7]);
-    ctx.beginPath();
-    ctx.moveTo(SX, TY + 22);
-    ctx.lineTo(SX, TY + TH - 22);
-    ctx.stroke();
-    ctx.restore();
+    c.save();
+    c.strokeStyle = CARD.RULE2;
+    c.lineWidth = 2;
+    c.setLineDash([8, 8]);
+    c.beginPath();
+    c.moveTo(SX, TY + 20);
+    c.lineTo(SX, TY + TH - 20);
+    c.stroke();
+    c.restore();
 
     /* 스텁 */
-    var cx = TX + 54;
-    ctx.textAlign = 'center';
-    ctx.fillStyle = CARD.INKDIM;
-    ctx.font = '800 20px ' + F_SANS;
-    ctx.fillText('NO.', cx, TY + 58);
-    ctx.fillStyle = CARD.INK;
-    ctx.font = '400 128px ' + F_LATIN;
-    ctx.fillText(String(m.miss), cx, TY + 196);
-    ctx.font = '800 24px ' + F_SANS;
-    ctx.fillStyle = CARD.INK;
-    ctx.fillText('못 봄', cx, TY + 238);
-    ctx.font = '600 19px ' + F_SANS;
-    ctx.fillStyle = CARD.INKDIM;
-    ctx.fillText(m.total + '편 중', cx, TY + 268);
-    ctx.save();
-    ctx.translate(cx, TY + TH - 36);
-    ctx.rotate(-Math.PI / 2);
-    ctx.textAlign = 'left';
-    ctx.font = '700 17px ' + F_SANS;
-    ctx.fillStyle = CARD.INKDIM;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
-    ctx.fillText(m.week + ' · GenRank.com', 0, 6);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.restore();
+    var cx = TX + 55;
+    c.textAlign = 'center';
+    c.fillStyle = CARD.FAINT;
+    c.font = '500 15px ' + F_MONO;
+    c.fillText('NO.', cx, TY + 52);
+    c.fillStyle = CARD.INK;
+    c.font = '600 104px ' + F_MONO;
+    c.fillText(String(m.miss), cx, TY + 170);
+    c.font = '600 20px ' + F_SANS;
+    c.fillStyle = CARD.ACCENT;
+    c.fillText('못 봄', cx, TY + 206);
+    c.font = '400 15px ' + F_MONO;
+    c.fillStyle = CARD.FAINT;
+    c.fillText(m.total + '편 중', cx, TY + 232);
+    c.save();
+    c.translate(cx, TY + TH - 30);
+    c.rotate(-Math.PI / 2);
+    c.textAlign = 'left';
+    c.font = '500 14px ' + F_MONO;
+    c.fillStyle = CARD.FAINT;
+    if ('letterSpacing' in c) c.letterSpacing = '2px';
+    c.fillText(m.week + ' · GenRank.com', 0, 5);
+    if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.restore();
 
-    /* 작품 9편 */
-    var RX = SX + 26, RWR = TX + TW - 26, RW = RWR - RX;
+    /* 작품 줄 — 도장 + 제목 + 어디에 있나 */
+    var RX = SX + 28, RWR = TX + TW - 26, RW = RWR - RX;
     var top = TY + 12, rowH = (TH - 24) / m.rows.length;
     m.rows.forEach(function (r, ri) {
       var y = top + ri * rowH;
-      ctx.fillStyle = CARD.INKLINE;
-      ctx.fillRect(RX, y + rowH - 1, RW, 1);
-      var sw = 114, sh = 36, sy = y + (rowH - sh) / 2;
-      ctx.font = '800 19px ' + F_SANS;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      c.fillStyle = CARD.RULE;
+      c.fillRect(RX, y + rowH - 1, RW, 1);
+      var sw = 108, sh = 34, sy = y + (rowH - sh) / 2;
+      c.font = '600 17px ' + F_SANS;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
       if (r.cls === 'on') {
-        ctx.fillStyle = CARD.INK;
-        ctx.fillRect(RX, sy, sw, sh);
-        ctx.fillStyle = CARD.AMBER;
-        ctx.fillText('볼 수 있음', RX + sw / 2, sy + sh / 2 + 1);
+        c.fillStyle = CARD.OK;
+        c.fillRect(RX, sy, sw, sh);
+        c.fillStyle = CARD.OKINK;
+        c.fillText('볼 수 있음', RX + sw / 2, sy + sh / 2 + 1);
       } else if (r.cls === 'free') {
-        ctx.fillStyle = CARD.AMBER;
-        ctx.fillRect(RX, sy, sw, sh);
-        ctx.fillStyle = CARD.INK;
-        ctx.fillText('무료', RX + sw / 2, sy + sh / 2 + 1);
+        c.fillStyle = CARD.ACCENT;
+        c.fillRect(RX, sy, sw, sh);
+        c.fillStyle = CARD.ACCINK;
+        c.fillText('무료', RX + sw / 2, sy + sh / 2 + 1);
       } else {
-        ctx.save();
-        ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = 'rgba(20,19,16,0.8)';
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(RX + 1.25, sy + 1.25, sw - 2.5, sh - 2.5);
-        ctx.restore();
-        ctx.fillStyle = CARD.INK;
-        ctx.fillText('못 봄', RX + sw / 2, sy + sh / 2 + 1);
+        c.save();
+        c.setLineDash([6, 4]);
+        c.strokeStyle = CARD.OFF;
+        c.lineWidth = 2;
+        c.strokeRect(RX + 1, sy + 1, sw - 2, sh - 2);
+        c.restore();
+        c.fillStyle = CARD.OFF;
+        c.fillText('못 봄', RX + sw / 2, sy + sh / 2 + 1);
+        c.fillRect(RX + sw / 2 - 13, sy + sh / 2 + 10, 26, 1.5);
       }
-      ctx.textBaseline = 'alphabetic';
-      var metaW = 176;
+      c.textBaseline = 'alphabetic';
+      var metaW = 168;
       var maxTW = RW - sw - 16 - metaW - 10;
-      var fs = fitSize(ctx, r.title, '700', F_SERIF, 33, maxTW, 21);
-      ctx.textAlign = 'left';
-      ctx.fillStyle = CARD.INK;
-      ctx.fillText(r.title, RX + sw + 16, y + rowH / 2 + fs * 0.36);
-      ctx.textAlign = 'right';
-      ctx.font = '600 19px ' + F_SANS;
-      ctx.fillStyle = CARD.INKDIM;
-      var mf = fitSize(ctx, r.meta, '600', F_SANS, 19, metaW, 14);
-      ctx.fillText(r.meta, RWR, y + rowH / 2 + mf * 0.36);
+      var fs = fitSize(c, r.title, '600', F_SERIF, 29, maxTW, 18);
+      c.textAlign = 'left';
+      c.fillStyle = r.cls === 'off' ? CARD.MUTED : CARD.INK;
+      c.fillText(r.title, RX + sw + 16, y + rowH / 2 + fs * 0.35);
+      c.textAlign = 'right';
+      c.fillStyle = CARD.MUTED;
+      var mf = fitSize(c, r.meta, '400', F_SANS, 17, metaW, 12);
+      c.fillText(r.meta, RWR, y + rowH / 2 + mf * 0.35);
     });
 
-    /* 바닥: 출처 · 주소 · 고지 */
-    ctx.textAlign = 'left';
-    ctx.font = '900 42px ' + F_SERIF;
-    ctx.fillStyle = CARD.AMBER;
-    ctx.fillText('출처: GenRank.com', PAD, 1282);
-    ctx.textAlign = 'right';
-    ctx.font = '600 24px ' + F_SANS;
-    ctx.fillStyle = CARD.PAPER;
-    ctx.fillText(m.url, W - PAD, 1280);
-    ctx.textAlign = 'left';
-    ctx.font = '500 18px ' + F_SANS;
-    ctx.fillStyle = CARD.FAINT;
-    ctx.fillText(m.fine, PAD, 1320);
+    /* 바닥 — 출처 · 주소 · 바코드 · 고지 */
+    c.textAlign = 'left';
+    c.fillStyle = CARD.ACCENT;
+    c.fillRect(PAD, 1252, 10, 10);
+    c.font = '600 34px ' + F_SERIF;
+    c.fillStyle = CARD.INK;
+    c.fillText('출처: GenRank.com', PAD + 20, 1276);
+    c.textAlign = 'right';
+    c.font = '500 18px ' + F_MONO;
+    c.fillStyle = CARD.MUTED;
+    c.fillText(m.url, W - PAD, 1274);
+    drawCardBarcode(c, W - PAD - 150, 1294, 150, 16, m.slug + ':' + m.miss);
+    c.textAlign = 'left';
+    fitSize(c, m.fine, '400', F_SANS, 15, 760, 10);
+    c.fillStyle = CARD.FAINT;
+    c.fillText(m.fine, PAD, 1316);
   }
 
   /* ── 홈 앱 ──────────────────────────────────────── */
@@ -551,6 +598,30 @@
       return html;
     }
 
+    function votesHTML(w) {
+      var p = primaryApp(w);
+      var cat = catByKey[p.category];
+      var mm = cat && cat.model_mentions;
+      if (!mm) return '';
+      var row = mm.rows.filter(function (r) { return r.name === w.title; })[0];
+      if (!row) return '';
+      var svc = {};
+      ds.meta.panel.forEach(function (x) { svc[x.key] = x; });
+      var mx = Math.max.apply(null, row.counts) || 1;
+      var labels = [], cells = [];
+      mm.order.forEach(function (k, i) {
+        var c = row.counts[i];
+        labels.push((svc[k] ? svc[k].service : k) + ' ' + c + '회');
+        var cl = c === 0 ? 'v0' : (c / mx <= .34 ? 'v1' : (c / mx <= .62 ? 'v2' : (c / mx < 1 ? 'v3' : 'v4')));
+        cells.push('<i class="' + cl + '"></i>');
+      });
+      var mentioned = row.counts.filter(function (c) { return c > 0; }).length;
+      return '<p class="ticket__votes" title="' + esc(labels.join(' · ')) + '">' +
+        '<span class="votes__label">AI 6곳 언급</span>' +
+        '<span class="votes__cells" aria-hidden="true">' + cells.join('') + '</span>' +
+        '<span class="votes__sum"><b>' + mentioned + '</b>/' + row.counts.length + '곳</span></p>';
+    }
+
     function ticketHTML(w) {
       var p = primaryApp(w);
       var rest = p.rank > 1;
@@ -575,6 +646,7 @@
             '</p>' +
             '<h3 class="ticket__title"><a href="w/' + esc(w.id) + '/index.html">' + esc(w.title) + '</a></h3>' +
             '<p class="ticket__meta">' + extra + '</p>' +
+            votesHTML(w) +
           '</div>' +
           '<div class="ticket__side">' + verdictHTML(w) +
             '<div class="ticket__actions">' + actionsHTML(w) + '</div>' +
@@ -639,6 +711,22 @@
       setFigure('#cntWatch', watch);
       setFigure('#cntMiss', miss);
       setFigure('#cntFree', free);
+
+      /* 편성 비율 막대: 시청 가능(비무료) · 무료 · 못 봄 */
+      var freeIn = 0, freeOut = 0;
+      top1.forEach(function (w) {
+        if (!w.free) return;
+        if (avail(w).watch) freeIn++; else freeOut++;
+      });
+      function setBar(sel, val) {
+        var el = $(sel);
+        if (!el) return;
+        el.style.display = val > 0 ? '' : 'none';
+        el.style.flexGrow = String(Math.max(val, 0));
+      }
+      setBar('#barOn', watch - freeIn);
+      setBar('#barFree', freeIn + freeOut);
+      setBar('#barOff', miss - freeOut);
 
 
       var line;
@@ -734,15 +822,17 @@
       });
       return { baseNone: baseNone, baseKeys: baseKeys, baseWatched: baseWatched, cands: cands };
     }
-    function marginalRowHTML(c) {
+    function marginalRowHTML(c, maxg) {
       var g = c.gained.length;
+      var pct = Math.round(100 * g / (maxg || 1));
       var newTxt = g
         ? esc(c.gained.slice(0, 2).map(function (w) { return w.title; }).join(' · ')) + (g > 2 ? ' 외 ' + (g - 2) + '편' : '')
         : '새로 열리는 1위 없음';
       return '<li class="mrow"><button class="mrow__btn' + (g ? '' : ' mrow__btn--zero') + '" type="button" data-add-ott="' + esc(c.key) + '" ' +
         'aria-label="' + esc(c.name) + ' 추가 — 1위 ' + g + '편 새로 열림, 1~5위 ' + c.gainedAll.length + '편">' +
         '<span class="mrow__name">' + esc(c.name) + '</span>' +
-        '<span class="mrow__gain"><b>' + (g ? '+' + g : '+0') + '</b><span>' + (g ? '편 새로 열림' : '새로 없음') + '</span>' +
+        '<span class="mrow__gain"><span class="mrow__delta"><b>+' + g + '</b>편 열림</span>' +
+        '<span class="mrow__track"><i style="width:' + pct + '%"></i></span>' +
         '<small>1~5위 +' + c.gainedAll.length + '편</small></span>' +
         '<span class="mrow__new">' + newTxt + '</span>' +
         '<span class="mrow__cta" aria-hidden="true">추가</span>' +
@@ -775,7 +865,8 @@
         return;
       }
       if (emptyEl) emptyEl.hidden = true;
-      listEl.innerHTML = d.cands.map(marginalRowHTML).join('');
+      var maxg = Math.max.apply(null, d.cands.map(function (c) { return c.gained.length; }).concat([1]));
+      listEl.innerHTML = d.cands.map(function (c) { return marginalRowHTML(c, maxg); }).join('');
     }
     function announceMarginal(msg) {
       var el = $('#addOneStatus');
@@ -1089,7 +1180,8 @@
         var c = row.counts[i];
         if (c === 0) return '<td class="zero">0</td>';
         var alpha = 0.12 + 0.6 * (c / (max || 1));
-        return '<td class="hot" style="background:rgba(255,176,0,' + alpha.toFixed(2) + ')">' + c + '</td>';
+        var clr = alpha >= 0.45 ? 'var(--paper)' : 'var(--ink)';
+        return '<td class="hot" style="background:rgba(var(--heat-ink),' + alpha.toFixed(2) + ');color:' + clr + '">' + c + '</td>';
       }).join('');
       var mentioned = row.counts.filter(function (c) { return c > 0; }).length;
       var zeros = order.filter(function (k, i) { return row.counts[i] === 0; }).map(function (k) { return services[k] ? services[k].service : k; });
@@ -1242,6 +1334,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     initTheme();
+    initCopyUrl();
     initHome();
     initHeat();
     initQBoard();

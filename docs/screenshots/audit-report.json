@@ -2,199 +2,211 @@
  "pages": [
   {
    "name": "home-1280",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 7146
+   "bodyH": 6540
   },
   {
    "name": "home-1280-netflix",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 7092
+   "bodyH": 6484
   },
   {
    "name": "home-1280-addone",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 7095
+   "bodyH": 6485
   },
   {
    "name": "home-1280-all",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 13825
+   "bodyH": 12700
   },
   {
    "name": "home-1280-drawer",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 7097
+   "bodyH": 6487
   },
   {
    "name": "06-desktop-category-kdrama.png",
-   "url": "http://127.0.0.1:34043/c/content-tv-kdramas/index.html",
+   "url": "http://127.0.0.1:60887/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 2863
+   "bodyH": 2762
   },
   {
    "name": "07-desktop-work.png",
-   "url": "http://127.0.0.1:34043/w/hometown-cha-cha-cha/index.html",
+   "url": "http://127.0.0.1:60887/w/hometown-cha-cha-cha/index.html",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스에서 볼 수 있음 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 1990
+   "bodyH": 2157
   },
   {
    "name": "08-desktop-ott.png",
-   "url": "http://127.0.0.1:34043/ott/netflix/index.html",
+   "url": "http://127.0.0.1:60887/ott/netflix/index.html",
    "overflow_px": 0,
    "title": "넷플릭스에서 볼 수 있는 AI 1위 5편 — GenRank.com 2026-53주",
-   "bodyH": 2920
+   "bodyH": 2722
   },
   {
    "name": "09-desktop-question.png",
-   "url": "http://127.0.0.1:34043/q/content-tv-kdramas-1/index.html",
+   "url": "http://127.0.0.1:60887/q/content-tv-kdramas-1/index.html",
    "overflow_px": 0,
    "title": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야? — AI 6곳 1위는 「기프트」 (GenRank.com 2026-53주)",
-   "bodyH": 1201
+   "bodyH": 1150
   },
   {
    "name": "home-390",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8818
+   "bodyH": 8413
   },
   {
    "name": "home-390-sharecard",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8705
+   "bodyH": 8261
   },
   {
    "name": "home-390-addone",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8705
+   "bodyH": 8261
   },
   {
    "name": "home-390-drawer",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8707
+   "bodyH": 8263
   },
   {
    "name": "home-390-heatmap-col",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8707
+   "bodyH": 8263
   },
   {
    "name": "home-390-qboard",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8681
+   "bodyH": 8238
   },
   {
    "name": "home-390-empty",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6834
+   "bodyH": 6517
   },
   {
    "name": "home-390-none",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8728
+   "bodyH": 8330
   },
   {
    "name": "16-mobile-category.png",
-   "url": "http://127.0.0.1:34043/c/content-tv-kdramas/index.html",
+   "url": "http://127.0.0.1:60887/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3379
+   "bodyH": 3221
   },
   {
    "name": "17-mobile-work-unavailable.png",
-   "url": "http://127.0.0.1:34043/w/unnatural/index.html",
+   "url": "http://127.0.0.1:60887/w/unnatural/index.html",
    "overflow_px": 0,
    "title": "언내추럴 어디서 봐? — 국내 OTT 제공 정보 없음 (AI 6곳 일본 드라마 1위, 2026-53주)",
-   "bodyH": 1933
+   "bodyH": 2176
   },
   {
    "name": "18-mobile-ott.png",
-   "url": "http://127.0.0.1:34043/ott/tving/index.html",
+   "url": "http://127.0.0.1:60887/ott/tving/index.html",
    "overflow_px": 0,
    "title": "티빙에서 볼 수 있는 AI 1위 1편 — GenRank.com 2026-53주",
-   "bodyH": 2611
+   "bodyH": 2422
   },
   {
    "name": "home-320",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9778
+   "bodyH": 9184
   },
   {
    "name": "home-320-netflix",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9630
+   "bodyH": 9032
   },
   {
    "name": "home-320-heatmap-col",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9630
+   "bodyH": 9032
   },
   {
    "name": "home-320-sharecard",
-   "url": "http://127.0.0.1:34043/index.html",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9630
+   "bodyH": 9032
   },
   {
-   "name": "home-1280-light",
-   "url": "http://127.0.0.1:34043/index.html",
+   "name": "home-1280-dark",
+   "url": "http://127.0.0.1:60887/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 7164
+   "bodyH": 6540
   },
   {
    "name": "404-1280",
-   "url": "http://127.0.0.1:34043/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:60887/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
-   "bodyH": 1867
+   "bodyH": 1769
   },
   {
    "name": "404-390",
-   "url": "http://127.0.0.1:34043/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:60887/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
-   "bodyH": 2237
+   "bodyH": 2072
   }
  ],
  "errors": [],
  "checks": [
   {
    "ok": true,
+   "msg": "local fonts loaded: Hahmlet · Pretendard · IBM Plex Mono ({'h': True, 'p': True, 'm': True, 'faces': ['Hahmlet', 'Pretendard', 'IBM Plex Mono']})"
+  },
+  {
+   "ok": true,
+   "msg": "above the fold @1280×900: board bottom 490px · first ticket top 640px (vh 900)"
+  },
+  {
+   "ok": true,
    "msg": "chip change announced to screen readers (넷플릭스 선택. 1위 9편 가운데 볼 수 있음 5편, 못 봄 4편. 목록에 9편 보임.)"
+  },
+  {
+   "ok": true,
+   "msg": "ratio bar redraws for 넷플릭스 5/1/3 ({'on': '5', 'free': '1', 'off': '3'})"
   },
   {
    "ok": true,
@@ -206,7 +218,7 @@
   },
   {
    "ok": true,
-   "msg": "share canvas drawn (amber=395 paper=14274 dark=23337)"
+   "msg": "share canvas drawn on paper with vermilion accent (accent=355 paper=36306 ink=859)"
   },
   {
    "ok": true,
@@ -218,7 +230,7 @@
   },
   {
    "ok": true,
-   "msg": "downloaded share card PNG is 1080×1350 ((1080, 1350), 210974 bytes)"
+   "msg": "downloaded share card PNG is 1080×1350 ((1080, 1350), 169204 bytes)"
   },
   {
    "ok": true,
@@ -266,11 +278,11 @@
   },
   {
    "ok": true,
-   "msg": "keyboard focus ring is 2px amber (solid 2px rgb(255, 176, 0))"
+   "msg": "keyboard focus ring is 2px vermilion (solid 2px rgb(175, 54, 30))"
   },
   {
    "ok": true,
-   "msg": "focus ring on paper ticket uses paper-amber for contrast (solid 2px rgb(138, 92, 0))"
+   "msg": "focus ring on paper ticket uses deep vermilion for contrast (solid 2px rgb(142, 40, 21))"
   },
   {
    "ok": true,
@@ -298,6 +310,14 @@
   },
   {
    "ok": true,
+   "msg": "work page shows the why-1st editorial sheet (3 cells)"
+  },
+  {
+   "ok": true,
+   "msg": "work page copy-link button announces (이 페이지 링크를 복사했습니다 — http://127.0.0.1:6088)"
+  },
+  {
+   "ok": true,
    "msg": "category page: question board switches to Q5"
   },
   {
@@ -314,6 +334,10 @@
   },
   {
    "ok": true,
+   "msg": "above the fold @390×844: picker + board visible without scroll (chip top 283px · board bottom 570px · vh 844)"
+  },
+  {
+   "ok": true,
    "msg": "mobile tap targets ≥ 44px (0 under: [])"
   },
   {
@@ -322,11 +346,19 @@
   },
   {
    "ok": true,
-   "msg": "404 at deep path is styled with absolute links · 404-1280 ({'bg': 'rgb(11, 11, 12)', 'abs': 26, 'h1': '그 쪽에는 아무것도 없습니다'})"
+   "msg": "심야 상영관 dark theme applies (#161513) ({'theme': 'dark', 'bg': 'rgb(22, 21, 19)', 'label': '객석 불 켜기'})"
   },
   {
    "ok": true,
-   "msg": "404 at deep path is styled with absolute links · 404-390 ({'bg': 'rgb(11, 11, 12)', 'abs': 26, 'h1': '그 쪽에는 아무것도 없습니다'})"
+   "msg": "객석 불 켜기 toggle returns to paper (#F5F2EA) and saves ({'theme': None, 'bg': 'rgb(245, 242, 234)', 'label': '객석 불 끄기', 'saved': 'light'})"
+  },
+  {
+   "ok": true,
+   "msg": "404 at deep path is styled with absolute links · 404-1280 ({'bg': 'rgb(245, 242, 234)', 'abs': 28, 'h1': '그 쪽에는 아무것도 없습니다'})"
+  },
+  {
+   "ok": true,
+   "msg": "404 at deep path is styled with absolute links · 404-390 ({'bg': 'rgb(245, 242, 234)', 'abs': 28, 'h1': '그 쪽에는 아무것도 없습니다'})"
   }
  ]
 }

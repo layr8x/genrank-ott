@@ -1,0 +1,491 @@
+{
+ "region": "KR",
+ "verified_at": "2026-12-30",
+ "source": "tmdb",
+ "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.",
+ "works": {
+  "hometown-cha-cha-cha": {
+   "year": 2021,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/128883-gaesmaeul-chachacha/watch?locale=KR"
+  },
+  "squid-game": {
+   "year": 2021,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/93405-ojingeo-geim/watch?locale=KR"
+  },
+  "my-mister": {
+   "year": 2018,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/76662-naui-ajeossi/watch?locale=KR"
+  },
+  "the-glory": {
+   "year": 2022,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/136283-deo-geulloli/watch?locale=KR"
+  },
+  "stranger": {
+   "year": 2017,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/70626-bimilui-sup/watch?locale=KR"
+  },
+  "breaking-bad": {
+   "year": 2008,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/1396-breaking-bad/watch?locale=KR"
+  },
+  "suits": {
+   "year": 2011,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/37680-suits/watch?locale=KR"
+  },
+  "the-wire": {
+   "year": 2002,
+   "note": "",
+   "offers": []
+  },
+  "mindhunter": {
+   "year": 2017,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/67744-mindhunter/watch?locale=KR"
+  },
+  "better-call-saul": {
+   "year": 2015,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/60059-better-call-saul/watch?locale=KR"
+  },
+  "friends": {
+   "year": 1994,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/1668-friends/watch?locale=KR"
+  },
+  "seinfeld": {
+   "year": 1989,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/1400-seinfeld/watch?locale=KR"
+  },
+  "high-kick": {
+   "year": 2006,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/3729-geochimeobsi-haikig/watch?locale=KR"
+  },
+  "soonpoong-clinic": {
+   "year": 1998,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/70204-sunpungsanbuingwa/watch?locale=KR"
+  },
+  "the-office": {
+   "year": 2005,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/2316-the-office/watch?locale=KR"
+  },
+  "unnatural": {
+   "year": 2018,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/75701-annachiyuraru/watch?locale=KR"
+  },
+  "miu404": {
+   "year": 2020,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/106524-miu404/watch?locale=KR"
+  },
+  "fma-brotherhood": {
+   "year": 2009,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "coupangplay",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/31911-fullmetal-alchemist/watch?locale=KR"
+  },
+  "frieren": {
+   "year": 2023,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/209867-zang-song-nofuriren/watch?locale=KR"
+  },
+  "i-am-solo": {
+   "year": 2021,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/129236-solo/watch?locale=KR"
+  },
+  "black-white-chef": {
+   "year": 2024,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/245684-heugbaegyolisa-yoli-gyegeub-jeonjaeng/watch?locale=KR"
+  },
+  "transit-love": {
+   "year": 2021,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/128119-hwanseungyeonae/watch?locale=KR"
+  },
+  "i-live-alone": {
+   "year": 2013,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/65282-na-honja-sanda/watch?locale=KR"
+  },
+  "earth-arcade": {
+   "year": 2023,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/219465-jigumabul-segyeyeohaeng/watch?locale=KR"
+  },
+  "pinggyego": {
+   "year": 2022,
+   "note": "",
+   "offers": []
+  },
+  "salon-drip": {
+   "year": 2023,
+   "note": "",
+   "offers": []
+  },
+  "knee-park-doctor": {
+   "year": 2007,
+   "note": "",
+   "offers": [
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/138956-hwanggeumeojang-muleuppagdosa/watch?locale=KR"
+  },
+  "our-planet": {
+   "year": 2019,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/83880-our-planet/watch?locale=KR"
+  },
+  "running-man": {
+   "year": 2010,
+   "note": "",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/33238-leonningmaen/watch?locale=KR"
+  },
+  "infinite-challenge": {
+   "year": 2005,
+   "note": "",
+   "offers": [
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/5092-muhandojeon/watch?locale=KR"
+  },
+  "new-journey-to-the-west": {
+   "year": 2015,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/70123-sinseoyugi/watch?locale=KR"
+  },
+  "earth-arcade-room": {
+   "year": 2022,
+   "note": "",
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    }
+   ],
+   "justwatch_url": "https://www.themoviedb.org/tv/203508-ppyongppyong-jiguolagsil/watch?locale=KR"
+  }
+ }
+}

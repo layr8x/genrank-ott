@@ -7,55 +7,87 @@
   "base_path": "/genrank-ott"
  },
  "meta": {
-  "source": "GenRank.com 공개 페이지 (lang=ko)",
+  "source": "GenRank API v2",
   "week_start": "2026-12-27",
-  "week_label": "2026-53주",
+  "week_label": "2026-53",
   "edition_date": "2026년 12월 27일",
-  "methodology_version": "v7.3",
+  "methodology_version": "7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T01:45:00+09:00",
+  "confirmed_at": "2026-12-30T06:42:16+09:00",
   "panel": [
    {
     "key": "chatgpt",
     "service": "ChatGPT",
     "model": "GPT-6 Luna",
-    "weight": 25
+    "weight": 25.0
    },
    {
     "key": "naver_briefing",
     "service": "네이버 AI 브리핑",
     "model": "Naver AI Briefing",
-    "weight": 23
+    "weight": 23.0
    },
    {
     "key": "claude",
     "service": "Claude",
     "model": "Claude Haiku 5.5",
-    "weight": 19
+    "weight": 19.0
    },
    {
     "key": "gemini",
     "service": "Gemini",
     "model": "Gemini 3.5 Flash-Lite",
-    "weight": 16
+    "weight": 16.0
    },
    {
     "key": "google_aio",
     "service": "구글 AI 개요",
     "model": "Google AI Overviews",
-    "weight": 9
+    "weight": 9.0
    },
    {
     "key": "naver_tab",
     "service": "네이버 AI탭",
     "model": "Naver AI Tab",
-    "weight": 8
+    "weight": 8.0
    }
   ],
-  "genrank_source": "public-pages",
-  "availability_source": "sample",
-  "availability_verified_at": "2026-12-29",
-  "built_at": "2026-12-30T02:01:38+09:00"
+  "api": {
+   "base": "https://www.genrank.com/api/v2",
+   "endpoints": [
+    "GET /categories/content-tv-anime/questions?language=ko&limit=30",
+    "GET /categories/content-tv-anime/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-comedy/questions?language=ko&limit=30",
+    "GET /categories/content-tv-comedy/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-docseries/questions?language=ko&limit=30",
+    "GET /categories/content-tv-docseries/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-drama/questions?language=ko&limit=30",
+    "GET /categories/content-tv-drama/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-jdramas/questions?language=ko&limit=30",
+    "GET /categories/content-tv-jdramas/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-kdramas/matrix?language=ko&limit=10",
+    "GET /categories/content-tv-kdramas/questions?language=ko&limit=30",
+    "GET /categories/content-tv-kdramas/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-reality/questions?language=ko&limit=30",
+    "GET /categories/content-tv-reality/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-talk/questions?language=ko&limit=30",
+    "GET /categories/content-tv-talk/rankings?language=ko&limit=10",
+    "GET /categories/content-tv-variety/questions?language=ko&limit=30",
+    "GET /categories/content-tv-variety/rankings?language=ko&limit=10",
+    "GET /questions/k-dramas-popular-globally-ko/results?language=ko",
+    "GET /questions/korean-dramas-all-time-ko/results?language=ko",
+    "GET /questions/tv-kdramas-best-general-2/results?language=ko",
+    "GET /questions/tv-kdramas-best-general-3/results?language=ko",
+    "GET /questions/tv-kdramas-best-general-4/results?language=ko",
+    "GET /questions/tv-kdramas-best-general-5/results?language=ko",
+    "GET /questions/tv-kdramas-best-general-6/results?language=ko",
+    "GET /questions/tv-kdramas-best-general/results?language=ko"
+   ]
+  },
+  "genrank_source": "api-snapshot",
+  "availability_source": "tmdb",
+  "availability_verified_at": "2026-12-30",
+  "built_at": "2026-12-30T06:46:09+09:00"
  },
  "otts": [
   {
@@ -175,94 +207,91 @@
    "group": "kdrama",
    "label": "K-드라마",
    "brand_count": 302,
-   "question_count": 8,
+   "question_count": 9,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas",
    "top": [
     {
      "work": "hometown-cha-cha-cha",
      "rank": 1,
-     "score": 112.3,
+     "score": 112.2792,
      "previous_rank": 2
     },
     {
      "work": "squid-game",
      "rank": 2,
-     "score": 107.5,
+     "score": 107.4681,
      "previous_rank": 1
     },
     {
      "work": "my-mister",
      "rank": 3,
-     "score": 92.9,
+     "score": 92.8613,
      "previous_rank": 3
     },
     {
      "work": "the-glory",
      "rank": 4,
-     "score": 80.9,
+     "score": 80.8524,
      "previous_rank": 5
     },
     {
      "work": "stranger",
      "rank": 5,
-     "score": 79.9,
+     "score": 79.8514,
      "previous_rank": 4
     }
    ],
    "questions": [
     {
+     "slug": "tv-kdramas-best-general-5",
      "text": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야?",
      "rank_score": 100,
-     "brands": 57,
+     "brands": 6,
      "top3": [
-      [
-       "기프트",
-       "기프트"
-      ],
       [
        "굿파트너2",
        "굿파트너2"
       ],
       [
-       "신의 구슬",
-       "신의-구슬"
+       "기프트",
+       "기프트"
+      ],
+      [
+       "SBS",
+       "sbs"
       ]
-     ],
-     "model_rank": {
-      "gemini": 1,
-      "claude": 1,
-      "chatgpt": 1
-     }
+     ]
     },
     {
+     "slug": "tv-kdramas-best-general-2",
      "text": "설레는 로코 드라마 추천해 줘",
-     "rank_score": 86,
-     "brands": 58,
+     "rank_score": 85,
+     "brands": 6,
      "top3": [
       [
        "사내맞선",
        "사내맞선"
       ],
       [
-       "선재 업고 튀어",
-       "선재-업고-튀어"
-      ],
-      [
        "갯마을 차차차",
        "갯마을-차차차"
+      ],
+      [
+       "킹더랜드",
+       "킹더랜드"
       ]
-     ],
-     "model_rank": {
-      "gemini": 3,
-      "claude": 2,
-      "chatgpt": 2
-     }
+     ]
     },
     {
+     "slug": "tv-kdramas-best-general-4",
      "text": "재밌는 사극 드라마 추천해 줘",
      "rank_score": 71,
-     "brands": 51,
+     "brands": 6,
      "top3": [
+      [
+       "은애하는 도적님아 (드라마)",
+       "은애하는-도적님아-드라마"
+      ],
       [
        "철인왕후",
        "철인왕후"
@@ -270,301 +299,148 @@
       [
        "옷소매 붉은 끝동",
        "옷소매-붉은-끝동"
-      ],
-      [
-       "구르미 그린 달빛 (드라마)",
-       "구르미-그린-달빛-2016-tv-series"
       ]
-     ],
-     "model_rank": {
-      "gemini": 2,
-      "claude": 4,
-      "chatgpt": 4
-     }
+     ]
     },
     {
+     "slug": "korean-dramas-all-time-ko",
      "text": "역대 최고의 한국 드라마는?",
      "rank_score": 64,
-     "brands": 36,
+     "brands": 6,
      "top3": [
-      [
-       "모래시계",
-       "모래시계"
-      ],
       [
        "첫사랑",
        "첫사랑"
       ],
       [
-       "대장금",
-       "대장금"
+       "모래시계",
+       "모래시계"
+      ],
+      [
+       "사랑이 뭐길래",
+       "사랑이-뭐길래"
       ]
-     ],
-     "model_rank": {
-      "gemini": 4,
-      "claude": 7,
-      "chatgpt": 7
-     }
+     ]
     },
     {
+     "slug": "tv-kdramas-best-general",
      "text": "밤새 정주행할 한국 드라마 추천해 줘",
      "rank_score": 57,
-     "brands": 81,
+     "brands": 6,
      "top3": [
       [
        "더 글로리",
        "더-글로리"
       ],
       [
-       "지금 이 순간을 살아요 (When Life Gives You Tangerines)",
-       "지금-이-순간을-살아요-when-life-gives-you-tangerines"
+       "넷플릭스",
+       "넷플릭스"
       ],
       [
-       "나의 아저씨",
-       "나의-아저씨"
+       "판사 이한영",
+       "판사-이한영"
       ]
-     ],
-     "model_rank": {
-      "gemini": 5,
-      "claude": 3,
-      "chatgpt": 5
-     }
+     ]
     },
     {
+     "slug": "tv-kdramas-best-general-3",
      "text": "몰입감 있는 한국 스릴러 드라마 추천해 줘",
-     "rank_score": 43,
-     "brands": 55,
+     "rank_score": 42,
+     "brands": 6,
      "top3": [
       [
        "괴물 (2021년 드라마)",
        "괴물-2021년-드라마"
       ],
       [
+       "Flower of Evil",
+       "flower-of-evil-2"
+      ],
+      [
        "비밀의 숲",
        "비밀의-숲"
-      ],
-      [
-       "시그널",
-       "시그널"
       ]
-     ],
-     "model_rank": {
-      "gemini": 6,
-      "claude": 5,
-      "chatgpt": 3
-     }
+     ]
     },
     {
+     "slug": "tv-kdramas-best-general-6",
      "text": "힐링되는 드라마 추천해 줘",
      "rank_score": 14,
-     "brands": 68,
+     "brands": 6,
      "top3": [
-      [
-       "갯마을 차차차",
-       "갯마을-차차차"
-      ],
       [
        "나의 해방일지",
        "나의-해방일지"
       ],
       [
+       "웰컴투 삼달리",
+       "웰컴투-삼달리"
+      ],
+      [
        "나의 아저씨",
        "나의-아저씨"
       ]
-     ],
-     "model_rank": {
-      "gemini": 7,
-      "claude": 6,
-      "chatgpt": 6
-     }
+     ]
     },
     {
+     "slug": "k-dramas-popular-globally-ko",
      "text": "글로벌하게 가장 인기 있는 K-드라마는?",
      "rank_score": 0,
-     "brands": 49,
+     "brands": 6,
      "top3": [
       [
        "오징어 게임",
        "오징어-게임"
       ],
       [
-       "사랑의 불시착",
-       "사랑의-불시착"
+       "참교육 (드라마)",
+       "참교육-드라마"
       ],
       [
-       "더 글로리",
-       "더-글로리"
+       "사랑의 불시착",
+       "사랑의-불시착"
       ]
-     ],
-     "model_rank": {
-      "gemini": 8,
-      "claude": 8,
-      "chatgpt": 8
-     }
+     ]
     }
-   ],
-   "model_mentions": {
-    "unit": "답변 32개 중 언급한 답변 수",
-    "window": "2026-50 ~ 2026-53",
-    "order": [
-     "chatgpt",
-     "naver_briefing",
-     "claude",
-     "gemini",
-     "google_aio",
-     "naver_tab"
-    ],
-    "rows": [
-     {
-      "name": "갯마을 차차차",
-      "counts": [
-       8,
-       9,
-       4,
-       5,
-       7,
-       0
-      ]
-     },
-     {
-      "name": "오징어 게임",
-      "counts": [
-       3,
-       3,
-       7,
-       8,
-       6,
-       7
-      ]
-     },
-     {
-      "name": "나의 아저씨",
-      "counts": [
-       3,
-       8,
-       6,
-       7,
-       5,
-       3
-      ]
-     },
-     {
-      "name": "더 글로리",
-      "counts": [
-       2,
-       4,
-       6,
-       9,
-       5,
-       2
-      ]
-     },
-     {
-      "name": "비밀의 숲",
-      "counts": [
-       4,
-       4,
-       2,
-       10,
-       6,
-       0
-      ]
-     },
-     {
-      "name": "시그널",
-      "counts": [
-       4,
-       3,
-       3,
-       11,
-       5,
-       2
-      ]
-     },
-     {
-      "name": "사내맞선",
-      "counts": [
-       4,
-       4,
-       3,
-       4,
-       3,
-       0
-      ]
-     },
-     {
-      "name": "나의 해방일지",
-      "counts": [
-       2,
-       8,
-       1,
-       4,
-       3,
-       4
-      ]
-     },
-     {
-      "name": "모래시계",
-      "counts": [
-       4,
-       4,
-       4,
-       3,
-       4,
-       3
-      ]
-     },
-     {
-      "name": "선재 업고 튀어",
-      "counts": [
-       5,
-       5,
-       3,
-       3,
-       7,
-       1
-      ]
-     }
-    ]
-   }
+   ]
   },
   {
    "key": "content-tv-drama",
    "group": "global",
    "label": "드라마 시리즈",
    "brand_count": 402,
-   "question_count": 10,
+   "question_count": 12,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama",
    "top": [
     {
      "work": "breaking-bad",
      "rank": 1,
-     "score": 161.2,
-     "previous_rank": null
+     "score": 161.2269,
+     "previous_rank": 1
     },
     {
      "work": "suits",
      "rank": 2,
-     "score": 100.3,
-     "previous_rank": null
+     "score": 100.2858,
+     "previous_rank": 204
     },
     {
      "work": "the-wire",
      "rank": 3,
-     "score": 92.6,
-     "previous_rank": null
+     "score": 92.5921,
+     "previous_rank": 2
     },
     {
      "work": "mindhunter",
      "rank": 4,
-     "score": 90.3,
-     "previous_rank": null
+     "score": 90.3134,
+     "previous_rank": 3
     },
     {
      "work": "better-call-saul",
      "rank": 5,
-     "score": 77.3,
-     "previous_rank": null
+     "score": 77.2593,
+     "previous_rank": 11
     }
    ]
   },
@@ -573,38 +449,38 @@
    "group": "global",
    "label": "코미디 시리즈",
    "brand_count": 190,
-   "question_count": 5,
+   "question_count": 6,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy",
    "top": [
     {
      "work": "friends",
      "rank": 1,
-     "score": 207.2,
-     "previous_rank": null
+     "score": 207.2407,
+     "previous_rank": 1
     },
     {
      "work": "seinfeld",
      "rank": 2,
-     "score": 148.2,
-     "previous_rank": null
+     "score": 148.1571,
+     "previous_rank": 2
     },
     {
      "work": "high-kick",
      "rank": 3,
-     "score": 142.7,
-     "previous_rank": null
+     "score": 142.6987,
+     "previous_rank": 3
     },
     {
      "work": "soonpoong-clinic",
      "rank": 4,
-     "score": 137.5,
-     "previous_rank": null
+     "score": 137.4538,
+     "previous_rank": 4
     },
     {
      "work": "the-office",
      "rank": 5,
-     "score": 96.8,
-     "previous_rank": null
+     "score": 96.8214,
+     "previous_rank": 5
     }
    ]
   },
@@ -619,13 +495,13 @@
     {
      "work": "unnatural",
      "rank": 1,
-     "score": 112.0,
+     "score": 111.9561,
      "previous_rank": null
     },
     {
      "work": "love-will-continue-anyway",
      "rank": 2,
-     "score": 85.5,
+     "score": 85.4936,
      "previous_rank": null
     },
     {
@@ -637,13 +513,13 @@
     {
      "work": "kodoku-no-gurume",
      "rank": 4,
-     "score": 80.1,
+     "score": 80.084,
      "previous_rank": null
     },
     {
      "work": "miu404",
      "rank": 5,
-     "score": 79.5,
+     "score": 79.5358,
      "previous_rank": null
     }
    ]
@@ -653,38 +529,38 @@
    "group": "anime",
    "label": "애니메이션 시리즈",
    "brand_count": 318,
-   "question_count": 6,
+   "question_count": 7,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime",
    "top": [
     {
      "work": "fma-brotherhood",
      "rank": 1,
-     "score": 141.7,
-     "previous_rank": null
+     "score": 141.6977,
+     "previous_rank": 1
     },
     {
      "work": "attack-on-titan",
      "rank": 2,
-     "score": 96.3,
-     "previous_rank": null
+     "score": 96.2696,
+     "previous_rank": 2
     },
     {
      "work": "spy-x-family",
      "rank": 3,
-     "score": 95.0,
-     "previous_rank": null
+     "score": 95.0076,
+     "previous_rank": 3
     },
     {
      "work": "frieren",
      "rank": 4,
-     "score": 75.3,
-     "previous_rank": null
+     "score": 75.3326,
+     "previous_rank": 5
     },
     {
      "work": "apothecary-diaries-3",
      "rank": 5,
-     "score": 73.0,
-     "previous_rank": null
+     "score": 73.0028,
+     "previous_rank": 4
     }
    ]
   },
@@ -693,38 +569,38 @@
    "group": "show",
    "label": "리얼리티 TV",
    "brand_count": 278,
-   "question_count": 7,
+   "question_count": 9,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality",
    "top": [
     {
      "work": "i-am-solo",
      "rank": 1,
-     "score": 130.7,
-     "previous_rank": null
+     "score": 130.6723,
+     "previous_rank": 1
     },
     {
      "work": "black-white-chef",
      "rank": 2,
-     "score": 125.5,
-     "previous_rank": null
+     "score": 125.5188,
+     "previous_rank": 2
     },
     {
      "work": "transit-love",
      "rank": 3,
-     "score": 115.9,
-     "previous_rank": null
+     "score": 115.9137,
+     "previous_rank": 3
     },
     {
      "work": "i-live-alone",
      "rank": 4,
-     "score": 95.0,
-     "previous_rank": null
+     "score": 94.9771,
+     "previous_rank": 4
     },
     {
      "work": "earth-arcade",
      "rank": 5,
-     "score": 69.8,
-     "previous_rank": null
+     "score": 69.8144,
+     "previous_rank": 7
     }
    ]
   },
@@ -733,38 +609,38 @@
    "group": "show",
    "label": "토크쇼",
    "brand_count": 185,
-   "question_count": 4,
+   "question_count": 6,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk",
    "top": [
     {
      "work": "pinggyego",
      "rank": 1,
-     "score": 165.0,
-     "previous_rank": null
+     "score": 164.9807,
+     "previous_rank": 1
     },
     {
      "work": "salon-drip",
      "rank": 2,
-     "score": 97.9,
-     "previous_rank": null
+     "score": 97.862,
+     "previous_rank": 3
     },
     {
      "work": "jjanhanhyung",
      "rank": 3,
-     "score": 97.7,
-     "previous_rank": null
+     "score": 97.7446,
+     "previous_rank": 2
     },
     {
      "work": "you-quiz",
      "rank": 4,
-     "score": 92.4,
-     "previous_rank": null
+     "score": 92.376,
+     "previous_rank": 4
     },
     {
      "work": "knee-park-doctor",
      "rank": 5,
-     "score": 79.0,
-     "previous_rank": null
+     "score": 79.0123,
+     "previous_rank": 6
     }
    ]
   },
@@ -773,32 +649,38 @@
    "group": "show",
    "label": "다큐멘터리 시리즈",
    "brand_count": 236,
-   "question_count": 5,
+   "question_count": 6,
    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries",
    "top": [
     {
      "work": "our-planet",
      "rank": 1,
-     "score": 99.6,
-     "previous_rank": null
+     "score": 99.6146,
+     "previous_rank": 1
     },
     {
      "work": "planet-earth-2",
      "rank": 2,
-     "score": 85.1,
-     "previous_rank": null
+     "score": 85.0907,
+     "previous_rank": 2
     },
     {
      "work": "planet-earth",
      "rank": 3,
-     "score": 80.9,
-     "previous_rank": null
+     "score": 80.8999,
+     "previous_rank": 3
+    },
+    {
+     "work": "넷플릭스",
+     "rank": 4,
+     "score": 76.5794,
+     "previous_rank": 11
     },
     {
      "work": "chama-godo",
-     "rank": 4,
-     "score": 73.9,
-     "previous_rank": null
+     "rank": 5,
+     "score": 73.8596,
+     "previous_rank": 4
     }
    ]
   },
@@ -813,32 +695,32 @@
     {
      "work": "running-man",
      "rank": 1,
-     "score": 281.3,
-     "previous_rank": null
+     "score": 281.2547,
+     "previous_rank": 1
     },
     {
      "work": "infinite-challenge",
      "rank": 2,
-     "score": 122.6,
-     "previous_rank": null
+     "score": 122.603,
+     "previous_rank": 2
     },
     {
      "work": "new-journey-to-the-west",
      "rank": 3,
-     "score": 111.4,
-     "previous_rank": null
+     "score": 111.4138,
+     "previous_rank": 3
     },
     {
      "work": "you-quiz",
      "rank": 4,
-     "score": 107.6,
-     "previous_rank": null
+     "score": 107.6333,
+     "previous_rank": 6
     },
     {
      "work": "earth-arcade-room",
      "rank": 5,
-     "score": 106.2,
-     "previous_rank": null
+     "score": 106.1525,
+     "previous_rank": 5
     }
    ]
   }
@@ -851,16 +733,23 @@
    "genrank_slug": "갯마을-차차차",
    "genrank_url": "https://www.genrank.com/ko-kr/e/갯마을-차차차",
    "year": 2021,
-   "note": "시즌 1 · 16화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EA%B0%AF%EB%A7%88%EC%9D%84%20%EC%B0%A8%EC%B0%A8%EC%B0%A8"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EA%B0%AF%EB%A7%88%EC%9D%84%20%EC%B0%A8%EC%B0%A8%EC%B0%A8"
     }
    ],
    "appearances": [
@@ -869,7 +758,7 @@
      "category_label": "K-드라마",
      "group": "kdrama",
      "rank": 1,
-     "score": 112.3,
+     "score": 112.2792,
      "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
     }
@@ -877,7 +766,8 @@
    "best_rank": 1,
    "top1": true,
    "ott_keys": [
-    "netflix"
+    "netflix",
+    "tving"
    ],
    "free": false,
    "has_any_ott": true,
@@ -886,7 +776,7 @@
     "category_label": "K-드라마",
     "group": "kdrama",
     "rank": 1,
-    "score": 112.3,
+    "score": 112.2792,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    }
@@ -898,15 +788,15 @@
    "genrank_slug": "오징어-게임",
    "genrank_url": "https://www.genrank.com/ko-kr/e/오징어-게임",
    "year": 2021,
-   "note": "시즌 1~3",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EC%98%A4%EC%A7%95%EC%96%B4%20%EA%B2%8C%EC%9E%84"
     }
    ],
@@ -916,7 +806,7 @@
      "category_label": "K-드라마",
      "group": "kdrama",
      "rank": 2,
-     "score": 107.5,
+     "score": 107.4681,
      "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
     }
@@ -933,7 +823,7 @@
     "category_label": "K-드라마",
     "group": "kdrama",
     "rank": 2,
-    "score": 107.5,
+    "score": 107.4681,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    }
@@ -945,16 +835,23 @@
    "genrank_slug": "나의-아저씨",
    "genrank_url": "https://www.genrank.com/ko-kr/e/나의-아저씨",
    "year": 2018,
-   "note": "16화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EB%82%98%EC%9D%98%20%EC%95%84%EC%A0%80%EC%94%A8"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EB%82%98%EC%9D%98%20%EC%95%84%EC%A0%80%EC%94%A8"
     }
    ],
    "appearances": [
@@ -963,7 +860,7 @@
      "category_label": "K-드라마",
      "group": "kdrama",
      "rank": 3,
-     "score": 92.9,
+     "score": 92.8613,
      "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
     }
@@ -971,7 +868,8 @@
    "best_rank": 3,
    "top1": false,
    "ott_keys": [
-    "netflix"
+    "netflix",
+    "tving"
    ],
    "free": false,
    "has_any_ott": true,
@@ -980,7 +878,7 @@
     "category_label": "K-드라마",
     "group": "kdrama",
     "rank": 3,
-    "score": 92.9,
+    "score": 92.8613,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    }
@@ -992,15 +890,15 @@
    "genrank_slug": "더-글로리",
    "genrank_url": "https://www.genrank.com/ko-kr/e/더-글로리",
    "year": 2022,
-   "note": "파트 1·2",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EB%8D%94%20%EA%B8%80%EB%A1%9C%EB%A6%AC"
     }
    ],
@@ -1010,7 +908,7 @@
      "category_label": "K-드라마",
      "group": "kdrama",
      "rank": 4,
-     "score": 80.9,
+     "score": 80.8524,
      "previous_rank": 5,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
     }
@@ -1027,7 +925,7 @@
     "category_label": "K-드라마",
     "group": "kdrama",
     "rank": 4,
-    "score": 80.9,
+    "score": 80.8524,
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    }
@@ -1039,16 +937,37 @@
    "genrank_slug": "비밀의-숲",
    "genrank_url": "https://www.genrank.com/ko-kr/e/비밀의-숲",
    "year": 2017,
-   "note": "시즌 1·2",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EB%B9%84%EB%B0%80%EC%9D%98%20%EC%88%B2"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EB%B9%84%EB%B0%80%EC%9D%98%20%EC%88%B2"
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=%EB%B9%84%EB%B0%80%EC%9D%98%20%EC%88%B2"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EB%B9%84%EB%B0%80%EC%9D%98%20%EC%88%B2"
     }
    ],
    "appearances": [
@@ -1057,7 +976,7 @@
      "category_label": "K-드라마",
      "group": "kdrama",
      "rank": 5,
-     "score": 79.9,
+     "score": 79.8514,
      "previous_rank": 4,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
     }
@@ -1065,7 +984,10 @@
    "best_rank": 5,
    "top1": false,
    "ott_keys": [
-    "netflix"
+    "netflix",
+    "tving",
+    "wavve",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1074,7 +996,7 @@
     "category_label": "K-드라마",
     "group": "kdrama",
     "rank": 5,
-    "score": 79.9,
+    "score": 79.8514,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    }
@@ -1086,15 +1008,15 @@
    "genrank_slug": "breaking-bad-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/breaking-bad-2",
    "year": 2008,
-   "note": "시즌 1~5",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=Breaking%20Bad"
     }
    ],
@@ -1104,8 +1026,8 @@
      "category_label": "드라마 시리즈",
      "group": "global",
      "rank": 1,
-     "score": 161.2,
-     "previous_rank": null,
+     "score": 161.2269,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
     }
    ],
@@ -1121,8 +1043,8 @@
     "category_label": "드라마 시리즈",
     "group": "global",
     "rank": 1,
-    "score": 161.2,
-    "previous_rank": null,
+    "score": 161.2269,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    }
   },
@@ -1133,15 +1055,15 @@
    "genrank_slug": "슈츠",
    "genrank_url": "https://www.genrank.com/ko-kr/e/슈츠",
    "year": 2011,
-   "note": "시즌 1~9",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EC%8A%88%EC%B8%A0"
     }
    ],
@@ -1151,8 +1073,8 @@
      "category_label": "드라마 시리즈",
      "group": "global",
      "rank": 2,
-     "score": 100.3,
-     "previous_rank": null,
+     "score": 100.2858,
+     "previous_rank": 204,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
     }
    ],
@@ -1168,8 +1090,8 @@
     "category_label": "드라마 시리즈",
     "group": "global",
     "rank": 2,
-    "score": 100.3,
-    "previous_rank": null,
+    "score": 100.2858,
+    "previous_rank": 204,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    }
   },
@@ -1180,43 +1102,33 @@
    "genrank_slug": "the-wire-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-wire-2",
    "year": 2002,
-   "note": "시즌 1~5",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "wavve",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://www.wavve.com/search?searchWord=The%20Wire"
-    }
-   ],
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-drama",
      "category_label": "드라마 시리즈",
      "group": "global",
      "rank": 3,
-     "score": 92.6,
-     "previous_rank": null,
+     "score": 92.5921,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
     }
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [
-    "wavve"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-drama",
     "category_label": "드라마 시리즈",
     "group": "global",
     "rank": 3,
-    "score": 92.6,
-    "previous_rank": null,
+    "score": 92.5921,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    }
   },
@@ -1227,15 +1139,15 @@
    "genrank_slug": "mindhunter-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/mindhunter-2",
    "year": 2017,
-   "note": "시즌 1·2",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=Mindhunter"
     }
    ],
@@ -1245,8 +1157,8 @@
      "category_label": "드라마 시리즈",
      "group": "global",
      "rank": 4,
-     "score": 90.3,
-     "previous_rank": null,
+     "score": 90.3134,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
     }
    ],
@@ -1262,8 +1174,8 @@
     "category_label": "드라마 시리즈",
     "group": "global",
     "rank": 4,
-    "score": 90.3,
-    "previous_rank": null,
+    "score": 90.3134,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    }
   },
@@ -1274,15 +1186,15 @@
    "genrank_slug": "better-call-saul-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/better-call-saul-2",
    "year": 2015,
-   "note": "시즌 1~6",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=Better%20Call%20Saul"
     }
    ],
@@ -1292,8 +1204,8 @@
      "category_label": "드라마 시리즈",
      "group": "global",
      "rank": 5,
-     "score": 77.3,
-     "previous_rank": null,
+     "score": 77.2593,
+     "previous_rank": 11,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
     }
    ],
@@ -1309,8 +1221,8 @@
     "category_label": "드라마 시리즈",
     "group": "global",
     "rank": 5,
-    "score": 77.3,
-    "previous_rank": null,
+    "score": 77.2593,
+    "previous_rank": 11,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    }
   },
@@ -1321,16 +1233,16 @@
    "genrank_slug": "프렌즈",
    "genrank_url": "https://www.genrank.com/ko-kr/e/프렌즈",
    "year": 1994,
-   "note": "시즌 1~10",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "wavve",
+     "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://www.wavve.com/search?searchWord=%ED%94%84%EB%A0%8C%EC%A6%88"
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%ED%94%84%EB%A0%8C%EC%A6%88"
     }
    ],
    "appearances": [
@@ -1339,15 +1251,15 @@
      "category_label": "코미디 시리즈",
      "group": "global",
      "rank": 1,
-     "score": 207.2,
-     "previous_rank": null,
+     "score": 207.2407,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
     }
    ],
    "best_rank": 1,
    "top1": true,
    "ott_keys": [
-    "wavve"
+    "netflix"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1356,8 +1268,8 @@
     "category_label": "코미디 시리즈",
     "group": "global",
     "rank": 1,
-    "score": 207.2,
-    "previous_rank": null,
+    "score": 207.2407,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    }
   },
@@ -1368,15 +1280,15 @@
    "genrank_slug": "seinfeld-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/seinfeld-2",
    "year": 1989,
-   "note": "시즌 1~9",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=Seinfeld"
     }
    ],
@@ -1386,8 +1298,8 @@
      "category_label": "코미디 시리즈",
      "group": "global",
      "rank": 2,
-     "score": 148.2,
-     "previous_rank": null,
+     "score": 148.1571,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
     }
    ],
@@ -1403,8 +1315,8 @@
     "category_label": "코미디 시리즈",
     "group": "global",
     "rank": 2,
-    "score": 148.2,
-    "previous_rank": null,
+    "score": 148.1571,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    }
   },
@@ -1415,16 +1327,23 @@
    "genrank_slug": "거침없이-하이킥",
    "genrank_url": "https://www.genrank.com/ko-kr/e/거침없이-하이킥",
    "year": 2006,
-   "note": "167화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "coupangplay",
+     "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.coupangplay.com/search?keyword=%EA%B1%B0%EC%B9%A8%EC%97%86%EC%9D%B4%20%ED%95%98%EC%9D%B4%ED%82%A5"
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EA%B1%B0%EC%B9%A8%EC%97%86%EC%9D%B4%20%ED%95%98%EC%9D%B4%ED%82%A5"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EA%B1%B0%EC%B9%A8%EC%97%86%EC%9D%B4%20%ED%95%98%EC%9D%B4%ED%82%A5"
     }
    ],
    "appearances": [
@@ -1433,15 +1352,16 @@
      "category_label": "코미디 시리즈",
      "group": "global",
      "rank": 3,
-     "score": 142.7,
-     "previous_rank": null,
+     "score": 142.6987,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
     }
    ],
    "best_rank": 3,
    "top1": false,
    "ott_keys": [
-    "coupangplay"
+    "tving",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1450,8 +1370,8 @@
     "category_label": "코미디 시리즈",
     "group": "global",
     "rank": 3,
-    "score": 142.7,
-    "previous_rank": null,
+    "score": 142.6987,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    }
   },
@@ -1462,16 +1382,16 @@
    "genrank_slug": "순풍산부인과",
    "genrank_url": "https://www.genrank.com/ko-kr/e/순풍산부인과",
    "year": 1998,
-   "note": "682화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "coupangplay",
+     "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.coupangplay.com/search?keyword=%EC%88%9C%ED%92%8D%EC%82%B0%EB%B6%80%EC%9D%B8%EA%B3%BC"
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%88%9C%ED%92%8D%EC%82%B0%EB%B6%80%EC%9D%B8%EA%B3%BC"
     }
    ],
    "appearances": [
@@ -1480,15 +1400,15 @@
      "category_label": "코미디 시리즈",
      "group": "global",
      "rank": 4,
-     "score": 137.5,
-     "previous_rank": null,
+     "score": 137.4538,
+     "previous_rank": 4,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
     }
    ],
    "best_rank": 4,
    "top1": false,
    "ott_keys": [
-    "coupangplay"
+    "netflix"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1497,8 +1417,8 @@
     "category_label": "코미디 시리즈",
     "group": "global",
     "rank": 4,
-    "score": 137.5,
-    "previous_rank": null,
+    "score": 137.4538,
+    "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    }
   },
@@ -1509,33 +1429,43 @@
    "genrank_slug": "the-office-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-office-2",
    "year": 2005,
-   "note": "시즌 1~9 (US)",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [],
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=The%20Office"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-comedy",
      "category_label": "코미디 시리즈",
      "group": "global",
      "rank": 5,
-     "score": 96.8,
-     "previous_rank": null,
+     "score": 96.8214,
+     "previous_rank": 5,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
     }
    ],
    "best_rank": 5,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix"
+   ],
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-comedy",
     "category_label": "코미디 시리즈",
     "group": "global",
     "rank": 5,
-    "score": 96.8,
-    "previous_rank": null,
+    "score": 96.8214,
+    "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    }
   },
@@ -1546,32 +1476,66 @@
    "genrank_slug": "언내추럴",
    "genrank_url": "https://www.genrank.com/ko-kr/e/언내추럴",
    "year": 2018,
-   "note": "10화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [],
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4"
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-jdramas",
      "category_label": "일본 드라마",
      "group": "global",
      "rank": 1,
-     "score": 112.0,
+     "score": 111.9561,
      "previous_rank": null,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
     }
    ],
    "best_rank": 1,
    "top1": true,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix",
+    "tving",
+    "wavve",
+    "watcha"
+   ],
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
     "group": "global",
     "rank": 1,
-    "score": 112.0,
+    "score": 111.9561,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    }
@@ -1582,43 +1546,33 @@
    "title": "사랑은 계속될 거야 어디까지나",
    "genrank_slug": "사랑은-계속될-거야-어디까지나",
    "genrank_url": "https://www.genrank.com/ko-kr/e/사랑은-계속될-거야-어디까지나",
-   "year": 2025,
-   "note": "11화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "netflix",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.netflix.com/search?q=%EC%82%AC%EB%9E%91%EC%9D%80%20%EA%B3%84%EC%86%8D%EB%90%A0%20%EA%B1%B0%EC%95%BC%20%EC%96%B4%EB%94%94%EA%B9%8C%EC%A7%80%EB%82%98"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-jdramas",
      "category_label": "일본 드라마",
      "group": "global",
      "rank": 2,
-     "score": 85.5,
+     "score": 85.4936,
      "previous_rank": null,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
     }
    ],
    "best_rank": 2,
    "top1": false,
-   "ott_keys": [
-    "netflix"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
     "group": "global",
     "rank": 2,
-    "score": 85.5,
+    "score": 85.4936,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    }
@@ -1629,19 +1583,11 @@
    "title": "심야식당 (드라마)",
    "genrank_slug": "midnight-diner-japanese-tv-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/midnight-diner-japanese-tv-series",
-   "year": 2009,
-   "note": "시즌 1~5",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "watcha",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://watcha.com/search?query=%EC%8B%AC%EC%95%BC%EC%8B%9D%EB%8B%B9%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-jdramas",
@@ -1655,11 +1601,9 @@
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [
-    "watcha"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
@@ -1676,43 +1620,33 @@
    "title": "고독한 미식가 (드라마)",
    "genrank_slug": "고독한-미식가-tv-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/고독한-미식가-tv-series",
-   "year": 2012,
-   "note": "시즌 1~10",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "watcha",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://watcha.com/search?query=%EA%B3%A0%EB%8F%85%ED%95%9C%20%EB%AF%B8%EC%8B%9D%EA%B0%80%20%28%EB%93%9C%EB%9D%BC%EB%A7%88%29"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-jdramas",
      "category_label": "일본 드라마",
      "group": "global",
      "rank": 4,
-     "score": 80.1,
+     "score": 80.084,
      "previous_rank": null,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
     }
    ],
    "best_rank": 4,
    "top1": false,
-   "ott_keys": [
-    "watcha"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
     "group": "global",
     "rank": 4,
-    "score": 80.1,
+    "score": 80.084,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    }
@@ -1724,16 +1658,30 @@
    "genrank_slug": "miu404",
    "genrank_url": "https://www.genrank.com/ko-kr/e/miu404",
    "year": 2020,
-   "note": "11화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.netflix.com/search?q=MIU404"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=MIU404"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=MIU404"
     }
    ],
    "appearances": [
@@ -1742,7 +1690,7 @@
      "category_label": "일본 드라마",
      "group": "global",
      "rank": 5,
-     "score": 79.5,
+     "score": 79.5358,
      "previous_rank": null,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
     }
@@ -1750,7 +1698,9 @@
    "best_rank": 5,
    "top1": false,
    "ott_keys": [
-    "netflix"
+    "netflix",
+    "tving",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1759,7 +1709,7 @@
     "category_label": "일본 드라마",
     "group": "global",
     "rank": 5,
-    "score": 79.5,
+    "score": 79.5358,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    }
@@ -1771,23 +1721,30 @@
    "genrank_slug": "강철의-연금술사-brotherhood",
    "genrank_url": "https://www.genrank.com/ko-kr/e/강철의-연금술사-brotherhood",
    "year": 2009,
-   "note": "64화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "netflix",
+     "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.netflix.com/search?q=%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD"
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD"
     },
     {
-     "ott": "laftel",
+     "ott": "coupangplay",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://laftel.net/search/%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD"
+     "note": "",
+     "url": "https://www.coupangplay.com/search?keyword=%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD"
     }
    ],
    "appearances": [
@@ -1796,16 +1753,17 @@
      "category_label": "애니메이션 시리즈",
      "group": "anime",
      "rank": 1,
-     "score": 141.7,
-     "previous_rank": null,
+     "score": 141.6977,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
     }
    ],
    "best_rank": 1,
    "top1": true,
    "ott_keys": [
-    "netflix",
-    "laftel"
+    "tving",
+    "coupangplay",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1814,8 +1772,8 @@
     "category_label": "애니메이션 시리즈",
     "group": "anime",
     "rank": 1,
-    "score": 141.7,
-    "previous_rank": null,
+    "score": 141.6977,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    }
   },
@@ -1825,52 +1783,34 @@
    "title": "진격의 거인 (애니메이션)",
    "genrank_slug": "attack-on-titan-anime-series",
    "genrank_url": "https://www.genrank.com/ko-kr/e/attack-on-titan-anime-series",
-   "year": 2013,
-   "note": "시즌 1~4",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "netflix",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://www.netflix.com/search?q=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20%28%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98%29"
-    },
-    {
-     "ott": "laftel",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전 시즌",
-     "url": "https://laftel.net/search/%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20%28%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98%29"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-anime",
      "category_label": "애니메이션 시리즈",
      "group": "anime",
      "rank": 2,
-     "score": 96.3,
-     "previous_rank": null,
+     "score": 96.2696,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
     }
    ],
    "best_rank": 2,
    "top1": false,
-   "ott_keys": [
-    "netflix",
-    "laftel"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
     "group": "anime",
     "rank": 2,
-    "score": 96.3,
-    "previous_rank": null,
+    "score": 96.2696,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    }
   },
@@ -1880,52 +1820,34 @@
    "title": "스파이×가족",
    "genrank_slug": "스파이-가족",
    "genrank_url": "https://www.genrank.com/ko-kr/e/스파이-가족",
-   "year": 2022,
-   "note": "시즌 1~3",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "netflix",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "시즌 1~3",
-     "url": "https://www.netflix.com/search?q=%EC%8A%A4%ED%8C%8C%EC%9D%B4%C3%97%EA%B0%80%EC%A1%B1"
-    },
-    {
-     "ott": "disneyplus",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "시즌 1~2",
-     "url": "https://www.disneyplus.com/ko-kr/search?q=%EC%8A%A4%ED%8C%8C%EC%9D%B4%C3%97%EA%B0%80%EC%A1%B1"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-anime",
      "category_label": "애니메이션 시리즈",
      "group": "anime",
      "rank": 3,
-     "score": 95.0,
-     "previous_rank": null,
+     "score": 95.0076,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
     }
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [
-    "netflix",
-    "disneyplus"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
     "group": "anime",
     "rank": 3,
-    "score": 95.0,
-    "previous_rank": null,
+    "score": 95.0076,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    }
   },
@@ -1936,16 +1858,30 @@
    "genrank_slug": "장송의-프리렌",
    "genrank_url": "https://www.genrank.com/ko-kr/e/장송의-프리렌",
    "year": 2023,
-   "note": "시즌 1 · 28화",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "laftel",
+     "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://laftel.net/search/%EC%9E%A5%EC%86%A1%EC%9D%98%20%ED%94%84%EB%A6%AC%EB%A0%8C"
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%9E%A5%EC%86%A1%EC%9D%98%20%ED%94%84%EB%A6%AC%EB%A0%8C"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EC%9E%A5%EC%86%A1%EC%9D%98%20%ED%94%84%EB%A6%AC%EB%A0%8C"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%9E%A5%EC%86%A1%EC%9D%98%20%ED%94%84%EB%A6%AC%EB%A0%8C"
     }
    ],
    "appearances": [
@@ -1954,15 +1890,17 @@
      "category_label": "애니메이션 시리즈",
      "group": "anime",
      "rank": 4,
-     "score": 75.3,
-     "previous_rank": null,
+     "score": 75.3326,
+     "previous_rank": 5,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
     }
    ],
    "best_rank": 4,
    "top1": false,
    "ott_keys": [
-    "laftel"
+    "netflix",
+    "tving",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -1971,8 +1909,8 @@
     "category_label": "애니메이션 시리즈",
     "group": "anime",
     "rank": 4,
-    "score": 75.3,
-    "previous_rank": null,
+    "score": 75.3326,
+    "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    }
   },
@@ -1982,44 +1920,34 @@
    "title": "약사의 혼잣말 3기",
    "genrank_slug": "the-apothecary-diaries-season-3-anime",
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-apothecary-diaries-season-3-anime",
-   "year": 2025,
-   "note": "시즌 3",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "laftel",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://laftel.net/search/%EC%95%BD%EC%82%AC%EC%9D%98%20%ED%98%BC%EC%9E%A3%EB%A7%90%203%EA%B8%B0"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-anime",
      "category_label": "애니메이션 시리즈",
      "group": "anime",
      "rank": 5,
-     "score": 73.0,
-     "previous_rank": null,
+     "score": 73.0028,
+     "previous_rank": 4,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
     }
    ],
    "best_rank": 5,
    "top1": false,
-   "ott_keys": [
-    "laftel"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
     "group": "anime",
     "rank": 5,
-    "score": 73.0,
-    "previous_rank": null,
+    "score": 73.0028,
+    "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    }
   },
@@ -2030,23 +1958,30 @@
    "genrank_slug": "나는-solo",
    "genrank_url": "https://www.genrank.com/ko-kr/e/나는-solo",
    "year": 2021,
-   "note": "시즌 1~",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "일부 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%EB%82%98%EB%8A%94%20SOLO"
     },
     {
-     "ott": "tving",
+     "ott": "wavve",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "최신 회차",
-     "url": "https://www.tving.com/search?keyword=%EB%82%98%EB%8A%94%20SOLO"
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=%EB%82%98%EB%8A%94%20SOLO"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EB%82%98%EB%8A%94%20SOLO"
     }
    ],
    "appearances": [
@@ -2055,8 +1990,8 @@
      "category_label": "리얼리티 TV",
      "group": "show",
      "rank": 1,
-     "score": 130.7,
-     "previous_rank": null,
+     "score": 130.6723,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
     }
    ],
@@ -2064,7 +1999,8 @@
    "top1": true,
    "ott_keys": [
     "netflix",
-    "tving"
+    "wavve",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2073,8 +2009,8 @@
     "category_label": "리얼리티 TV",
     "group": "show",
     "rank": 1,
-    "score": 130.7,
-    "previous_rank": null,
+    "score": 130.6723,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    }
   },
@@ -2085,15 +2021,15 @@
    "genrank_slug": "흑백요리사-요리-계급-전쟁",
    "genrank_url": "https://www.genrank.com/ko-kr/e/흑백요리사-요리-계급-전쟁",
    "year": 2024,
-   "note": "시즌 1~2",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC%3A%20%EC%9A%94%EB%A6%AC%20%EA%B3%84%EA%B8%89%20%EC%A0%84%EC%9F%81"
     }
    ],
@@ -2103,8 +2039,8 @@
      "category_label": "리얼리티 TV",
      "group": "show",
      "rank": 2,
-     "score": 125.5,
-     "previous_rank": null,
+     "score": 125.5188,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
     }
    ],
@@ -2120,8 +2056,8 @@
     "category_label": "리얼리티 TV",
     "group": "show",
     "rank": 2,
-    "score": 125.5,
-    "previous_rank": null,
+    "score": 125.5188,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    }
   },
@@ -2132,15 +2068,15 @@
    "genrank_slug": "환승연애",
    "genrank_url": "https://www.genrank.com/ko-kr/e/환승연애",
    "year": 2021,
-   "note": "시즌 1~",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.tving.com/search?keyword=%ED%99%98%EC%8A%B9%EC%97%B0%EC%95%A0"
     }
    ],
@@ -2150,8 +2086,8 @@
      "category_label": "리얼리티 TV",
      "group": "show",
      "rank": 3,
-     "score": 115.9,
-     "previous_rank": null,
+     "score": 115.9137,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
     }
    ],
@@ -2167,8 +2103,8 @@
     "category_label": "리얼리티 TV",
     "group": "show",
     "rank": 3,
-    "score": 115.9,
-    "previous_rank": null,
+    "score": 115.9137,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    }
   },
@@ -2179,16 +2115,30 @@
    "genrank_slug": "나-혼자-산다",
    "genrank_url": "https://www.genrank.com/ko-kr/e/나-혼자-산다",
    "year": 2013,
-   "note": "매주 방영",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EB%82%98%20%ED%98%BC%EC%9E%90%20%EC%82%B0%EB%8B%A4"
+    },
     {
      "ott": "wavve",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "최신 회차",
+     "note": "",
      "url": "https://www.wavve.com/search?searchWord=%EB%82%98%20%ED%98%BC%EC%9E%90%20%EC%82%B0%EB%8B%A4"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EB%82%98%20%ED%98%BC%EC%9E%90%20%EC%82%B0%EB%8B%A4"
     }
    ],
    "appearances": [
@@ -2197,15 +2147,17 @@
      "category_label": "리얼리티 TV",
      "group": "show",
      "rank": 4,
-     "score": 95.0,
-     "previous_rank": null,
+     "score": 94.9771,
+     "previous_rank": 4,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
     }
    ],
    "best_rank": 4,
    "top1": false,
    "ott_keys": [
-    "wavve"
+    "tving",
+    "wavve",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2214,8 +2166,8 @@
     "category_label": "리얼리티 TV",
     "group": "show",
     "rank": 4,
-    "score": 95.0,
-    "previous_rank": null,
+    "score": 94.9771,
+    "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    }
   },
@@ -2226,16 +2178,30 @@
    "genrank_slug": "지구마불-세계여행",
    "genrank_url": "https://www.genrank.com/ko-kr/e/지구마불-세계여행",
    "year": 2023,
-   "note": "시즌 1~",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%A7%80%EA%B5%AC%EB%A7%88%EB%B6%88%20%EC%84%B8%EA%B3%84%EC%97%AC%ED%96%89"
+    },
     {
      "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.tving.com/search?keyword=%EC%A7%80%EA%B5%AC%EB%A7%88%EB%B6%88%20%EC%84%B8%EA%B3%84%EC%97%AC%ED%96%89"
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=%EC%A7%80%EA%B5%AC%EB%A7%88%EB%B6%88%20%EC%84%B8%EA%B3%84%EC%97%AC%ED%96%89"
     }
    ],
    "appearances": [
@@ -2244,15 +2210,17 @@
      "category_label": "리얼리티 TV",
      "group": "show",
      "rank": 5,
-     "score": 69.8,
-     "previous_rank": null,
+     "score": 69.8144,
+     "previous_rank": 7,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
     }
    ],
    "best_rank": 5,
    "top1": false,
    "ott_keys": [
-    "tving"
+    "netflix",
+    "tving",
+    "wavve"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2261,8 +2229,8 @@
     "category_label": "리얼리티 TV",
     "group": "show",
     "rank": 5,
-    "score": 69.8,
-    "previous_rank": null,
+    "score": 69.8144,
+    "previous_rank": 7,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    }
   },
@@ -2273,41 +2241,33 @@
    "genrank_slug": "핑계고",
    "genrank_url": "https://www.genrank.com/ko-kr/e/핑계고",
    "year": 2022,
-   "note": "유튜브 '뜬뜬'",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "youtube",
-     "kind": "free",
-     "kind_label": "무료",
-     "note": "유튜브 '뜬뜬' 채널 공개",
-     "url": "https://www.youtube.com/results?search_query=%ED%95%91%EA%B3%84%EA%B3%A0"
-    }
-   ],
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-talk",
      "category_label": "토크쇼",
      "group": "show",
      "rank": 1,
-     "score": 165.0,
-     "previous_rank": null,
+     "score": 164.9807,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
     }
    ],
    "best_rank": 1,
    "top1": true,
    "ott_keys": [],
-   "free": true,
+   "free": false,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
     "category_label": "토크쇼",
     "group": "show",
     "rank": 1,
-    "score": 165.0,
-    "previous_rank": null,
+    "score": 164.9807,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    }
   },
@@ -2318,41 +2278,33 @@
    "genrank_slug": "살롱드립",
    "genrank_url": "https://www.genrank.com/ko-kr/e/살롱드립",
    "year": 2023,
-   "note": "유튜브 '살롱드립2'",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "youtube",
-     "kind": "free",
-     "kind_label": "무료",
-     "note": "유튜브 채널 공개",
-     "url": "https://www.youtube.com/results?search_query=%EC%82%B4%EB%A1%B1%EB%93%9C%EB%A6%BD"
-    }
-   ],
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-talk",
      "category_label": "토크쇼",
      "group": "show",
      "rank": 2,
-     "score": 97.9,
-     "previous_rank": null,
+     "score": 97.862,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
     }
    ],
    "best_rank": 2,
    "top1": false,
    "ott_keys": [],
-   "free": true,
+   "free": false,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
     "category_label": "토크쇼",
     "group": "show",
     "rank": 2,
-    "score": 97.9,
-    "previous_rank": null,
+    "score": 97.862,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    }
   },
@@ -2362,42 +2314,34 @@
    "title": "짠한형 신동엽",
    "genrank_slug": "짠한형-신동엽",
    "genrank_url": "https://www.genrank.com/ko-kr/e/짠한형-신동엽",
-   "year": 2024,
-   "note": "유튜브",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "youtube",
-     "kind": "free",
-     "kind_label": "무료",
-     "note": "유튜브 채널 공개",
-     "url": "https://www.youtube.com/results?search_query=%EC%A7%A0%ED%95%9C%ED%98%95%20%EC%8B%A0%EB%8F%99%EC%97%BD"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-talk",
      "category_label": "토크쇼",
      "group": "show",
      "rank": 3,
-     "score": 97.7,
-     "previous_rank": null,
+     "score": 97.7446,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
     }
    ],
    "best_rank": 3,
    "top1": false,
    "ott_keys": [],
-   "free": true,
+   "free": false,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
     "category_label": "토크쇼",
     "group": "show",
     "rank": 3,
-    "score": 97.7,
-    "previous_rank": null,
+    "score": 97.7446,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    }
   },
@@ -2407,27 +2351,19 @@
    "title": "유 퀴즈 온 더 블록",
    "genrank_slug": "유-퀴즈-온-더-블록",
    "genrank_url": "https://www.genrank.com/ko-kr/e/유-퀴즈-온-더-블록",
-   "year": 2018,
-   "note": "tvN",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "tving",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "최신 회차",
-     "url": "https://www.tving.com/search?keyword=%EC%9C%A0%20%ED%80%B4%EC%A6%88%20%EC%98%A8%20%EB%8D%94%20%EB%B8%94%EB%A1%9D"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-variety",
      "category_label": "예능 프로그램",
      "group": "show",
      "rank": 4,
-     "score": 107.6,
-     "previous_rank": null,
+     "score": 107.6333,
+     "previous_rank": 6,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
     },
     {
@@ -2435,25 +2371,23 @@
      "category_label": "토크쇼",
      "group": "show",
      "rank": 4,
-     "score": 92.4,
-     "previous_rank": null,
+     "score": 92.376,
+     "previous_rank": 4,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
     }
    ],
    "best_rank": 4,
    "top1": false,
-   "ott_keys": [
-    "tving"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-variety",
     "category_label": "예능 프로그램",
     "group": "show",
     "rank": 4,
-    "score": 107.6,
-    "previous_rank": null,
+    "score": 107.6333,
+    "previous_rank": 6,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    }
   },
@@ -2464,15 +2398,15 @@
    "genrank_slug": "무릎팍도사",
    "genrank_url": "https://www.genrank.com/ko-kr/e/무릎팍도사",
    "year": 2007,
-   "note": "MBC",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "wavve",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.wavve.com/search?searchWord=%EB%AC%B4%EB%A6%8E%ED%8C%8D%EB%8F%84%EC%82%AC"
     }
    ],
@@ -2482,8 +2416,8 @@
      "category_label": "토크쇼",
      "group": "show",
      "rank": 5,
-     "score": 79.0,
-     "previous_rank": null,
+     "score": 79.0123,
+     "previous_rank": 6,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
     }
    ],
@@ -2499,8 +2433,8 @@
     "category_label": "토크쇼",
     "group": "show",
     "rank": 5,
-    "score": 79.0,
-    "previous_rank": null,
+    "score": 79.0123,
+    "previous_rank": 6,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    }
   },
@@ -2511,15 +2445,15 @@
    "genrank_slug": "our-planet-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/our-planet-2",
    "year": 2019,
-   "note": "시즌 1·2",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.netflix.com/search?q=Our%20Planet"
     }
    ],
@@ -2529,8 +2463,8 @@
      "category_label": "다큐멘터리 시리즈",
      "group": "show",
      "rank": 1,
-     "score": 99.6,
-     "previous_rank": null,
+     "score": 99.6146,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
     }
    ],
@@ -2546,8 +2480,8 @@
     "category_label": "다큐멘터리 시리즈",
     "group": "show",
     "rank": 1,
-    "score": 99.6,
-    "previous_rank": null,
+    "score": 99.6146,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    }
   },
@@ -2557,44 +2491,34 @@
    "title": "플래닛 어스 2",
    "genrank_slug": "플래닛-어스-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스-2",
-   "year": 2016,
-   "note": "6부작",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "disneyplus",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.disneyplus.com/ko-kr/search?q=%ED%94%8C%EB%9E%98%EB%8B%9B%20%EC%96%B4%EC%8A%A4%202"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-docseries",
      "category_label": "다큐멘터리 시리즈",
      "group": "show",
      "rank": 2,
-     "score": 85.1,
-     "previous_rank": null,
+     "score": 85.0907,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
     }
    ],
    "best_rank": 2,
    "top1": false,
-   "ott_keys": [
-    "disneyplus"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-docseries",
     "category_label": "다큐멘터리 시리즈",
     "group": "show",
     "rank": 2,
-    "score": 85.1,
-    "previous_rank": null,
+    "score": 85.0907,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    }
   },
@@ -2604,57 +2528,47 @@
    "title": "플래닛 어스",
    "genrank_slug": "플래닛-어스",
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스",
-   "year": 2006,
-   "note": "11부작",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
-   "offers": [
-    {
-     "ott": "wavve",
-     "kind": "flatrate",
-     "kind_label": "구독 포함",
-     "note": "전편",
-     "url": "https://www.wavve.com/search?searchWord=%ED%94%8C%EB%9E%98%EB%8B%9B%20%EC%96%B4%EC%8A%A4"
-    }
-   ],
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
    "appearances": [
     {
      "category": "content-tv-docseries",
      "category_label": "다큐멘터리 시리즈",
      "group": "show",
      "rank": 3,
-     "score": 80.9,
-     "previous_rank": null,
+     "score": 80.8999,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
     }
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [
-    "wavve"
-   ],
+   "ott_keys": [],
    "free": false,
-   "has_any_ott": true,
+   "has_any_ott": false,
    "primary": {
     "category": "content-tv-docseries",
     "category_label": "다큐멘터리 시리즈",
     "group": "show",
     "rank": 3,
-    "score": 80.9,
-    "previous_rank": null,
+    "score": 80.8999,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    }
   },
   {
-   "id": "chama-godo",
-   "slug": "chama-godo",
-   "title": "KBS 〈인사이트 아시아 - 차마고도〉",
-   "genrank_slug": "kbs-인사이트-아시아-차마고도",
-   "genrank_url": "https://www.genrank.com/ko-kr/e/kbs-인사이트-아시아-차마고도",
-   "year": 2007,
-   "note": "6부작",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "id": "넷플릭스",
+   "slug": "넷플릭스",
+   "title": "넷플릭스",
+   "genrank_slug": "넷플릭스",
+   "genrank_url": "https://www.genrank.com/ko-kr/e/넷플릭스",
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [],
    "appearances": [
     {
@@ -2662,8 +2576,8 @@
      "category_label": "다큐멘터리 시리즈",
      "group": "show",
      "rank": 4,
-     "score": 73.9,
-     "previous_rank": null,
+     "score": 76.5794,
+     "previous_rank": 11,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
     }
    ],
@@ -2677,8 +2591,45 @@
     "category_label": "다큐멘터리 시리즈",
     "group": "show",
     "rank": 4,
-    "score": 73.9,
-    "previous_rank": null,
+    "score": 76.5794,
+    "previous_rank": 11,
+    "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
+   }
+  },
+  {
+   "id": "chama-godo",
+   "slug": "chama-godo",
+   "title": "KBS 〈인사이트 아시아 - 차마고도〉",
+   "genrank_slug": "kbs-인사이트-아시아-차마고도",
+   "genrank_url": "https://www.genrank.com/ko-kr/e/kbs-인사이트-아시아-차마고도",
+   "year": null,
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
+   "offers": [],
+   "appearances": [
+    {
+     "category": "content-tv-docseries",
+     "category_label": "다큐멘터리 시리즈",
+     "group": "show",
+     "rank": 5,
+     "score": 73.8596,
+     "previous_rank": 4,
+     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
+    }
+   ],
+   "best_rank": 5,
+   "top1": false,
+   "ott_keys": [],
+   "free": false,
+   "has_any_ott": false,
+   "primary": {
+    "category": "content-tv-docseries",
+    "category_label": "다큐멘터리 시리즈",
+    "group": "show",
+    "rank": 5,
+    "score": 73.8596,
+    "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    }
   },
@@ -2689,16 +2640,23 @@
    "genrank_slug": "런닝맨",
    "genrank_url": "https://www.genrank.com/ko-kr/e/런닝맨",
    "year": 2010,
-   "note": "매주 방영",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
-     "ott": "coupangplay",
+     "ott": "netflix",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "최신 회차",
-     "url": "https://www.coupangplay.com/search?keyword=%EB%9F%B0%EB%8B%9D%EB%A7%A8"
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EB%9F%B0%EB%8B%9D%EB%A7%A8"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EB%9F%B0%EB%8B%9D%EB%A7%A8"
     }
    ],
    "appearances": [
@@ -2707,15 +2665,16 @@
      "category_label": "예능 프로그램",
      "group": "show",
      "rank": 1,
-     "score": 281.3,
-     "previous_rank": null,
+     "score": 281.2547,
+     "previous_rank": 1,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
     }
    ],
    "best_rank": 1,
    "top1": true,
    "ott_keys": [
-    "coupangplay"
+    "netflix",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2724,8 +2683,8 @@
     "category_label": "예능 프로그램",
     "group": "show",
     "rank": 1,
-    "score": 281.3,
-    "previous_rank": null,
+    "score": 281.2547,
+    "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    }
   },
@@ -2736,16 +2695,23 @@
    "genrank_slug": "무한도전",
    "genrank_url": "https://www.genrank.com/ko-kr/e/무한도전",
    "year": 2005,
-   "note": "종영 (2018)",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "wavve",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전편",
+     "note": "",
      "url": "https://www.wavve.com/search?searchWord=%EB%AC%B4%ED%95%9C%EB%8F%84%EC%A0%84"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EB%AC%B4%ED%95%9C%EB%8F%84%EC%A0%84"
     }
    ],
    "appearances": [
@@ -2754,15 +2720,16 @@
      "category_label": "예능 프로그램",
      "group": "show",
      "rank": 2,
-     "score": 122.6,
-     "previous_rank": null,
+     "score": 122.603,
+     "previous_rank": 2,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
     }
    ],
    "best_rank": 2,
    "top1": false,
    "ott_keys": [
-    "wavve"
+    "wavve",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2771,8 +2738,8 @@
     "category_label": "예능 프로그램",
     "group": "show",
     "rank": 2,
-    "score": 122.6,
-    "previous_rank": null,
+    "score": 122.603,
+    "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    }
   },
@@ -2783,16 +2750,23 @@
    "genrank_slug": "신서유기",
    "genrank_url": "https://www.genrank.com/ko-kr/e/신서유기",
    "year": 2015,
-   "note": "시즌 1~8",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.tving.com/search?keyword=%EC%8B%A0%EC%84%9C%EC%9C%A0%EA%B8%B0"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%8B%A0%EC%84%9C%EC%9C%A0%EA%B8%B0"
     }
    ],
    "appearances": [
@@ -2801,15 +2775,16 @@
      "category_label": "예능 프로그램",
      "group": "show",
      "rank": 3,
-     "score": 111.4,
-     "previous_rank": null,
+     "score": 111.4138,
+     "previous_rank": 3,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
     }
    ],
    "best_rank": 3,
    "top1": false,
    "ott_keys": [
-    "tving"
+    "tving",
+    "watcha"
    ],
    "free": false,
    "has_any_ott": true,
@@ -2818,8 +2793,8 @@
     "category_label": "예능 프로그램",
     "group": "show",
     "rank": 3,
-    "score": 111.4,
-    "previous_rank": null,
+    "score": 111.4138,
+    "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    }
   },
@@ -2830,15 +2805,15 @@
    "genrank_slug": "뿅뿅-지구오락실",
    "genrank_url": "https://www.genrank.com/ko-kr/e/뿅뿅-지구오락실",
    "year": 2022,
-   "note": "시즌 1~3",
-   "availability_verified_at": "2026-12-29",
-   "availability_source": "sample",
+   "note": "",
+   "availability_verified_at": "2026-12-30",
+   "availability_source": "tmdb",
    "offers": [
     {
      "ott": "tving",
      "kind": "flatrate",
      "kind_label": "구독 포함",
-     "note": "전 시즌",
+     "note": "",
      "url": "https://www.tving.com/search?keyword=%EB%BF%85%EB%BF%85%20%EC%A7%80%EA%B5%AC%EC%98%A4%EB%9D%BD%EC%8B%A4"
     }
    ],
@@ -2848,8 +2823,8 @@
      "category_label": "예능 프로그램",
      "group": "show",
      "rank": 5,
-     "score": 106.2,
-     "previous_rank": null,
+     "score": 106.1525,
+     "previous_rank": 5,
      "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
     }
    ],
@@ -2865,8 +2840,8 @@
     "category_label": "예능 프로그램",
     "group": "show",
     "rank": 5,
-    "score": 106.2,
-    "previous_rank": null,
+    "score": 106.1525,
+    "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    }
   }
@@ -2884,29 +2859,24 @@
  ],
  "stats": {
   "top1_count": 9,
-  "work_count": 43,
+  "work_count": 44,
   "top1_no_ott": [
-   "unnatural",
    "pinggyego"
   ],
-  "top1_free": [
-   "pinggyego"
-  ],
+  "top1_free": [],
   "top1_by_ott": {
-   "netflix": 5,
-   "tving": 1,
+   "netflix": 7,
+   "tving": 3,
    "coupangplay": 1,
-   "wavve": 1,
+   "wavve": 2,
    "disneyplus": 0,
-   "watcha": 0,
-   "laftel": 1
+   "watcha": 4,
+   "laftel": 0
   },
   "top1_single_ott": [
-   "hometown-cha-cha-cha",
    "breaking-bad",
    "friends",
-   "our-planet",
-   "running-man"
+   "our-planet"
   ],
   "changed_top1": [
    {
@@ -2919,11 +2889,20 @@
    }
   ],
   "all_no_ott": [
-   "the-office",
-   "unnatural",
+   "the-wire",
+   "love-will-continue-anyway",
+   "midnight-diner",
+   "kodoku-no-gurume",
+   "attack-on-titan",
+   "spy-x-family",
+   "apothecary-diaries-3",
    "pinggyego",
    "salon-drip",
    "jjanhanhyung",
+   "you-quiz",
+   "planet-earth-2",
+   "planet-earth",
+   "넷플릭스",
    "chama-godo"
   ]
  }

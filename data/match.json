@@ -6,97 +6,129 @@
    "title": "갯마을 차차차",
    "year": 2021,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 128883,
+   "tmdb_name": "갯마을 차차차",
+   "tmdb_year": 2021
   },
   "squid-game": {
    "title": "오징어 게임",
    "year": 2021,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 93405,
+   "tmdb_name": "오징어 게임",
+   "tmdb_year": 2021
   },
   "my-mister": {
    "title": "나의 아저씨",
    "year": 2018,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 76662,
+   "tmdb_name": "나의 아저씨",
+   "tmdb_year": 2018
   },
   "the-glory": {
    "title": "더 글로리",
    "year": 2022,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 136283,
+   "tmdb_name": "더 글로리",
+   "tmdb_year": 2022
   },
   "stranger": {
    "title": "비밀의 숲",
    "year": 2017,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 70626,
+   "tmdb_name": "비밀의 숲",
+   "tmdb_year": 2017
   },
   "breaking-bad": {
    "title": "Breaking Bad",
    "year": 2008,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1396,
+   "tmdb_name": "브레이킹 배드",
+   "tmdb_year": 2008
   },
   "suits": {
    "title": "슈츠",
    "year": 2011,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 37680,
+   "tmdb_name": "슈츠",
+   "tmdb_year": 2011
   },
   "the-wire": {
    "title": "The Wire",
    "year": 2002,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1438,
+   "tmdb_name": "더 와이어",
+   "tmdb_year": 2002
   },
   "mindhunter": {
    "title": "Mindhunter",
    "year": 2017,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 67744,
+   "tmdb_name": "마인드헌터",
+   "tmdb_year": 2017
   },
   "better-call-saul": {
    "title": "Better Call Saul",
    "year": 2015,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 60059,
+   "tmdb_name": "베터 콜 사울",
+   "tmdb_year": 2015
   },
   "friends": {
    "title": "프렌즈",
    "year": 1994,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1668,
+   "tmdb_name": "프렌즈",
+   "tmdb_year": 1994
   },
   "seinfeld": {
    "title": "Seinfeld",
    "year": 1989,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1400,
+   "tmdb_name": "사인펠드",
+   "tmdb_year": 1989
   },
   "high-kick": {
    "title": "거침없이 하이킥",
    "year": 2006,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 3729,
+   "tmdb_name": "거침없이 하이킥!",
+   "tmdb_year": 2006
   },
   "soonpoong-clinic": {
    "title": "순풍산부인과",
    "year": 1998,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 70204,
+   "tmdb_name": "순풍산부인과",
+   "tmdb_year": 1998
   },
   "the-office": {
    "title": "The Office",
    "year": 2005,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 2316,
+   "tmdb_name": "오피스",
+   "tmdb_year": 2005
   },
   "unnatural": {
    "title": "언내추럴",
    "year": 2018,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 75701,
+   "tmdb_name": "언내추럴",
+   "tmdb_year": 2018
   },
   "love-will-continue-anyway": {
    "title": "사랑은 계속될 거야 어디까지나",
@@ -120,13 +152,17 @@
    "title": "MIU404",
    "year": 2020,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 106524,
+   "tmdb_name": "MIU404",
+   "tmdb_year": 2020
   },
   "fma-brotherhood": {
    "title": "강철의 연금술사: BROTHERHOOD",
    "year": 2009,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 31911,
+   "tmdb_name": "강철의 연금술사 BROTHERHOOD",
+   "tmdb_year": 2009
   },
   "attack-on-titan": {
    "title": "진격의 거인 (애니메이션)",
@@ -144,7 +180,9 @@
    "title": "장송의 프리렌",
    "year": 2023,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 209867,
+   "tmdb_name": "장송의 프리렌",
+   "tmdb_year": 2023
   },
   "apothecary-diaries-3": {
    "title": "약사의 혼잣말 3기",
@@ -156,43 +194,57 @@
    "title": "나는 SOLO",
    "year": 2021,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 129236,
+   "tmdb_name": "나는 SOLO",
+   "tmdb_year": 2021
   },
   "black-white-chef": {
    "title": "흑백요리사: 요리 계급 전쟁",
    "year": 2024,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 245684,
+   "tmdb_name": "흑백요리사: 요리 계급 전쟁",
+   "tmdb_year": 2024
   },
   "transit-love": {
    "title": "환승연애",
    "year": 2021,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 128119,
+   "tmdb_name": "환승연애",
+   "tmdb_year": 2021
   },
   "i-live-alone": {
    "title": "나 혼자 산다",
    "year": 2013,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 65282,
+   "tmdb_name": "나 혼자 산다",
+   "tmdb_year": 2013
   },
   "earth-arcade": {
    "title": "지구마불 세계여행",
    "year": 2023,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 219465,
+   "tmdb_name": "지구마불 세계여행",
+   "tmdb_year": 2023
   },
   "pinggyego": {
    "title": "핑계고",
    "year": 2022,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 215199,
+   "tmdb_name": "핑계고",
+   "tmdb_year": 2022
   },
   "salon-drip": {
    "title": "살롱드립",
    "year": 2023,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 298101,
+   "tmdb_name": "살롱드립",
+   "tmdb_year": 2023
   },
   "jjanhanhyung": {
    "title": "짠한형 신동엽",
@@ -210,13 +262,17 @@
    "title": "무릎팍도사",
    "year": 2007,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 138956,
+   "tmdb_name": "황금어장: 무릎팍도사",
+   "tmdb_year": 2007
   },
   "our-planet": {
    "title": "Our Planet",
    "year": 2019,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 83880,
+   "tmdb_name": "우리의 지구",
+   "tmdb_year": 2019
   },
   "planet-earth-2": {
    "title": "플래닛 어스 2",
@@ -240,25 +296,33 @@
    "title": "런닝맨",
    "year": 2010,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 33238,
+   "tmdb_name": "런닝맨",
+   "tmdb_year": 2010
   },
   "infinite-challenge": {
    "title": "무한도전",
    "year": 2005,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 5092,
+   "tmdb_name": "무한도전",
+   "tmdb_year": 2005
   },
   "new-journey-to-the-west": {
    "title": "신서유기",
    "year": 2015,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 70123,
+   "tmdb_name": "신서유기",
+   "tmdb_year": 2015
   },
   "earth-arcade-room": {
    "title": "뿅뿅 지구오락실",
    "year": 2022,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 203508,
+   "tmdb_name": "뿅뿅 지구오락실",
+   "tmdb_year": 2022
   }
  }
 }

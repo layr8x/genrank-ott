@@ -220,7 +220,13 @@ def aggregate_top3(results_resp, k: int = 3) -> list[list[str]]:
     (공개 페이지 질문 순위는 최신 1주 답변이 아니라 4주 언급·순서 가중 합산이라
      responses 한 주만 세면 공개 순위와 달라진다. cells_4w 가 없을 때만 responses 로 계산.)"""
     c4 = results_resp.get("cells_4w") if isinstance(results_resp, dict) else None
-    if isinstance(c4, dict) and isinstance(c4.get("cells"), list) and c4.get("entities"):
+    # 실 응답: cells_4w = {from_week, to_week, cells[]} 이고 엔티티 목록은 최상위 `entities` 에 있다.
+    ent_list = None
+    if isinstance(c4, dict):
+        ent_list = c4.get("entities") if isinstance(c4.get("entities"), list) else None
+    if ent_list is None and isinstance(results_resp, dict) and isinstance(results_resp.get("entities"), list):
+        ent_list = results_resp["entities"]
+    if isinstance(c4, dict) and isinstance(c4.get("cells"), list) and ent_list:
         weights: dict[str, float] = {}
         for m in (results_resp.get("models") or []):
             if not isinstance(m, dict):
@@ -231,7 +237,7 @@ def aggregate_top3(results_resp, k: int = 3) -> list[list[str]]:
                 weights[mid] = float(w) if w is not None else 1.0
         names: dict[str, str] = {}
         slugs: dict[str, str] = {}
-        for e in c4["entities"]:
+        for e in ent_list:
             if not isinstance(e, dict):
                 continue
             eid = str(e.get("id") or e.get("slug") or e.get("name") or "")
@@ -564,8 +570,13 @@ def run(args):
                             except Exception as e:
                                 print("  DEBUG res err:", e)
                         top3 = aggregate_top3(res)
+                        n_ent = len(res.get("entities") or []) if isinstance(res, dict) and isinstance(res.get("entities"), list) else 0
+                        if not q_out:
+                            print("  DEBUG question:", q["slug"], "entities:", n_ent, "cells:", len(((res.get("cells_4w") or {}).get("cells")) or []),
+                                  "week:", res.get("week_start"), "models:", len(res.get("models") or []), "responses:", len(res.get("responses") or []))
+                            print("  DEBUG top3:", top3)
                         q_out.append({"slug": q["slug"], "text": q["text"], "rank_score": q["rank_score"],
-                                      "brands": q.get("brands") or 0, "top3": top3})
+                                      "brands": q.get("brands") or n_ent, "top3": top3})
                     except ApiError as e:
                         print("  question results 실패:", q["slug"], e, file=sys.stderr)
                 cat["questions"] = q_out

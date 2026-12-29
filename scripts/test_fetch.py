@@ -109,7 +109,7 @@ def make_genrank_handler():
                 slug = p.split("/")[2]
                 i = int(slug.replace("kd-q", "")) - 1
                 top3 = kd_qs[i]["top3"]
-                models = [{"model_id": mid, "name": nm, "provider": "P", "weight": w} for mid, nm, w in MOCK_MODELS]
+                models = [{"model_id": f"p/{mid}", "name": nm, "provider": "P", "weight": w / 100.0} for mid, nm, w in MOCK_MODELS]
                 responses = []
                 for m in range(6):
                     ents = [{"slug": top3[(j + (0 if m < 4 else 1)) % 3][1], "name": top3[(j + (0 if m < 4 else 1)) % 3][0], "rank": j + 1} for j in range(3)]
@@ -118,11 +118,10 @@ def make_genrank_handler():
                 cells = []
                 for j, (name, eslug) in enumerate(top3):
                     for mid, _nm, _w in MOCK_MODELS:
-                        cells.append({"model_id": mid, "trials": 4, "mentions": 3 - j, "mean_rank": j + 1, "entity_id": eslug})
-                obj = {"question": {"slug": slug}, "models": models, "responses": responses,
-                       "cells_4w": {"from_week": "2026-11-29", "to_week": "2026-12-27",
-                                    "entities": [{"id": eslug, "slug": eslug, "name": name} for name, eslug in top3],
-                                    "cells": cells}}
+                        cells.append({"model_id": f"p/{mid}", "trials": 4, "mentions": 3 - j, "mean_rank": j + 1, "entity_id": eslug})
+                obj = {"question": {"slug": slug}, "week_start": "2026-12-27", "models": models, "responses": responses,
+                       "entities": [{"id": eslug, "slug": eslug, "name": name} for name, eslug in top3],
+                       "cells_4w": {"from_week": "2026-12-06", "to_week": "2026-12-27", "cells": cells}}
             elif p.endswith("/matrix"):
                 mm = cats["content-tv-kdramas"]["model_mentions"]
                 surfaces = [{"model_id": f"s{i}", "name": nm, "role": "scored", "weight": w / 100.0} for i, (_mid, nm, w) in enumerate(MOCK_MODELS[:len(mm["order"])])]
@@ -253,8 +252,7 @@ def main():
     mm = kd.get("model_mentions", {})
     check(mm.get("rows") and mm["rows"][0]["counts"] == [8, 9, 4, 5, 7, 0], f"matrix(cells 모양) → model_mentions counts ({mm.get('rows', [{}])[0].get('counts') if mm.get('rows') else None})")
     check(mm.get("unit") == "답변 32개 중 언급한 답변 수" and mm.get("window") == "2026-11-29 ~ 2026-12-27", f"matrix unit/window ({mm.get('unit')} · {mm.get('window')})")
-    src_kd_qs = next(c for c in SRC["categories"] if c["key"] == "content-tv-kdramas")["questions"]
-    check(kd["questions"][0].get("brands") == src_kd_qs[0]["brands"], f"질문 브랜드 수 = gate.entities ({kd['questions'][0].get('brands')})")
+    check(kd["questions"][0].get("brands") == 57, f"질문 브랜드 수 (gate.entities 우선, 없으면 결과 entities 수) ({kd['questions'][0].get('brands')})")
     check((snap_p.parent / "2026-12-27.json").exists(), "주별 파일 2026-12-27.json 생성")
     first_200 = sum(1 for _, c, _ in LOG if c == 200)
 

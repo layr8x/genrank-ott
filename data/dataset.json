@@ -13,7 +13,7 @@
   "edition_date": "2026년 12월 27일",
   "methodology_version": "v7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T06:57:59+09:00",
+  "confirmed_at": "2026-12-30T07:02:32+09:00",
   "panel": [
    {
     "key": "chatgpt",
@@ -87,7 +87,7 @@
   "genrank_source": "api-snapshot",
   "availability_source": "tmdb",
   "availability_verified_at": "2026-12-30",
-  "built_at": "2026-12-30T07:00:22+09:00"
+  "built_at": "2026-12-30T07:06:15+09:00"
  },
  "otts": [
   {

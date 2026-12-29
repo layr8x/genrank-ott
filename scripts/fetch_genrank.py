@@ -533,6 +533,17 @@ def run(args):
             qresp, _ = client.get(f"/categories/{key_c}/questions", {"language": lang, "limit": 30})
             endpoints.append(f"GET /categories/{key_c}/questions?language={lang}&limit=30")
             qs = parse_questions(qresp)
+            if i == 0:
+                try:
+                    q0 = (qresp.get("questions") or [None])[0]
+                    print("  DEBUG qresp keys:", list(qresp.keys()) if isinstance(qresp, dict) else type(qresp).__name__)
+                    print("  DEBUG q0 keys:", list(q0.keys()) if isinstance(q0, dict) else None)
+                    print("  DEBUG q0 gate:", json.dumps(q0.get("gate"), ensure_ascii=False)[:300] if isinstance(q0, dict) else None,
+                          "| total:", q0.get("total") if isinstance(q0, dict) else None,
+                          "| entities:", q0.get("entities") if isinstance(q0, dict) else None,
+                          "| brands:", q0.get("brands") if isinstance(q0, dict) else None)
+                except Exception as e:
+                    print("  DEBUG q0 err:", e)
             # 공개 페이지의 "질문 N개"는 지금 점수를 합산하는 활성 질문 수다. API total 은 retired 까지 센다.
             cat["question_count"] = len(qs) if qs else (qresp.get("total") if isinstance(qresp, dict) and qresp.get("total") is not None else 0)
             if c.get("question_results"):
@@ -541,6 +552,17 @@ def run(args):
                     try:
                         res, _ = client.get(f"/questions/{q['slug']}/results", {"language": lang})
                         endpoints.append(f"GET /questions/{q['slug']}/results?language={lang}")
+                        if not q_out:
+                            try:
+                                c4 = res.get("cells_4w") if isinstance(res, dict) else None
+                                print("  DEBUG res keys:", list(res.keys()) if isinstance(res, dict) else type(res).__name__)
+                                print("  DEBUG cells_4w type:", type(c4).__name__,
+                                      "keys:", list(c4.keys()) if isinstance(c4, dict) else None)
+                                print("  DEBUG cells_4w sample:", json.dumps(c4, ensure_ascii=False)[:500] if c4 is not None else None)
+                                print("  DEBUG models[0]:", json.dumps((res.get("models") or [None])[0], ensure_ascii=False)[:200] if isinstance(res, dict) else None)
+                                print("  DEBUG responses[0]:", json.dumps((res.get("responses") or [None])[0], ensure_ascii=False)[:300] if isinstance(res, dict) else None)
+                            except Exception as e:
+                                print("  DEBUG res err:", e)
                         top3 = aggregate_top3(res)
                         q_out.append({"slug": q["slug"], "text": q["text"], "rank_score": q["rank_score"],
                                       "brands": q.get("brands") or 0, "top3": top3})

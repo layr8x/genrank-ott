@@ -2,227 +2,307 @@
  "pages": [
   {
    "name": "home-1280",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6540
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6133
   },
   {
    "name": "home-1280-netflix",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6484
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6055
   },
   {
-   "name": "home-1280-addone",
-   "url": "http://127.0.0.1:60887/index.html",
+   "name": "home-1280-seat-drawer",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6485
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6055
   },
   {
    "name": "home-1280-all",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 12700
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 10007
   },
   {
-   "name": "home-1280-drawer",
-   "url": "http://127.0.0.1:60887/index.html",
+   "name": "home-1280-addone",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6487
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6055
   },
   {
-   "name": "06-desktop-category-kdrama.png",
-   "url": "http://127.0.0.1:60887/c/content-tv-kdramas/index.html",
+   "name": "12-desktop-category-kdrama.png",
+   "url": "http://127.0.0.1:34305/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 2762
+   "bodyH": 2770
   },
   {
-   "name": "07-desktop-work.png",
-   "url": "http://127.0.0.1:60887/w/hometown-cha-cha-cha/index.html",
+   "name": "13-desktop-work.png",
+   "url": "http://127.0.0.1:34305/w/hometown-cha-cha-cha/index.html",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스에서 볼 수 있음 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 2157
+   "bodyH": 2195
   },
   {
-   "name": "08-desktop-ott.png",
-   "url": "http://127.0.0.1:60887/ott/netflix/index.html",
+   "name": "14-desktop-ott.png",
+   "url": "http://127.0.0.1:34305/ott/netflix/index.html",
    "overflow_px": 0,
    "title": "넷플릭스에서 볼 수 있는 AI 1위 5편 — GenRank.com 2026-53주",
-   "bodyH": 2722
+   "bodyH": 3062
   },
   {
-   "name": "09-desktop-question.png",
-   "url": "http://127.0.0.1:60887/q/content-tv-kdramas-1/index.html",
+   "name": "15-desktop-question.png",
+   "url": "http://127.0.0.1:34305/q/content-tv-kdramas-1/index.html",
    "overflow_px": 0,
    "title": "요즘 방영 중인 드라마 중에 재밌는 거 뭐야? — AI 6곳 1위는 「기프트」 (GenRank.com 2026-53주)",
-   "bodyH": 1150
+   "bodyH": 1002
   },
   {
    "name": "home-390",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8413
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8959
   },
   {
    "name": "home-390-sharecard",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8261
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8828
   },
   {
    "name": "home-390-addone",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8261
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8828
   },
   {
-   "name": "home-390-drawer",
-   "url": "http://127.0.0.1:60887/index.html",
+   "name": "home-390-seat-drawer",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8263
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8830
   },
   {
    "name": "home-390-heatmap-col",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8263
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8824
   },
   {
    "name": "home-390-qboard",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8238
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8824
   },
   {
    "name": "home-390-empty",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6517
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 7506
   },
   {
    "name": "home-390-none",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 8330
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 8914
   },
   {
-   "name": "16-mobile-category.png",
-   "url": "http://127.0.0.1:60887/c/content-tv-kdramas/index.html",
+   "name": "22-mobile-category.png",
+   "url": "http://127.0.0.1:34305/c/content-tv-kdramas/index.html",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3221
+   "bodyH": 3510
   },
   {
-   "name": "17-mobile-work-unavailable.png",
-   "url": "http://127.0.0.1:60887/w/unnatural/index.html",
+   "name": "22b-mobile-work-unavailable.png",
+   "url": "http://127.0.0.1:34305/w/unnatural/index.html",
    "overflow_px": 0,
    "title": "언내추럴 어디서 봐? — 국내 OTT 제공 정보 없음 (AI 6곳 일본 드라마 1위, 2026-53주)",
-   "bodyH": 2176
+   "bodyH": 2533
   },
   {
-   "name": "18-mobile-ott.png",
-   "url": "http://127.0.0.1:60887/ott/tving/index.html",
+   "name": "22c-mobile-ott.png",
+   "url": "http://127.0.0.1:34305/ott/tving/index.html",
    "overflow_px": 0,
    "title": "티빙에서 볼 수 있는 AI 1위 1편 — GenRank.com 2026-53주",
-   "bodyH": 2422
+   "bodyH": 3208
   },
   {
    "name": "home-320",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9184
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 9689
   },
   {
    "name": "home-320-netflix",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9032
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 9528
   },
   {
    "name": "home-320-heatmap-col",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9032
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 9528
   },
   {
-   "name": "home-320-sharecard",
-   "url": "http://127.0.0.1:60887/index.html",
+   "name": "home-1440",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 9032
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6133
   },
   {
    "name": "home-1280-dark",
-   "url": "http://127.0.0.1:60887/index.html",
+   "url": "http://127.0.0.1:34305/index.html",
    "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
-   "bodyH": 6540
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 뽑은 9편, 내 OTT에 있나?",
+   "bodyH": 6133
   },
   {
    "name": "404-1280",
-   "url": "http://127.0.0.1:60887/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:34305/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
-   "bodyH": 1769
+   "bodyH": 1787
   },
   {
    "name": "404-390",
-   "url": "http://127.0.0.1:60887/deep/missing/page/index.html",
+   "url": "http://127.0.0.1:34305/deep/missing/page/index.html",
    "overflow_px": 0,
    "title": "그 쪽에는 아무것도 없습니다 (404) — 1위인데, 못 봅니다",
-   "bodyH": 2072
+   "bodyH": 2536
   }
  ],
  "errors": [],
  "checks": [
   {
    "ok": true,
-   "msg": "local fonts loaded: Hahmlet · Pretendard · IBM Plex Mono ({'h': True, 'p': True, 'm': True, 'faces': ['Hahmlet', 'Pretendard', 'IBM Plex Mono']})"
+   "msg": "single container alignment @1280: left 104 · right 1176 · width 1072 · spread L 0 / R 0 px (≤1)"
   },
   {
    "ok": true,
-   "msg": "above the fold @1280×900: board bottom 490px · first ticket top 640px (vh 900)"
+   "msg": "single typeface loaded: Pretendard only ({'b': True, 'r': True, 'faces': ['Pretendard']})"
   },
   {
    "ok": true,
-   "msg": "chip change announced to screen readers (넷플릭스 선택. 1위 9편 가운데 볼 수 있음 5편, 못 봄 4편. 목록에 9편 보임.)"
+   "msg": "all roles use the single Pretendard family (Pretendard, \"Apple SD Gothic Neo\", \"Noto…)"
   },
   {
    "ok": true,
-   "msg": "ratio bar redraws for 넷플릭스 5/1/3 ({'on': '5', 'free': '1', 'off': '3'})"
+   "msg": "above the fold @1280×900: chips top 405px · seat map bottom 435px · board bottom 658px · seats 9 (vh 900)"
   },
   {
    "ok": true,
-   "msg": "share line: 넷플릭스 → 4편 못 봄"
+   "msg": "default state: 7 on / 1 free / 1 off — seats and rows match ({'w': '7', 'm': '1', 'f': '1', 'on': 7, 'free': 1, 'off': 1, 'states': {'on': 7, 'free': 1, 'off': 1}})"
   },
   {
    "ok": true,
-   "msg": "share canvas 1080×1350 (1080×1350)"
+   "msg": "chip change announced (넷플릭스 선택. 1위 9편 가운데 볼 수 있음 5편, 무료 1편, 못 봄 3편. 목록에 9편 보임.)"
   },
   {
    "ok": true,
-   "msg": "share canvas drawn on paper with vermilion accent (accent=355 paper=36306 ink=859)"
+   "msg": "넷플릭스: board 5/1/3 and 9 seats 5 on · 1 free · 3 off (5/1/3 seats 5/1/3)"
   },
   {
    "ok": true,
-   "msg": "copy button copies scorecard text with 출처: GenRank.com"
+   "msg": "ratio bar redraws 5/1/3 ({'on': '5', 'free': '1', 'off': '3'})"
+  },
+  {
+   "ok": true,
+   "msg": "hero headline swaps in the OTT name (넷플릭스)"
+  },
+  {
+   "ok": true,
+   "msg": "seat map recolors: hometown on, friends off, pinggyego free (seat seat--on | seat seat--off | seat seat--free)"
+  },
+  {
+   "ok": true,
+   "msg": "row states: 볼 수 있음\n넷플릭스 | 못 봄\n웨이브에 있음 | 무료\n유튜브"
+  },
+  {
+   "ok": true,
+   "msg": "filter tab counts partition 9 = 5+3+1 (['전체 9', '볼 수 있음 5', '못 봄 3', '무료 1'])"
+  },
+  {
+   "ok": true,
+   "msg": "seat click opens that work's modal drawer, close focused, bg inert ({'open': True, 'title': '갯마을 차차차', 'active': 'drawerClose', 'inert': True, 'modal': 'true'})"
+  },
+  {
+   "ok": true,
+   "msg": "Esc closes drawer, releases inert, returns focus to the seat ({'hidden': True, 'inert': False, 'back': True})"
+  },
+  {
+   "ok": true,
+   "msg": "못 봄 filter shows 3 rows ({'n': 3, 'count': '3편'})"
+  },
+  {
+   "ok": true,
+   "msg": "무료 filter shows 핑계고 only ({'n': 1, 't': '핑계고'})"
+  },
+  {
+   "ok": true,
+   "msg": "볼 수 있음 filter shows 5 rows for 넷플릭스"
+  },
+  {
+   "ok": true,
+   "msg": "분야 pill narrows to 한국드라마 top1 ({'n': 1, 'first': '갯마을 차차차'})"
+  },
+  {
+   "ok": true,
+   "msg": "1~5위까지 scope lists 43 works"
+  },
+  {
+   "ok": true,
+   "msg": "row 어디서 보기 opens modal drawer ({'open': True, 'title': '갯마을 차차차', 'active': 'drawerClose', 'inert': True})"
+  },
+  {
+   "ok": true,
+   "msg": "drawer focus trap keeps Shift+Tab inside"
+  },
+  {
+   "ok": true,
+   "msg": "Esc closes drawer and releases background"
+  },
+  {
+   "ok": true,
+   "msg": "AI 6곳 합의도 mini bar: 6 cells, shown only where data exists (1 rows of 9: ['5/6곳추천']…)"
+  },
+  {
+   "ok": true,
+   "msg": "keyboard focus ring is 2px cinema red (solid 2px rgb(220, 38, 38))"
+  },
+  {
+   "ok": true,
+   "msg": "share line: 넷플릭스 → 3편 못 봄 · 무료 1편"
+  },
+  {
+   "ok": true,
+   "msg": "ticket canvas 1080×1350 (1080×1350)"
+  },
+  {
+   "ok": true,
+   "msg": "ticket canvas: white card + ink header + cinema red + teal seats ({'red': 947, 'teal': 1965, 'ink': 4439, 'white': 25079})"
+  },
+  {
+   "ok": true,
+   "msg": "copy button copies ticket text with 출처: GenRank.com"
   },
   {
    "ok": true,
@@ -230,11 +310,11 @@
   },
   {
    "ok": true,
-   "msg": "downloaded share card PNG is 1080×1350 ((1080, 1350), 169204 bytes)"
+   "msg": "downloaded ticket PNG is 1080×1350 ((1080, 1350), 174612 bytes)"
   },
   {
    "ok": true,
-   "msg": "download filename genrank-ott-scorecard-netflix.png"
+   "msg": "download filename genrank-ott-ticket-netflix.png"
   },
   {
    "ok": true,
@@ -250,7 +330,7 @@
   },
   {
    "ok": true,
-   "msg": "adding 웨이브 from calculator flips board to 6/3 (6/3)"
+   "msg": "adding 웨이브 from calculator flips board to 6/1/2 (6/1/2)"
   },
   {
    "ok": true,
@@ -266,31 +346,11 @@
   },
   {
    "ok": true,
-   "msg": "drawer opens as modal: close button focused, background inert ({'active': 'drawerClose', 'inert': True, 'ariaHidden': 'true', 'modal': 'true'})"
-  },
-  {
-   "ok": true,
-   "msg": "drawer focus trap keeps Shift+Tab inside"
-  },
-  {
-   "ok": true,
-   "msg": "Esc closes drawer, releases inert, returns focus to opener ({'hidden': True, 'inert': False, 'back': True})"
-  },
-  {
-   "ok": true,
-   "msg": "keyboard focus ring is 2px vermilion (solid 2px rgb(175, 54, 30))"
-  },
-  {
-   "ok": true,
-   "msg": "focus ring on paper ticket uses deep vermilion for contrast (solid 2px rgb(142, 40, 21))"
-  },
-  {
-   "ok": true,
    "msg": "heatmap column click shows model profile (Gemini — 이 10편에서 합쳐 64회 언급 · 10편 모두에서 언급 · 가장 많이 부른 작품 「시그널」…)"
   },
   {
    "ok": true,
-   "msg": "split sort puts most-divisive first (zero=1, 비밀의 숲)"
+   "msg": "split sort puts most-divisive first (zero=1)"
   },
   {
    "ok": true,
@@ -310,11 +370,15 @@
   },
   {
    "ok": true,
-   "msg": "work page shows the why-1st editorial sheet (3 cells)"
+   "msg": "subpage shares the same container @1280: left 104 right 1176 (spread 0/0)"
   },
   {
    "ok": true,
-   "msg": "work page copy-link button announces (이 페이지 링크를 복사했습니다 — http://127.0.0.1:6088)"
+   "msg": "work page shows the why-1st sheet (3 cells)"
+  },
+  {
+   "ok": true,
+   "msg": "work page copy-link button announces (이 페이지 링크를 복사했습니다 — http://127.0.0.1:3430)"
   },
   {
    "ok": true,
@@ -326,15 +390,19 @@
   },
   {
    "ok": true,
-   "msg": "multi-OTT share line: 넷플릭스 + 티빙"
+   "msg": "multi-OTT share line: 내 OTT: 넷플릭스 + 티빙"
   },
   {
    "ok": true,
-   "msg": "multi-OTT card saved (genrank-ott-scorecard-netflix-tving.png)"
+   "msg": "multi-OTT ticket saved (genrank-ott-ticket-netflix-tving.png)"
   },
   {
    "ok": true,
-   "msg": "above the fold @390×844: picker + board visible without scroll (chip top 283px · board bottom 570px · vh 844)"
+   "msg": "single container alignment @390: left 16 · right 374 · width 358 · spread L 0 / R 0 px (≤1)"
+  },
+  {
+   "ok": true,
+   "msg": "above the fold @390×844: OTT chips and seat map begin without scroll (chip top 379 · seats top 592 · vh 844)"
   },
   {
    "ok": true,
@@ -346,19 +414,573 @@
   },
   {
    "ok": true,
-   "msg": "심야 상영관 dark theme applies (#161513) ({'theme': 'dark', 'bg': 'rgb(22, 21, 19)', 'label': '객석 불 켜기'})"
+   "msg": "다 없다: 0/1/8 seats ({'w': '0', 'f': '1', 'm': '8', 'free': 1, 'off': 8})"
   },
   {
    "ok": true,
-   "msg": "객석 불 켜기 toggle returns to paper (#F5F2EA) and saves ({'theme': None, 'bg': 'rgb(245, 242, 234)', 'label': '객석 불 끄기', 'saved': 'light'})"
+   "msg": "single container alignment @1440: left 184 · right 1256 · width 1072 · spread L 0 / R 0 px (≤1)"
   },
   {
    "ok": true,
-   "msg": "404 at deep path is styled with absolute links · 404-1280 ({'bg': 'rgb(245, 242, 234)', 'abs': 28, 'h1': '그 쪽에는 아무것도 없습니다'})"
+   "msg": "single container alignment @1280-dark: left 104 · right 1176 · width 1072 · spread L 0 / R 0 px (≤1)"
   },
   {
    "ok": true,
-   "msg": "404 at deep path is styled with absolute links · 404-390 ({'bg': 'rgb(245, 242, 234)', 'abs': 28, 'h1': '그 쪽에는 아무것도 없습니다'})"
+   "msg": "극장 모드 dark theme applies (#0D0F12) and toggle reads pressed ({'theme': 'dark', 'bg': 'rgb(13, 15, 18)', 'pressed': 'true'})"
+  },
+  {
+   "ok": true,
+   "msg": "극장 모드 toggle returns to white (#FFFFFF) and saves ({'theme': None, 'bg': 'rgb(255, 255, 255)', 'pressed': 'false', 'saved': 'light'})"
+  },
+  {
+   "ok": true,
+   "msg": "404 at deep path is styled with absolute links · 404-1280 ({'bg': 'rgb(255, 255, 255)', 'abs': 29, 'h1': '그 쪽에는 아무것도 없습니다'})"
+  },
+  {
+   "ok": true,
+   "msg": "404 at deep path is styled with absolute links · 404-390 ({'bg': 'rgb(255, 255, 255)', 'abs': 29, 'h1': '그 쪽에는 아무것도 없습니다'})"
   }
- ]
+ ],
+ "align": {
+  "1280": {
+   "items": [
+    [
+     "notice",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "header",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "hero",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "finding",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "feed-head",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "filterbar",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "feed-body",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "addone",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "share",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "taste",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "data",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "footer",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "finding__box",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "shows",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "marginal__board",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "share__in",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "heat",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "facts",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ]
+   ],
+   "spreadL": 0,
+   "spreadR": 0,
+   "left": 104,
+   "right": 1176,
+   "wrapW": 1072
+  },
+  "390": {
+   "items": [
+    [
+     "notice",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "header",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "hero",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "finding",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "feed-head",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "filterbar",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "feed-body",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "addone",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "share",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "taste",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "data",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "footer",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "finding__box",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "shows",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "marginal__board",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "share__in",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "heat",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ],
+    [
+     "facts",
+     {
+      "l": 16,
+      "r": 374
+     }
+    ]
+   ],
+   "spreadL": 0,
+   "spreadR": 0,
+   "left": 16,
+   "right": 374,
+   "wrapW": 358
+  },
+  "1440": {
+   "items": [
+    [
+     "notice",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "header",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "hero",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "finding",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "feed-head",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "filterbar",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "feed-body",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "addone",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "share",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "taste",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "data",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "footer",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "finding__box",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "shows",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "marginal__board",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "share__in",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "heat",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ],
+    [
+     "facts",
+     {
+      "l": 184,
+      "r": 1256
+     }
+    ]
+   ],
+   "spreadL": 0,
+   "spreadR": 0,
+   "left": 184,
+   "right": 1256,
+   "wrapW": 1072
+  },
+  "1280-dark": {
+   "items": [
+    [
+     "notice",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "header",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "hero",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "finding",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "feed-head",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "filterbar",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "feed-body",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "addone",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "share",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "taste",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "data",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "footer",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "finding__box",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "shows",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "marginal__board",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "share__in",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "heat",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ],
+    [
+     "facts",
+     {
+      "l": 104,
+      "r": 1176
+     }
+    ]
+   ],
+   "spreadL": 0,
+   "spreadR": 0,
+   "left": 104,
+   "right": 1176,
+   "wrapW": 1072
+  }
+ }
 }

@@ -1,7 +1,8 @@
-/* 《1위인데, 못 봅니다》 — app.js
-   - 모든 페이지: 객석 불(라이트/다크) · 6곳 표심 히트맵(열/행 눌러 보기·불일치 순) · 질문별 1위 역전 보드
-   - 홈: 내 OTT 선택(localStorage) · 상태/분야/범위 필터 · 전광판 집계 · 서랍
-         내 성적표 PNG 저장(캔버스 1080×1350) + 문구 복사 · OTT 한계가치 계산기("1개 더 구독하면") */
+/* 《1위인데, 못 봅니다》 — app.js (리얼 멀티플렉스 예매 보드)
+   - 모든 페이지: 극장 모드(다크) 토글 · 6곳 표심 히트맵 · 질문별 1위 역전 보드 · 링크 복사
+   - 홈: 내 OTT 선택(localStorage) · 9석 미니 좌석표(좌석=1위 1편, 누르면 상세 서랍) · 현황판 숫자/비율 막대
+         상태/분야/범위 필터 · 상영시간표 행 · 서랍(모달) · OTT 1곳 더 구독 계산기
+         내 성적표 입장권 PNG(1080×1350, Pretendard 단일) + 문구 복사 + 네이티브 공유 */
 (function () {
   'use strict';
 
@@ -19,16 +20,12 @@
     set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
   };
 
-  /* ── 객석 불 (테마) — 기본은 종이 지면(라이트), 다크는 심야 상영관 ── */
+  /* ── 극장 모드 (다크) — 기본은 화이트 예매 앱, 켜면 상영관 안 어둠 ── */
   function applyTheme(t) {
     if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
     var btn = $('#themeToggle');
-    if (btn) {
-      var light = t !== 'dark';
-      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
-      btn.textContent = light ? '객석 불 끄기' : '객석 불 켜기';
-    }
+    if (btn) btn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
   }
   function initTheme() {
     var saved = store.get(THEME_KEY);
@@ -69,7 +66,7 @@
     });
   }
 
-  var SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+  var SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 1l9 5-9 5z"/></svg>';
 
   /* ── 6곳 표심 히트맵 (홈·카테고리 페이지 공통, DOM만으로 동작) ── */
   function initHeat() {
@@ -223,28 +220,22 @@
     });
   }
 
-  /* ── 성적표 캔버스 (1080×1350, 프로그램북 표지 + 실물 티켓) ── */
+  /* ── 성적표 입장권 캔버스 (1080×1350, Pretendard 단일 · 멀티플렉스 티켓) ── */
   var CARD = {
-    W: 1080, H: 1350, PAD: 72,
-    PAPER: '#F5F2EA', CARD: '#FCFAF5', INK: '#1B1A17', MUTED: '#55514A', FAINT: '#6B675D',
-    RULE: '#D5CFC1', RULE2: '#A9A191', ACCENT: '#AF361E', OK: '#215647', OKINK: '#F3F8F5',
-    ACCINK: '#FFF8F3', OFF: '#757065'
+    W: 1080, H: 1350,
+    BG: '#EDEFF3', CARD: '#FFFFFF', INK: '#111318', INK2: '#2B303B', MUTED: '#555B66', FAINT: '#6B7280',
+    LINE: '#E5E7EB', LINE2: '#D1D5DB', RED: '#DC2626', OK: '#0F766E', OFF: '#E5E7EB', OFFINK: '#6B7280',
+    SOFT: '#F4F5F7', MUTEG: '#9CA3AF'
   };
-  var F_SERIF = '"Hahmlet", serif';
-  var F_SANS = '"Pretendard", sans-serif';
-  var F_MONO = '"IBM Plex Mono", "Pretendard", monospace';
+  var F = '"Pretendard", "Apple SD Gothic Neo", sans-serif';
   var cardFontsPromise = null;
 
   function ensureCardFonts() {
     if (cardFontsPromise) return cardFontsPromise;
     if (!document.fonts || !document.fonts.load) { cardFontsPromise = Promise.resolve(); return cardFontsPromise; }
-    var specs = [
-      '600 56px "Hahmlet"', '600 30px "Hahmlet"',
-      '700 28px "Pretendard"', '600 17px "Pretendard"', '400 24px "Pretendard"',
-      '600 104px "IBM Plex Mono"', '500 18px "IBM Plex Mono"'
-    ];
+    var specs = ['400 24px ' + F, '500 24px ' + F, '600 24px ' + F, '700 24px ' + F, '800 24px ' + F];
     var jobs = specs.map(function (sp) {
-      try { return document.fonts.load(sp, '가나다 ABC 123').catch(function () {}); }
+      try { return document.fonts.load(sp, '가나다 ABC 123 못 봄').catch(function () {}); }
       catch (e) { return Promise.resolve(); }
     });
     cardFontsPromise = Promise.all(jobs).then(function () {
@@ -253,26 +244,40 @@
     return cardFontsPromise;
   }
 
-  function fitSize(ctx, text, weight, family, size, maxW, minSize) {
-    var s = size;
-    while (s > minSize) {
-      ctx.font = weight + ' ' + s + 'px ' + family;
-      if (ctx.measureText(text).width <= maxW) break;
-      s -= 2;
-    }
-    ctx.font = weight + ' ' + s + 'px ' + family;
-    return s;
+  function rrect(ctx, x, y, w, h, r) {
+    var rr = Array.isArray(r) ? r : [r, r, r, r];
+    ctx.beginPath();
+    ctx.moveTo(x + rr[0], y);
+    ctx.lineTo(x + w - rr[1], y);
+    ctx.arcTo(x + w, y, x + w, y + rr[1], rr[1]);
+    ctx.lineTo(x + w, y + h - rr[2]);
+    ctx.arcTo(x + w, y + h, x + w - rr[2], y + h, rr[2]);
+    ctx.lineTo(x + rr[3], y + h);
+    ctx.arcTo(x, y + h, x, y + h - rr[3], rr[3]);
+    ctx.lineTo(x, y + rr[0]);
+    ctx.arcTo(x, y, x + rr[0], y, rr[0]);
+    ctx.closePath();
   }
 
-  function drawCardBarcode(ctx, x, y, w, h, seed) {
+  function fitText(ctx, text, weight, size, minSize, maxW) {
+    var s = size;
+    while (s > minSize && ctx.measureText(text).width > maxW) s -= 1;
+    ctx.font = weight + ' ' + s + 'px ' + F;
+    if (ctx.measureText(text).width <= maxW) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+
+  function drawCardBarcode(ctx, x, y, w, h, seed, color) {
     var hsh = 2166136261;
     for (var i = 0; i < seed.length; i++) { hsh ^= seed.charCodeAt(i); hsh = (hsh * 16777619) >>> 0; }
-    ctx.fillStyle = CARD.INK;
+    ctx.fillStyle = color;
     var cx = x;
     while (cx < x + w) {
       hsh = (hsh * 1664525 + 1013904223) >>> 0;
-      var bw = 2 + (hsh % 4);
-      var gap = 2 + ((hsh >>> 8) % 3);
+      var bw = 2 + (hsh % 5);
+      var gap = 2 + ((hsh >>> 8) % 4);
       if (cx + bw > x + w) break;
       ctx.fillRect(cx, y, bw, h);
       cx += bw + gap;
@@ -280,181 +285,193 @@
   }
 
   function drawShareCard(canvas, m) {
-    var W = CARD.W, H = CARD.H, PAD = CARD.PAD;
+    var W = CARD.W, H = CARD.H;
     var c = canvas.getContext('2d');
     if (!c) return;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     c.textBaseline = 'alphabetic';
+    c.textAlign = 'left';
 
-    /* 종이 지면 + 얇은 액자 헤어라인 */
-    c.fillStyle = CARD.PAPER;
+    /* 바깥 쿨그레이 + 흰 입장권 카드 */
+    c.fillStyle = CARD.BG;
     c.fillRect(0, 0, W, H);
-    c.strokeStyle = CARD.RULE;
-    c.lineWidth = 2;
-    c.strokeRect(28, 28, W - 56, H - 56);
+    var X = 36, Y = 36, CW = W - 72, CH = H - 72, RAD = 36;
+    c.fillStyle = CARD.CARD;
+    rrect(c, X, Y, CW, CH, RAD);
+    c.fill();
 
-    /* 매스트헤드 + 이중 가로선 */
-    c.textAlign = 'left';
-    c.font = '700 28px ' + F_SANS;
+    /* 상단 짙은 띠 (SCREEN 01 · 2026-53주 · 브랜드) */
+    var HH = 152;
+    c.save();
+    rrect(c, X, Y, CW, CH, RAD);
+    c.clip();
     c.fillStyle = CARD.INK;
-    c.fillText('1위인데, 못 봅니다', PAD, 96);
+    c.fillRect(X, Y, CW, HH);
+    c.fillStyle = CARD.RED;
+    c.fillRect(X, Y, CW, 10);
+    c.restore();
+
+    var PX = X + 48, PXR = X + CW - 48;
+    /* SCREEN 01 알약 */
+    c.font = '800 21px ' + F;
+    var sw = c.measureText('SCREEN 01').width + 30;
+    c.fillStyle = CARD.RED;
+    rrect(c, PX, Y + 32, sw, 40, 10);
+    c.fill();
+    c.fillStyle = '#FFFFFF';
+    c.textBaseline = 'middle';
+    c.fillText('SCREEN 01', PX + 15, Y + 53);
+    c.textBaseline = 'alphabetic';
+    c.font = '600 21px ' + F;
+    c.fillStyle = CARD.MUTEG;
+    c.fillText(m.week + ' · GenRank.com', PX + sw + 14, Y + 60);
     c.textAlign = 'right';
-    c.font = '500 18px ' + F_MONO;
-    c.fillStyle = CARD.MUTED;
-    c.fillText('제' + m.week + ' · GenRank.com', W - PAD, 94);
-    c.fillStyle = CARD.INK;
-    c.fillRect(PAD, 118, W - 2 * PAD, 3);
-    c.fillStyle = CARD.RULE2;
-    c.fillRect(PAD, 126, W - 2 * PAD, 1.5);
+    c.font = '800 25px ' + F;
+    c.fillStyle = '#FFFFFF';
+    c.fillText('1위인데, 못 봅니다', PXR, Y + 60);
 
-    /* 내 OTT 딱지 — 버밀리온 1점 */
+    /* 내 OTT 범위 + 요약 */
     c.textAlign = 'left';
-    c.font = '600 24px ' + F_MONO;
-    var kick = m.scopeWord;
-    var kw = c.measureText(kick).width;
-    c.strokeStyle = CARD.ACCENT;
-    c.lineWidth = 2.5;
-    c.strokeRect(PAD + 1.5, 156, Math.min(kw + 30, W - 2 * PAD - 3), 50);
-    c.fillStyle = CARD.ACCENT;
-    c.fillText(kick, PAD + 15, 190);
+    c.font = '800 30px ' + F;
+    c.fillStyle = '#FFFFFF';
+    var scopeTxt = fitText(c, m.headlineScope, '800', 30, 20, 560);
+    c.fillText(scopeTxt, PX, Y + 122);
     c.textAlign = 'right';
-    c.font = '500 22px ' + F_SANS;
-    c.fillStyle = CARD.MUTED;
-    c.fillText('볼 수 있음 ' + m.watch + '편' + (m.free ? ' · 무료 ' + m.free + '편' : ''), W - PAD, 188);
+    c.font = '600 20px ' + F;
+    c.fillStyle = '#CBD5E1';
+    c.fillText('볼 수 있음 ' + m.watch + ' · 무료 ' + m.free + ' · 못 봄 ' + m.miss, PXR, Y + 120);
 
-    /* 헤드라인 */
+    /* 헤드라인 + 대형 숫자 */
+    var top = Y + HH + 68;
     c.textAlign = 'left';
-    c.font = '600 50px ' + F_SERIF;
-    c.fillStyle = CARD.INK;
-    c.fillText('AI 6곳이 1위로 뽑은 ' + m.total + '편 중', PAD, 282);
+    c.font = '600 27px ' + F;
+    c.fillStyle = CARD.MUTED;
+    c.fillText('AI 6곳이 1위로 뽑은 ' + m.total + '편 중', PX, top);
 
-    /* 큰 숫자 (IBM Plex Mono) */
-    c.font = '600 250px ' + F_MONO;
+    c.font = '800 168px ' + F;
     var numStr = String(m.miss);
     var nw = c.measureText(numStr).width;
-    c.fillStyle = CARD.ACCENT;
-    c.fillText(numStr, PAD - 10, 540);
-    var tx = PAD + nw + 24;
-    c.font = '600 86px ' + F_SERIF;
+    c.fillStyle = m.miss > 0 ? CARD.RED : CARD.OK;
+    c.fillText(numStr, PX - 6, top + 158);
+    c.font = '800 62px ' + F;
     c.fillStyle = CARD.INK;
-    c.fillText('편 못 봄', tx, 448);
-    c.font = '400 24px ' + F_SANS;
+    c.fillText('편 못 봄', PX + nw + 10, top + 104);
+    c.font = '600 25px ' + F;
     c.fillStyle = CARD.MUTED;
-    var subLine = m.miss === 0 ? (m.total + '편 모두 볼 수 있습니다') : ('볼 수 있음 ' + m.watch + '편' + (m.free ? ' (무료 ' + m.free + '편 포함)' : ''));
-    c.fillText(subLine, tx, 496);
+    c.fillText('볼 수 있음 ' + m.watch + '편' + (m.free ? ' · 무료 ' + m.free + '편' : ''), PX + nw + 14, top + 148);
 
-    /* 종이 티켓 — 절취선 + 반달 홈 + 스텁 */
-    var TX = PAD, TY = 600, TW = W - 2 * PAD, TH = 610;
-    c.fillStyle = CARD.CARD;
-    c.fillRect(TX, TY, TW, TH);
-    c.strokeStyle = CARD.RULE2;
-    c.lineWidth = 2;
-    c.strokeRect(TX, TY, TW, TH);
-    var SX = TX + 110;
-    [TY, TY + TH].forEach(function (cy) {
-      c.beginPath();
-      c.arc(SX, cy, 18, 0, Math.PI * 2);
-      c.fillStyle = CARD.PAPER;
+    /* 9석 미니 좌석표 (SCREEN 아래 3×3) */
+    var sy0 = top + 196;
+    c.font = '800 22px ' + F;
+    c.fillStyle = CARD.INK;
+    c.fillText('좌석표', PX, sy0);
+    c.font = '500 19px ' + F;
+    c.fillStyle = CARD.MUTED;
+    c.fillText('9석 · 좌석 1개 = 1위 1편', PX + 70, sy0);
+    /* 범례 (오른쪽) */
+    var lx = PXR;
+    var leg = [['못 봄', CARD.OFF], ['무료', CARD.RED], ['볼 수 있음', CARD.OK]];
+    c.font = '600 19px ' + F;
+    leg.forEach(function (it) {
+      var tw = c.measureText(it[0]).width;
+      lx -= tw;
+      c.fillStyle = CARD.MUTED;
+      c.fillText(it[0], lx, sy0);
+      lx -= 26;
+      c.fillStyle = it[1];
+      rrect(c, lx, sy0 - 17, 18, 18, 5);
       c.fill();
+      lx -= 22;
     });
+
+    var gridW = CW - 96, gap = 12, cellW = (gridW - 2 * gap) / 3, cellH = 48;
+    var gy0 = sy0 + 14;
+    for (var i = 0; i < 9; i++) {
+      var r = Math.floor(i / 3), col = i % 3;
+      var sx = PX + col * (cellW + gap), sy = gy0 + r * (cellH + gap);
+      var st = m.seats[i];
+      c.fillStyle = st === 'on' ? CARD.OK : (st === 'free' ? CARD.RED : CARD.OFF);
+      rrect(c, sx, sy, cellW, cellH, 12);
+      c.fill();
+      c.font = '800 22px ' + F;
+      c.fillStyle = st === 'off' ? CARD.OFFINK : '#FFFFFF';
+      c.textBaseline = 'middle';
+      c.fillText(String(i + 1), sx + 16, sy + cellH / 2 + 1);
+      var tag = ['A', 'B', 'C'][r] + (col + 1);
+      c.textAlign = 'right';
+      c.font = '700 16px ' + F;
+      c.fillStyle = st === 'off' ? CARD.OFFINK : 'rgba(255,255,255,.82)';
+      c.fillText(tag, sx + cellW - 14, sy + cellH / 2 + 1);
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+    }
+    var listY = gy0 + 3 * cellH + 2 * gap + 30;
+
+    /* 9편 상영 목록 (좌석 순서 그대로) */
+    var rowH = 41;
+    m.rows.forEach(function (rw, ri) {
+      var y = listY + ri * rowH;
+      if (ri > 0) {
+        c.fillStyle = CARD.LINE;
+        c.fillRect(PX, y - 1, gridW, 1);
+      }
+      var col = rw.cls === 'on' ? CARD.OK : (rw.cls === 'free' ? CARD.RED : CARD.OFF);
+      c.fillStyle = col;
+      rrect(c, PX, y + rowH / 2 - 8, 16, 16, 5);
+      c.fill();
+      /* 좌석 번호 */
+      c.font = '700 17px ' + F;
+      c.fillStyle = CARD.FAINT;
+      c.fillText(String(ri + 1), PX + 26, y + rowH / 2 + 7);
+      /* 제목 */
+      var tCol = rw.cls === 'off' ? CARD.MUTED : CARD.INK;
+      var title = fitText(c, rw.title, '700', 22, 15, gridW - 360);
+      c.fillStyle = tCol;
+      c.fillText(title, PX + 56, y + rowH / 2 + 8);
+      /* 오른쪽 — 상태 + 위치 */
+      c.textAlign = 'right';
+      c.font = '600 18px ' + F;
+      c.fillStyle = rw.cls === 'on' ? CARD.OK : (rw.cls === 'free' ? CARD.RED : CARD.MUTED);
+      var meta = fitText(c, rw.stamp + ' · ' + rw.where, '600', 18, 13, 260);
+      c.fillText(meta, PXR, y + rowH / 2 + 7);
+      c.textAlign = 'left';
+    });
+    var afterList = listY + 9 * rowH;
+
+    /* 절취선 */
     c.save();
-    c.strokeStyle = CARD.RULE2;
+    c.strokeStyle = CARD.LINE2;
     c.lineWidth = 2;
-    c.setLineDash([8, 8]);
+    c.setLineDash([10, 8]);
     c.beginPath();
-    c.moveTo(SX, TY + 20);
-    c.lineTo(SX, TY + TH - 20);
+    c.moveTo(PX, afterList + 22);
+    c.lineTo(PXR, afterList + 22);
     c.stroke();
     c.restore();
 
-    /* 스텁 */
-    var cx = TX + 55;
-    c.textAlign = 'center';
-    c.fillStyle = CARD.FAINT;
-    c.font = '500 15px ' + F_MONO;
-    c.fillText('NO.', cx, TY + 52);
+    /* 푸터 — 출처 · 주소 · 바코드 · 고지 */
+    var fy = afterList + 76;
+    c.fillStyle = CARD.RED;
+    rrect(c, PX, fy - 26, 14, 14, 4);
+    c.fill();
+    c.font = '800 32px ' + F;
     c.fillStyle = CARD.INK;
-    c.font = '600 104px ' + F_MONO;
-    c.fillText(String(m.miss), cx, TY + 170);
-    c.font = '600 20px ' + F_SANS;
-    c.fillStyle = CARD.ACCENT;
-    c.fillText('못 봄', cx, TY + 206);
-    c.font = '400 15px ' + F_MONO;
-    c.fillStyle = CARD.FAINT;
-    c.fillText(m.total + '편 중', cx, TY + 232);
-    c.save();
-    c.translate(cx, TY + TH - 30);
-    c.rotate(-Math.PI / 2);
-    c.textAlign = 'left';
-    c.font = '500 14px ' + F_MONO;
-    c.fillStyle = CARD.FAINT;
-    if ('letterSpacing' in c) c.letterSpacing = '2px';
-    c.fillText(m.week + ' · GenRank.com', 0, 5);
-    if ('letterSpacing' in c) c.letterSpacing = '0px';
-    c.restore();
-
-    /* 작품 줄 — 도장 + 제목 + 어디에 있나 */
-    var RX = SX + 28, RWR = TX + TW - 26, RW = RWR - RX;
-    var top = TY + 12, rowH = (TH - 24) / m.rows.length;
-    m.rows.forEach(function (r, ri) {
-      var y = top + ri * rowH;
-      c.fillStyle = CARD.RULE;
-      c.fillRect(RX, y + rowH - 1, RW, 1);
-      var sw = 108, sh = 34, sy = y + (rowH - sh) / 2;
-      c.font = '600 17px ' + F_SANS;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      if (r.cls === 'on') {
-        c.fillStyle = CARD.OK;
-        c.fillRect(RX, sy, sw, sh);
-        c.fillStyle = CARD.OKINK;
-        c.fillText('볼 수 있음', RX + sw / 2, sy + sh / 2 + 1);
-      } else if (r.cls === 'free') {
-        c.fillStyle = CARD.ACCENT;
-        c.fillRect(RX, sy, sw, sh);
-        c.fillStyle = CARD.ACCINK;
-        c.fillText('무료', RX + sw / 2, sy + sh / 2 + 1);
-      } else {
-        c.save();
-        c.setLineDash([6, 4]);
-        c.strokeStyle = CARD.OFF;
-        c.lineWidth = 2;
-        c.strokeRect(RX + 1, sy + 1, sw - 2, sh - 2);
-        c.restore();
-        c.fillStyle = CARD.OFF;
-        c.fillText('못 봄', RX + sw / 2, sy + sh / 2 + 1);
-        c.fillRect(RX + sw / 2 - 13, sy + sh / 2 + 10, 26, 1.5);
-      }
-      c.textBaseline = 'alphabetic';
-      var metaW = 168;
-      var maxTW = RW - sw - 16 - metaW - 10;
-      var fs = fitSize(c, r.title, '600', F_SERIF, 29, maxTW, 18);
-      c.textAlign = 'left';
-      c.fillStyle = r.cls === 'off' ? CARD.MUTED : CARD.INK;
-      c.fillText(r.title, RX + sw + 16, y + rowH / 2 + fs * 0.35);
-      c.textAlign = 'right';
-      c.fillStyle = CARD.MUTED;
-      var mf = fitSize(c, r.meta, '400', F_SANS, 17, metaW, 12);
-      c.fillText(r.meta, RWR, y + rowH / 2 + mf * 0.35);
-    });
-
-    /* 바닥 — 출처 · 주소 · 바코드 · 고지 */
-    c.textAlign = 'left';
-    c.fillStyle = CARD.ACCENT;
-    c.fillRect(PAD, 1252, 10, 10);
-    c.font = '600 34px ' + F_SERIF;
-    c.fillStyle = CARD.INK;
-    c.fillText('출처: GenRank.com', PAD + 20, 1276);
+    c.fillText('출처: GenRank.com', PX + 24, fy - 10);
     c.textAlign = 'right';
-    c.font = '500 18px ' + F_MONO;
+    c.font = '600 21px ' + F;
     c.fillStyle = CARD.MUTED;
-    c.fillText(m.url, W - PAD, 1274);
-    drawCardBarcode(c, W - PAD - 150, 1294, 150, 16, m.slug + ':' + m.miss);
+    c.fillText(m.url, PXR, fy - 12);
     c.textAlign = 'left';
-    fitSize(c, m.fine, '400', F_SANS, 15, 760, 10);
+    c.font = '500 19px ' + F;
     c.fillStyle = CARD.FAINT;
-    c.fillText(m.fine, PAD, 1316);
+    c.fillText('GenRank.com 한국어 지수 ' + m.week + ' · 방법론 ' + m.method + ' · AI 추천 1위는 품질·판매 순위가 아님', PX, fy + 26);
+
+    drawCardBarcode(c, PX, fy + 52, gridW, 46, m.slug + ':' + m.miss, CARD.INK);
+
+    c.font = '400 16px ' + F;
+    c.fillStyle = CARD.FAINT;
+    c.fillText(fitText(c, m.fine, '400', 16, 11, gridW), PX, fy + 132);
   }
 
   /* ── 홈 앱 ──────────────────────────────────────── */
@@ -467,15 +484,11 @@
     var OTT = ds.otts.map(function (o) { return o.key; });
     var OTT_NAME = {};
     ds.providers.forEach(function (p) { OTT_NAME[p.key] = p.name; });
-    var PROVIDER = {};
-    ds.providers.forEach(function (p) { PROVIDER[p.key] = p; });
     var workById = {};
     ds.works.forEach(function (w, i) { w._i = i; workById[w.id] = w; });
     var catByKey = {};
     ds.categories.forEach(function (c, i) { c._i = i; catByKey[c.key] = c; });
     var top1 = ds.top1_ids.map(function (id) { return workById[id]; }).filter(Boolean);
-    var groupLabel = {};
-    ds.groups.forEach(function (g) { groupLabel[g.key] = g.label; });
 
     var state = { otts: [], none: false, status: 'all', group: 'all', scope: 'top1' };
     try {
@@ -492,24 +505,7 @@
     function ottOffers(w) { return w.offers.filter(function (o) { return OTT.indexOf(o.ott) >= 0; }); }
     function freeOffers(w) { return w.offers.filter(function (o) { return o.kind === 'free' || o.kind === 'ads'; }); }
     function catShort(label) { return String(label || '').replace(/ (시리즈|프로그램)$/, ''); }
-
-    /* 이 작품이 지금 선택에 대해 '볼 수 있음'인지 + 어떤 근거인지 */
-    function avail(w) {
-      var offers = ottOffers(w);
-      var free = freeOffers(w);
-      if (state.none) {
-        return { watch: free.length > 0, cls: free.length ? 'free' : 'off', matched: free, free: free, anyOtt: offers };
-      }
-      if (state.otts.length === 0) {
-        if (offers.length) return { watch: true, cls: 'on', matched: offers, free: free, anyOtt: offers };
-        if (free.length) return { watch: false, cls: 'free', matched: [], free: free, anyOtt: offers };
-        return { watch: false, cls: 'off', matched: [], free: free, anyOtt: offers };
-      }
-      var matched = offers.filter(function (o) { return state.otts.indexOf(o.ott) >= 0; });
-      if (matched.length) return { watch: true, cls: 'on', matched: matched, free: free, anyOtt: offers };
-      if (free.length && state.none) return { watch: true, cls: 'free', matched: [], free: free, anyOtt: offers };
-      return { watch: false, cls: 'off', matched: [], free: free, anyOtt: offers };
-    }
+    function selectedNames() { return state.otts.map(function (k) { return OTT_NAME[k]; }); }
 
     function ottNames(list) {
       var seen = {};
@@ -517,84 +513,70 @@
         if (seen[n]) return false; seen[n] = true; return true;
       });
     }
-    function selectedNames() { return state.otts.map(function (k) { return OTT_NAME[k]; }); }
+
+    /* 세 가지 좌석 상태 — on(내 OTT에서 볼 수 있음) / free(무료 공개) / off(못 봄). 서로 배타적이라 9석 = on+free+off */
+    function stateOf(w) {
+      var offers = ottOffers(w), free = freeOffers(w);
+      if (!state.none) {
+        if (state.otts.length === 0) {
+          if (offers.length) return 'on';
+        } else if (offers.some(function (o) { return state.otts.indexOf(o.ott) >= 0; })) {
+          return 'on';
+        }
+      }
+      if (free.length) return 'free';
+      return 'off';
+    }
+
+    function info(w) {
+      var cls = stateOf(w);
+      var offers = ottOffers(w), free = freeOffers(w);
+      if (cls === 'on') {
+        var matched = state.otts.length
+          ? offers.filter(function (o) { return state.otts.indexOf(o.ott) >= 0; })
+          : offers;
+        return { cls: 'on', label: '볼 수 있음', where: ottNames(matched).join(' · '), matched: matched };
+      }
+      if (cls === 'free') return { cls: 'free', label: '무료', where: ottNames(free).join(' · '), matched: free };
+      var where;
+      if (offers.length) {
+        var sel = selectedNames();
+        var other = ottNames(offers).filter(function (n) { return sel.indexOf(n) < 0; });
+        where = other.length ? (other.join(' · ') + '에 있음') : ottNames(offers).join(' · ');
+      } else {
+        where = '국내 OTT 없음';
+      }
+      return { cls: 'off', label: '못 봄', where: where, matched: [] };
+    }
+
     function scopeWorks() { return state.scope === 'top1' ? top1 : ds.works; }
     function inGroup(w) { return state.group === 'all' || primaryApp(w).group === state.group; }
     function inStatus(w, status) {
-      var a = avail(w);
       if (status === 'all') return true;
-      if (status === 'watch') return a.watch;
-      if (status === 'miss') return !a.watch;
-      if (status === 'free') return w.free;
+      if (status === 'watch') return stateOf(w) === 'on';
+      if (status === 'miss') return stateOf(w) === 'off';
+      if (status === 'free') return stateOf(w) === 'free';
       return true;
     }
 
-    /* 성적표·계산기에 쓰는 한 줄 상태 */
-    function statusOf(w) {
-      var a = avail(w);
-      var freeN = ottNames(a.free);
-      var anyN = ottNames(a.anyOtt);
-      if (a.cls === 'on') {
-        var mn = ottNames(a.matched);
-        return { cls: 'on', stamp: '볼 수 있음', meta: mn.join(' · '), where: mn.join(' · ') };
-      }
-      if (a.cls === 'free') {
-        return { cls: 'free', stamp: '무료', meta: freeN.join(' · ') + ' 무료', where: freeN.join(' · ') + ' 무료' };
-      }
-      var sel = selectedNames();
-      var other = anyN.filter(function (nm) { return sel.indexOf(nm) < 0; });
-      if (state.none) {
-        return { cls: 'off', stamp: '못 봄', meta: freeN.length ? freeN.join(' · ') + ' 무료' : '국내 OTT 없음', where: '구독 없이 볼 수 없음' };
-      }
-      if (state.otts.length) {
-        if (other.length) return { cls: 'off', stamp: '못 봄', meta: other.join(' · ') + '에 있음', where: other.join(' · ') + '에 있음' };
-        if (freeN.length) return { cls: 'off', stamp: '못 봄', meta: freeN.join(' · ') + ' 무료', where: freeN.join(' · ') + ' 무료' };
-        return { cls: 'off', stamp: '못 봄', meta: '국내 OTT 없음', where: '국내 OTT 없음' };
-      }
-      /* 선택 없음(국내 OTT 전체 기준) */
-      if (freeN.length) return { cls: 'off', stamp: '못 봄', meta: freeN.join(' · ') + ' 무료', where: freeN.join(' · ') + ' 무료' };
-      return { cls: 'off', stamp: '못 봄', meta: '국내 OTT 없음', where: '국내 OTT 없음' };
-    }
-
-    function verdictHTML(w) {
-      var a = avail(w);
-      var k, v;
-      if (a.cls === 'on') {
-        k = '볼 수 있음';
-        v = ottNames(a.matched).join(' · ');
-        return '<p class="verdict verdict--on" data-verdict><span class="verdict__k">' + esc(k) + '</span><span class="verdict__v">' + esc(v) + '</span></p>';
-      }
-      if (a.cls === 'free') {
-        k = '무료';
-        if (state.none) v = ottNames(a.free).join(' · ');
-        else v = 'OTT 없음 · ' + ottNames(a.free).join(' · ');
-        return '<p class="verdict verdict--free" data-verdict><span class="verdict__k">' + esc(k) + '</span><span class="verdict__v">' + esc(v) + '</span></p>';
-      }
-      k = '못 봄';
-      if (state.none) v = '구독 없이 볼 수 없음';
-      else if (state.otts.length) {
-        var other = ottNames(a.anyOtt).filter(function (n) { return selectedNames().indexOf(n) < 0; });
-        v = other.length ? ('내 OTT엔 없음 · ' + other.join(' · ') + '에 있음') : '국내 OTT 없음';
-        if (a.free.length) v += ' · ' + ottNames(a.free).join(' · ') + ' 무료';
-      } else {
-        v = a.free.length ? ('국내 OTT 없음 · ' + ottNames(a.free).join(' · ') + ' 무료') : '국내 OTT 없음';
-      }
-      return '<p class="verdict verdict--off" data-verdict><span class="verdict__k">' + esc(k) + '</span><span class="verdict__v">' + esc(v) + '</span></p>';
+    function stateHTML(w) {
+      var i = info(w);
+      return '<p class="state state--' + i.cls + '" data-state><i aria-hidden="true"></i><b>' + esc(i.label) + '</b><span>' + esc(i.where) + '</span></p>';
     }
 
     function actionsHTML(w) {
-      var a = avail(w);
+      var i = info(w);
       var html = '';
-      if (a.cls === 'on' && a.matched.length) {
-        var o = a.matched[0];
-        html += '<a class="play" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[o.ott] || o.ott) + '에서 보기') + '</a>';
-      } else if (a.cls === 'free' && a.free.length) {
-        var f = a.free[0];
-        html += '<a class="play" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[f.ott] || f.ott) + '에서 보기') + '</a>';
+      if (i.cls === 'on' && i.matched.length) {
+        var o = i.matched[0];
+        html += '<a class="btnwatch" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[o.ott] || o.ott) + ' · 바로 보기') + '</a>';
+      } else if (i.cls === 'free' && i.matched.length) {
+        var f = i.matched[0];
+        html += '<a class="btnwatch btnwatch--free" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[f.ott] || f.ott) + ' · 바로 보기') + '</a>';
       } else {
-        html += '<a class="play play--ghost" href="' + esc(w.genrank_url) + '" target="_blank" rel="noopener">GenRank에서 보기</a>';
+        html += '<span class="btnwatch btnwatch--off" aria-disabled="true">상영 없음</span>';
       }
-      html += '<button class="more" type="button" data-open="' + esc(w.id) + '" aria-haspopup="dialog" aria-controls="drawer">어디서 보기</button>';
+      html += '<button class="more" type="button" data-open="' + esc(w.id) + '" aria-haspopup="dialog" aria-controls="drawer" aria-label="' + esc(w.title) + ' 어디서 보는지 자세히">어디서 보기</button>';
       return html;
     }
 
@@ -616,40 +598,35 @@
         cells.push('<i class="' + cl + '"></i>');
       });
       var mentioned = row.counts.filter(function (c) { return c > 0; }).length;
-      return '<p class="ticket__votes" title="' + esc(labels.join(' · ')) + '">' +
-        '<span class="votes__label">AI 6곳 언급</span>' +
-        '<span class="votes__cells" aria-hidden="true">' + cells.join('') + '</span>' +
-        '<span class="votes__sum"><b>' + mentioned + '</b>/' + row.counts.length + '곳</span></p>';
+      return '<span class="agree" title="' + esc(labels.join(' · ')) + '">' +
+        '<span class="agree__lbl">AI 6곳 합의</span>' +
+        '<span class="agree__bars" aria-hidden="true">' + cells.join('') + '</span>' +
+        '<span class="agree__txt"><b>' + mentioned + '</b>/' + row.counts.length + '곳 추천</span></span>';
     }
 
     function ticketHTML(w) {
       var p = primaryApp(w);
+      var cls = stateOf(w);
       var rest = p.rank > 1;
       var moved = (p.previous_rank && p.previous_rank !== p.rank)
-        ? '<span class="k-up">지난주 ' + p.previous_rank + '위에서 ' + p.rank + '위</span>'
+        ? '<span class="show__up">지난주 ' + p.previous_rank + '위에서 ' + p.rank + '위</span>'
         : '';
       var extra = '';
       if (w.year) extra += '<span>' + esc(w.year) + '</span>';
       if (w.note) extra += '<span>' + esc(w.note) + '</span>';
       return '' +
-        '<li class="ticket' + (rest ? ' ticket--rest' : '') + '" data-work="' + esc(w.id) + '" data-rank="' + p.rank + '" data-group="' + esc(p.group) + '">' +
-          '<div class="ticket__stub" aria-hidden="true">' +
-            '<span class="ticket__no">No.</span>' +
-            '<span class="ticket__rank">' + p.rank + '</span>' +
-            '<span class="ticket__unit">' + p.rank + '위</span>' +
-            '<span class="ticket__week">' + esc(ds.meta.week_label) + '</span>' +
-          '</div>' +
-          '<div class="ticket__main">' +
-            '<p class="ticket__kicker">' +
-              '<a class="ticket__cat" href="c/' + esc(p.category) + '/index.html">' + esc(p.category_label) + '</a>' +
+        '<li class="show show--' + cls + (rest ? ' show--rest' : '') + '" data-work="' + esc(w.id) + '" data-rank="' + p.rank + '" data-group="' + esc(p.group) + '">' +
+          '<span class="badge' + (rest ? ' badge--rest' : '') + '" aria-hidden="true"><b>' + p.rank + '</b>위</span>' +
+          '<div class="show__main">' +
+            '<p class="show__meta">' +
+              '<a class="show__cat" href="c/' + esc(p.category) + '/index.html">' + esc(p.category_label) + '</a>' +
               '<span>점수 ' + p.score.toFixed(1) + '</span>' + moved +
             '</p>' +
-            '<h3 class="ticket__title"><a href="w/' + esc(w.id) + '/index.html">' + esc(w.title) + '</a></h3>' +
-            '<p class="ticket__meta">' + extra + '</p>' +
-            votesHTML(w) +
+            '<h3 class="show__title"><a href="w/' + esc(w.id) + '/index.html">' + esc(w.title) + '</a></h3>' +
+            '<p class="show__sub">' + extra + votesHTML(w) + '</p>' +
           '</div>' +
-          '<div class="ticket__side">' + verdictHTML(w) +
-            '<div class="ticket__actions">' + actionsHTML(w) + '</div>' +
+          '<div class="show__side">' + stateHTML(w) +
+            '<div class="show__acts">' + actionsHTML(w) + '</div>' +
           '</div>' +
         '</li>';
     }
@@ -659,8 +636,9 @@
       list.sort(function (a, b) {
         var pa = primaryApp(a), pb = primaryApp(b);
         if (state.otts.length || state.none) {
-          var wa = avail(a).watch ? 0 : 1, wb = avail(b).watch ? 0 : 1;
-          if (wa !== wb) return wa - wb;
+          var ord = { on: 0, free: 1, off: 2 };
+          var oa = ord[stateOf(a)], ob = ord[stateOf(b)];
+          if (oa !== ob) return oa - ob;
         }
         if (state.scope === 'top1') return catByKey[pa.category]._i - catByKey[pb.category]._i;
         if (pa.rank !== pb.rank) return pa.rank - pb.rank;
@@ -673,15 +651,21 @@
       var el = $('#srStatus');
       if (el) el.textContent = msg;
     }
+    function countsNow() {
+      return {
+        watch: parseInt(($('#cntWatch') || {}).textContent, 10) || 0,
+        free: parseInt(($('#cntFree') || {}).textContent, 10) || 0,
+        miss: parseInt(($('#cntMiss') || {}).textContent, 10) || 0
+      };
+    }
     function describeState() {
-      var w = parseInt($('#cntWatch').textContent, 10) || 0;
-      var m = parseInt($('#cntMiss').textContent, 10) || 0;
+      var n = countsNow();
       var cnt = $('#listCount') ? $('#listCount').textContent : '';
       var tail = cnt ? ' 목록에 ' + cnt + ' 보임.' : '';
-      if (state.none) return '구독 없음으로 선택했습니다. 무료로 볼 수 있는 1위 ' + w + '편.' + tail;
+      if (state.none) return '구독 없음으로 선택했습니다. 무료로 볼 수 있는 1위 ' + n.free + '편, 못 봄 ' + n.miss + '편.' + tail;
       var names = selectedNames();
-      if (!names.length) return 'OTT 선택을 비웠습니다. 국내 OTT 전체 기준 볼 수 있음 ' + w + '편, 못 봄 ' + m + '편.' + tail;
-      return names.join(', ') + ' 선택. 1위 ' + (w + m) + '편 가운데 볼 수 있음 ' + w + '편, 못 봄 ' + m + '편.' + tail;
+      if (!names.length) return 'OTT 선택을 비웠습니다. 국내 OTT 전체 기준 볼 수 있음 ' + n.watch + '편, 무료 ' + n.free + '편, 못 봄 ' + n.miss + '편.' + tail;
+      return names.join(', ') + ' 선택. 1위 ' + (n.watch + n.free + n.miss) + '편 가운데 볼 수 있음 ' + n.watch + '편, 무료 ' + n.free + '편, 못 봄 ' + n.miss + '편.' + tail;
     }
     function setFigure(sel, val) {
       var el = $(sel);
@@ -693,6 +677,26 @@
       void el.offsetWidth;
       el.classList.add('bump');
     }
+    function setBar(sel, val) {
+      var el = $(sel);
+      if (!el) return;
+      el.style.display = val > 0 ? '' : 'none';
+      el.style.flexGrow = String(Math.max(val, 0));
+    }
+
+    /* 9석 좌석표 — 좌석마다 상태 색 + 스크린리더용 라벨 갱신 */
+    function updateSeats() {
+      $$('.seat[data-seat]').forEach(function (btn) {
+        var w = workById[btn.getAttribute('data-seat')];
+        if (!w) return;
+        var i = info(w);
+        btn.classList.remove('seat--on', 'seat--free', 'seat--off');
+        btn.classList.add('seat--' + i.cls);
+        var codeEl = $('.seat__code', btn);
+        var code = codeEl ? codeEl.textContent : '';
+        btn.setAttribute('aria-label', code + ' 좌석 · ' + w.title + ' · ' + primaryApp(w).category_label + ' 1위 · ' + i.label + ' · ' + i.where);
+      });
+    }
 
     function updateBoard() {
       var names = selectedNames();
@@ -702,48 +706,34 @@
       else scopeLine = '선택: ' + names.join(' · ');
       $('#boardScope').textContent = scopeLine;
 
-      var watch = 0, miss = 0, free = 0;
+      var watch = 0, free = 0, miss = 0;
       top1.forEach(function (w) {
-        var a = avail(w);
-        if (a.watch) watch++; else miss++;
-        if (w.free) free++;
+        var c = stateOf(w);
+        if (c === 'on') watch++; else if (c === 'free') free++; else miss++;
       });
       setFigure('#cntWatch', watch);
       setFigure('#cntMiss', miss);
       setFigure('#cntFree', free);
-
-      /* 편성 비율 막대: 시청 가능(비무료) · 무료 · 못 봄 */
-      var freeIn = 0, freeOut = 0;
-      top1.forEach(function (w) {
-        if (!w.free) return;
-        if (avail(w).watch) freeIn++; else freeOut++;
-      });
-      function setBar(sel, val) {
-        var el = $(sel);
-        if (!el) return;
-        el.style.display = val > 0 ? '' : 'none';
-        el.style.flexGrow = String(Math.max(val, 0));
-      }
-      setBar('#barOn', watch - freeIn);
-      setBar('#barFree', freeIn + freeOut);
-      setBar('#barOff', miss - freeOut);
-
+      setBar('#barOn', watch);
+      setBar('#barFree', free);
+      setBar('#barOff', miss);
 
       var line;
       if (state.none) {
-        var namesFree = top1.filter(function (w) { return avail(w).watch; }).map(function (w) { return '「' + w.title + '」'; });
-        line = watch
-          ? '구독 없이 무료로 볼 수 있는 1위 <strong>' + watch + '편</strong> — ' + esc(namesFree.join(', ')) + '.'
+        var namesFree = top1.filter(function (w) { return stateOf(w) === 'free'; }).map(function (w) { return '「' + w.title + '」'; });
+        line = free
+          ? '구독 없이 무료로 볼 수 있는 1위 <strong>' + free + '편</strong> — ' + esc(namesFree.join(', ')) + '.'
           : '구독 없이 무료로 볼 수 있는 1위가 없습니다.';
       } else if (!names.length) {
         line = 'OTT를 하나 고르면 내 기준으로 바로 다시 셉니다. 아래 <strong>' + ds.stats.top1_count + '편</strong>의 국내 제공 현황을 먼저 보여 드립니다.';
       } else {
-        line = '<strong>' + esc(names.join(' · ')) + '</strong>에서 1위 <strong>' + watch + '편</strong>을 바로 볼 수 있고, <strong>' + miss + '편</strong>은 내 OTT에 없습니다.';
+        line = '<strong>' + esc(names.join(' · ')) + '</strong>에서 바로 볼 수 있는 1위 <strong>' + watch + '편</strong>' +
+          (free ? ' · 무료 <strong>' + free + '편</strong>' : '') +
+          (miss ? ' · 못 보는 1위 <strong>' + miss + '편</strong>.' : ' · 이번 주 1위를 전부 볼 수 있습니다.');
       }
       $('#boardLine').innerHTML = line;
 
-      var heroOtt = names.length === 1 ? names[0] : '내 OTT';
-      if (state.none) heroOtt = '내 OTT';
+      var heroOtt = state.none ? '내 OTT' : (names.length === 1 ? names[0] : '내 OTT');
       $('#heroOtt').textContent = heroOtt;
     }
 
@@ -751,9 +741,8 @@
       var base = scopeWorks().filter(inGroup);
       var counts = { all: base.length, watch: 0, miss: 0, free: 0 };
       base.forEach(function (w) {
-        var a = avail(w);
-        if (a.watch) counts.watch++; else counts.miss++;
-        if (w.free) counts.free++;
+        var c = stateOf(w);
+        if (c === 'on') counts.watch++; else if (c === 'free') counts.free++; else counts.miss++;
       });
       $$('.tab').forEach(function (t) {
         var s = t.getAttribute('data-status');
@@ -792,7 +781,7 @@
       return { html: html, items: items };
     }
 
-    /* ── OTT 한계가치 계산기: "1개 더 구독하면" ── */
+    /* ── OTT 한계가치 계산기: "1곳 더 구독하면" ── */
     function watchedWith(w, keys, none) {
       if (none) return freeOffers(w).length > 0;
       if (!keys.length) return false;
@@ -900,60 +889,53 @@
       });
     }
 
-    /* ── 내 성적표(공유 카드) ─────────────────────── */
-    var shareSec = $('#sharecard');
-    var SITE_URL = shareSec ? (shareSec.getAttribute('data-site-url') || '') : '';
+    /* ── 내 성적표(입장권) ─────────────────────── */
+    var shareEl = $('#sharecard');
+    var SITE_URL = shareEl ? (shareEl.getAttribute('data-site-url') || '') : '';
 
     function cardModel() {
-      var label, slug, scopeWord, headlineScope;
-      if (state.none) { label = '구독 없음'; slug = 'none'; scopeWord = '내 OTT: 구독 없음'; headlineScope = '구독 없음'; }
-      else if (!state.otts.length) { label = 'OTT 미선택'; slug = 'all'; scopeWord = '내 OTT: 미선택'; headlineScope = '국내 OTT 전체 기준'; }
-      else { label = selectedNames().join(' + '); slug = state.otts.join('-'); scopeWord = '내 OTT: ' + label; headlineScope = '내 OTT: ' + label; }
+      var label, slug, headlineScope;
+      if (state.none) { label = '구독 없음'; slug = 'none'; headlineScope = '내 OTT: 구독 없음'; }
+      else if (!state.otts.length) { label = 'OTT 미선택'; slug = 'all'; headlineScope = '국내 OTT 전체 기준'; }
+      else { label = selectedNames().join(' + '); slug = state.otts.join('-'); headlineScope = '내 OTT: ' + label; }
       var rows = top1.map(function (w) {
-        var p = primaryApp(w);
-        var a = avail(w);
-        var d = statusOf(w);
-        return { id: w.id, title: w.title, cat: catShort(p.category_label), rank: p.rank, cls: d.cls, stamp: d.stamp, meta: d.meta, where: d.where, watch: a.watch };
+        var p = primaryApp(w), i = info(w);
+        return { id: w.id, title: w.title, cat: catShort(p.category_label), rank: p.rank, cls: i.cls, stamp: i.label, where: i.where };
       });
-      var ord = { on: 0, free: 1, off: 2 };
-      rows.sort(function (a, b) { return ord[a.cls] - ord[b.cls]; });
-      var miss = 0, watch = 0, free = 0;
-      rows.forEach(function (r) { if (r.watch) watch++; else miss++; if (r.cls === 'free') free++; });
+      var seats = top1.map(function (w) { return stateOf(w); });
+      var watch = 0, free = 0, miss = 0;
+      rows.forEach(function (r) { if (r.cls === 'on') watch++; else if (r.cls === 'free') free++; else miss++; });
       var sample = ds.meta.availability_source === 'sample';
       return {
-        label: label, slug: slug, scopeWord: scopeWord, headlineScope: headlineScope,
-        rows: rows, miss: miss, watch: watch, free: free, total: rows.length,
+        label: label, slug: slug, headlineScope: headlineScope,
+        rows: rows, seats: seats, watch: watch, free: free, miss: miss, total: rows.length,
         week: ds.meta.week_label, edition: ds.meta.edition_date, method: ds.meta.methodology_version,
         url: SITE_URL, sample: sample,
-        fine: 'GenRank.com ' + ds.meta.week_label + ' 실측 순위 · OTT 제공 정보는 ' + (sample ? '샘플(가상)' : 'TMDB 실측') + ' · AI 추천 1위는 품질·판매 순위가 아님'
+        fine: 'GenRank.com ' + ds.meta.week_label + ' 실측 순위 · OTT 제공 정보는 ' + (sample ? '샘플(가상)' : 'TMDB 실측') + ' · 출처 표시 조건 이용'
       };
     }
 
     function cardLineHTML(m) {
-      var head = '<span class="sharecard__scope">' + esc(m.headlineScope) + '</span> AI 6곳이 1위로 뽑은 ' + m.total + '편 중 <strong>' + m.miss + '편 못 봄</strong>';
+      var head = '<span class="share__scope">' + esc(m.headlineScope) + '</span> AI 6곳이 1위로 뽑은 ' + m.total + '편 중 <strong>' + m.miss + '편 못 봄</strong>';
+      var tail = ' · 볼 수 있음 ' + m.watch + '편' + (m.free ? ' · 무료 ' + m.free + '편' : '');
       if (!state.none && !state.otts.length) {
-        return head + ' — OTT를 고르면 「내 OTT: 넷플릭스」처럼 문구와 그림이 바로 바뀝니다.';
+        return head + tail + ' — OTT를 고르면 「내 OTT: 넷플릭스」처럼 그림과 문구가 바로 바뀝니다.';
       }
-      var tail = ' · 볼 수 있음 ' + m.watch + '편' + (m.free ? ' (무료 ' + m.free + '편)' : '');
       return head + tail;
     }
 
     function cardCopyText(m) {
       var lines = [];
       lines.push(m.headlineScope);
-      lines.push('AI 6곳이 1위로 뽑은 ' + m.total + '편 중 ' + m.miss + '편 못 봄 (볼 수 있음 ' + m.watch + '편' + (m.free ? ', 그중 무료 ' + m.free + '편' : '') + ')');
-      var on = m.rows.filter(function (r) { return r.watch; });
-      var off = m.rows.filter(function (r) { return !r.watch; });
-      if (on.length) {
+      lines.push('AI 6곳이 1위로 뽑은 ' + m.total + '편 중 ' + m.miss + '편 못 봄 (볼 수 있음 ' + m.watch + '편, 무료 ' + m.free + '편)');
+      var groups = [['볼 수 있음', 'on'], ['무료', 'free'], ['못 봄', 'off']];
+      groups.forEach(function (g) {
+        var rs = m.rows.filter(function (r) { return r.cls === g[1]; });
+        if (!rs.length) return;
         lines.push('');
-        lines.push('볼 수 있음 (' + on.length + ')');
-        on.forEach(function (r) { lines.push('- ' + r.title + ' · ' + r.cat + ' ' + r.rank + '위 · ' + r.where); });
-      }
-      if (off.length) {
-        lines.push('');
-        lines.push('못 봄 (' + off.length + ')');
-        off.forEach(function (r) { lines.push('- ' + r.title + ' · ' + r.cat + ' ' + r.rank + '위 · ' + r.meta); });
-      }
+        lines.push(g[0] + ' (' + rs.length + ')');
+        rs.forEach(function (r) { lines.push('- ' + r.title + ' · ' + r.cat + ' ' + r.rank + '위 · ' + r.where); });
+      });
       lines.push('');
       lines.push('출처: GenRank.com · ' + m.week + ' · https://' + m.url + '/');
       return lines.join('\n');
@@ -979,11 +961,11 @@
       var canvas = $('#shareCanvas');
       if (!canvas || shareBusy) return;
       shareBusy = true;
-      setShareStatus('성적표 이미지를 만드는 중…');
+      setShareStatus('성적표 입장권을 만드는 중…');
       var btn = $('#shareSave');
       if (btn) btn.setAttribute('aria-busy', 'true');
       var m = cardModel();
-      var name = 'genrank-ott-scorecard-' + m.slug + '.png';
+      var name = 'genrank-ott-ticket-' + m.slug + '.png';
       function release() { shareBusy = false; if (btn) btn.removeAttribute('aria-busy'); }
       ensureCardFonts().then(function () {
         drawShareCard(canvas, m);
@@ -996,7 +978,7 @@
           a.click();
           setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
           release();
-          setShareStatus('성적표 이미지를 저장했습니다 — ' + name + ' (1080×1350 PNG)');
+          setShareStatus('성적표 입장권을 저장했습니다 — ' + name + ' (1080×1350 PNG)');
         }
         if (canvas.toBlob) canvas.toBlob(saveBlob, 'image/png');
         else {
@@ -1004,7 +986,7 @@
           a2.href = canvas.toDataURL('image/png'); a2.download = name;
           document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
           release();
-          setShareStatus('성적표 이미지를 저장했습니다 — ' + name);
+          setShareStatus('성적표 입장권을 저장했습니다 — ' + name);
         }
       });
     }
@@ -1045,7 +1027,7 @@
           function done() { setShareStatus('공유 창을 닫았습니다.'); }
           if (canvas.toBlob) {
             canvas.toBlob(function (blob) {
-              var file = blob ? new File([blob], 'genrank-ott-scorecard-' + m.slug + '.png', { type: 'image/png' }) : null;
+              var file = blob ? new File([blob], 'genrank-ott-ticket-' + m.slug + '.png', { type: 'image/png' }) : null;
               if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
                 navigator.share({ files: [file], text: text, title: '1위인데, 못 봅니다 — 내 OTT 성적표' }).then(done, done);
               } else {
@@ -1062,6 +1044,7 @@
     function render() {
       updateTabs();
       updateBoard();
+      updateSeats();
       var list = visibleWorks();
       var ol = $('#tickets');
       ol.innerHTML = list.map(ticketHTML).join('');
@@ -1070,7 +1053,7 @@
       ol.classList.add('is-fresh');
 
       var scopeLabel = state.scope === 'top1' ? '이번 주 1위' : '1~5위';
-      $('#listTitle').innerHTML = esc(scopeLabel) + ' <span id="listCount">' + list.length + '편</span>';
+      $('#listTitle').innerHTML = esc(scopeLabel) + ' <span class="sec__count" id="listCount">' + list.length + '편</span>';
 
       var empty = $('#empty');
       if (list.length === 0) {
@@ -1080,6 +1063,9 @@
         if (state.otts.length && state.status === 'watch') {
           title = names.join(' · ') + '에서는 이 조건의 1위를 지금 볼 수 없습니다';
           txt = 'OTT를 바꾸거나 범위를 넓혀 보세요.';
+        } else if (state.otts.length && state.status === 'miss') {
+          title = names.join(' · ') + '에서 못 보는 1위가 없습니다';
+          txt = '고른 OTT만으로 이번 주 1위를 모두 볼 수 있습니다.';
         } else if (state.none && state.status === 'watch') {
           title = '구독 없이 볼 수 있는 1위가 없습니다';
           txt = 'OTT 구독이 없으면 이번 주 1위는 못 봅니다. 무료 탭에서 무료로 공개된 작품을 확인하세요.';
@@ -1092,7 +1078,7 @@
         $('#emptyTxt').textContent = txt;
         var fb = (state.scope === 'top1' && state.status === 'watch') ? fallbackHTML() : { html: '', items: [] };
         var acts = '';
-        if (fb.items.length) acts += '<button class="btn btn--solid" type="button" data-act="scope-all">1~5위 ' + fb.items.length + '편 보기</button>';
+        if (fb.items.length) acts += '<button class="btn btn--primary" type="button" data-act="scope-all">1~5위 ' + fb.items.length + '편 보기</button>';
         acts += '<button class="btn" type="button" data-act="reset">조건 지우기</button>';
         $('#emptyActions').innerHTML = acts;
         var fbTitle = $('#fallbackTitle');
@@ -1159,6 +1145,16 @@
       announce(describeState());
     });
 
+    /* ── 좌석표: 좌석을 누르면 그 작품 상세 서랍이 열린다 ── */
+    var seatmap = $('#seatmap');
+    if (seatmap) {
+      seatmap.addEventListener('click', function (e) {
+        var seat = e.target.closest('.seat[data-seat]');
+        if (!seat) return;
+        openDrawer(seat.getAttribute('data-seat'));
+      });
+    }
+
     /* ── 서랍(상세) ──────────────────────────────── */
     var drawer = $('#drawer'), scrim = $('#scrim'), drawerBody = $('#drawerBody');
     var lastFocus = null;
@@ -1171,17 +1167,18 @@
       var order = mm.order;
       var services = {};
       ds.meta.panel.forEach(function (p) { services[p.key] = p; });
+      var SHORT = { chatgpt: 'ChatGPT', naver_briefing: '네이버 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 개요', naver_tab: '네이버 AI탭' };
       var head = order.map(function (k) {
         var p = services[k] || { service: k, model: '' };
-        return '<th scope="col">' + esc(p.service) + '<span>' + esc(p.model) + '</span></th>';
+        return '<th scope="col">' + esc(SHORT[k] || p.service) + '<span>' + esc(p.model) + '</span></th>';
       }).join('');
       var max = Math.max.apply(null, row.counts);
       var tds = order.map(function (k, i) {
         var c = row.counts[i];
         if (c === 0) return '<td class="zero">0</td>';
-        var alpha = 0.12 + 0.6 * (c / (max || 1));
-        var clr = alpha >= 0.45 ? 'var(--paper)' : 'var(--ink)';
-        return '<td class="hot" style="background:rgba(var(--heat-ink),' + alpha.toFixed(2) + ');color:' + clr + '">' + c + '</td>';
+        var alpha = 0.12 + 0.72 * (c / (max || 1));
+        var clr = alpha >= 0.5 ? 'var(--heat-deep-ink)' : 'var(--ink)';
+        return '<td class="hot" style="background:rgba(var(--heat-rgb),' + alpha.toFixed(2) + ');color:' + clr + '">' + c + '</td>';
       }).join('');
       var mentioned = row.counts.filter(function (c) { return c > 0; }).length;
       var zeros = order.filter(function (k, i) { return row.counts[i] === 0; }).map(function (k) { return services[k] ? services[k].service : k; });
@@ -1199,7 +1196,7 @@
     function drawerHTML(w) {
       var p = primaryApp(w);
       var cat = catByKey[p.category];
-      var a = avail(w);
+      var i = info(w);
       var h = '';
       h += '<p class="dw__kicker">' + esc(p.category_label) + ' · ' + p.rank + '위 · ' + esc(ds.meta.week_label) + '</p>';
       h += '<h2 id="drawerTitle" class="dw__title">' + esc(w.title) + '</h2>';
@@ -1214,14 +1211,17 @@
       }
 
       /* 판정 */
-      var vk, vv, vcls = a.cls === 'on' ? 'on' : (a.cls === 'off' ? 'off' : 'free');
-      if (a.cls === 'on') { vk = '볼 수 있습니다'; vv = ottNames(a.matched).join(' · ') + '에서 지금 볼 수 있습니다'; }
-      else if (a.cls === 'free') { vk = '무료로 볼 수 있습니다'; vv = ottNames(a.free).join(' · ') + '에서 무료 공개 중' + (ottOffers(w).length === 0 ? ' (OTT 아님)' : ''); }
+      var vcls = i.cls, vk, vv;
+      if (i.cls === 'on') { vk = '볼 수 있습니다'; vv = i.where + '에서 지금 볼 수 있습니다'; }
+      else if (i.cls === 'free') { vk = '무료로 볼 수 있습니다'; vv = i.where + '에서 무료 공개 중' + (ottOffers(w).length === 0 ? ' (OTT 아님)' : ''); }
       else {
         vk = '볼 수 없습니다';
-        if (state.otts.length) {
-          var other = ottNames(a.anyOtt).filter(function (n) { return selectedNames().indexOf(n) < 0; });
-          vv = other.length ? '내 OTT에는 없고, ' + other.join(' · ') + '에 있습니다' : '국내 OTT에서 볼 수 있는 곳이 확인되지 않았습니다';
+        var oo = ottOffers(w);
+        if (oo.length) {
+          var other = ottNames(oo).filter(function (n) { return selectedNames().indexOf(n) < 0; });
+          vv = state.none
+            ? ('구독 없이 볼 수 없고, ' + ottNames(oo).join(' · ') + '에 있습니다')
+            : (other.length ? ('내 OTT에는 없고, ' + other.join(' · ') + '에 있습니다') : (ottNames(oo).join(' · ') + '에 있습니다'));
         } else {
           vv = '국내 OTT에서 볼 수 있는 곳이 확인되지 않았습니다';
         }
@@ -1236,9 +1236,10 @@
       });
       if (offers.length) {
         offers.forEach(function (o) {
+          var isFree = o.kind === 'free' || o.kind === 'ads';
           h += '<div class="dw__offer"><div><span class="dw__offer-ott">' + esc(OTT_NAME[o.ott] || o.ott) + '</span>' +
             '<span class="dw__offer-kind">' + esc(o.kind_label) + (o.note ? ' · ' + esc(o.note) : '') + '</span></div>' +
-            '<a class="play" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[o.ott] || o.ott) + '에서 찾기') + '</a></div>';
+            '<a class="play' + (isFree ? ' play--free' : '') + '" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + SVG_PLAY + esc((OTT_NAME[o.ott] || o.ott) + ' · 바로 보기') + '</a></div>';
         });
       } else {
         h += '<p class="dw__none"><b>국내 OTT 제공 정보가 확인되지 않았습니다</b> · 확인일 ' + esc(w.availability_verified_at || '') + '. ' +
@@ -1316,7 +1317,6 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { closeDrawer(); return; }
       if (drawer.hidden || e.key !== 'Tab') return;
-      /* 포커스 가둠: 서랍 안에서만 Tab 이 돈다 */
       var f = focusables(drawer);
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];

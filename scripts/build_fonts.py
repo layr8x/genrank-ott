@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""《1위인데, 못 봅니다》 — 로컬 서체 서브셋 빌드.
+"""《1위인데, 못 봅니다》 — 로컬 서체 서브셋 빌드 (Pretendard 단일 체계).
 
-이 사이트에 실제로 쓰인 글자만 골라 woff2(웹)와 TTF(OG 이미지용 Pillow)로 잘라 낸다.
-원본 글꼴은 data/font-cache/ 에 없으면 내려받는다(리포에는 서브셋 결과만 커밋).
+이 사이트에 실제로 쓰인 글자만 골라 woff2(웹 · 가변 45~930)와 TTF(OG 이미지용 Pillow 정적 400/500/600/700/800)로
+잘라 낸다. 원본 글꼴은 data/font-cache/ 에 없으면 내려받는다(리포에는 서브셋 결과만 커밋).
 
   python3 scripts/build_fonts.py
 
 산출물 assets/fonts/
-  hahmlet-var.woff2        Hahmlet (명조 · 제목) 100~900 가변
-  pretendard-var.woff2     Pretendard (고딕 · 본문/UI) 45~930 가변
-  plexmono-400/500/600.woff2  IBM Plex Mono (숫자·코드·영수증)
-  og-hahmlet-600.ttf       OG 이미지(Pillow)용 정적 인스턴스
-  og-pretendard-400/600/700.ttf
-  og-plexmono-500/600.ttf
-  LICENSES.md              글꼴 라이선스
+  pretendard-var.woff2              Pretendard 가변(45~930) — 400/500/600/700/800 전부 이 한 벌로
+  og-pretendard-400/500/600/700/800.ttf  OG·공유 이미지(Pillow)용 정적 인스턴스
+  LICENSES.md                       글꼴 라이선스 (Pretendard OFL 1.1) — 서체는 이 한 종뿐
 """
 from __future__ import annotations
 
@@ -25,13 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data/font-cache"
 OUT = ROOT / "assets/fonts"
 SRC = {
-    "Hahmlet.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/hahmlet/Hahmlet%5Bwght%5D.ttf",
     "PretendardVariable.ttf": "https://github.com/orioncactus/pretendard/raw/main/packages/pretendard/dist/public/variable/PretendardVariable.ttf",
-    "IBMPlexMono-Regular.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
-    "IBMPlexMono-Medium.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
-    "IBMPlexMono-SemiBold.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf",
-    "OFL-Hahmlet.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/hahmlet/OFL.txt",
-    "OFL-IBMPlexMono.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexmono/OFL.txt",
     "OFL-Pretendard.txt": "https://raw.githubusercontent.com/orioncactus/pretendard/main/LICENSE",
 }
 
@@ -39,7 +29,7 @@ SRC = {
 EXTRA = (
     " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
     "abcdefghijklmnopqrstuvwxyz{|}~"
-    "·—–…↗↘→←▲▼●○■□▪◆◇「」『』《》〈〉()[]{}§¶†‡°′″×÷±"
+    "·—–…↗↘→←▲▼●○■□▪◆◇「」『』《》〈〉()[]{}§¶†‡°′″×÷±✕✓▶▸◀★☆"
     "가나다라마바사아자차카타파하고노도로모보소오조초코토포호"
     "，「」いABC 123"
 )
@@ -52,12 +42,7 @@ def ensure_sources():
         if not p.exists() or p.stat().st_size < 1000:
             print("download", name)
             subprocess.run(["curl", "-sL", "--max-time", "180", "-o", str(p), url], check=True)
-    # 라이선스 사본도 리포에 남긴다
-    lic = [
-        ("OFL-Hahmlet.txt", "Hahmlet — © 2020 The Hahmlet Project Authors (OFL 1.1)"),
-        ("OFL-Pretendard.txt", "Pretendard — © 2021 Kil Hyung-jin (OFL 1.1)"),
-        ("OFL-IBMPlexMono.txt", "IBM Plex Mono — © 2017 IBM Corp. (OFL 1.1)"),
-    ]
+    lic = [("OFL-Pretendard.txt", "Pretendard — © 2021 Kil Hyung-jin (OFL 1.1)")]
     lines = ["# 글꼴 라이선스", ""]
     for fn, head in lic:
         lines += [f"## {head}", "", "```", (CACHE / fn).read_text(encoding="utf-8", errors="ignore").strip()[:12000], "```", ""]
@@ -88,7 +73,7 @@ def run(cmd: list[str]):
         raise SystemExit(f"failed: {' '.join(cmd)}")
 
 
-def subset_woff2(src: pathlib.Path, dst: pathlib.Path, text_file: pathlib.Path, extra: list[str] | None = None):
+def subset_woff2(src: pathlib.Path, dst: pathlib.Path, text_file: pathlib.Path):
     cmd = [
         sys.executable, "-m", "fontTools.subset", str(src),
         f"--text-file={text_file}",
@@ -99,22 +84,18 @@ def subset_woff2(src: pathlib.Path, dst: pathlib.Path, text_file: pathlib.Path, 
         "--desubroutinize",
         "--name-IDs=1,2,3,4,6",
         "--drop-tables+=vhea,vmtx",
-    ] + (extra or [])
+    ]
     run(cmd)
 
 
-def static_instance(src: pathlib.Path, dst: pathlib.Path, axis: dict | None, text_file: pathlib.Path):
+def static_instance(src: pathlib.Path, dst: pathlib.Path, axis: dict, text_file: pathlib.Path):
     from fontTools.ttLib import TTFont
     from fontTools.varLib.instancer import instantiateVariableFont
 
     tmp = dst.with_suffix(".full.ttf")
-    if axis is None:
-        # 이미 정적 글꼴(IBM Plex Mono) — 그대로 서브셋만 한다
-        tmp = src
-    else:
-        f = TTFont(str(src))
-        inst = instantiateVariableFont(f, axis, inplace=False, updateFontNames=False)
-        inst.save(str(tmp))
+    f = TTFont(str(src))
+    inst = instantiateVariableFont(f, axis, inplace=False, updateFontNames=False)
+    inst.save(str(tmp))
     cmd = [
         sys.executable, "-m", "fontTools.subset", str(tmp),
         f"--text-file={text_file}",
@@ -125,37 +106,23 @@ def static_instance(src: pathlib.Path, dst: pathlib.Path, axis: dict | None, tex
         "--drop-tables+=vhea,vmtx",
     ]
     run(cmd)
-    if tmp != src:
-        tmp.unlink(missing_ok=True)
+    tmp.unlink(missing_ok=True)
 
 
 def main():
     ensure_sources()
     OUT.mkdir(parents=True, exist_ok=True)
-    # 예전 글꼴 정리
-    for old in ["InstrumentSerif-Italic.ttf", "InstrumentSerif-Regular.ttf", "NanumGothic-Bold.ttf", "NanumMyeongjo-ExtraBold.ttf"]:
-        (OUT / old).unlink(missing_ok=True)
-
     text = collect_chars()
     tf = OUT / ".subset-chars.txt"
     tf.write_text(text, encoding="utf-8")
     print("glyph source chars:", len(text))
 
-    # 웹 woff2 — 가변 글꼴 2종 + 모노 3굵기
-    subset_woff2(CACHE / "Hahmlet.ttf", OUT / "hahmlet-var.woff2", tf)
+    # 웹 woff2 — Pretendard 가변 한 벌 (400~800 굵기 전부)
     subset_woff2(CACHE / "PretendardVariable.ttf", OUT / "pretendard-var.woff2", tf)
-    subset_woff2(CACHE / "IBMPlexMono-Regular.ttf", OUT / "plexmono-400.woff2", tf)
-    subset_woff2(CACHE / "IBMPlexMono-Medium.ttf", OUT / "plexmono-500.woff2", tf)
-    subset_woff2(CACHE / "IBMPlexMono-SemiBold.ttf", OUT / "plexmono-600.woff2", tf)
 
-    # OG(Pillow)용 정적 TTF
-    static_instance(CACHE / "Hahmlet.ttf", OUT / "og-hahmlet-600.ttf", {"wght": 600}, tf)
-    static_instance(CACHE / "Hahmlet.ttf", OUT / "og-hahmlet-500.ttf", {"wght": 500}, tf)
-    static_instance(CACHE / "PretendardVariable.ttf", OUT / "og-pretendard-400.ttf", {"wght": 400}, tf)
-    static_instance(CACHE / "PretendardVariable.ttf", OUT / "og-pretendard-600.ttf", {"wght": 600}, tf)
-    static_instance(CACHE / "PretendardVariable.ttf", OUT / "og-pretendard-700.ttf", {"wght": 700}, tf)
-    static_instance(CACHE / "IBMPlexMono-Medium.ttf", OUT / "og-plexmono-500.ttf", None, tf)
-    static_instance(CACHE / "IBMPlexMono-SemiBold.ttf", OUT / "og-plexmono-600.ttf", None, tf)
+    # OG·공유 카드(Pillow)용 정적 TTF — 400/500/600/700/800
+    for wght in (400, 500, 600, 700, 800):
+        static_instance(CACHE / "PretendardVariable.ttf", OUT / f"og-pretendard-{wght}.ttf", {"wght": wght}, tf)
 
     tf.unlink(missing_ok=True)
     for p in sorted(OUT.iterdir()):

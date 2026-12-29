@@ -1,0 +1,93 @@
+name: Weekly refresh · Monday 06:00 KST
+
+# GenRank 한국어 지수는 일요일 00:00 KST 에 새 주가 시작된다.
+# 그런데 일요일에는 API 한도가 분 10 · 일 100 으로 떨어지고 측정이 진행 중이므로,
+# UTC 일요일 21:00 = KST 월요일 06:00 에 돌린다.
+on:
+  schedule:
+    - cron: "0 21 * * 0"
+  workflow_dispatch:
+    inputs:
+      force_sunday:
+        description: "일요일 KST 에도 강제로 수집(한도 낮음 — 평소엔 끄기)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build deps (Pillow for og images)
+        run: pip install pillow==11.* 
+
+      - name: Fetch GenRank API v2 snapshot
+        id: genrank
+        continue-on-error: true
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          EXTRA=""
+          if [ "${{ github.event.inputs.force_sunday }}" = "true" ]; then EXTRA="--force"; fi
+          python3 scripts/fetch_genrank.py $EXTRA
+
+      - name: Fetch TMDB KR watch providers
+        id: tmdb
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: python3 scripts/fetch_tmdb.py
+
+      - name: Build dataset.json
+        run: python3 scripts/build_dataset.py
+      - name: Build static site
+        run: python3 scripts/build_site.py
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots data/availability.json data/match.json data/unmatched.json data/dataset.json
+          if git diff --cached --quiet; then
+            echo "데이터 변경 없음 — 커밋 생략"
+          else
+            git commit -m "data: weekly refresh $(date -u +%Y-W%V)"
+            git push
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Fail the run if a fetch failed (so the alert lands)
+        if: steps.genrank.outcome == 'failure' || steps.tmdb.outcome == 'failure'
+        run: |
+          echo "수집 실패 — 이전 스냅샷으로 배포는 끝났습니다. 시크릿(GENRANK_API_KEY / TMDB_API_KEY)과 API 한도를 확인하세요."
+          exit 1

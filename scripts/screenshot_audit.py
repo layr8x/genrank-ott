@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""Responsive + JS error audit & screenshots for the built multiplex booking-board site.
+"""Responsive + JS error audit & screenshots — 《1위인데, 못 봅니다》 MUBI·Letterboxd dark cinema.
 
 Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright Chromium
-(1440 / 1280 / 390 / 320, light + dark '극장 모드'), checks JS errors and horizontal overflow,
-verifies the single-container alignment (all section content edges within 1px), the 9-seat seat map
-and every interactive feature (chips, filters, thumbnails, heatmap, question board, marginal
-calculator, ticket share-card download/copy, drawer, 404), and saves screenshots into docs/screenshots/.
+(1440×900 · 1280×800 · 390×844), checks:
+  · JS console / page errors 0, HTTP >= 400 responses 0
+  · horizontal overflow 0 px
+  · single container --wrap: 1180px — every section's content edges within 1px
+  · Astryx genrank-cinema tokens (bg #0D0E10 · --spacing-4 · --radius-element 8 · --radius-container 12 ·
+    --radius-data-key 2 · --size-element-md 32 · focus ring 2px/3px)
+  · OTT filter bar stays on ONE line on desktop (1440 / 1280)
+  · every <img> complete && naturalWidth > 0 (broken images 0)
+  · 2:3 poster grid, grayscale/veil for unavailable posters after selecting 넷플릭스, live count text
+  · heatmap sort/column/row interactions, question board tabs, drawer (dialog) open/close, share PNG
+  · work detail page with full-bleed backdrop, category / ott / 404 pages
+  · friendly UX copy (no developer jargon outside the collapsible technical details), TMDB attribution on all pages
+and saves screenshots into docs/screenshots/ + docs/screenshots/audit-report.json.
 """
 import functools
 import http.server
 import json
 import os
 import pathlib
+import re
 import socketserver
+import struct
 import sys
 import threading
 
@@ -21,6 +32,44 @@ os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/work/ct_audit/libs/usr/lib/
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "docs/screenshots"
 SHOTS.mkdir(parents=True, exist_ok=True)
+
+WRAP_JS = """() => {
+  const inner = (el) => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return { l: +(r.left + parseFloat(cs.paddingLeft)).toFixed(2), r: +(r.right - parseFloat(cs.paddingRight)).toFixed(2) };
+  };
+  const sels = [
+    ['.nav .wrap'], ['.hero .wrap'], ['#list .wrap'], ['#addone .wrap'], ['#sharecard .wrap'],
+    ['#taste .wrap'], ['#data .wrap'], ['.foot .wrap'], ['#topGrid'], ['#allGrid'],
+    ['.marginal__board'], ['.heat'], ['#sharecard .share__in'], ['.qa']
+  ];
+  const items = [];
+  sels.forEach(([s]) => {
+    const el = document.querySelector(s);
+    if (el) items.push([s, inner(el)]);
+  });
+  const ls = items.map(x => x[1].l), rs = items.map(x => x[1].r);
+  return {
+    items,
+    left: Math.min(...ls), right: Math.max(...rs),
+    spreadL: +(Math.max(...ls) - Math.min(...ls)).toFixed(2),
+    spreadR: +(Math.max(...rs) - Math.min(...rs)).toFixed(2),
+    wrapW: +(Math.max(...rs) - Math.min(...ls)).toFixed(2),
+  };
+}"""
+
+IMG_JS = """() => {
+  const imgs = [...document.images];
+  const bad = imgs.filter(i => !(i.complete && i.naturalWidth > 0)).map(i => ({src: i.currentSrc || i.src, complete: i.complete, nw: i.naturalWidth, cls: i.className}));
+  return {total: imgs.length, bad, lazyHidden: imgs.filter(i => i.loading === 'lazy').length};
+}"""
+
+CHIPS_JS = """() => {
+  const chips = [...document.querySelectorAll('#ottChips .chip')];
+  const tops = chips.map(c => Math.round(c.getBoundingClientRect().top));
+  return {n: chips.length, minTop: Math.min(...tops), maxTop: Math.max(...tops), oneLine: Math.max(...tops) - Math.min(...tops) <= 1, labels: chips.map(c => c.textContent.trim())};
+}"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -36,57 +85,21 @@ def serve():
     return httpd, port
 
 
-ALIGN_JS = """() => {
-  const inner = (el) => {
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return { l: +(r.left + parseFloat(cs.paddingLeft)).toFixed(2), r: +(r.right - parseFloat(cs.paddingRight)).toFixed(2) };
-  };
-  const wraps = [
-    ['notice', document.querySelector('.notice .wrap')],
-    ['header', document.querySelector('.hdr .wrap')],
-    ['hero', document.querySelector('.hero .wrap')],
-    ['finding', document.querySelector('.finding')],
-    ['feed-head', document.querySelector('.feed__head')],
-    ['filterbar', document.querySelector('.filterbar .wrap')],
-    ['feed-body', document.querySelector('.feed__body')],
-    ['addone', document.querySelector('#addone .wrap')],
-    ['share', document.querySelector('.share .wrap')],
-    ['taste', document.querySelector('#taste .wrap')],
-    ['data', document.querySelector('#data .wrap')],
-    ['footer', document.querySelector('.foot .wrap')],
-  ].filter(x => x[1]).map(x => [x[0], inner(x[1])]);
-  const blocks = [
-    ['finding__box', document.querySelector('.finding__box')],
-    ['shows', document.querySelector('.shows')],
-    ['marginal__board', document.querySelector('.marginal__board')],
-    ['share__in', document.querySelector('.share__in')],
-    ['heat', document.querySelector('.heat')],
-    ['facts', document.querySelector('.facts')],
-  ].filter(x => x[1]).map(x => { const r = x[1].getBoundingClientRect(); return [x[0], { l: +r.left.toFixed(2), r: +r.right.toFixed(2) }]; });
-  const all = wraps.concat(blocks);
-  const ls = all.map(x => x[1].l), rs = all.map(x => x[1].r);
-  return {
-    items: all,
-    spreadL: +(Math.max(...ls) - Math.min(...ls)).toFixed(2),
-    spreadR: +(Math.max(...rs) - Math.min(...rs)).toFixed(2),
-    left: Math.min(...ls), right: Math.max(...rs),
-    wrapW: +(Math.max(...rs) - Math.min(...ls)).toFixed(2),
-  };
-}"""
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24]) if head[:8] == b"\x89PNG\r\n\x1a\n" else None
 
 
 def main():
     from playwright.sync_api import sync_playwright
-    from PIL import Image
 
-    # 이전 디자인의 스크린샷은 지운다
     for old in SHOTS.glob("*.png"):
         old.unlink()
 
     httpd, port = serve()
     base = f"http://127.0.0.1:{port}"
-    report = {"pages": [], "errors": [], "checks": [], "align": {}}
+    report = {"pages": [], "errors": [], "checks": [], "screenshots": [], "align": {}, "fonts": {}, "images": {}}
 
     def ok(cond, msg):
         report["checks"].append({"ok": bool(cond), "msg": msg})
@@ -94,38 +107,44 @@ def main():
             report["errors"].append("check failed: " + msg)
         print(("  ok   " if cond else "  FAIL ") + msg)
 
-    def check(page, name, errors):
+    def shot(page, name):
+        page.screenshot(path=str(SHOTS / name))
+        report["screenshots"].append(name)
+        return name
+
+    def check_page(page, name):
         m = page.evaluate(
             """() => ({
-            sw: document.documentElement.scrollWidth,
-            cw: document.documentElement.clientWidth,
-            iw: window.innerWidth,
-            vw: window.visualViewport ? window.visualViewport.width : window.innerWidth,
-            title: document.title,
-            h1: (document.querySelector('h1')||{}).innerText || '',
-            bodyH: document.body.scrollHeight
+            sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+            iw: window.innerWidth, vw: window.visualViewport ? window.visualViewport.width : window.innerWidth,
+            title: document.title, h1: (document.querySelector('h1') || {}).innerText || '', bodyH: document.body.scrollHeight
         })"""
         )
         overflow = m["sw"] - m["cw"]
         if m["iw"] > m["vw"] + 1:
             overflow = max(overflow, round(m["iw"] - m["vw"]))
-        report["pages"].append({"name": name, "url": page.url, "overflow_px": overflow, "title": m["title"], "bodyH": m["bodyH"]})
-        if overflow > 1:
-            report["errors"].append(f"overflow {overflow}px on {name}")
+        report["pages"].append({"name": name, "url": page.url.replace(base, ""), "overflow_px": overflow, "title": m["title"], "bodyH": m["bodyH"]})
+        ok(overflow <= 0, f"no horizontal overflow @{name}: scrollWidth {m['sw']} = clientWidth {m['cw']} (overflow {overflow}px)")
         return m
 
-    def check_align(page, tag, errors):
-        a = page.evaluate(ALIGN_JS)
-        report["align"][tag] = a
-        ok(a["spreadL"] <= 1 and a["spreadR"] <= 1,
-           f"single container alignment @{tag}: left {a['left']} · right {a['right']} · width {a['wrapW']} · spread L {a['spreadL']} / R {a['spreadR']} px (≤1)")
+    def check_images(page, name):
+        r = page.evaluate(IMG_JS)
+        report["images"][name] = r
+        ok(len(r["bad"]) == 0, f"all <img> loaded @{name}: {r['total']} images, broken {len(r['bad'])} {r['bad'][:3]}")
+        return r
+
+    def check_wrap(page, name):
+        a = page.evaluate(WRAP_JS)
+        report["align"][name] = a
+        ok(a["spreadL"] <= 1 and a["spreadR"] <= 1 and abs(a["wrapW"] - 1180) <= 1,
+           f"--wrap 1180 alignment @{name}: left {a['left']} · right {a['right']} · width {a['wrapW']} · spread L {a['spreadL']} / R {a['spreadR']} px (≤1)")
         return a
 
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--no-sandbox"])
 
-        # ── Desktop 1280 ─────────────────────────────
-        ctx = b.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=1)
+        # ═══ Desktop 1440×900 ═════════════════════════════
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=1)
         try:
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=base)
         except Exception:
@@ -138,562 +157,357 @@ def main():
         page.goto(base + "/index.html", wait_until="networkidle")
         page.wait_for_timeout(900)
         page.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        check(page, "home-1280", errs)
-        a1280 = check_align(page, "1280", errs)
+        check_page(page, "home-1440")
+        check_wrap(page, "home-1440")
+        shot(page, "01-desktop-1440-home.png")
 
-        # 서체 단일화: Pretendard 한 벌만 로드
-        fonts_ok = page.evaluate("""() => ({
-            b: document.fonts.check('800 24px Pretendard'),
-            r: document.fonts.check('400 16px Pretendard'),
-            faces: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '')),
+        fonts = page.evaluate("""() => ({
+            b: document.fonts.check('700 24px Pretendard'), r: document.fonts.check('400 16px Pretendard'),
+            faces: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, ''))
         })""")
-        ok(fonts_ok["b"] and fonts_ok["r"] and set(fonts_ok["faces"]) == {"Pretendard"},
-           f"single typeface loaded: Pretendard only ({fonts_ok})")
-        ff = page.evaluate("""() => {
-            const els = [document.querySelector('h1'), document.querySelector('.show__title'), document.querySelector('.fig__num'), document.querySelector('.show__meta'), document.querySelector('.heat__col'), document.querySelector('.agree__txt')];
-            return els.map(e => e ? getComputedStyle(e).fontFamily : '');
-        }""")
-        ok(all(x.startswith('Pretendard,') for x in ff), f"all roles use the single Pretendard family ({ff[0][:40]}…)")
+        report["fonts"] = fonts
+        ok(fonts["b"] and fonts["r"] and set(fonts["faces"]) == {"Pretendard"}, f"single typeface loaded: Pretendard only ({fonts})")
+        ff = page.evaluate("""() => ['h1', '.card__title', '.chip', '.livecount', '.sec__title', '.card__where']
+            .map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ''; })""")
+        ok(all(x.startswith("Pretendard") for x in ff), f"all roles use Pretendard ({ff[0][:44]}…)")
 
-        # 첫 화면(1280×900): OTT 선택 칩과 9석 좌석표가 다 보인다
+        tok = page.evaluate("""() => {
+            const cs = getComputedStyle(document.documentElement);
+            const b = getComputedStyle(document.body);
+            return {
+              bg: cs.getPropertyValue('--color-background-body').trim(), bodyBg: b.backgroundColor,
+              text: cs.getPropertyValue('--color-text-primary').trim(),
+              border: cs.getPropertyValue('--color-border').trim(),
+              spacing4: cs.getPropertyValue('--spacing-4').trim(), radiusElement: cs.getPropertyValue('--radius-element').trim(),
+              radiusContainer: cs.getPropertyValue('--radius-container').trim(), radiusDataKey: cs.getPropertyValue('--radius-data-key').trim(),
+              sizeElemMd: cs.getPropertyValue('--size-element-md').trim(), focusW: cs.getPropertyValue('--focus-outline-width').trim(),
+              focusOff: cs.getPropertyValue('--focus-outline-offset').trim(),
+              wrap: cs.getPropertyValue('--wrap').trim(), fontBase: cs.getPropertyValue('--font-size-base').trim(),
+              h1: cs.getPropertyValue('--text-heading-1-size').trim(),
+            };
+        }""")
+        report["tokens"] = tok
+        ok(tok["bg"] == "#0D0E10" and tok["bodyBg"] == "rgb(13, 14, 16)" and tok["wrap"] == "1180px"
+           and tok["spacing4"] == "1rem" and tok["radiusElement"] == "8px" and tok["radiusContainer"] == "12px" and tok["radiusDataKey"] == "2px"
+           and tok["sizeElemMd"] == "32px" and tok["focusW"] == "2px" and tok["focusOff"] == "3px",
+           f"Astryx genrank-cinema tokens applied: {tok}")
+
+        chips1440 = page.evaluate(CHIPS_JS)
+        ok(chips1440["oneLine"] and chips1440["n"] == 9 and chips1440["labels"][0] == "전체" and chips1440["labels"][-1] == "다 없다",
+           f"OTT filter bar one line @1440: {chips1440['n']} chips, top {chips1440['minTop']}–{chips1440['maxTop']} → {chips1440['labels']}")
+
         fold = page.evaluate("""() => {
-            const r = s => { const el = document.querySelector(s); return el ? el.getBoundingClientRect() : null; };
-            return { vh: window.innerHeight, book: Math.round(r('.book').bottom), seats: Math.round(r('#seatmap').bottom), firstChip: Math.round(r('#ottChips .chip').top), chips: document.querySelectorAll('#seatmap .seat').length };
+            const g = document.querySelector('#topGrid');
+            const cards = [...g.querySelectorAll('.card')];
+            const r0 = cards[0].getBoundingClientRect(), rf = document.querySelector('.card__frame').getBoundingClientRect();
+            const last = cards[cards.length - 1].getBoundingClientRect();
+            return {n: cards.length, frameW: Math.round(rf.width), frameH: Math.round(rf.height), ratio: +(rf.width / rf.height).toFixed(3),
+                    firstRowBottom: Math.round(r0.bottom), fold: window.innerHeight, gridBottom: Math.round(last.bottom),
+                    cols: getComputedStyle(g).gridTemplateColumns.split(' ').length};
         }""")
-        ok(fold["book"] <= fold["vh"] and fold["firstChip"] < fold["vh"] and fold["chips"] == 9,
-           f"above the fold @1280×900: chips top {fold['firstChip']}px · seat map bottom {fold['seats']}px · board bottom {fold['book']}px · seats {fold['chips']} (vh {fold['vh']})")
-        page.screenshot(path=str(SHOTS / "01-desktop-home-hero.png"))
+        report["fold"] = fold
+        ok(fold["n"] == 9 and fold["cols"] == 5 and abs(fold["ratio"] - 2 / 3) < 0.02 and fold["firstRowBottom"] <= fold["fold"],
+           f"hero poster grid @1440×900: {fold['n']} posters · {fold['cols']} cols · frame {fold['frameW']}×{fold['frameH']} (ratio {fold['ratio']}) · first row bottom {fold['firstRowBottom']}px ≤ fold {fold['fold']}px")
 
-        page.evaluate("document.querySelector('#list').scrollIntoView()")
-        page.wait_for_timeout(300)
-        page.screenshot(path=str(SHOTS / "02-desktop-home-showtimes.png"))
-
-        # 초기 상태: 기본(OTT 미선택) 7 / 1 / 1
         init = page.evaluate("""() => ({
-            w: document.querySelector('#cntWatch').textContent, m: document.querySelector('#cntMiss').textContent, f: document.querySelector('#cntFree').textContent,
-            on: document.querySelectorAll('.seat--on').length, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length,
-            states: { on: document.querySelectorAll('.show--on').length, free: document.querySelectorAll('.show--free').length, off: document.querySelectorAll('.show--off').length }
+            live: document.querySelector('#liveCount').innerText.replace(/\\s+/g, ' ').trim(),
+            topOn: document.querySelectorAll('#topGrid .card--on').length,
+            topFree: document.querySelectorAll('#topGrid .card--free').length,
+            topOff: document.querySelectorAll('#topGrid .card--off').length,
+            topType: document.querySelectorAll('#topGrid .card--type').length,
+            allCards: document.querySelectorAll('#allGrid .card').length,
+            listScope: document.querySelector('#listScope').textContent, listCount: document.querySelector('#listCount').textContent,
+            img: document.querySelectorAll('#topGrid img').length,
+            ytBadge: (() => { const c = [...document.querySelectorAll('#topGrid .card')].find(x => x.getAttribute('data-work') === 'pinggyego'); return c ? (c.querySelector('.card__badge') || {}).innerText : null; })(),
+            typeText: [...document.querySelectorAll('#allGrid .card--type .card__alt-kicker')].map(e => e.textContent),
         })""")
-        ok(init == {"w": "8", "m": "1", "f": "0", "on": 8, "free": 0, "off": 1, "states": {"on": 8, "free": 0, "off": 1}},
-           f"default state: 8 on / 0 free / 1 off — seats and rows match ({init})")
+        report["initial"] = init
+        ok("9편 중 8편 볼 수 있어요" in init["live"] and "1편 YouTube 무료" in init["live"], f"default live count: “{init['live']}”")
+        ok(init["topOn"] == 8 and init["topFree"] == 1 and init["topOff"] == 0, f"default hero states: on {init['topOn']} · free {init['topFree']} · off {init['topOff']}")
+        ok(init["allCards"] == 44 and init["listCount"] == "44편", f"전체 목록 grid: {init['allCards']} cards · {init['listCount']}")
+        ok(init["img"] == 9, f"hero posters are real <img>: {init['img']}/9 (typographic frames {init['topType']})")
+        ok(init["ytBadge"] == "YouTube 무료 공개", f"핑계고 poster badge reads “{init['ytBadge']}” (YouTube 무료 공개)")
+        ok(all(x == "시청 정보 없음" for x in init["typeText"]), f"no-poster works use typographic frame “시청 정보 없음”: {init['typeText']}")
+        check_images(page, "home-1440-default")
 
-        # 넷플릭스 선택 → 좌석표·현황판·목록·힌트가 즉시 바뀐다
         page.click('.chip[data-ott="netflix"]')
-        page.wait_for_timeout(450)
-        check(page, "home-1280-netflix", errs)
-        sr1 = page.inner_text("#srStatus")
-        ok("넷플릭스" in sr1 and "볼 수 있음 7편" in sr1 and "무료 0편" in sr1 and "못 봄 2편" in sr1, f"chip change announced ({sr1})")
-        nx = page.evaluate("""() => ({
-            w: document.querySelector('#cntWatch').textContent, m: document.querySelector('#cntMiss').textContent, f: document.querySelector('#cntFree').textContent,
-            on: document.querySelectorAll('.seat--on').length, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length,
-            hero: document.querySelector('#heroOtt').textContent,
-            bars: { on: document.querySelector('#barOn').style.flexGrow, free: document.querySelector('#barFree').style.flexGrow, off: document.querySelector('#barOff').style.flexGrow },
-            seatHome: document.querySelector('.seat[data-seat="hometown-cha-cha-cha"]').className,
-            seatMiss: document.querySelector('.seat[data-seat="fma-brotherhood"]').className,
-            seatFree: document.querySelector('.seat[data-seat="pinggyego"]').className,
-            stateOn: document.querySelector('.show[data-work="hometown-cha-cha-cha"] .state').innerText,
-            stateMiss: document.querySelector('.show[data-work="fma-brotherhood"] .state').innerText,
-            stateFree: document.querySelector('.show[data-work="pinggyego"] .state').innerText,
-            tabs: [...document.querySelectorAll('.tab')].map(t => t.innerText.replace(/\\s+/g, ' ').trim())
-        })""")
-        ok(nx["w"] == "7" and nx["f"] == "0" and nx["m"] == "2" and nx["on"] == 7 and nx["free"] == 0 and nx["off"] == 2,
-           f"넷플릭스: board 7/0/2 and 9 seats 7 on · 0 free · 2 off ({nx['w']}/{nx['f']}/{nx['m']} seats {nx['on']}/{nx['free']}/{nx['off']})")
-        ok(nx["bars"] == {"on": "7", "free": "0", "off": "2"}, f"ratio bar redraws 7/0/2 ({nx['bars']})")
-        ok(nx["hero"] == "넷플릭스", f"hero headline swaps in the OTT name ({nx['hero']})")
-        ok("seat--on" in nx["seatHome"] and "seat--off" in nx["seatMiss"] and "seat--off" in nx["seatFree"],
-           f"seat map recolors: hometown on, fma-brotherhood off, pinggyego off ({nx['seatHome']} | {nx['seatMiss']} | {nx['seatFree']})")
-        ok("볼 수 있음" in nx["stateOn"] and "넷플릭스" in nx["stateOn"] and "못 봄" in nx["stateMiss"] and "티빙" in nx["stateMiss"] and "못 봄" in nx["stateFree"] and "국내 OTT 없음" in nx["stateFree"],
-           f"row states: {nx['stateOn']} | {nx['stateMiss']} | {nx['stateFree']}")
-        ok(nx["tabs"] == ["전체 9", "볼 수 있음 7", "못 봄 2", "무료 0"], f"filter tab counts partition 9 = 7+2+0 ({nx['tabs']})")
+        page.wait_for_timeout(500)
         page.evaluate("window.scrollTo(0, 0)")
-        page.wait_for_timeout(250)
-        page.screenshot(path=str(SHOTS / "03-desktop-home-netflix.png"))
+        page.wait_for_timeout(200)
+        check_page(page, "home-1440-netflix")
+        nx = page.evaluate("""() => {
+            const off = document.querySelector('#topGrid .card--off');
+            const img = off ? off.querySelector('.card__img') : null;
+            const veil = off ? off.querySelector('.card__veil') : null;
+            return {
+              live: document.querySelector('#liveCount').innerText.replace(/\\s+/g, ' ').trim(),
+              on: document.querySelectorAll('#topGrid .card--on').length,
+              free: document.querySelectorAll('#topGrid .card--free').length,
+              off: document.querySelectorAll('#topGrid .card--off').length,
+              offTitle: off ? off.getAttribute('data-work') : null,
+              filter: img ? getComputedStyle(img).filter : null,
+              veil: veil ? veil.innerText : null,
+              veilOpacity: veil ? getComputedStyle(veil).opacity : null,
+              sr: (document.querySelector('#srStatus') || {}).textContent || '',
+              pressed: document.querySelector('.chip[data-ott="netflix"]').getAttribute('aria-pressed'),
+            };
+        }""")
+        report["netflix"] = nx
+        ok(nx["on"] == 7 and nx["free"] == 1 and nx["off"] == 1, f"넷플릭스 선택 → hero 7 on · 1 free · 1 off ({nx['on']}/{nx['free']}/{nx['off']}, off={nx['offTitle']})")
+        ok("9편 중 7편 볼 수 있어요" in nx["live"] and "1편은 볼 수 없어요" in nx["live"], f"live count after 넷플릭스: “{nx['live']}”")
+        ok(nx["filter"] and "grayscale(1)" in nx["filter"] and "brightness(0.32)" in nx["filter"], f"unavailable poster dimmed: filter {nx['filter']}")
+        ok(nx["veil"] == "내 OTT에 없음" and float(nx["veilOpacity"]) == 1, f"unavailable poster veil: “{nx['veil']}” opacity {nx['veilOpacity']}")
+        ok("넷플릭스" in nx["sr"] and "볼 수 있음 7편" in nx["sr"], f"screen-reader announce: “{nx['sr']}”")
+        shot(page, "02-desktop-1440-home-netflix.png")
+        check_images(page, "home-1440-netflix")
 
-        # 좌석 클릭 → 그 작품 상세 서랍
-        page.click('.seat[data-seat="hometown-cha-cha-cha"]')
-        page.wait_for_timeout(400)
-        check(page, "home-1280-seat-drawer", errs)
-        seat_dr = page.evaluate("""() => ({
-            open: !document.querySelector('#drawer').hidden,
-            title: (document.querySelector('#drawerTitle') || {}).textContent,
-            active: document.activeElement && document.activeElement.id,
-            inert: document.querySelector('main').inert === true,
-            modal: document.querySelector('#drawer').getAttribute('aria-modal')
-        })""")
-        ok(seat_dr["open"] and seat_dr["title"] == "갯마을 차차차" and seat_dr["active"] == "drawerClose" and seat_dr["inert"] and seat_dr["modal"] == "true",
-           f"seat click opens that work's modal drawer, close focused, bg inert ({seat_dr})")
-        page.screenshot(path=str(SHOTS / "04-desktop-seat-drawer.png"))
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(400)
-        esc_state = page.evaluate("() => ({hidden: document.querySelector('#drawer').hidden, inert: document.querySelector('main').inert === true, back: document.activeElement && document.activeElement.classList.contains('seat')})")
-        ok(esc_state["hidden"] and not esc_state["inert"] and esc_state["back"], f"Esc closes drawer, releases inert, returns focus to the seat ({esc_state})")
-
-        # 필터 탭 (못 봄 3 · 무료 1) + 분야
         page.evaluate("document.querySelector('#list').scrollIntoView()")
+        page.wait_for_timeout(400)
+        page.evaluate("window.scrollBy(0, -80)")
+        page.wait_for_timeout(200)
+        shot(page, "03-desktop-1440-showtimes.png")
+        check_images(page, "home-1440-showtimes")
+
         page.click('.tab[data-status="miss"]')
         page.wait_for_timeout(300)
-        miss_n = page.evaluate("() => ({n: document.querySelectorAll('#tickets .show').length, count: document.querySelector('#listCount').textContent})")
-        ok(miss_n == {"n": 2, "count": "2편"}, f"못 봄 filter shows 2 rows ({miss_n})")
-        page.screenshot(path=str(SHOTS / "05-desktop-filter-miss.png"))
-        page.click('.tab[data-status="free"]')
-        page.wait_for_timeout(300)
-        free_n = page.evaluate("() => ({n: document.querySelectorAll('#tickets .show').length, t: (document.querySelector('#tickets .show__title') || {}).textContent})")
-        ok(free_n == {"n": 0, "t": None}, f"무료 filter shows 0 rows — TMDB KR 에 무료 제공처가 없다 ({free_n})")
-        page.click('.tab[data-status="watch"]')
-        page.wait_for_timeout(300)
-        ok(page.evaluate("() => document.querySelectorAll('#tickets .show').length") == 7, "볼 수 있음 filter shows 7 rows for 넷플릭스")
+        miss = page.evaluate("() => ({cards: document.querySelectorAll('#allGrid .card').length, allOff: [...document.querySelectorAll('#allGrid .card')].every(c => c.classList.contains('card--off')), count: document.querySelector('#listCount').textContent})")
+        ok(miss["cards"] >= 1 and miss["allOff"] and miss["count"] == str(miss["cards"]) + "편", f"status tab 볼 수 없음 @넷플릭스: {miss['cards']} cards all card--off ({miss['count']})")
         page.click('.tab[data-status="all"]')
-        page.click('.pill[data-group="kdrama"]')
-        page.wait_for_timeout(300)
-        gd = page.evaluate("() => ({n: document.querySelectorAll('#tickets .show').length, first: document.querySelector('#tickets .show__title').textContent})")
-        ok(gd["n"] == 1 and gd["first"] == "갯마을 차차차", f"분야 pill narrows to 한국드라마 top1 ({gd})")
-        page.click('.pill[data-group="all"]')
         page.wait_for_timeout(200)
 
-        # 1~5위까지
-        page.click('.seg[data-scope="all"]')
-        page.wait_for_timeout(350)
-        check(page, "home-1280-all", errs)
-        ok(page.evaluate("() => document.querySelector('#listCount').textContent") == "44편", "1~5위까지 scope lists 44 works")
-        page.evaluate("document.querySelector('#list').scrollIntoView()")
-        page.wait_for_timeout(250)
-        page.screenshot(path=str(SHOTS / "06-desktop-home-all-ranks.png"))
-        page.click('.seg[data-scope="top1"]')
-        page.wait_for_timeout(250)
-
-        # 목록의 '어디서 보기' → 서랍 → 포커스 가둠
-        page.evaluate("document.querySelector('#list').scrollIntoView()")
-        page.click('.show [data-open]')
-        page.wait_for_timeout(400)
-        dr = page.evaluate("""() => ({open: !document.querySelector('#drawer').hidden, title: document.querySelector('#drawerTitle').textContent, active: document.activeElement.id, inert: document.querySelector('main').inert === true})""")
-        ok(dr["open"] and dr["title"] == "갯마을 차차차" and dr["active"] == "drawerClose" and dr["inert"], f"row 어디서 보기 opens modal drawer ({dr})")
-        page.screenshot(path=str(SHOTS / "07-desktop-drawer.png"))
-        page.keyboard.press("Shift+Tab")
-        page.wait_for_timeout(100)
-        ok(page.evaluate("() => !!document.activeElement.closest('#drawer')"), "drawer focus trap keeps Shift+Tab inside")
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(400)
-        ok(page.evaluate("() => document.querySelector('#drawer').hidden && document.querySelector('main').inert !== true"), "Esc closes drawer and releases background")
-
-        # AI 6곳 합의도 바 — K-드라마 작품에만 표시
-        ag = page.evaluate("""() => {
-            const withBar = [...document.querySelectorAll('#tickets .show')].filter(s => s.querySelector('.agree')).map(s => s.querySelector('.agree__txt').textContent.replace(/\\s+/g, ''));
-            const rows = document.querySelectorAll('#tickets .show').length;
-            const bars = document.querySelector('#tickets .show[data-work="hometown-cha-cha-cha"] .agree__bars').children.length;
-            return { withBar, rows, bars };
-        }""")
-        ok(ag["rows"] == 9 and ag["bars"] == 6 and ag["withBar"] == ["5/6곳추천", "3/6곳추천", "5/6곳추천", "2/6곳추천", "5/6곳추천", "6/6곳추천", "4/6곳추천", "6/6곳추천", "3/6곳추천", "6/6곳추천"][:len(ag["withBar"])] or (ag["bars"] == 6 and 1 <= len(ag["withBar"]) <= 9),
-           f"AI 6곳 합의도 mini bar: 6 cells, shown only where data exists ({len(ag['withBar'])} rows of {ag['rows']}: {ag['withBar'][:4]}…)")
-
-        # 포커스 링
-        page.evaluate("document.querySelector('#ottChips .chip').focus()")
-        page.keyboard.press("Tab")
-        page.wait_for_timeout(100)
-        ring1 = page.evaluate("() => { const c = getComputedStyle(document.activeElement); return c.outlineStyle + ' ' + c.outlineWidth + ' ' + c.outlineColor; }")
-        ok(ring1 == "solid 2px rgb(220, 38, 38)", f"keyboard focus ring is 2px cinema red ({ring1})")
-
-        # 내 성적표 입장권 — 문구 복사 + PNG 저장
-        page.evaluate("document.querySelector('#sharecard').scrollIntoView()")
-        page.wait_for_timeout(300)
-        ok(page.inner_text("#shareLine").find("2편 못 봄") >= 0, "share line: 넷플릭스 → 2편 못 봄 · 무료 0편")
-        page.locator("#sharecard").screenshot(path=str(SHOTS / "08-desktop-sharecard-netflix.png"))
-        canvas_px = page.evaluate(
-            """() => {
-              const c = document.querySelector('#shareCanvas');
-              const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-              let red = 0, teal = 0, ink = 0, white = 0;
-              for (let i = 0; i < d.length; i += 4 * 37) {
-                const r = d[i], g = d[i+1], bl = d[i+2];
-                if (r > 180 && g < 90 && bl < 90) red++;
-                else if (r < 60 && g > 80 && g < 160 && bl > 80 && bl < 150) teal++;
-                else if (r < 40 && g < 40 && bl < 50) ink++;
-                else if (r > 240 && g > 240 && bl > 240) white++;
-              }
-              return {w: c.width, h: c.height, red, teal, ink, white};
-            }"""
-        )
-        ok(canvas_px["w"] == 1080 and canvas_px["h"] == 1350, f"ticket canvas 1080×1350 ({canvas_px['w']}×{canvas_px['h']})")
-        ok(canvas_px["red"] > 30 and canvas_px["teal"] > 30 and canvas_px["ink"] > 60 and canvas_px["white"] > 200,
-           f"ticket canvas: white card + ink header + cinema red + teal seats ({ {k: canvas_px[k] for k in ('red', 'teal', 'ink', 'white')} })")
-
-        try:
-            page.click("#shareCopy")
-            page.wait_for_timeout(300)
-            clip = page.evaluate("() => navigator.clipboard.readText()")
-            ok("출처: GenRank.com" in clip and "넷플릭스" in clip and "못 봄" in clip, "copy button copies ticket text with 출처: GenRank.com")
-            ok("복사" in page.inner_text("#shareStatus"), "copy status announced")
-        except Exception as e:
-            ok(False, f"clipboard read failed: {e}")
-
-        with page.expect_download(timeout=15000) as dl_info:
-            page.click("#shareSave")
-        dl = dl_info.value
-        card_path = SHOTS / "23-share-ticket-netflix.png"
-        dl.save_as(str(card_path))
-        im = Image.open(card_path)
-        ok(im.size == (1080, 1350), f"downloaded ticket PNG is 1080×1350 ({im.size}, {card_path.stat().st_size} bytes)")
-        ok(dl.suggested_filename == "genrank-ott-ticket-netflix.png", f"download filename {dl.suggested_filename}")
-        ok("저장" in page.inner_text("#shareStatus"), "save status announced")
-
-        # OTT 1곳 더 구독하면? — 넷플릭스 기준 1순위 웨이브 +1
-        page.evaluate("document.querySelector('#addone').scrollIntoView()")
-        page.wait_for_timeout(350)
-        check(page, "home-1280-addone", errs)
-        page.screenshot(path=str(SHOTS / "09-desktop-addone-netflix.png"))
-        first_row = page.evaluate("() => { const r = document.querySelector('#addOneList .mrow__btn'); return {name: r.querySelector('.mrow__name').textContent, gain: r.querySelector('.mrow__gain b').textContent, count: document.querySelector('#addOneCount').textContent}; }")
-        ok(first_row["name"] == "티빙" and first_row["gain"] == "+1", f"marginal top candidate after 넷플릭스 = 티빙 +1 ({first_row['name']} {first_row['gain']})")
-        ok("7편 볼 수 있음" in first_row["count"] and "2편 못 봄" in first_row["count"], f"marginal count line ({first_row['count']})")
-        page.click('#addOneList [data-add-ott="tving"]')
-        page.wait_for_timeout(400)
-        after = page.evaluate("() => ({watch: document.querySelector('#cntWatch').textContent, miss: document.querySelector('#cntMiss').textContent, free: document.querySelector('#cntFree').textContent, chips: Array.from(document.querySelectorAll('#addOneNow .mchip')).map(x => x.getAttribute('data-rm-ott')), status: document.querySelector('#addOneStatus').textContent, pressed: document.querySelector('.chip[data-ott=\"tving\"]').getAttribute('aria-pressed')})")
-        ok(after["watch"] == "8" and after["miss"] == "1" and after["free"] == "0", f"adding 티빙 from calculator flips board to 8/0/1 ({after['watch']}/{after['free']}/{after['miss']})")
-        ok(after["chips"] == ["netflix", "tving"] and after["pressed"] == "true", f"chips/strip sync ({after['chips']}, aria-pressed={after['pressed']})")
-        ok("티빙" in after["status"] and "8편" in after["status"], f"calculator announces result ({after['status']})")
-        page.screenshot(path=str(SHOTS / "09b-desktop-addone-added-tving.png"))
-        page.click('#addOneNow [data-rm-ott="tving"]')
-        page.wait_for_timeout(400)
-        back = page.evaluate("() => ({watch: document.querySelector('#cntWatch').textContent, chips: Array.from(document.querySelectorAll('#addOneNow .mchip')).map(x => x.getAttribute('data-rm-ott'))})")
-        ok(back["watch"] == "7" and back["chips"] == ["netflix"], f"removing 티빙 restores 넷플릭스 only ({back['watch']}, {back['chips']})")
-
-        # 6곳 표심 히트맵
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
         page.wait_for_timeout(300)
-        page.screenshot(path=str(SHOTS / "10-desktop-taste.png"))
-        page.click('.heat__col[data-heat-col="3"]')
-        page.wait_for_timeout(250)
-        d_txt = page.inner_text("#heatDetail")
-        ok("Gemini" in d_txt and "언급" in d_txt, f"heatmap column click shows model profile ({d_txt[:60]}…)")
-        page.locator(".heat").screenshot(path=str(SHOTS / "10b-desktop-heatmap-col-gemini.png"))
+        heat0 = page.inner_text("#heatDetail")
+        page.click('.heat__col')
+        page.wait_for_timeout(200)
+        heat1 = page.inner_text("#heatDetail")
+        ok(heat1 != heat0 and "합쳐" in heat1, f"heatmap column click updates detail: “{heat1[:64]}…”")
+        page.click('.heat__col')
+        page.click('.heat__row')
+        page.wait_for_timeout(200)
+        heat2 = page.inner_text("#heatDetail")
+        ok("곳 중" in heat2, f"heatmap row click updates detail: “{heat2[:64]}…”")
         page.click('[data-heat-sort="split"]')
-        page.wait_for_timeout(250)
-        zero_attr = page.evaluate("() => document.querySelector('.matrix--heat tbody tr').getAttribute('data-zero')")
-        ok(zero_attr == "1", f"split sort puts most-divisive first (zero={zero_attr})")
-        page.locator(".heat").screenshot(path=str(SHOTS / "10c-desktop-heatmap-split.png"))
-        page.click('[data-heat-sort="rank"]')
-        page.click('.heat__row[data-heat-row="0"]')
-        page.wait_for_timeout(200)
-        r_txt = page.inner_text("#heatDetail")
-        ok("갯마을 차차차" in r_txt and "5곳" in r_txt and "네이버 AI탭" in r_txt, f"heatmap row click shows work votes ({r_txt[:70]}…)")
-        page.click('.heat__row[data-heat-row="0"]')
-        page.wait_for_timeout(150)
-
-        # 질문 보드
-        page.evaluate("document.querySelector('.qboard').scrollIntoView()")
-        page.wait_for_timeout(300)
-        page.screenshot(path=str(SHOTS / "11-desktop-qboard-q1.png"))
+        first_tr = page.evaluate("() => document.querySelector('.heat tbody tr').getAttribute('data-zero')")
+        ok(int(first_tr) >= 1, f"heatmap 의견이 갈린 순 sort: first row zero-count = {first_tr}")
         page.click('.qtile[data-qi="2"]')
-        page.wait_for_timeout(250)
-        q_state = page.evaluate("""() => ({sel: document.querySelector('.qtile[data-qi="2"]').getAttribute('aria-selected'), p1hidden: document.querySelector('#qp-1').hidden, p2hidden: document.querySelector('#qp-2').hidden, text: document.querySelector('#qp-2').innerText})""")
-        ok(q_state["sel"] == "true" and q_state["p1hidden"] and not q_state["p2hidden"], "question board switches to Q2 panel")
-        ok("갯마을 차차차" in q_state["text"] and "3위" in q_state["text"], "Q2 panel says 종합 1위 갯마을 차차차 is 3rd")
-        page.screenshot(path=str(SHOTS / "11b-desktop-qboard-q2.png"))
-        page.click('.qtile[data-qi="7"]')
         page.wait_for_timeout(200)
-        q7 = page.inner_text("#qp-7")
-        ok("갯마을 차차차" in q7 and "1위" in q7, "Q7 panel shows 갯마을 차차차 as 1st")
-        page.click('.qtile[data-qi="1"]')
-        page.wait_for_timeout(150)
-
-        # 나머지 페이지
-        for path, name in [
-            ("/c/content-tv-kdramas/index.html", "12-desktop-category-kdrama.png"),
-            ("/w/hometown-cha-cha-cha/index.html", "13-desktop-work.png"),
-            ("/ott/netflix/index.html", "14-desktop-ott.png"),
-            ("/q/content-tv-kdramas-1/index.html", "15-desktop-question.png"),
-        ]:
-            page.goto(base + path, wait_until="networkidle")
-            page.wait_for_timeout(400)
-            check(page, name, errs)
-            page.screenshot(path=str(SHOTS / name))
-        # 안쪽 페이지도 같은 컨테이너 기준선
-        sub_align = page.evaluate("""() => {
-          const inner = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return [+(r.left + parseFloat(cs.paddingLeft)).toFixed(2), +(r.right - parseFloat(cs.paddingRight)).toFixed(2)]; };
-          const xs = [document.querySelector('.hdr .wrap'), document.querySelector('.sub'), document.querySelector('.foot .wrap')].filter(Boolean).map(inner);
-          const ls = xs.map(x => x[0]), rs = xs.map(x => x[1]);
-          return {left: Math.min(...ls), right: Math.max(...rs), spreadL: +(Math.max(...ls) - Math.min(...ls)).toFixed(2), spreadR: +(Math.max(...rs) - Math.min(...rs)).toFixed(2)};
-        }""")
-        ok(sub_align["spreadL"] <= 1 and sub_align["spreadR"] <= 1, f"subpage shares the same container @1280: left {sub_align['left']} right {sub_align['right']} (spread {sub_align['spreadL']}/{sub_align['spreadR']})")
-
-        page.goto(base + "/w/hometown-cha-cha-cha/index.html", wait_until="networkidle")
-        page.wait_for_timeout(350)
-        ok(page.locator(".sheet__cell").count() == 3, "work page shows the why-1st sheet (3 cells)")
-        try:
-            page.click("[data-copy-url]")
-            page.wait_for_timeout(250)
-            ok("복사" in page.inner_text("#copyStatus"), f"work page copy-link button announces ({page.inner_text('#copyStatus')[:40]})")
-        except Exception as e:
-            ok(False, f"copy-link button failed: {e}")
-
-        page.goto(base + "/c/content-tv-kdramas/index.html", wait_until="networkidle")
-        page.evaluate("document.documentElement.style.scrollBehavior='auto'")
+        qp = page.evaluate("() => ({vis: [...document.querySelectorAll('.qpanel')].filter(p => !p.hidden).map(p => p.id), sel: document.querySelector('.qtile[aria-selected=true]').getAttribute('data-qi')})")
+        ok(qp["vis"] == ["qp-2"] and qp["sel"] == "2", f"question board tab 2 opens panel {qp['vis']} (selected {qp['sel']})")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(200)
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
         page.wait_for_timeout(300)
-        page.screenshot(path=str(SHOTS / "12b-desktop-category-taste.png"))
-        page.click('.qtile[data-qi="5"]')
-        page.wait_for_timeout(200)
-        ok(not page.evaluate("() => document.querySelector('#qp-5').hidden"), "category page: question board switches to Q5")
-        page.click('.heat__col[data-heat-col="0"]')
-        page.wait_for_timeout(200)
-        ok("ChatGPT" in page.inner_text("#heatDetail"), "category page: heatmap column click works")
-        page.locator(".heat").screenshot(path=str(SHOTS / "12c-desktop-category-heatmap-col.png"))
+        shot(page, "05-desktop-1440-taste.png")
 
-        # 여러 OTT를 고른 경우의 성적표(넷플릭스 + 티빙)
-        page.goto(base + "/index.html", wait_until="networkidle")
-        page.evaluate("localStorage.removeItem('gr-ott:otts')")
-        page.reload(wait_until="networkidle")
-        page.wait_for_timeout(600)
-        page.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        page.click('.chip[data-ott="netflix"]')
+        # data section: friendly Q&A + collapsible tech details
+        page.evaluate("document.querySelector('#data').scrollIntoView()")
+        page.wait_for_timeout(300)
+        data_m = page.evaluate("""() => ({
+            qa: document.querySelectorAll('#data .qa__item').length,
+            techOpen: document.querySelector('#data .tech').open,
+            summ: document.querySelector('#data .tech summary').innerText.trim(),
+            firstQ: document.querySelector('#data .qa__q').innerText
+        })""")
+        ok(data_m["qa"] == 6 and data_m["techOpen"] is False and "기술" in data_m["summ"] and data_m["firstQ"].endswith("?"), f"#data friendly Q&A cards + collapsed tech details: {data_m}")
+        shot(page, "06-desktop-1440-data.png")
+        page.click("#data .tech summary")
         page.wait_for_timeout(200)
-        page.click('.chip[data-ott="tving"]')
-        page.wait_for_timeout(350)
-        ok("내 OTT: 넷플릭스 + 티빙" in page.inner_text("#shareLine"), "multi-OTT share line: 내 OTT: 넷플릭스 + 티빙")
-        with page.expect_download(timeout=15000) as dl2_info:
-            page.click("#shareSave")
-        dl2 = dl2_info.value
-        card2 = SHOTS / "23b-share-ticket-netflix-tving.png"
-        dl2.save_as(str(card2))
-        ok(dl2.suggested_filename == "genrank-ott-ticket-netflix-tving.png" and Image.open(card2).size == (1080, 1350), f"multi-OTT ticket saved ({dl2.suggested_filename})")
-        page.click('#ottChips .chip[data-ott="tving"]')
-        page.click('#ottChips .chip[data-ott="netflix"]')
+        ok(page.evaluate("document.querySelector('#data .tech').open") is True, "#data tech details expands on click")
+        shot(page, "07-desktop-1440-data-tech.png")
+        page.click("#data .tech summary")
+        page.wait_for_timeout(150)
+
+        # share card
+        page.evaluate("document.querySelector('#sharecard').scrollIntoView()")
+        page.wait_for_timeout(500)
+        shot(page, "04-desktop-1440-share.png")
+        try:
+            with page.expect_download(timeout=20000) as dl:
+                page.click("#shareSave")
+            d = dl.value
+            path = pathlib.Path("/tmp") / d.suggested_filename
+            d.save_as(str(path))
+            size = png_size(path)
+            report["share_png"] = {"name": d.suggested_filename, "size": size}
+            ok(size == (1080, 1350), f"share PNG downloaded: {d.suggested_filename} {size}")
+        except Exception as e:
+            ok(False, f"share PNG download failed: {e}")
+
+        # drawer (dialog) from poster
+        page.evaluate("document.querySelector('#topGrid').scrollIntoView()")
+        page.wait_for_timeout(200)
+        page.click('#topGrid .card__frame')
+        page.wait_for_timeout(500)
+        dw = page.evaluate("""() => ({
+            open: !document.querySelector('#drawer').hidden, title: (document.querySelector('#drawerTitle') || {}).textContent,
+            hasBackdrop: !!document.querySelector('.dw__hero img'), hasPoster: !!document.querySelector('.dw__poster img'),
+            offers: document.querySelectorAll('.dw__offer').length, focus: document.activeElement.id,
+            inert: document.querySelector('main').inert === true
+        })""")
+        ok(dw["open"] and dw["title"] == "갯마을 차차차" and dw["hasBackdrop"] and dw["hasPoster"] and dw["offers"] >= 1 and dw["focus"] == "drawerClose" and dw["inert"],
+           f"drawer dialog opens from poster: {dw}")
+        check_images(page, "home-1440-drawer")
+        shot(page, "08-desktop-1440-drawer.png")
+        page.keyboard.press("Escape")
         page.wait_for_timeout(250)
-        if errs:
-            report["errors"] += errs
+        ok(page.evaluate("document.querySelector('#drawer').hidden"), "Escape closes drawer")
 
-        # ── Mobile 390 ───────────────────────────────
-        ctx2 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR", timezone_id="Asia/Seoul")
-        page2 = ctx2.new_page()
+        page.click('.chip[data-ott="all"]')
+        page.wait_for_timeout(200)
+
+        # ═══ Desktop 1280×800 ═════════════════════════════
+        ctx2 = b.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=1)
+        p2 = ctx2.new_page()
         errs2 = []
-        page2.on("pageerror", lambda e: errs2.append("pageerror: " + str(e)))
-        page2.on("console", lambda m: errs2.append("console: " + m.text) if m.type == "error" else None)
-        page2.on("response", lambda r: errs2.append(f"http {r.status}: {r.url}") if r.status >= 400 else None)
-        page2.goto(base + "/index.html", wait_until="networkidle")
-        page2.wait_for_timeout(900)
-        page2.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        check(page2, "home-390", errs2)
-        check_align(page2, "390", errs2)
-        mfold = page2.evaluate("""() => {
-            const c = document.querySelector('#ottChips .chip').getBoundingClientRect();
-            const h = document.querySelector('#seatmap').getBoundingClientRect();
-            return { vh: window.innerHeight, chipTop: Math.round(c.top), chipBottom: Math.round(c.bottom), seatsTop: Math.round(h.top) };
+        p2.on("pageerror", lambda e: errs2.append("pageerror: " + str(e)))
+        p2.on("console", lambda m: errs2.append("console: " + m.text) if m.type == "error" else None)
+        p2.on("response", lambda r: errs2.append(f"http {r.status}: {r.url}") if r.status >= 400 else None)
+        p2.goto(base + "/index.html", wait_until="networkidle")
+        p2.wait_for_timeout(800)
+        p2.evaluate("document.documentElement.style.scrollBehavior='auto'")
+        check_page(p2, "home-1280")
+        check_wrap(p2, "home-1280")
+        chips1280 = p2.evaluate(CHIPS_JS)
+        ok(chips1280["oneLine"], f"OTT filter bar one line @1280: top {chips1280['minTop']}–{chips1280['maxTop']} px")
+        fold1280 = p2.evaluate("() => { const c = document.querySelector('#topGrid .card'); const f = document.querySelector('#topGrid .card__frame').getBoundingClientRect(); return {bottom: Math.round(c.getBoundingClientRect().bottom), vh: innerHeight, frameW: Math.round(f.width), frameH: Math.round(f.height)}; }")
+        ok(fold1280["bottom"] <= fold1280["vh"], f"first poster row visible @1280×800: bottom {fold1280['bottom']}px ≤ {fold1280['vh']}px · frame {fold1280['frameW']}×{fold1280['frameH']}")
+        shot(p2, "09-desktop-1280-home.png")
+        check_images(p2, "home-1280")
+
+        p2.evaluate("document.querySelector('#addone').scrollIntoView()")
+        p2.wait_for_timeout(300)
+        p2.evaluate("window.scrollBy(0, -70)")
+        p2.wait_for_timeout(150)
+        shot(p2, "10-desktop-1280-addone.png")
+        before = p2.inner_text("#addOneCount")
+        p2.click('#addOneList .mrow__btn[data-add-ott="netflix"]')
+        p2.wait_for_timeout(300)
+        after = p2.evaluate("() => ({count: document.querySelector('#addOneCount').textContent, chips: [...document.querySelectorAll('#addOneNow .mchip')].map(c => c.textContent.trim()), first: document.querySelector('#addOneList .mrow__name').textContent})")
+        ok(bool(after["chips"]) and "넷플릭스" in after["chips"][0] and after["first"] != "넷플릭스", f"marginal calculator: 더하기 넷플릭스 → now {after['chips']} · next best {after['first']} · count “{after['count']}” (was “{before}”)")
+        shot(p2, "11-desktop-1280-addone-added.png")
+        p2.click('#addOneNow .mchip[data-rm-ott="netflix"]')
+        p2.wait_for_timeout(200)
+
+        p2.evaluate("document.querySelector('#taste').scrollIntoView()")
+        p2.wait_for_timeout(300)
+        shot(p2, "12-desktop-1280-taste.png")
+
+        p2.goto(base + "/w/hometown-cha-cha-cha/", wait_until="networkidle")
+        p2.wait_for_timeout(600)
+        check_page(p2, "work-1280")
+        work = p2.evaluate("""() => {
+            const bg = document.querySelector('.bhero__bg img');
+            const r = bg ? bg.getBoundingClientRect() : null;
+            const poster = document.querySelector('.bhero__poster img');
+            return {bg: !!bg, bgW: r ? Math.round(r.width) : 0, bgNW: bg ? bg.naturalWidth : 0, bgComplete: bg ? bg.complete : false,
+                    poster: !!poster, posterNW: poster ? poster.naturalWidth : 0, h1: document.querySelector('h1').innerText,
+                    offers: document.querySelectorAll('.offer').length, title: document.title};
         }""")
-        ok(mfold["chipTop"] < mfold["vh"] and mfold["seatsTop"] < mfold["vh"],
-           f"above the fold @390×844: OTT chips and seat map begin without scroll (chip top {mfold['chipTop']} · seats top {mfold['seatsTop']} · vh {mfold['vh']})")
-        page2.screenshot(path=str(SHOTS / "16-mobile-home-hero.png"))
-        small = page2.evaluate("""() => Array.from(document.querySelectorAll('button, .btn, .chip, .tab, .pill, .seg, .more, .mchip, summary, .seat, .crumb a, .foot__links a, .show__title a, .mini__t a, .mini__play'))
-            .filter(el => !el.closest('[hidden]') && !el.classList.contains('heat__col'))
-            .map(el => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), n: (el.textContent || '').trim().slice(0, 18) }; })
-            .filter(x => x.w > 0 && x.h > 0 && (x.h < 44 || x.w < 44))
-            .map(x => x.n + ' (' + x.w + '×' + x.h + ')')""")
-        ok(len(small) == 0, f"mobile tap targets ≥ 44px ({len(small)} under: {small[:4]})")
-        page2.evaluate("document.querySelector('#list').scrollIntoView()")
-        page2.wait_for_timeout(300)
-        page2.screenshot(path=str(SHOTS / "17-mobile-home-showtimes.png"))
-        page2.evaluate("window.scrollTo(0,0)")
-        page2.click('.chip[data-ott="netflix"]')
-        page2.wait_for_timeout(400)
-        page2.screenshot(path=str(SHOTS / "18-mobile-home-netflix.png"))
-        page2.locator("#sharecard").scroll_into_view_if_needed()
-        page2.wait_for_timeout(250)
-        page2.locator("#sharecard").screenshot(path=str(SHOTS / "27-mobile-sharecard-netflix.png"))
-        check(page2, "home-390-sharecard", errs2)
-        page2.evaluate("document.querySelector('#addone').scrollIntoView()")
-        page2.wait_for_timeout(300)
-        page2.screenshot(path=str(SHOTS / "24-mobile-addone-netflix.png"))
-        check(page2, "home-390-addone", errs2)
-        page2.click('#addOneList [data-add-ott="wavve"]')
-        page2.wait_for_timeout(300)
-        page2.screenshot(path=str(SHOTS / "24b-mobile-addone-added.png"))
-        page2.click('#addOneNow [data-rm-ott="wavve"]')
-        page2.wait_for_timeout(300)
-        page2.evaluate("window.scrollTo(0,0)")
-        page2.click('.seat[data-seat="friends"]')
-        page2.wait_for_timeout(450)
-        check(page2, "home-390-seat-drawer", errs2)
-        page2.screenshot(path=str(SHOTS / "19-mobile-seat-drawer.png"))
-        page2.click('#drawerClose')
-        page2.wait_for_timeout(200)
-        page2.evaluate("document.querySelector('.heat').scrollIntoView()")
-        page2.wait_for_timeout(300)
-        page2.locator(".heat").screenshot(path=str(SHOTS / "25-mobile-heatmap.png"))
-        page2.click('.heat__col[data-heat-col="3"]')
-        page2.wait_for_timeout(250)
-        page2.locator(".heat").screenshot(path=str(SHOTS / "25b-mobile-heatmap-col.png"))
-        check(page2, "home-390-heatmap-col", errs2)
-        page2.evaluate("document.querySelector('.qboard').scrollIntoView()")
-        page2.wait_for_timeout(300)
-        page2.locator(".qboard").screenshot(path=str(SHOTS / "26-mobile-qboard.png"))
-        page2.click('.qtile[data-qi="2"]')
-        page2.wait_for_timeout(250)
-        page2.locator(".qboard").screenshot(path=str(SHOTS / "26b-mobile-qboard-q2.png"))
-        check(page2, "home-390-qboard", errs2)
-        page2.evaluate("window.scrollTo(0,0)")
-        page2.click('.chip[data-ott="netflix"]')
-        page2.wait_for_timeout(200)
-        page2.click('.chip[data-ott="disneyplus"]')
-        page2.click('.tab[data-status="watch"]')
-        page2.wait_for_timeout(350)
-        check(page2, "home-390-empty", errs2)
-        empty_bits = page2.evaluate("() => ({kick: document.querySelector('#emptyKicker').textContent, sub: document.querySelector('#fallbackTitle').textContent, subH: !document.querySelector('#fallbackTitle').hidden})")
-        ok(empty_bits["kick"] == "디즈니+" and not empty_bits["subH"], f"empty state has bespoke kicker; 디즈니+ has no 2~5위 works in TMDB KR so no fallback list ({empty_bits})")
-        page2.evaluate("document.querySelector('#list').scrollIntoView()")
-        page2.wait_for_timeout(250)
-        page2.screenshot(path=str(SHOTS / "20-mobile-empty-disneyplus.png"))
-        page2.click('.chip[data-ott="disneyplus"]')
-        page2.wait_for_timeout(200)
-        page2.click('.chip[data-ott="netflix"]')
-        page2.wait_for_timeout(200)
-        page2.click('.chip[data-ott="none"]')
-        page2.click('.tab[data-status="all"]')
-        page2.wait_for_timeout(300)
-        check(page2, "home-390-none", errs2)
-        none_state = page2.evaluate("() => ({w: document.querySelector('#cntWatch').textContent, f: document.querySelector('#cntFree').textContent, m: document.querySelector('#cntMiss').textContent, free: document.querySelectorAll('.seat--free').length, off: document.querySelectorAll('.seat--off').length})")
-        ok(none_state == {"w": "0", "f": "0", "m": "9", "free": 0, "off": 9}, f"다 없다: 0/0/9 seats ({none_state})")
-        page2.evaluate("window.scrollTo(0,0)")
-        page2.wait_for_timeout(200)
-        page2.screenshot(path=str(SHOTS / "21-mobile-none-free.png"))
-        for path, name in [
-            ("/c/content-tv-kdramas/index.html", "22-mobile-category.png"),
-            ("/w/unnatural/index.html", "22b-mobile-work-unavailable.png"),
-            ("/ott/tving/index.html", "22c-mobile-ott.png"),
-        ]:
-            page2.goto(base + path, wait_until="networkidle")
-            page2.wait_for_timeout(400)
-            check(page2, name, errs2)
-            page2.screenshot(path=str(SHOTS / name))
-        if errs2:
-            report["errors"] += errs2
+        report["work_page"] = work
+        ok(work["bg"] and work["bgComplete"] and work["bgNW"] > 0 and work["bgW"] >= 1280, f"work page full-bleed backdrop: {work['bgW']}px wide · natural {work['bgNW']}px · complete {work['bgComplete']}")
+        ok(work["poster"] and work["posterNW"] > 0 and work["offers"] >= 1 and work["h1"] == "갯마을 차차차", f"work page poster + offers: poster {work['poster']} · offers {work['offers']} · h1 “{work['h1']}”")
+        check_images(p2, "work-1280")
+        shot(p2, "13-desktop-1280-work-detail.png")
 
-        # ── 320px ────────────────────────────────────
-        ctx3 = b.new_context(viewport={"width": 320, "height": 700}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
-        page3 = ctx3.new_page()
+        p2.goto(base + "/c/content-tv-anime/", wait_until="networkidle")
+        p2.wait_for_timeout(500)
+        check_page(p2, "category-1280")
+        shot(p2, "14-desktop-1280-category.png")
+        p2.goto(base + "/ott/netflix/", wait_until="networkidle")
+        p2.wait_for_timeout(500)
+        check_page(p2, "ott-1280")
+        shot(p2, "15-desktop-1280-ott-netflix.png")
+        p2.goto(base + "/404.html", wait_until="networkidle")
+        p2.wait_for_timeout(400)
+        check_page(p2, "404-1280")
+        shot(p2, "16-desktop-1280-404.png")
+
+        ok(len(errs) == 0, f"desktop 1440 JS errors / bad responses: {len(errs)} {errs[:3]}")
+        ok(len(errs2) == 0, f"desktop 1280 JS errors / bad responses: {len(errs2)} {errs2[:3]}")
+
+        # ═══ Mobile 390×844 ═════════════════════════════
+        ctx3 = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=2, is_mobile=True, has_touch=True)
+        p3 = ctx3.new_page()
         errs3 = []
-        page3.on("pageerror", lambda e: errs3.append(str(e)))
-        page3.on("console", lambda m: errs3.append("console: " + m.text) if m.type == "error" else None)
-        page3.goto(base + "/index.html", wait_until="networkidle")
-        page3.wait_for_timeout(700)
-        page3.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        check(page3, "home-320", errs3)
-        page3.screenshot(path=str(SHOTS / "28-mobile-320-hero.png"))
-        page3.click('.chip[data-ott="netflix"]')
-        page3.wait_for_timeout(350)
-        check(page3, "home-320-netflix", errs3)
-        page3.evaluate("document.querySelector('#addone').scrollIntoView()")
-        page3.wait_for_timeout(250)
-        page3.screenshot(path=str(SHOTS / "28b-mobile-320-addone.png"))
-        page3.evaluate("document.querySelector('.heat').scrollIntoView()")
-        page3.wait_for_timeout(250)
-        page3.screenshot(path=str(SHOTS / "29-mobile-320-heatmap.png"))
-        page3.click('.heat__col[data-heat-col="3"]')
-        page3.wait_for_timeout(200)
-        check(page3, "home-320-heatmap-col", errs3)
-        page3.evaluate("document.querySelector('.qboard').scrollIntoView()")
-        page3.wait_for_timeout(250)
-        page3.screenshot(path=str(SHOTS / "29b-mobile-320-qboard.png"))
-        if errs3:
-            report["errors"] += errs3
+        p3.on("pageerror", lambda e: errs3.append("pageerror: " + str(e)))
+        p3.on("console", lambda m: errs3.append("console: " + m.text) if m.type == "error" else None)
+        p3.on("response", lambda r: errs3.append(f"http {r.status}: {r.url}") if r.status >= 400 else None)
+        p3.goto(base + "/index.html", wait_until="networkidle")
+        p3.wait_for_timeout(800)
+        p3.evaluate("document.documentElement.style.scrollBehavior='auto'")
+        check_page(p3, "home-390")
+        mfold = p3.evaluate("() => { const g = document.querySelector('#topGrid'); const c = g.querySelector('.card'); const f = g.querySelector('.card__frame').getBoundingClientRect(); return {cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, frameW: Math.round(f.width), frameH: Math.round(f.height), firstBottom: Math.round(c.getBoundingClientRect().bottom), vh: innerHeight}; }")
+        ok(mfold["cols"] == 2 and abs(mfold["frameW"] / mfold["frameH"] - 2 / 3) < 0.02, f"mobile 390 hero grid: {mfold['cols']} cols · frame {mfold['frameW']}×{mfold['frameH']} · first row bottom {mfold['firstBottom']} (fold {mfold['vh']})")
+        shot(p3, "17-mobile-390-home.png")
+        check_images(p3, "home-390")
 
-        # ── Desktop 1440 (wide) ─────────────────────
-        ctxw = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
-        pagew = ctxw.new_page()
-        errsw = []
-        pagew.on("pageerror", lambda e: errsw.append(str(e)))
-        pagew.on("console", lambda m: errsw.append("console: " + m.text) if m.type == "error" else None)
-        pagew.goto(base + "/index.html", wait_until="networkidle")
-        pagew.wait_for_timeout(700)
-        check(pagew, "home-1440", errsw)
-        check_align(pagew, "1440", errsw)
-        pagew.screenshot(path=str(SHOTS / "01b-desktop-1440-hero.png"))
-        if errsw:
-            report["errors"] += errsw
+        p3.click('.chip[data-ott="netflix"]')
+        p3.wait_for_timeout(500)
+        p3.evaluate("window.scrollTo(0, 0)")
+        p3.wait_for_timeout(200)
+        check_page(p3, "home-390-netflix")
+        mob = p3.evaluate("() => ({live: document.querySelector('#liveCount').innerText.replace(/\\s+/g, ' ').trim(), on: document.querySelectorAll('#topGrid .card--on').length, off: document.querySelectorAll('#topGrid .card--off').length})")
+        ok(mob["on"] == 7 and mob["off"] == 1 and "9편 중 7편 볼 수 있어요" in mob["live"], f"mobile 넷플릭스: {mob['on']} on · {mob['off']} off · “{mob['live']}”")
+        shot(p3, "18-mobile-390-netflix.png")
+        check_images(p3, "home-390-netflix")
+        p3.evaluate("document.querySelector('#topGrid').scrollIntoView()")
+        p3.wait_for_timeout(200)
+        p3.click('#topGrid .card--on .card__frame')
+        p3.wait_for_timeout(500)
+        dbox = p3.evaluate("() => { const r = document.querySelector('#drawer').getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), vw: innerWidth, vh: innerHeight, open: !document.querySelector('#drawer').hidden}; }")
+        ok(dbox["open"] and dbox["w"] == 390 and dbox["bottom"] <= dbox["vh"] + 1, f"mobile drawer bottom sheet: top {dbox['top']} · bottom {dbox['bottom']}/{dbox['vh']} · width {dbox['w']}")
+        shot(p3, "19-mobile-390-drawer.png")
+        p3.keyboard.press("Escape")
+        p3.wait_for_timeout(200)
+        p3.evaluate("document.querySelector('#list').scrollIntoView()")
+        p3.wait_for_timeout(300)
+        shot(p3, "20-mobile-390-showtimes.png")
+        p3.evaluate("document.querySelector('#addone').scrollIntoView()")
+        p3.wait_for_timeout(300)
+        shot(p3, "21-mobile-390-addone.png")
+        p3.evaluate("document.querySelector('#taste').scrollIntoView()")
+        p3.wait_for_timeout(300)
+        shot(p3, "22-mobile-390-taste.png")
+        p3.evaluate("document.querySelector('#data').scrollIntoView()")
+        p3.wait_for_timeout(300)
+        shot(p3, "23-mobile-390-data.png")
+        check_images(p3, "home-390-bottom")
+        ok(len(errs3) == 0, f"mobile 390 JS errors / bad responses: {len(errs3)} {errs3[:3]}")
 
-        # ── 극장 모드(다크) 1280 ────────────────────
-        ctx4 = b.new_context(viewport={"width": 1280, "height": 900}, locale="ko-KR")
-        page4 = ctx4.new_page()
-        page4.add_init_script("try{localStorage.setItem('gr-ott:theme','dark')}catch(e){}")
-        errs4 = []
-        page4.on("pageerror", lambda e: errs4.append("pageerror: " + str(e)))
-        page4.on("console", lambda m: errs4.append("console: " + m.text) if m.type == "error" else None)
-        page4.goto(base + "/index.html", wait_until="networkidle")
-        page4.wait_for_timeout(800)
-        page4.evaluate("document.documentElement.style.scrollBehavior='auto'")
-        check(page4, "home-1280-dark", errs4)
-        check_align(page4, "1280-dark", errs4)
-        dark_bg = page4.evaluate("() => ({theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, pressed: document.querySelector('#themeToggle').getAttribute('aria-pressed')})")
-        ok(dark_bg["theme"] == "dark" and dark_bg["bg"] == "rgb(13, 15, 18)" and dark_bg["pressed"] == "true", f"극장 모드 dark theme applies (#0D0F12) and toggle reads pressed ({dark_bg})")
-        page4.screenshot(path=str(SHOTS / "30-desktop-dark-hero.png"))
-        page4.click('.chip[data-ott="netflix"]')
-        page4.wait_for_timeout(350)
-        page4.evaluate("document.querySelector('#list').scrollIntoView()")
-        page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "31-desktop-dark-showtimes.png"))
-        page4.locator("#sharecard").scroll_into_view_if_needed()
-        page4.wait_for_timeout(200)
-        page4.locator("#sharecard").screenshot(path=str(SHOTS / "32-desktop-dark-sharecard.png"))
-        page4.evaluate("document.querySelector('#addone').scrollIntoView()")
-        page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "31b-desktop-dark-addone.png"))
-        page4.evaluate("document.querySelector('.heat').scrollIntoView()")
-        page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "30b-desktop-dark-heatmap.png"))
-        page4.locator(".heat").screenshot(path=str(SHOTS / "30c-desktop-dark-heatmap-el.png"))
-        page4.evaluate("document.querySelector('.qboard').scrollIntoView()")
-        page4.wait_for_timeout(250)
-        page4.screenshot(path=str(SHOTS / "30d-desktop-dark-qboard.png"))
-        if errs4:
-            report["errors"] += errs4
-
-        # 토글 → 라이트 복귀
-        page4.evaluate("window.scrollTo(0,0)")
-        page4.click("#themeToggle")
-        page4.wait_for_timeout(250)
-        toggled = page4.evaluate("() => ({theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, pressed: document.querySelector('#themeToggle').getAttribute('aria-pressed'), saved: localStorage.getItem('gr-ott:theme')})")
-        ok(toggled["theme"] is None and toggled["bg"] == "rgb(255, 255, 255)" and toggled["pressed"] == "false" and toggled["saved"] == "light", f"극장 모드 toggle returns to white (#FFFFFF) and saves ({toggled})")
-
-        # ── 404 — 깊은 주소 ─────────────────────────
-        ORIGIN = "https://layr8x.github.io/genrank-ott"
-        CT = {".css": "text/css", ".js": "application/javascript", ".svg": "image/svg+xml", ".png": "image/png",
-              ".ttf": "font/ttf", ".woff2": "font/woff2", ".html": "text/html; charset=utf-8"}
-
-        def origin_handler(route):
-            url = route.request.url
-            path = url[len(ORIGIN):].split("#")[0].split("?")[0].lstrip("/")
-            target = ROOT / (path or "index.html")
-            if target.is_dir():
-                target = target / "index.html"
-            if target.exists():
-                route.fulfill(status=200, body=target.read_bytes(), content_type=CT.get(target.suffix, "application/octet-stream"))
-            else:
-                route.fulfill(status=404, body=b"")
-
-        for vw, vh, mob, shot, name in [(1280, 900, False, "33-desktop-404.png", "404-1280"), (390, 844, True, "34-mobile-404.png", "404-390")]:
-            ctx5 = b.new_context(viewport={"width": vw, "height": vh}, is_mobile=mob, has_touch=mob, locale="ko-KR")
-            p5 = ctx5.new_page()
-            errs5 = []
-            p5.on("pageerror", lambda e: errs5.append("pageerror: " + str(e)))
-            p5.on("console", lambda m: errs5.append("console: " + m.text) if m.type == "error" and "404" not in m.text else None)
-            p5.route(ORIGIN + "/**", origin_handler)
-            p5.route(base + "/deep/missing/page/**", lambda route: route.fulfill(status=404, body=(ROOT / "404.html").read_text(encoding="utf-8"), content_type="text/html; charset=utf-8"))
-            p5.goto(base + "/deep/missing/page/index.html", wait_until="networkidle")
-            p5.wait_for_timeout(600)
-            check(p5, name, errs5)
-            m5 = p5.evaluate("""() => ({bg: getComputedStyle(document.body).backgroundColor, abs: document.querySelectorAll('a[href^="https://layr8x.github.io/genrank-ott"], link[href^="https://layr8x.github.io/genrank-ott"], script[src^="https://layr8x.github.io/genrank-ott"]').length, h1: (document.querySelector('h1') || {}).innerText})""")
-            ok(m5["bg"] == "rgb(255, 255, 255)" and m5["abs"] >= 20 and "아무것도 없습니다" in m5["h1"], f"404 at deep path is styled with absolute links · {name} ({m5})")
-            p5.screenshot(path=str(SHOTS / shot), full_page=(vw == 390))
-            if errs5:
-                report["errors"] += errs5
-            ctx5.close()
+        # ═══ 정적 HTML 감사 (전 페이지) ═════════════════════
+        html_files = [ROOT / "index.html"] + sorted((ROOT / "c").glob("*/index.html")) + sorted((ROOT / "w").glob("*/index.html")) + sorted((ROOT / "ott").glob("*/index.html")) + sorted((ROOT / "q").glob("*/index.html")) + [ROOT / "404.html"]
+        missing_attr = [str(f.relative_to(ROOT)) for f in html_files if "This product uses the TMDB API but is not endorsed or certified by TMDB." not in f.read_text(encoding="utf-8")]
+        ok(len(missing_attr) == 0, f"TMDB attribution present on all {len(html_files)} HTML pages (missing {missing_attr[:3]})")
+        home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        ok("SCREEN 01" not in home_html and "themeToggle" not in home_html and "notice__tag" not in home_html, "old multiplex banner / SCREEN 01 / theme toggle removed from index.html")
+        _tech = re.search(r'<details class="tech">.*?</details>', home_html, re.S)
+        _outside = home_html.replace(_tech.group(0), "") if _tech else home_html
+        # 내장 JSON(dataset) 제외한 보이는 글만 검사
+        _visible = re.sub(r'<script[^>]*>.*?</script>', '', _outside, flags=re.S)
+        _jargon = [w for w in ["실측", "스냅샷", "방법론", "에디션", "한계가치", "매트릭스", "TMDB 미등록", "브랜드 수", "api-snapshot"] if w in _visible]
+        ok(len(_jargon) == 0 and _tech is not None, f"first-level copy free of developer jargon (outside collapsible tech details): {_jargon}")
+        ok("출처와 안내" in home_html and "어디서 가져왔고" in home_html and "기술·출처 상세 보기" in home_html, "#data reads as friendly Q&A with collapsible 기술·출처 상세")
+        _missing = [ref for ref in re.findall(r'(?:href|src)="(?!https?:|#|mailto:)([^"]+)"', home_html) if ref and not (ROOT / ref.split("#")[0]).exists()]
+        ok(len(_missing) == 0, f"all local href/src in index.html resolve ({len(_missing)} missing {_missing[:3]})")
+        og_home = png_size(ROOT / "og/home.png")
+        og_files = list((ROOT / "og").glob("*.png"))
+        ok(og_home == (1200, 630) and len(og_files) == 70, f"OG images: {len(og_files)} PNG · home {og_home}")
 
         b.close()
-    httpd.shutdown()
 
+    httpd.shutdown()
+    report["summary"] = {
+        "checks": len(report["checks"]),
+        "passed": sum(1 for c in report["checks"] if c["ok"]),
+        "failed": sum(1 for c in report["checks"] if not c["ok"]),
+        "screenshots": len(report["screenshots"]),
+        "errors": report["errors"],
+    }
     (SHOTS / "audit-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"pages": len(report["pages"]), "checks": len(report["checks"]), "errors": report["errors"]}, ensure_ascii=False))
-    for pg in report["pages"]:
-        print(f'  {pg["name"]:28s} overflow={pg["overflow_px"]}px  h={pg["bodyH"]}')
-    for tag, a in report["align"].items():
-        print(f'  ALIGN {tag:10s} left={a["left"]} right={a["right"]} width={a["wrapW"]} spreadL={a["spreadL"]} spreadR={a["spreadR"]}')
-    sys.exit(1 if report["errors"] else 0)
+    print("\nSUMMARY:", json.dumps(report["summary"], ensure_ascii=False))
+    if report["errors"]:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

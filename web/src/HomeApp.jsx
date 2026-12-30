@@ -6,14 +6,17 @@ import {TextInput} from '@astryxdesign/core/TextInput';
 import {Button} from '@astryxdesign/core/Button';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Drawer} from '@astryxdesign/core/Drawer';
+import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {useToast} from '@astryxdesign/core/Toast';
 import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Tooltip} from '@astryxdesign/core/Tooltip';
+import {HoverCard} from '@astryxdesign/core/HoverCard';
+import {Popover} from '@astryxdesign/core/Popover';
 
 import {
-  OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames, cardLogos,
-  stateOf, hasSelection, info, whereLine, altKicker, catTag, logoUrl,
+  OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
+  stateOf, hasSelection, info, whereLine, altKicker, catTag, logoUrl, objParticle,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
 
@@ -36,14 +39,25 @@ function loadState(OTT) {
   return {otts: [], none: false};
 }
 
+function useIsMobile(maxWidth = 640) {
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(`(max-width: ${maxWidth}px)`).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${maxWidth}px)`);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [maxWidth]);
+  return m;
+}
+
 /* ── 포스터 카드 ─────────────────────────────────────────── */
 function Card({w, i, showRank = false, onOpen}) {
   const p = primaryApp(w);
-  const tag = catTag(p.category_label);
   const thumb = w.poster;
   const cls = `card card--${i.cls}${thumb ? '' : ' card--type'}${showRank ? ' card--ranked' : ''}`;
-  const lkeys = cardLogos(w);
-  const yt = lkeys.indexOf('youtube') >= 0;
+  const marks = (i.logos || []).filter((k) => k !== 'youtube');
+  const isFree = i.cls === 'free';
+  const where = whereLine(w, i);
   const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${i.label} · ${i.where} · 자세히 보기`;
   return (
     <li className={cls} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
@@ -63,40 +77,53 @@ function Card({w, i, showRank = false, onOpen}) {
           <span className="card__alt-kicker">{altKicker(w)}</span>
           <span className="card__alt-title">{w.title}</span>
           <span className="card__alt-meta">
-            {tag} {p.rank}위
+            {p.category_label} {p.rank}위
           </span>
         </span>
-        {showRank ? (
-          <span className="card__rank" aria-hidden="true">
-            {p.rank}
+        {i.veil ? (
+          <span className="card__veil" aria-hidden="true">
+            <span className="card__veilpill">{i.veil}</span>
           </span>
         ) : null}
-        <span className="card__veil" aria-hidden="true">
-          <span className="card__veilpill">{i.veil || '볼 수 없음'}</span>
+        <span className="card__hint" aria-hidden="true">
+          <span>
+            {i.cls === 'off' ? '왜 못 볼까?' : '어디서 볼까?'} <i>→</i>
+          </span>
         </span>
-        {i.cls === 'free' ? (
-          <span className="card__badge card__badge--free">
-            {yt ? <img className="card__badge-logo" src={logoUrl('youtube')} alt="" width="18" height="18" /> : null}
-            <span>무료</span>
-          </span>
-        ) : null}
-        {lkeys.length ? (
-          <span className="card__logos" aria-hidden="true">
-            {lkeys.map((k) => (
-              <img key={k} className="ott-logo" src={logoUrl(k)} alt="" width="22" height="22" loading="lazy" decoding="async" />
-            ))}
-          </span>
-        ) : null}
       </button>
       <div className="card__meta">
-        <p className="card__cat">
-          <a href={`c/${p.category}/index.html`}>{p.category_label}</a>
-          <span>{p.rank}위</span>
+        <p className="card__meta-row">
+          <span className="card__tags">
+            {showRank ? (
+              <>
+                <b className="card__rk">{p.rank}위</b>
+                <i className="card__sep" aria-hidden="true">·</i>
+              </>
+            ) : null}
+            <a href={`c/${p.category}/index.html`}>{p.category_label}</a>
+            {w.year ? (
+              <>
+                <i className="card__sep" aria-hidden="true">·</i>
+                <span className="card__yr">{w.year}</span>
+              </>
+            ) : null}
+          </span>
+          <span className="card__marks" aria-hidden="true">
+            {marks.map((k) => (
+              <img key={k} className="mark" src={logoUrl(k)} alt="" width="16" height="16" loading="lazy" decoding="async" />
+            ))}
+            {isFree ? (
+              <span className="card__free">
+                <img className="mark card__free-yt" src={logoUrl('youtube')} alt="" width="16" height="16" loading="lazy" decoding="async" />
+                <span>무료</span>
+              </span>
+            ) : null}
+          </span>
         </p>
         <h3 className="card__title">
           <a href={`w/${w.id}/index.html`}>{w.title}</a>
         </h3>
-        <p className="card__where">{whereLine(w, i)}</p>
+        {where ? <p className="card__where">{where}</p> : null}
       </div>
     </li>
   );
@@ -117,7 +144,7 @@ function privateVote(w, cat, ds, ix) {
   return (
     <div className="dw__sec">
       <h3 className="dw__h">
-        AI 6곳의 선택 — {cat.label} · {mm.unit}
+        AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit}
       </h3>
       <div className="tablewrap" style={{minWidth: 0}}>
         <table className="dw__votes">
@@ -151,16 +178,16 @@ function privateVote(w, cat, ds, ix) {
         </table>
       </div>
       <p className="dw__vote-line">
-        6곳 중 <b>{mentioned}곳</b>이 답변에서 이 작품을 언급했어요{zeros.length ? ' · 0번 부른 곳: ' + zeros.join(', ') : ''}. ({mm.window}, {mm.unit})
+        6곳 중 <b>{mentioned}곳</b>이 답변에서 이 작품을 이야기했어요{zeros.length ? ' · 한 번도 안 부른 곳: ' + zeros.join(', ') : ''}. ({mm.window}, {mm.unit})
       </p>
       <p className="note">
-        {cat.label} 상위 10편을 6곳이 어떻게 골랐는지는 <a href={`c/${cat.key}/index.html#taste`}>카테고리 페이지</a>에서 볼 수 있어요.
+        {cat.label} 상위 10편을 6곳이 어떻게 골랐는지는 <a href={`c/${cat.key}/index.html#taste`}>분야 페이지</a>에서 볼 수 있어요.
       </p>
     </div>
   );
 }
 
-function DrawerContent({w, ds, ix, st, onClose}) {
+function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
   const p = primaryApp(w);
   const cat = ix.catByKey[p.category];
   const i = info(w, st, ds, ix);
@@ -168,36 +195,45 @@ function DrawerContent({w, ds, ix, st, onClose}) {
   const sub = [];
   if (w.year) sub.push(w.year);
   if (w.note) sub.push(w.note);
-  sub.push('GenRank 점수 ' + p.score.toFixed(1));
+  sub.push('GenRank.com 점수 ' + p.score.toFixed(1));
   if (p.previous_rank) sub.push('지난주 ' + p.previous_rank + '위');
 
-  let vk, vv;
+  let vk, vv, bv;
   if (i.cls === 'on') {
-    vk = '볼 수 있어요';
-    vv = i.where + ' 구독으로 볼 수 있어요';
+    bv = 'success';
+    vk = '지금 볼 수 있어요';
+    vv = i.short + ' 구독으로 바로 볼 수 있어요';
   } else if (i.cls === 'free') {
+    bv = 'neutral';
+    vk = '유튜브에서 무료';
     const fr = freeOffers(w);
-    vk = fr.length ? '무료로 볼 수 있어요' : 'YouTube 무료 공개';
-    vv = fr.length ? i.where + '에서 무료로 공개 중이에요' + (ottOffers(w, ix.OTT).length === 0 ? ' (OTT 아님)' : '') : '공식 YouTube 채널에서 전편을 무료로 볼 수 있어요';
+    vv = fr.length ? i.where + (ottOffers(w, ix.OTT).length === 0 ? ' (OTT에는 없어요)' : '') : '공식 유튜브 채널에서 전편을 무료로 볼 수 있어요';
   } else {
-    vk = '볼 수 없어요';
+    bv = 'neutral';
+    vk = i.veil;
     const oo = ottOffers(w, ix.OTT);
     if (oo.length) {
       const other = ottNames(oo, ix.OTT_NAME).filter((n) => selNames.indexOf(n) < 0);
-      vv = st.none ? '구독 없이는 볼 수 없고, ' + ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요' : other.length ? '내 OTT에는 없고, ' + other.join(' · ') + '에 있어요' : ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요';
+      vv = st.none
+        ? '구독 없이는 볼 수 없고, ' + ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요'
+        : other.length
+        ? '내 OTT에는 없고, ' + other.join(' · ') + '에 있어요'
+        : ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요';
     } else {
-      vv = w.availability_checked === false ? 'TMDB에서 이 작품을 찾지 못해 아직 확인하지 못했어요' : '국내 OTT에서는 볼 수 있는 곳이 없어요';
+      vv = w.availability_checked === false ? '작품 정보를 찾지 못해 아직 어디서 볼 수 있는지 확인하지 못했어요' : '국내 OTT에서는 볼 수 있는 곳이 없어요';
     }
   }
   const offers = w.offers.slice().sort((x, y) => (st.otts.indexOf(x.ott) >= 0 ? 0 : 1) - (st.otts.indexOf(y.ott) >= 0 ? 0 : 1));
 
   return (
-    <div className="dw">
+    <div className="dw" data-dw={w.id}>
       <div className="dw__top">
         <span className="dw__brandmini">작품 상세</span>
-        <button type="button" className="drawer__close" id="drawerClose" aria-label="닫기" onClick={onClose}>
-          닫기
-        </button>
+        {!sheet ? (
+          <button type="button" className="drawer__close" id="drawerClose" aria-label="닫기" onClick={onClose}>
+            닫기
+          </button>
+        ) : null}
       </div>
       {w.backdrop ? (
         <div className="dw__hero">
@@ -228,12 +264,12 @@ function DrawerContent({w, ds, ix, st, onClose}) {
       <div className="dw__body">
         <p className="dw__sub">{sub.join(' · ')}</p>
         <div className={`dw__verdict dw__verdict--${i.cls}`} data-verdict="">
-          <span className="dw__verdict-k">{vk}</span>
+          <Badge variant={bv} label={vk} />
           <span className="dw__verdict-v">{vv}</span>
         </div>
 
         <div className="dw__sec">
-          <h3 className="dw__h">어디서 보기 · 확인일 {w.availability_verified_at || ''}</h3>
+          <h3 className="dw__h">어디서 보기 · {w.availability_verified_at || ''} 확인</h3>
           {offers.length ? (
             offers.map((o, oi) => {
               const isFree = o.kind === 'free' || o.kind === 'ads';
@@ -251,15 +287,15 @@ function DrawerContent({w, ds, ix, st, onClose}) {
                   </div>
                   <a className={'play' + (isFree ? ' play--free' : '')} href={o.url} target="_blank" rel="noopener">
                     {SVG_PLAY}
-                    {(ix.OTT_NAME[o.ott] || o.ott) + ' · 바로 보기'}
+                    {(ix.OTT_NAME[o.ott] || o.ott) + '에서 보기'}
                   </a>
                 </div>
               );
             })
           ) : (
             <p className="dw__none">
-              <b>{w.yt_free ? 'YouTube 무료 공개' : w.availability_checked === false ? '시청 정보를 아직 못 찾았어요' : '국내 OTT에서는 볼 수 없어요'}</b> · 확인일 {w.availability_verified_at || ''}.{' '}
-              {w.yt_free ? '공식 YouTube 채널에서 전편을 무료로 볼 수 있는 예능이에요. ' : ''}
+              <b>{w.yt_free ? '유튜브에서 무료로 볼 수 있어요' : w.availability_checked === false ? '어디서 볼지 아직 확인 중이에요' : '국내 OTT에서는 볼 수 없어요'}</b> · {w.availability_verified_at || ''} 확인.{' '}
+              {w.yt_free ? '공식 유튜브 채널에서 전편을 무료로 볼 수 있는 예능이에요. ' : ''}
               GenRank.com에서 이 작품이 어떤 질문에 어떻게 답해졌는지 볼 수 있어요.
             </p>
           )}
@@ -287,7 +323,7 @@ function DrawerContent({w, ds, ix, st, onClose}) {
 
         <div className="dw__more">
           <a className="btn btn--primary" href={`w/${w.id}/index.html`}>
-            이 작품 자세히 보기
+            작품 상세 보기 →
           </a>
           <a className="btn" href={`ott/${st.otts[0] || 'netflix'}/index.html`}>
             OTT별로 보기
@@ -309,6 +345,7 @@ function DrawerContent({w, ds, ix, st, onClose}) {
 export default function HomeApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
   const toast = useToast();
+  const isMobile = useIsMobile(640);
   const [st, setSt] = useState(() => loadState(ix.OTT));
   const [status, setStatus] = useState('all');
   const [group, setGroup] = useState('all');
@@ -320,10 +357,10 @@ export default function HomeApp({ds}) {
   const [nativeOk, setNativeOk] = useState(false);
   const [imgTick, setImgTick] = useState(0);
 
-  const canvasRef = useRef(null);
   const imgsRef = useRef({});
   const fontsPromise = useRef(null);
   const lastWork = useRef(null);
+  const flashTimer = useRef(null);
 
   const top1 = ix.top1;
   const workById = ix.workById;
@@ -382,6 +419,17 @@ export default function HomeApp({ds}) {
     });
     return {watch, free, miss};
   }, [st, top1, ix]);
+
+  const strip = useMemo(
+    () =>
+      top1.map((w) => ({
+        w,
+        st: stateOf(w, st, ix.OTT),
+        i: info(w, st, ds, ix),
+        p: primaryApp(w),
+      })),
+    [top1, st, ds, ix]
+  );
 
   const inGroup = useCallback((w) => group === 'all' || primaryApp(w).group === group, [group]);
   const base = useMemo(() => (scope === 'top1' ? top1 : ds.works).filter(inGroup), [scope, group, top1, ds, inGroup]);
@@ -458,9 +506,9 @@ export default function HomeApp({ds}) {
     const n = countsTop1;
     const tail = ` 목록에 ${visible.length}편 보임.`;
     let msg;
-    if (st.none) msg = `구독 없음으로 선택했어요. YouTube 무료 ${n.free}편, 볼 수 없음 ${n.miss}편.${tail}`;
-    else if (!st.otts.length) msg = `OTT 선택을 비웠어요. 국내 OTT 전체 기준 볼 수 있음 ${n.watch}편, 무료 ${n.free}편, 볼 수 없음 ${n.miss}편.${tail}`;
-    else msg = `${st.otts.map((k) => ix.OTT_NAME[k]).join(', ')} 선택. 1위 ${top1.length}편 가운데 볼 수 있음 ${n.watch}편, 무료 ${n.free}편, 볼 수 없음 ${n.miss}편.${tail}`;
+    if (st.none) msg = `구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
+    else if (!st.otts.length) msg = `OTT 선택을 비웠어요. 국내 OTT 전체 기준으로 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
+    else msg = `${st.otts.map((k) => ix.OTT_NAME[k]).join(', ')} 선택. 1위 ${top1.length}편 가운데 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     el.textContent = msg;
   }, [st, countsTop1, visible.length, top1.length, ix]);
 
@@ -487,12 +535,66 @@ export default function HomeApp({ds}) {
 
   const maxg = Math.max(1, ...marginal.cands.map((c) => c.gained.length));
 
+  /* ── 히어로 판정 문장 ── */
+  const verdict = useMemo(() => {
+    const n = countsTop1;
+    const total = top1.length;
+    const big = st.none ? n.free : n.watch;
+    const scopeLabel = st.none
+      ? '구독 없음 · 유튜브 무료만'
+      : st.otts.length
+      ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 기준'
+      : '국내 OTT 전체 기준';
+    const unit = st.none ? '편 무료로 볼 수 있어요' : '편 볼 수 있어요';
+    let line;
+    if (st.none) {
+      line = n.free
+        ? `유튜브에서 무료로 볼 수 있는 ${n.free}편 말고는 ${n.miss}편 모두 구독이 필요해요`
+        : `구독 없이 볼 수 있는 1위가 없어요`;
+    } else if (n.miss === 0) {
+      line = n.free ? `${n.free}편은 유튜브에서 무료로 볼 수 있어요` : `${total}편 모두 볼 수 있어요`;
+    } else {
+      line = (n.free ? `${n.free}편은 유튜브에서 무료, ` : '') + `${n.miss}편은 볼 수 없어요`;
+    }
+    let hint = '';
+    if (st.none) {
+      const best = marginal.cands[0];
+      hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편을 더 볼 수 있어요` : '';
+    } else if (!st.otts.length) {
+      hint = 'OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요';
+    } else if (n.miss === 0) {
+      hint = '고른 OTT로 1위를 모두 볼 수 있어요';
+    } else {
+      const best = marginal.cands[0];
+      hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편이 더 열려요` : '';
+    }
+    return {big, total, scopeLabel, unit, line, hint};
+  }, [countsTop1, st, top1, marginal, ix]);
+
+  const dockHint = st.none
+    ? '구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만 보여 드려요'
+    : st.otts.length
+    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택됨 · 다시 누르면 해제돼요'
+    : '내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요';
+
+  const scrollToCard = useCallback((id) => {
+    const el = document.querySelector(`#topGrid .card[data-work="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    el.classList.remove('card--flash');
+    // reflow so the animation can restart
+    void el.offsetWidth;
+    el.classList.add('card--flash');
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => el.classList.remove('card--flash'), 1900);
+  }, []);
+
   /* ── 공유 카드 모델 ── */
   const shareModel = useMemo(() => {
     const rows = top1.map((w) => {
       const p = primaryApp(w);
       const i = info(w, st, ds, ix);
-      return {title: w.title, cat: p.category_label.replace(/ (시리즈|프로그램)$/, ''), where: i.where, cls: i.cls, veil: i.veil, logos: i.logos};
+      return {title: w.title, cat: p.category_label.replace(/ (시리즈|프로그램)$/, ''), where: i.cls === 'off' ? i.veil : i.cls === 'free' ? '유튜브' : i.short, short: i.short, cls: i.cls, veil: i.veil, logos: i.logos};
     });
     let watch = 0,
       free = 0,
@@ -505,7 +607,7 @@ export default function HomeApp({ds}) {
     const namesByKey = {};
     st.otts.forEach((k) => (namesByKey[k] = ix.OTT_NAME[k]));
     let scopeText;
-    if (st.none) scopeText = '구독 없음 · YouTube 무료만';
+    if (st.none) scopeText = '구독 없음 · 유튜브 무료만';
     else if (!st.otts.length) scopeText = '국내 OTT 전체 기준';
     else scopeText = '내 OTT: ' + st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
     const siteEl = document.getElementById('sharecard');
@@ -544,17 +646,17 @@ export default function HomeApp({ds}) {
   const cardCopyText = (m) => {
     const lines = [];
     lines.push(`《1위인데, 못 봅니다》 ${m.week} — ${m.scope}`);
-    lines.push(`${m.total}편 가운데 ${m.watch}편은 지금 볼 수 있어요` + (m.free ? ` · ${m.free}편은 YouTube 무료` : '') + (m.miss ? ` · ${m.miss}편은 볼 수 없어요` : ''));
+    lines.push(`${m.total}편 가운데 ${m.watch}편은 지금 볼 수 있어요` + (m.free ? ` · ${m.free}편은 유튜브에서 무료` : '') + (m.miss ? ` · ${m.miss}편은 볼 수 없어요` : ''));
     [
-      ['볼 수 있어요', 'on'],
-      ['YouTube 무료', 'free'],
+      ['지금 볼 수 있어요', 'on'],
+      ['유튜브에서 무료', 'free'],
       ['볼 수 없어요', 'off'],
     ].forEach((g) => {
       const rs = m.rows.filter((r) => r.cls === g[1]);
       if (!rs.length) return;
       lines.push('');
       lines.push(`[${g[0]} ${rs.length}편]`);
-      rs.forEach((r) => lines.push(`- ${r.title} · ${r.cat} · ${r.cls === 'off' ? r.veil || '볼 수 없음' : r.where}`));
+      rs.forEach((r) => lines.push(`- ${r.title} · ${r.cat} · ${r.cls === 'off' ? r.veil || '볼 수 없어요' : r.where}`));
     });
     lines.push('');
     lines.push('출처: GenRank.com · OTT 정보: TMDB/JustWatch');
@@ -566,14 +668,14 @@ export default function HomeApp({ds}) {
     const cv = document.getElementById('shareCanvas');
     if (shareBusy || !cv) return;
     setShareBusy(true);
-    setShareMsg('이미지를 만드는 중이에요…');
+    setShareMsg('카드를 만드는 중이에요…');
     ensureFonts().then(() => {
       drawShareCard(cv, shareModel, imgsRef.current);
       cv.toBlob((blob) => {
         setShareBusy(false);
         if (!blob) {
-          setShareMsg('이미지 저장에 실패했어요.');
-          toast({body: '이미지 저장에 실패했어요.', type: 'error'});
+          setShareMsg('카드 저장에 실패했어요. 다시 한 번 눌러 주세요.');
+          toast({body: '카드 저장에 실패했어요. 다시 한 번 눌러 주세요.', type: 'error'});
           return;
         }
         const m = shareModel;
@@ -585,8 +687,8 @@ export default function HomeApp({ds}) {
         a.href = url;
         document.body.appendChild(a);
         a.click();
-        setShareMsg(`공유 이미지를 저장했어요 (${fname}).`);
-        toast({body: `공유 이미지를 저장했어요 · ${fname}`});
+        setShareMsg(`카드를 저장했어요 (${fname}).`);
+        toast({body: `카드를 저장했어요 · ${fname}`});
         setTimeout(() => {
           URL.revokeObjectURL(url);
           if (a.parentNode) a.parentNode.removeChild(a);
@@ -598,8 +700,8 @@ export default function HomeApp({ds}) {
   const copyCard = () => {
     const text = cardCopyText(shareModel);
     const done = (ok) => {
-      setShareMsg(ok ? '결과 문구를 복사했어요. 붙여넣어 공유해 보세요.' : '복사가 막혔어요. 이미지로 저장해 주세요.');
-      toast({body: ok ? '결과 문구를 복사했어요' : '복사가 막혔어요 — 이미지로 저장해 주세요', type: ok ? 'info' : 'error'});
+      setShareMsg(ok ? '결과를 복사했어요. 붙여넣어 공유해 보세요.' : '복사가 막혔어요. 카드 저장하기를 눌러 주세요.');
+      toast({body: ok ? '결과를 복사했어요' : '복사가 막혔어요 — 카드로 저장해 주세요', type: ok ? 'info' : 'error'});
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
@@ -637,7 +739,7 @@ export default function HomeApp({ds}) {
       });
       const t = setTimeout(() => {
         const b = document.getElementById('drawerClose');
-        if (b) b.focus();
+        if (b && !isMobile) b.focus();
       }, 60);
       return () => clearTimeout(t);
     }
@@ -649,7 +751,7 @@ export default function HomeApp({ds}) {
       }
       el.removeAttribute('aria-hidden');
     });
-  }, [openId]);
+  }, [openId, isMobile]);
 
   const resetFilters = () => {
     setStatus('all');
@@ -670,7 +772,7 @@ export default function HomeApp({ds}) {
       txt = '고른 OTT만으로 이 조건을 모두 볼 수 있어요.';
     } else if (st.none && status === 'watch') {
       title = '구독 없이 볼 수 있는 1위가 없어요';
-      txt = '구독이 없으면 유료 작품은 볼 수 없어요. 무료 탭에서 YouTube 무료 공개를 확인해 보세요.';
+      txt = '구독이 없으면 유료 작품은 볼 수 없어요. ‘유튜브 무료’에서 무료로 볼 수 있는 작품을 확인해 보세요.';
     } else if (q) {
       title = `「${query.trim()}」에 맞는 작품이 없어요`;
       txt = '제목을 다르게 입력하거나 검색어를 지워 보세요.';
@@ -699,40 +801,123 @@ export default function HomeApp({ds}) {
   const addOneEl = document.getElementById('addOneApp');
   const shareAppEl = document.getElementById('shareApp');
 
-  const liveText = (
-    <span className="livecount__txt">
-      {top1.length}편 중 <b>{countsTop1.watch}</b>편 볼 수 있어요
-      {countsTop1.free ? ` · ${countsTop1.free}편 YouTube 무료` : ''}
-      {countsTop1.miss ? ` · ${countsTop1.miss}편은 볼 수 없어요` : ''}
-    </span>
-  );
-
   return (
     <>
-      <div className="ottbar">
-        <div className="chips" id="ottChips">
-          <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
-            <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기">
-              전체
-            </ToggleButton>
-            {ix.OTT.map((k) => (
-              <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 밝게`}>
-                <span className="chip-in">
-                  <img className="chip__logo" src={logoUrl(k)} alt="" width="20" height="20" />
-                  <span>{ix.OTT_NAME[k]}</span>
-                </span>
-              </ToggleButton>
-            ))}
-            <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 무료로 볼 수 있는 작품만">
-              구독 없음
-            </ToggleButton>
-          </ToggleButtonGroup>
+      <div className="hsplit">
+        <div className="hsplit__main">
+          <p className="hsplit__kicker">
+            <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
+            <span id="verdictScope">{verdict.scopeLabel}</span>
+            <Popover
+              label="편수 세는 방법"
+              placement="below"
+              alignment="start"
+              content={
+                <div className="pinfo">
+                  <p className="pinfo__t">이 숫자는 이렇게 세요</p>
+                  <ul className="pinfo__list">
+                    <li><b>볼 수 있어요</b> — 내 OTT 구독으로 바로 볼 수 있는 1위</li>
+                    <li><b>유튜브 무료</b> — 구독 없이도 유튜브에서 무료로 볼 수 있는 1위</li>
+                    <li><b>볼 수 없어요</b> — 내 OTT에는 없는 1위. 카드 아래 로고로 어디에 있는지 알려 드려요</li>
+                  </ul>
+                  <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
+                </div>
+              }
+            >
+              <button type="button" className="hsplit__info" aria-label="편수 세는 방법 보기">?</button>
+            </Popover>
+          </p>
+          <p className="hsplit__num" id="liveCount" aria-live="polite" aria-atomic="true">
+            <span className="hsplit__big tabular" id="verdictBig" key={verdict.big}>{verdict.big}</span>
+            <span className="hsplit__of tabular">
+              / <span id="verdictTotal">{verdict.total}</span>
+            </span>
+            <span className="hsplit__unit" id="verdictUnit">{verdict.unit}</span>
+          </p>
+          <p className="hsplit__line" id="verdictLine">{verdict.line}</p>
+          <p className="hsplit__hint" id="verdictHint">{verdict.hint}</p>
         </div>
-        <p className="livecount" id="liveCount" aria-live="polite">
-          {!hasSelection(st) ? <StatusDot variant="success" label="볼 수 있음" /> : null}
-          {liveText}
-        </p>
+        <div className="hsplit__strip">
+          <div className="strip__head">
+            <span className="strip__title">1위 {verdict.total}편 한눈에</span>
+            <span className="strip__legend">
+              <Tooltip content="내 OTT에서 지금 바로 볼 수 있어요">
+                <span className="lg lg--on" tabIndex={0}><i></i>볼 수 있어요 <b>{countsTop1.watch}</b></span>
+              </Tooltip>
+              <Tooltip content="구독 없이 유튜브에서 무료로 볼 수 있어요">
+                <span className="lg lg--free" tabIndex={0}><i></i>유튜브 무료 <b>{countsTop1.free}</b></span>
+              </Tooltip>
+              <Tooltip content="내 OTT에는 없어요. 다른 OTT에 있으면 카드 아래 로고로 알려 드려요">
+                <span className="lg lg--off" tabIndex={0}><i></i>볼 수 없어요 <b>{countsTop1.miss}</b></span>
+              </Tooltip>
+            </span>
+          </div>
+          <ol className="strip" id="heroStrip" aria-label={`1위 ${verdict.total}편 — 지금 볼 수 있는지 한눈에`}>
+            {strip.map(({w, st: cellSt, i, p}) => (
+              <li className="strip__item" key={w.id}>
+                <HoverCard
+                  placement="above"
+                  alignment="center"
+                  delay={110}
+                  hideDelay={70}
+                  label={`${w.title} 미리보기`}
+                  content={
+                    <div className="sprev">
+                      {w.poster ? <img className="sprev__img" src={w.poster} alt="" width="72" height="108" loading="lazy" decoding="async" /> : null}
+                      <div className="sprev__txt">
+                        <p className="sprev__cat">{p.category_label} 1위</p>
+                        <p className="sprev__title">{w.title}</p>
+                        <p className={'sprev__st sprev__st--' + cellSt}>{i.cls === 'on' ? i.where : i.cls === 'free' ? '유튜브에서 무료로 볼 수 있어요' : i.veil + (i.where ? ' · ' + i.where : '')}</p>
+                        <p className="sprev__cta">눌러서 카드로 이동 →</p>
+                      </div>
+                    </div>
+                  }
+                >
+                  <button
+                    type="button"
+                    className={`strip__cell strip__cell--${cellSt}`}
+                    data-work={w.id}
+                    data-state={cellSt}
+                    aria-label={`${w.title} — ${cellSt === 'on' ? i.where : cellSt === 'free' ? '유튜브에서 무료로 볼 수 있어요' : i.veil} · 카드로 이동`}
+                    onClick={() => scrollToCard(w.id)}
+                  >
+                    <span className="strip__bar">{cellSt === 'free' ? <span className="strip__dot" /> : null}</span>
+                    <span className="strip__tag">{catTag(p.category)}</span>
+                  </button>
+                </HoverCard>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
+
+      <div className="dock-wrap">
+        <p className={'dock__hint' + (!st.otts.length && !st.none ? ' dock__hint--cta' : '')} id="dockHint">
+          {!st.otts.length && !st.none ? <span className="dock__hintdot" aria-hidden="true" /> : null}
+          {dockHint}
+        </p>
+        <div className="dock">
+          <div className="chips" id="ottChips">
+            <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
+              <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기">
+                전체
+              </ToggleButton>
+              {ix.OTT.map((k) => (
+                <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 밝게 (여러 곳 함께 선택 가능)`}>
+                  <span className="chip-in">
+                    <img className="chip__logo" src={logoUrl(k)} alt="" width="18" height="18" />
+                    <span>{ix.OTT_NAME[k]}</span>
+                  </span>
+                </ToggleButton>
+              ))}
+              <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
+                구독 없음
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </div>
+        </div>
+      </div>
+
       <ol className="pgrid" id="topGrid" aria-label={`이번 주 AI 6곳이 꼽은 1위 ${top1.length}편 포스터`}>
         {top1.map((w) => (
           <Card key={w.id} w={w} i={info(w, st, ds, ix)} showRank={false} onOpen={setOpenId} />
@@ -754,9 +939,9 @@ export default function HomeApp({ds}) {
             <div className="filters__group" role="group" aria-label="상태">
               <SegmentedControl label="상태" value={status} onChange={setStatus} size="sm">
                 <SegmentedControlItem value="all" label={`전체 ${tabsCounts.all}`} />
-                <SegmentedControlItem value="watch" label={`볼 수 있음 ${tabsCounts.watch}`} />
-                <SegmentedControlItem value="free" label={`무료 ${tabsCounts.free}`} />
-                <SegmentedControlItem value="miss" label={`볼 수 없음 ${tabsCounts.miss}`} />
+                <SegmentedControlItem value="watch" label={`볼 수 있어요 ${tabsCounts.watch}`} />
+                <SegmentedControlItem value="free" label={`유튜브 무료 ${tabsCounts.free}`} />
+                <SegmentedControlItem value="miss" label={`볼 수 없어요 ${tabsCounts.miss}`} />
               </SegmentedControl>
             </div>
             <div className="filters__group" role="group" aria-label="분야">
@@ -831,12 +1016,12 @@ export default function HomeApp({ds}) {
         createPortal(
           <div className="marginal__board">
             <div className="marginal__now">
-              <span className="marginal__nowk">지금 고른 OTT</span>
+              <span className="marginal__nowk">지금 내 OTT</span>
               <div className="marginal__chips" id="addOneNow">
                 {st.none ? (
-                  <span className="marginal__nochip">구독 없음 — YouTube 무료 공개만</span>
+                  <span className="marginal__nochip">구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만</span>
                 ) : marginal.baseKeys.length === 0 ? (
-                  <span className="marginal__nochip">아직 고른 OTT가 없어요 — 하나 고르면 다음에 뭘 더할지 알려 드려요</span>
+                  <span className="marginal__nochip">아직 고른 OTT가 없어요</span>
                 ) : (
                   marginal.baseKeys.map((k) => (
                     <Button
@@ -857,9 +1042,9 @@ export default function HomeApp({ds}) {
               </div>
               <span className="marginal__count" id="addOneCount">
                 {marginal.baseNone
-                  ? `YouTube 무료로 볼 수 있는 1위 ${marginal.baseWatched}편`
+                  ? `유튜브에서 무료로 볼 수 있는 1위 ${marginal.baseWatched}편`
                   : !marginal.baseKeys.length
-                  ? '아직 고른 OTT가 없어요 — 아래에서 하나 골라 보세요'
+                  ? '아래에서 OTT를 하나 고르거나, 둘러보고 싶은 OTT를 눌러 보세요'
                   : `지금 1위 ${marginal.baseWatched}편 볼 수 있어요 · ${top1.length - marginal.baseWatched}편은 볼 수 없어요`}
               </span>
             </div>
@@ -877,7 +1062,7 @@ export default function HomeApp({ds}) {
                         type="button"
                         data-add-ott={c.key}
                         aria-pressed="false"
-                        aria-label={`${c.name} 더하기 — 1위 ${g}편 새로 볼 수 있음, 1~5위 ${c.gainedAll.length}편`}
+                        aria-label={`${c.name} 추가하고 비교 — 1위 중 ${g}편이 새로 열려요, 1~5위는 ${c.gainedAll.length}편`}
                         onClick={() => addOtt(c.key)}
                       >
                         <span className="mrow__name">
@@ -886,9 +1071,9 @@ export default function HomeApp({ds}) {
                         </span>
                         <span className="mrow__gain">
                           <span className="mrow__delta">
-                            <b>+{g}</b>편 새로
+                            <b>+{g}</b>편 열려요
                           </span>
-                          <small>1~5위 +{c.gainedAll.length}편</small>
+                          <small>1~5위는 +{c.gainedAll.length}편</small>
                         </span>
                         <span className="mrow__new">
                           {c.gained.some((w) => w.poster) ? (
@@ -904,11 +1089,11 @@ export default function HomeApp({ds}) {
                           <span className="mrow__newtxt">{newTxt}</span>
                         </span>
                         <span className="mrow__cta" aria-hidden="true">
-                          더하기
+                          추가하고 비교
                         </span>
                       </button>
                       <div className="mrow__bar">
-                        <ProgressBar value={pct} max={100} label={`${c.name}: 새로 볼 수 있는 1위 ${g}편`} isLabelHidden variant="accent" />
+                        <ProgressBar value={pct} max={100} label={`${c.name}: 새로 열리는 1위 ${g}편`} isLabelHidden variant="accent" />
                       </div>
                     </li>
                   );
@@ -916,7 +1101,7 @@ export default function HomeApp({ds}) {
               </ol>
             ) : (
               <p className="marginal__empty" id="addOneEmpty">
-                7곳 모두 고르셨어요 — 이번 주 1위 {top1.length}편 가운데 {marginal.baseWatched}편을 볼 수 있어요.
+                OTT 7곳을 모두 골랐어요 — 이번 주 1위 {top1.length}편 가운데 {marginal.baseWatched}편을 볼 수 있어요.
               </p>
             )}
           </div>,
@@ -927,29 +1112,29 @@ export default function HomeApp({ds}) {
         createPortal(
           <div className="share__in">
             <div className="share__prev">
-              <canvas className="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 OTT 결과를 담은 공유 이미지 미리보기" />
+              <canvas className="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 OTT 결과를 담은 공유 카드 미리보기" />
             </div>
             <div className="share__body">
               <p className="eyebrow">결과 저장</p>
               <h2 className="sec__title" id="shareTitle">
-                이 결과를 한 장의 이미지로
+                이 결과를 한 장으로 저장해요
               </h2>
               <p className="share__line" id="shareLine">
                 <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데{' '}
-                <strong>{shareModel.watch}편은 지금 볼 수 있어요</strong>
-                {shareModel.free ? ` · ${shareModel.free}편은 YouTube 무료` : ''}
+                <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
+                {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
                 {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''} — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.
               </p>
               <div className="share__acts">
-                <Button id="shareSave" variant="primary" label="이미지 저장 PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
-                  이미지 저장 <span>PNG 1080×1350</span>
+                <Button id="shareSave" variant="primary" label="카드 저장하기 PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
+                  카드 저장하기 <span>PNG 1080×1350</span>
                 </Button>
-                <Button id="shareCopy" variant="secondary" label="문구 복사" onClick={copyCard}>
-                  문구 복사
+                <Button id="shareCopy" variant="secondary" label="결과 복사" onClick={copyCard}>
+                  결과 복사
                 </Button>
                 {nativeOk ? (
-                  <Button id="shareNative" variant="secondary" label="공유…" onClick={nativeShare}>
-                    공유…
+                  <Button id="shareNative" variant="secondary" label="공유하기" onClick={nativeShare}>
+                    공유하기
                   </Button>
                 ) : null}
               </div>
@@ -961,17 +1146,31 @@ export default function HomeApp({ds}) {
           shareAppEl
         )}
 
-      <Drawer
-        isOpen={!!openWork}
-        onOpenChange={(o) => {
-          if (!o) setOpenId(null);
-        }}
-        label={shownWork ? `${shownWork.title} 상세` : '작품 상세'}
-        width={520}
-        padding={0}
-      >
-        {shownWork ? <DrawerContent w={shownWork} ds={ds} ix={ix} st={st} onClose={() => setOpenId(null)} /> : null}
-      </Drawer>
+      {isMobile ? (
+        <BottomSheet
+          isOpen={!!openWork}
+          onOpenChange={(o) => {
+            if (!o) setOpenId(null);
+          }}
+          label={shownWork ? `${shownWork.title} 상세` : '작품 상세'}
+          height="tall"
+          padding={0}
+        >
+          {shownWork ? <DrawerContent w={shownWork} ds={ds} ix={ix} st={st} onClose={() => setOpenId(null)} sheet /> : null}
+        </BottomSheet>
+      ) : (
+        <Drawer
+          isOpen={!!openWork}
+          onOpenChange={(o) => {
+            if (!o) setOpenId(null);
+          }}
+          label={shownWork ? `${shownWork.title} 상세` : '작품 상세'}
+          width={520}
+          padding={0}
+        >
+          {shownWork ? <DrawerContent w={shownWork} ds={ds} ix={ix} st={st} onClose={() => setOpenId(null)} /> : null}
+        </Drawer>
+      )}
     </>
   );
 }

@@ -65,7 +65,7 @@ export function drawShareCard(canvas, m, imgs) {
 
   // ── 헤더: 브랜드 심볼 + 두 가지 무게의 워드마크 ──
   if (imgs && imgs.__mark) {
-    ctx.drawImage(imgs.__mark, M, 70, 36, 36);
+    ctx.drawImage(imgs.__mark, M, 70, 38, 38);
   }
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
@@ -73,10 +73,10 @@ export function drawShareCard(canvas, m, imgs) {
   ctx.font = fnt(700, 27);
   const w1 = ctx.measureText('1위인데,').width;
   const sp = ctx.measureText(' ').width * 1.15;
-  ctx.fillText('1위인데,', M + 46, 89);
+  ctx.fillText('1위인데,', M + 50, 89);
   ctx.fillStyle = CARD.INK2;
-  ctx.font = fnt(500, 27);
-  ctx.fillText('못 봅니다', M + 46 + w1 + sp, 89);
+  ctx.font = fnt(450, 27);
+  ctx.fillText('못 봅니다', M + 50 + w1 + sp, 89);
   ctx.fillStyle = CARD.MUTED;
   ctx.font = fnt(500, 20);
   ctx.textAlign = 'right';
@@ -98,8 +98,8 @@ export function drawShareCard(canvas, m, imgs) {
     sx += 38;
     ctx.fillStyle = CARD.INK2;
     ctx.font = fnt(600, 24);
-    ctx.fillText('구독 없음 · YouTube 무료만', sx, scopeY);
-    sx += ctx.measureText('구독 없음 · YouTube 무료만').width;
+    ctx.fillText('구독 없음 · 유튜브에서 무료만', sx, scopeY);
+    sx += ctx.measureText('구독 없음 · 유튜브에서 무료만').width;
   } else if (!m.scopeKeys.length) {
     ctx.fillStyle = CARD.MUTED;
     ctx.font = fnt(500, 22);
@@ -140,7 +140,7 @@ export function drawShareCard(canvas, m, imgs) {
   ctx.fillStyle = CARD.MUTED;
   ctx.font = fnt(400, 22);
   const parts = [];
-  if (m.free) parts.push('YouTube 무료 ' + m.free + '편');
+  if (m.free) parts.push('유튜브에서 무료 ' + m.free + '편');
   if (m.miss) parts.push('볼 수 없어요 ' + m.miss + '편');
   parts.push('AI 6곳이 꼽은 1위 ' + m.total + '편');
   ctx.fillText(parts.join('  ·  '), M, 358);
@@ -182,7 +182,7 @@ export function drawShareCard(canvas, m, imgs) {
       ctx.textAlign = 'right';
       ctx.fillStyle = CARD.DIM;
       ctx.font = fnt(500, 20);
-      ctx.fillText(r.veil || '볼 수 없음', W - M, mid);
+      ctx.fillText(r.veil || '볼 수 없어요', W - M, mid);
     } else {
       let lx = W - M - lw;
       logos.forEach((k) => {

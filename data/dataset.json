@@ -88,10 +88,10 @@
   "genrank_source": "api-snapshot",
   "availability_source": "tmdb",
   "availability_verified_at": "2026-12-30",
-  "poster_source": null,
-  "poster_fetched_at": null,
-  "poster_attribution": null,
-  "built_at": "2026-12-30T13:32:36+09:00"
+  "poster_source": "TMDB API v3 · /tv/{id} poster_path(w500) · backdrop_path(w1280)",
+  "poster_fetched_at": "2026-12-30T13:43:25+09:00",
+  "poster_attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "built_at": "2026-12-30T13:43:25+09:00"
  },
  "otts": [
   {
@@ -911,9 +911,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 128883,
+   "tmdb_name": "갯마을 차차차",
+   "poster": "https://image.tmdb.org/t/p/w500/ub2ZaobABSYtkWKaEycWmMjkorP.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/2avhn5tACIdOp9F5EhNytbChJib.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "squid-game",
@@ -964,9 +967,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 93405,
+   "tmdb_name": "오징어 게임",
+   "poster": "https://image.tmdb.org/t/p/w500/yACIAqAkSLkX4coHafpyLWAtQjw.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/2meX1nMdScFOoV4370rqHWKmXhY.jpg",
+   "tmdb_vote": 7.8,
+   "poster_state": "tmdb"
   },
   {
    "id": "my-mister",
@@ -1025,9 +1031,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 76662,
+   "tmdb_name": "나의 아저씨",
+   "poster": "https://image.tmdb.org/t/p/w500/aPjpO3UBZ8v4rmj1RmMS1CkypDq.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/i7prwa7UwOAUcpTmWnUd75J2PWe.jpg",
+   "tmdb_vote": 8.5,
+   "poster_state": "tmdb"
   },
   {
    "id": "the-glory",
@@ -1078,9 +1087,12 @@
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 136283,
+   "tmdb_name": "더 글로리",
+   "poster": "https://image.tmdb.org/t/p/w500/v2PhLwwWkeodAuF1ePtlIn5m2VI.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/AjwoDj77HLlqcpwEGqsnvMXm5my.jpg",
+   "tmdb_vote": 8.5,
+   "poster_state": "tmdb"
   },
   {
    "id": "stranger",
@@ -1155,9 +1167,12 @@
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 70626,
+   "tmdb_name": "비밀의 숲",
+   "poster": "https://image.tmdb.org/t/p/w500/4NCHVr4BiuZzbqoRaLMTbmKIfyR.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/xuf7G4srLSFcC7Q8YbX7HHEmXG2.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "breaking-bad",
@@ -1208,9 +1223,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1396,
+   "tmdb_name": "브레이킹 배드",
+   "poster": "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+   "tmdb_vote": 9.0,
+   "poster_state": "tmdb"
   },
   {
    "id": "suits",
@@ -1261,9 +1279,12 @@
     "previous_rank": 204,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 37680,
+   "tmdb_name": "슈츠",
+   "poster": "https://image.tmdb.org/t/p/w500/lvYWwQj89ioSk9WzhC1KEujmpWa.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/cwKuMNndfjSl8iQIcAISL0C1tDZ.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "the-wire",
@@ -1304,9 +1325,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1438,
+   "tmdb_name": "더 와이어",
+   "poster": "https://image.tmdb.org/t/p/w500/fcsxEKKf09TylR0SJHGIZI0zzxl.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/aQTtua5pG490fMfeKgtYg5B853e.jpg",
+   "tmdb_vote": 8.6,
+   "poster_state": "tmdb"
   },
   {
    "id": "mindhunter",
@@ -1357,9 +1381,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 67744,
+   "tmdb_name": "마인드헌터",
+   "poster": "https://image.tmdb.org/t/p/w500/vRD07Mm4TW39aSTfkee2DHla19u.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/lpDVJuIro21gtMj9iXMFKHuroZN.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "better-call-saul",
@@ -1410,9 +1437,12 @@
     "previous_rank": 11,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 60059,
+   "tmdb_name": "베터 콜 사울",
+   "poster": "https://image.tmdb.org/t/p/w500/4VrmpuhjCtsFNAyW8Cd1fYBKJtf.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/rfxryDIv8huejujg4JueDJx8zCz.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "friends",
@@ -1463,9 +1493,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1668,
+   "tmdb_name": "프렌즈",
+   "poster": "https://image.tmdb.org/t/p/w500/2koX1xLkpTQM4IZebYvKysFW1Nh.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/l0qVZIpXtIo7km9u5Yqh0nKPOr5.jpg",
+   "tmdb_vote": 8.4,
+   "poster_state": "tmdb"
   },
   {
    "id": "seinfeld",
@@ -1516,9 +1549,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1400,
+   "tmdb_name": "사인펠드",
+   "poster": "https://image.tmdb.org/t/p/w500/aCw8ONfyz3AhngVQa1E2Ss4KSUQ.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/tMRdEsMg9MyXAkcufK9YJEeIaNW.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "high-kick",
@@ -1577,9 +1613,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 3729,
+   "tmdb_name": "거침없이 하이킥!",
+   "poster": "https://image.tmdb.org/t/p/w500/iwyoNDYeVgQK8zxQCh7vrOlv8jt.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/buLTIMHGzUOIgskUzqg7WML4vcV.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "soonpoong-clinic",
@@ -1630,9 +1669,12 @@
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 70204,
+   "tmdb_name": "순풍산부인과",
+   "poster": "https://image.tmdb.org/t/p/w500/cRvExNNMVinTXyW8YITQQ62oznN.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/quC9EyY5UJ6hu3QklXXsaro45bp.jpg",
+   "tmdb_vote": 9.0,
+   "poster_state": "tmdb"
   },
   {
    "id": "the-office",
@@ -1683,9 +1725,12 @@
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 2316,
+   "tmdb_name": "오피스",
+   "poster": "https://image.tmdb.org/t/p/w500/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/bY2J2Jq8rSrKm5xCFtzYzqFh44o.jpg",
+   "tmdb_vote": 8.6,
+   "poster_state": "tmdb"
   },
   {
    "id": "unnatural",
@@ -1760,9 +1805,12 @@
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 75701,
+   "tmdb_name": "언내추럴",
+   "poster": "https://image.tmdb.org/t/p/w500/oiHhGA9IYtWEebpSKSQ1Levj9na.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/xBArQQzPVYvPj0DidnsK9nF3JbB.jpg",
+   "tmdb_vote": 8.4,
+   "poster_state": "tmdb"
   },
   {
    "id": "love-will-continue-anyway",
@@ -1770,12 +1818,27 @@
    "title": "사랑은 계속될 거야 어디까지나",
    "genrank_slug": "사랑은-계속될-거야-어디까지나",
    "genrank_url": "https://www.genrank.com/ko-kr/e/사랑은-계속될-거야-어디까지나",
-   "year": null,
+   "year": 2020,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EC%82%AC%EB%9E%91%EC%9D%80%20%EA%B3%84%EC%86%8D%EB%90%A0%20%EA%B1%B0%EC%95%BC%20%EC%96%B4%EB%94%94%EA%B9%8C%EC%A7%80%EB%82%98"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%82%AC%EB%9E%91%EC%9D%80%20%EA%B3%84%EC%86%8D%EB%90%A0%20%EA%B1%B0%EC%95%BC%20%EC%96%B4%EB%94%94%EA%B9%8C%EC%A7%80%EB%82%98"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-jdramas",
@@ -1789,11 +1852,14 @@
    ],
    "best_rank": 2,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "tving",
+    "watcha"
+   ],
    "yt_free": false,
    "yt_label": null,
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-jdramas",
     "category_label": "일본 드라마",
@@ -1803,9 +1869,12 @@
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 97948,
+   "tmdb_name": "사랑은 계속될 거야 어디까지나",
+   "poster": "https://image.tmdb.org/t/p/w500/cp4SwcPCoyRolZVxVXJBaRcQKOM.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/Ak2LujxIqdJBi3RR6bySXQtMk3d.jpg",
+   "tmdb_vote": 7.4,
+   "poster_state": "tmdb"
   },
   {
    "id": "midnight-diner",
@@ -1864,9 +1933,12 @@
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 47008,
+   "tmdb_name": "심야식당",
+   "poster": "https://image.tmdb.org/t/p/w500/4a4BE3OgS3slYh1U4lCJAh7ZKVr.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/oPLhHWou5HEB5dhbI2ZFuYQlSKw.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "kodoku-no-gurume",
@@ -1933,9 +2005,12 @@
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 55582,
+   "tmdb_name": "고독한 미식가",
+   "poster": "https://image.tmdb.org/t/p/w500/rObv2nGd4EbUCDPP5UYQP06A7pb.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/n61sgsYJj02oO4AWFWLrGq9toqe.jpg",
+   "tmdb_vote": 8.8,
+   "poster_state": "tmdb"
   },
   {
    "id": "miu404",
@@ -2002,9 +2077,12 @@
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 106524,
+   "tmdb_name": "MIU404",
+   "poster": "https://image.tmdb.org/t/p/w500/xOdguozUF1UGtpT4j9BJ1zSR6ZX.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/4Y1qgUiDLBWlkS7SiXHTWak5ucy.jpg",
+   "tmdb_vote": 7.6,
+   "poster_state": "tmdb"
   },
   {
    "id": "fma-brotherhood",
@@ -2071,9 +2149,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 31911,
+   "tmdb_name": "강철의 연금술사 BROTHERHOOD",
+   "poster": "https://image.tmdb.org/t/p/w500/9SkrxQDka8JAk8tUwb396prUR9J.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/2UG177tWHy7xRmMKWJHB7nAUmKd.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "attack-on-titan",
@@ -2140,9 +2221,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1429,
+   "tmdb_name": "진격의 거인",
+   "poster": "https://image.tmdb.org/t/p/w500/kTYFXRdvo7GZWULKjeD4YZ929NC.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/rqbCbjB19amtOtFQbb3K2lgm2zv.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "spy-x-family",
@@ -2150,12 +2234,34 @@
    "title": "스파이×가족",
    "genrank_slug": "스파이-가족",
    "genrank_url": "https://www.genrank.com/ko-kr/e/스파이-가족",
-   "year": null,
+   "year": 2022,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%8A%A4%ED%8C%8C%EC%9D%B4%C3%97%EA%B0%80%EC%A1%B1"
+    },
+    {
+     "ott": "tving",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.tving.com/search?keyword=%EC%8A%A4%ED%8C%8C%EC%9D%B4%C3%97%EA%B0%80%EC%A1%B1"
+    },
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%EC%8A%A4%ED%8C%8C%EC%9D%B4%C3%97%EA%B0%80%EC%A1%B1"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-anime",
@@ -2169,11 +2275,15 @@
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix",
+    "tving",
+    "watcha"
+   ],
    "yt_free": false,
    "yt_label": null,
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
@@ -2183,9 +2293,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 120089,
+   "tmdb_name": "스파이 패밀리",
+   "poster": "https://image.tmdb.org/t/p/w500/rikBBQHmCTOiZ7YoJVkYcKdXgNx.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/lysUnU6V0VfcthDbviuVlIqgHOR.jpg",
+   "tmdb_vote": 8.5,
+   "poster_state": "tmdb"
   },
   {
    "id": "frieren",
@@ -2252,9 +2365,12 @@
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 209867,
+   "tmdb_name": "장송의 프리렌",
+   "poster": "https://image.tmdb.org/t/p/w500/mnj30hYDVAbL9BOA0f4HrKubAGF.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/rBOnrVlck7BIlGeWVlzYiZeg4l2.jpg",
+   "tmdb_vote": 8.8,
+   "poster_state": "tmdb"
   },
   {
    "id": "apothecary-diaries-3",
@@ -2262,12 +2378,20 @@
    "title": "약사의 혼잣말 3기",
    "genrank_slug": "the-apothecary-diaries-season-3-anime",
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-apothecary-diaries-season-3-anime",
-   "year": null,
+   "year": 2023,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "netflix",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.netflix.com/search?q=%EC%95%BD%EC%82%AC%EC%9D%98%20%ED%98%BC%EC%9E%A3%EB%A7%90%203%EA%B8%B0"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-anime",
@@ -2281,11 +2405,13 @@
    ],
    "best_rank": 5,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "netflix"
+   ],
    "yt_free": false,
    "yt_label": null,
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-anime",
     "category_label": "애니메이션 시리즈",
@@ -2295,9 +2421,12 @@
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 220542,
+   "tmdb_name": "약사의 혼잣말",
+   "poster": "https://image.tmdb.org/t/p/w500/vy9rMVergbppBCflHJyT78dz7mz.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/gffVOVZ2Y9cmVIZ26Gt9ByMGCYH.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "i-am-solo",
@@ -2364,9 +2493,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 129236,
+   "tmdb_name": "나는 SOLO",
+   "poster": "https://image.tmdb.org/t/p/w500/ee5oS2TMiImM4m1rYTn1GpnCLTZ.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/xadKesoSjNE2obNV0DO8nd2y9vJ.jpg",
+   "tmdb_vote": 7.0,
+   "poster_state": "tmdb"
   },
   {
    "id": "black-white-chef",
@@ -2417,9 +2549,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 245684,
+   "tmdb_name": "흑백요리사: 요리 계급 전쟁",
+   "poster": "https://image.tmdb.org/t/p/w500/tsEIrmV6SIbEVqPZimWqXGvbFcw.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/p63GY5JaHX4fine4fgQkhSoqc6r.jpg",
+   "tmdb_vote": 8.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "transit-love",
@@ -2470,9 +2605,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 128119,
+   "tmdb_name": "환승연애",
+   "poster": "https://image.tmdb.org/t/p/w500/27Rrj2wtNI3vTDbaIm2Wm9B5Pbj.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/oH17hJtykYzTC2A0DVktH29wiGE.jpg",
+   "tmdb_vote": 8.1,
+   "poster_state": "tmdb"
   },
   {
    "id": "i-live-alone",
@@ -2539,9 +2677,12 @@
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 65282,
+   "tmdb_name": "나 혼자 산다",
+   "poster": "https://image.tmdb.org/t/p/w500/bq3Emv3pJLUyHvwGqiAXRwJvAmL.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/sztoil0XfQ0cSHy4PXmYW6uAdfQ.jpg",
+   "tmdb_vote": 7.2,
+   "poster_state": "tmdb"
   },
   {
    "id": "earth-arcade",
@@ -2608,9 +2749,12 @@
     "previous_rank": 7,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 219465,
+   "tmdb_name": "지구마불 세계여행",
+   "poster": "https://image.tmdb.org/t/p/w500/khzTQ4y7KdRN78Z70ZRARjhmhdp.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/uKGBgLV0EKWAROhGayZchNlfs5B.jpg",
+   "tmdb_vote": null,
+   "poster_state": "tmdb"
   },
   {
    "id": "pinggyego",
@@ -2651,9 +2795,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "youtube"
+   "tmdb_id": 215199,
+   "tmdb_name": "핑계고",
+   "poster": "https://image.tmdb.org/t/p/w500/2n8dBK8wyGYN3Wf124ojxHHCkHF.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/7eYJoPknPrVhl3l5WLjijRd6wT3.jpg",
+   "tmdb_vote": 9.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "salon-drip",
@@ -2694,9 +2841,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "youtube"
+   "tmdb_id": 298101,
+   "tmdb_name": "살롱드립",
+   "poster": "https://image.tmdb.org/t/p/w500/VJu1NBtzFjhllXtpLhjJH3PtV8.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/ybrzUDKuAvWaegy4Xw110ahw5g3.jpg",
+   "tmdb_vote": 4.5,
+   "poster_state": "tmdb"
   },
   {
    "id": "jjanhanhyung",
@@ -2704,11 +2854,11 @@
    "title": "짠한형 신동엽",
    "genrank_slug": "짠한형-신동엽",
    "genrank_url": "https://www.genrank.com/ko-kr/e/짠한형-신동엽",
-   "year": null,
+   "year": 2023,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2737,9 +2887,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "youtube"
+   "tmdb_id": 323293,
+   "tmdb_name": "짠한형",
+   "poster": "https://image.tmdb.org/t/p/w500/jdqXGYvcIwaO3sIlAjX3nfJ6X9L.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/amwozuvM5msp5SWnVwt6cWpPl7L.jpg",
+   "tmdb_vote": null,
+   "poster_state": "tmdb"
   },
   {
    "id": "you-quiz",
@@ -2842,9 +2995,12 @@
     "previous_rank": 6,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 138956,
+   "tmdb_name": "황금어장: 무릎팍도사",
+   "poster": "https://image.tmdb.org/t/p/w500/ibGq7SvHzZ1yL3R5fo7HceocTud.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/xfZxwQZuQGNkR4zZCERkvF6CZte.jpg",
+   "tmdb_vote": null,
+   "poster_state": "tmdb"
   },
   {
    "id": "our-planet",
@@ -2895,9 +3051,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 83880,
+   "tmdb_name": "우리의 지구",
+   "poster": "https://image.tmdb.org/t/p/w500/wRSnArnQBmeUYb5GWDU595bGsBr.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/p8EUX6MPSNLxVwqO3fCYTi896Ro.jpg",
+   "tmdb_vote": 8.6,
+   "poster_state": "tmdb"
   },
   {
    "id": "planet-earth-2",
@@ -2905,11 +3064,11 @@
    "title": "플래닛 어스 2",
    "genrank_slug": "플래닛-어스-2",
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스-2",
-   "year": null,
+   "year": 2016,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
+   "availability_checked": true,
    "offers": [],
    "appearances": [
     {
@@ -2938,9 +3097,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 68595,
+   "tmdb_name": "살아있는 지구 II",
+   "poster": "https://image.tmdb.org/t/p/w500/5maYKYzWpE68ycxGh1luu4P2LOS.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/mGcfMh6BndPUdKVvC5nLGKyZMa9.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "planet-earth",
@@ -2948,12 +3110,20 @@
    "title": "플래닛 어스",
    "genrank_slug": "플래닛-어스",
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스",
-   "year": null,
+   "year": 2006,
    "note": "",
    "availability_verified_at": "2026-12-30",
    "availability_source": "tmdb",
-   "availability_checked": false,
-   "offers": [],
+   "availability_checked": true,
+   "offers": [
+    {
+     "ott": "watcha",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://watcha.com/search?query=%ED%94%8C%EB%9E%98%EB%8B%9B%20%EC%96%B4%EC%8A%A4"
+    }
+   ],
    "appearances": [
     {
      "category": "content-tv-docseries",
@@ -2967,11 +3137,13 @@
    ],
    "best_rank": 3,
    "top1": false,
-   "ott_keys": [],
+   "ott_keys": [
+    "watcha"
+   ],
    "yt_free": false,
    "yt_label": null,
    "free": false,
-   "has_any_ott": false,
+   "has_any_ott": true,
    "primary": {
     "category": "content-tv-docseries",
     "category_label": "다큐멘터리 시리즈",
@@ -2981,9 +3153,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 1044,
+   "tmdb_name": "살아있는 지구",
+   "poster": "https://image.tmdb.org/t/p/w500/bNcNxUtZ520d5de5s78onoiSiwQ.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/rsQDFOcMvmX93MNot0bwLaRi9hK.jpg",
+   "tmdb_vote": 8.7,
+   "poster_state": "tmdb"
   },
   {
    "id": "넷플릭스",
@@ -3067,9 +3242,12 @@
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 110185,
+   "tmdb_name": "차마고도",
+   "poster": "https://image.tmdb.org/t/p/w500/nSxQkjGHsSJpLqXsQ6f5YQ098Sq.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/pfDTPO4cXJN01JH0rsGvf7RbVzd.jpg",
+   "tmdb_vote": 8.5,
+   "poster_state": "tmdb"
   },
   {
    "id": "running-man",
@@ -3128,9 +3306,12 @@
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 33238,
+   "tmdb_name": "런닝맨",
+   "poster": "https://image.tmdb.org/t/p/w500/15SMnscZqd7HZ0bzruatOcKUlOV.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/wsHj4oHQJoe7DMYaqNFwVoyLiAh.jpg",
+   "tmdb_vote": 8.1,
+   "poster_state": "tmdb"
   },
   {
    "id": "infinite-challenge",
@@ -3189,9 +3370,12 @@
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 5092,
+   "tmdb_name": "무한도전",
+   "poster": "https://image.tmdb.org/t/p/w500/fpXfEfcZu5uDTOKqjwXSGgrL4iY.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/s2qJb1FLwp1Mse9lY08JqgMp0kw.jpg",
+   "tmdb_vote": 7.6,
+   "poster_state": "tmdb"
   },
   {
    "id": "new-journey-to-the-west",
@@ -3250,9 +3434,12 @@
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 70123,
+   "tmdb_name": "신서유기",
+   "poster": "https://image.tmdb.org/t/p/w500/gUTettmcgOOO4TtidGa0oydNl38.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/8gQfPNy7yijPgjlxlnxX9CDCQCA.jpg",
+   "tmdb_vote": 8.8,
+   "poster_state": "tmdb"
   },
   {
    "id": "earth-arcade-room",
@@ -3303,9 +3490,12 @@
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
    },
-   "poster": null,
-   "backdrop": null,
-   "poster_state": "none"
+   "tmdb_id": 203508,
+   "tmdb_name": "뿅뿅 지구오락실",
+   "poster": "https://image.tmdb.org/t/p/w500/11g1KQbBX1pP1eGiYXHBpmrcsTa.jpg",
+   "backdrop": "https://image.tmdb.org/t/p/w1280/dEltE2xRxtA6SHGhQNvqutnzIpj.jpg",
+   "tmdb_vote": 9.2,
+   "poster_state": "tmdb"
   }
  ],
  "top1_ids": [
@@ -3329,8 +3519,94 @@
   "top1_yt_free": [
    "pinggyego"
   ],
-  "with_poster": [],
-  "with_backdrop": [],
+  "with_poster": [
+   "hometown-cha-cha-cha",
+   "squid-game",
+   "my-mister",
+   "the-glory",
+   "stranger",
+   "breaking-bad",
+   "suits",
+   "the-wire",
+   "mindhunter",
+   "better-call-saul",
+   "friends",
+   "seinfeld",
+   "high-kick",
+   "soonpoong-clinic",
+   "the-office",
+   "unnatural",
+   "love-will-continue-anyway",
+   "midnight-diner",
+   "kodoku-no-gurume",
+   "miu404",
+   "fma-brotherhood",
+   "attack-on-titan",
+   "spy-x-family",
+   "frieren",
+   "apothecary-diaries-3",
+   "i-am-solo",
+   "black-white-chef",
+   "transit-love",
+   "i-live-alone",
+   "earth-arcade",
+   "pinggyego",
+   "salon-drip",
+   "jjanhanhyung",
+   "knee-park-doctor",
+   "our-planet",
+   "planet-earth-2",
+   "planet-earth",
+   "chama-godo",
+   "running-man",
+   "infinite-challenge",
+   "new-journey-to-the-west",
+   "earth-arcade-room"
+  ],
+  "with_backdrop": [
+   "hometown-cha-cha-cha",
+   "squid-game",
+   "my-mister",
+   "the-glory",
+   "stranger",
+   "breaking-bad",
+   "suits",
+   "the-wire",
+   "mindhunter",
+   "better-call-saul",
+   "friends",
+   "seinfeld",
+   "high-kick",
+   "soonpoong-clinic",
+   "the-office",
+   "unnatural",
+   "love-will-continue-anyway",
+   "midnight-diner",
+   "kodoku-no-gurume",
+   "miu404",
+   "fma-brotherhood",
+   "attack-on-titan",
+   "spy-x-family",
+   "frieren",
+   "apothecary-diaries-3",
+   "i-am-solo",
+   "black-white-chef",
+   "transit-love",
+   "i-live-alone",
+   "earth-arcade",
+   "pinggyego",
+   "salon-drip",
+   "jjanhanhyung",
+   "knee-park-doctor",
+   "our-planet",
+   "planet-earth-2",
+   "planet-earth",
+   "chama-godo",
+   "running-man",
+   "infinite-challenge",
+   "new-journey-to-the-west",
+   "earth-arcade-room"
+  ],
   "top1_by_ott": {
    "netflix": 7,
    "tving": 3,
@@ -3357,12 +3633,8 @@
   ],
   "all_no_ott": [
    "the-wire",
-   "love-will-continue-anyway",
-   "spy-x-family",
-   "apothecary-diaries-3",
    "you-quiz",
    "planet-earth-2",
-   "planet-earth",
    "넷플릭스",
    "chama-godo"
   ]

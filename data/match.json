@@ -134,7 +134,9 @@
    "title": "사랑은 계속될 거야 어디까지나",
    "year": 2025,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 97948,
+   "tmdb_name": "사랑은 계속될 거야 어디까지나",
+   "tmdb_year": 2020
   },
   "midnight-diner": {
    "title": "심야식당 (드라마)",
@@ -180,7 +182,9 @@
    "title": "스파이×가족",
    "year": 2022,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 120089,
+   "tmdb_name": "스파이 패밀리",
+   "tmdb_year": 2022
   },
   "frieren": {
    "title": "장송의 프리렌",
@@ -194,7 +198,9 @@
    "title": "약사의 혼잣말 3기",
    "year": 2025,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 220542,
+   "tmdb_name": "약사의 혼잣말",
+   "tmdb_year": 2023
   },
   "i-am-solo": {
    "title": "나는 SOLO",
@@ -256,7 +262,9 @@
    "title": "짠한형 신동엽",
    "year": 2024,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 323293,
+   "tmdb_name": "짠한형",
+   "tmdb_year": 2023
   },
   "you-quiz": {
    "title": "유 퀴즈 온 더 블록",
@@ -284,13 +292,17 @@
    "title": "플래닛 어스 2",
    "year": 2016,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 68595,
+   "tmdb_name": "살아있는 지구 II",
+   "tmdb_year": 2016
   },
   "planet-earth": {
    "title": "플래닛 어스",
    "year": 2006,
    "media_type": "tv",
-   "tmdb_id": null
+   "tmdb_id": 1044,
+   "tmdb_name": "살아있는 지구",
+   "tmdb_year": 2006
   },
   "chama-godo": {
    "title": "KBS 〈인사이트 아시아 - 차마고도〉",

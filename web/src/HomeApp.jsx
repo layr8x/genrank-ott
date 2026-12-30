@@ -14,8 +14,8 @@ import {Popover} from '@astryxdesign/core/Popover';
 
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
-  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle,
-  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, isSearchUrl,
+  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle, topicParticle,
+  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
 import {OttMark} from './Logos.jsx';
@@ -67,7 +67,7 @@ function minCover(works, OTT) {
 function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
   const p = primaryApp(w);
   const wi = watchInfo(w, st, ix);
-  const marks = wi.marks;
+  /* v6.3 — 행 우측은 상태 점 + 텍스트 한 가지만. 마크와 텍스트를 두 번 나열하던 중복을 없앴다. */
   const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where} · 자세히 보기`;
   /* v6.1 — 시청 버튼 링크는 OTT 검색 결과 페이지다(딥링크 없음). 제목·aria 로 정직하게 안내한다. */
   const searchLink = isSearchUrl(wi.href);
@@ -98,11 +98,6 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
     <>
       <span className={`row__dot row__dot--${wi.cls}`} aria-hidden="true" />
       <span className="row__where">{wi.where}</span>
-      <span className="row__marks" aria-hidden="true">
-        {marks.map((k) => (
-          <OttMark key={k} k={k} size={13} className="mark" />
-        ))}
-      </span>
     </>
   );
 
@@ -198,115 +193,74 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
   );
 }
 
-/* ── 상세 드로어 내용 ────────────────────────────────────── */
-function privateVote(w, cat, ds, ix) {
-  if (!cat || !cat.model_mentions) return null;
-  const mm = cat.model_mentions;
-  const row = mm.rows.find((r) => r.name === w.title);
-  if (!row) return null;
-  const services = {};
-  ds.meta.panel.forEach((p) => (services[p.key] = p));
-  const max = Math.max(...row.counts);
-  const mentioned = row.counts.filter((c) => c > 0).length;
-  const zeros = mm.order.filter((k, i) => row.counts[i] === 0).map((k) => (services[k] ? services[k].service : k));
-  /* v6.1 — model_mentions 의 실제 값에서 가장 큰 격차 한 줄을 계산한다(없으면 그리지 않음). */
-  const gap = mentionGap(cat, w.title, ds);
-  return (
-    <div className="dw__sec">
-      <h3 className="dw__h">
-        AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit.replace(' 중 언급한 답변 수', '')}
-      </h3>
-      {gap ? (
-        <p className="dw__gap" data-gap={gap.spread} data-gap-hi={gap.hiKey} data-gap-lo={gap.loKey}>
-          {gap.text}
-        </p>
-      ) : null}
-      <ul className="dw__vlist">
-        {mm.order
-          .map((k, i) => ({k, c: row.counts[i]}))
-          .sort((a, b) => b.c - a.c || mm.order.indexOf(a.k) - mm.order.indexOf(b.k))
-          .map(({k, c}) => {
-            const svc = services[k];
-            const w = max ? Math.round((100 * c) / max) : 0;
-            return (
-              <li key={k} className={'dw__vrow' + (c === 0 ? ' is-zero' : '') + (c === max && c > 0 ? ' is-top' : '')}>
-                <span className="dw__vname">
-                  {(svc && svc.service) || k}
-                  <em>{svc ? svc.model : ''}</em>
-                </span>
-                <span className="dw__vbar" aria-hidden="true">
-                  <i style={{width: w + '%'}} />
-                </span>
-                <span className="dw__vnum">{c}</span>
-              </li>
-            );
-          })}
-      </ul>
-      <p className="dw__vote-line">
-        6곳 중 <b>{mentioned}곳</b>이 답변에서 이 작품을 이야기했어요{zeros.length ? ' · 한 번도 안 부른 곳: ' + zeros.join(', ') : ''}. ({mm.window}, {mm.unit})
-      </p>
-      <p className="note">
-        {cat.label} 상위 10편을 6곳이 어떻게 골랐는지는 <a href={`c/${cat.key}/index.html#taste`}>분야 페이지</a>에서 볼 수 있어요.
-      </p>
-    </div>
-  );
-}
-
+/* ── 상세 드로어 내용 (v6.3 — 3블록 즉시 스캔) ─────────────────
+   ① 포스터 + 제목 + 장르/연도 + [바로보기 ↗]  ② AI 한 줄 판정  ③ 언급 막대 목록
+   긴 방법론·출처·유의사항은 하단 작은 1줄(출처: GenRank · TMDB)로만 남긴다. */
 function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
   const p = primaryApp(w);
   const cat = ix.catByKey[p.category];
   const i = info(w, st, ds, ix);
-  const selNames = st.otts.map((k) => ix.OTT_NAME[k]);
-  const sub = [];
-  if (w.year) sub.push(w.year);
-  if (w.note) sub.push(w.note);
-  sub.push('GenRank.com 점수 ' + p.score.toFixed(1));
-  if (p.previous_rank) sub.push('지난주 ' + p.previous_rank + '위');
+  const wi = watchInfo(w, st, ix);
+  const mv = mentionVerdict(cat, w.title, ds);
+  const gap = mentionGap(cat, w.title, ds);
+  const mm = cat && cat.model_mentions;
+  const row = mv ? mm.rows.find((r) => r.name === w.title) : null;
 
-  let vk, vv, bv;
+  let bv, vk;
   if (i.cls === 'on') {
     bv = 'success';
     vk = '지금 볼 수 있어요';
-    vv = i.short + ' 구독으로 바로 볼 수 있어요';
   } else if (i.cls === 'free') {
     bv = 'neutral';
     vk = '유튜브에서 무료';
-    const fr = freeOffers(w);
-    vv = fr.length ? i.where + (ottOffers(w, ix.OTT).length === 0 ? ' (OTT에는 없어요)' : '') : '공식 유튜브 채널에서 전편을 무료로 볼 수 있어요';
   } else {
     bv = 'neutral';
     vk = i.veil;
-    const oo = ottOffers(w, ix.OTT);
-    if (oo.length) {
-      const other = ottNames(oo, ix.OTT_NAME).filter((n) => selNames.indexOf(n) < 0);
-      vv = st.none
-        ? '구독 없이는 볼 수 없고, ' + ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요'
-        : other.length
-        ? '내 OTT에는 없고, ' + other.join(' · ') + '에 있어요'
-        : ottNames(oo, ix.OTT_NAME).join(' · ') + '에 있어요';
-    } else {
-      vv = w.availability_checked === false ? '작품 정보를 찾지 못해 아직 어디서 볼 수 있는지 확인하지 못했어요' : '국내 OTT에서는 볼 수 있는 곳이 없어요';
-    }
   }
+
   const offers = w.offers.slice().sort((x, y) => (st.otts.indexOf(x.ott) >= 0 ? 0 : 1) - (st.otts.indexOf(y.ott) >= 0 ? 0 : 1));
+  const searchLink = isSearchUrl(wi.href);
+  const linkTitle = searchLink ? `${wi.short} 검색 결과 페이지로 이동` : `${wi.short}에서 작품 페이지 열기`;
+  const goLabel = wi.actKind === 'free' ? '유튜브 보기' : '바로보기';
+  const others = wi.actKind === 'off' ? offers : offers.filter((o) => o.url !== wi.href);
+
+  let voteRows = [];
+  if (mv && row) {
+    const services = {};
+    ds.meta.panel.forEach((x) => (services[x.key] = x));
+    const max = Math.max(...row.counts);
+    voteRows = mm.order
+      .map((k, j) => ({k, c: row.counts[j]}))
+      .sort((a, b) => b.c - a.c || mm.order.indexOf(a.k) - mm.order.indexOf(b.k))
+      .map(({k, c}) => ({k, c, name: (services[k] && services[k].service) || k, w: max ? Math.round((100 * c) / max) : 0}));
+  }
+
+  const alsoLinks = others.map((o, oi) => {
+    const nm = ix.OTT_NAME[o.ott] || o.ott;
+    const free = o.kind === 'free' || o.kind === 'ads';
+    return (
+      <a
+        key={o.ott + oi}
+        className={'dw__also' + (free ? ' dw__also--free' : '')}
+        href={o.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={isSearchUrl(o.url) ? `${nm} 검색 결과 페이지로 이동` : `${nm}에서 작품 페이지 열기`}
+      >
+        {nm} <span aria-hidden="true">↗</span>
+      </a>
+    );
+  });
 
   return (
     <div className="dw" data-dw={w.id}>
       <div className="dw__top">
-        <span className="dw__brandmini">작품 상세</span>
         {!sheet ? (
           <button type="button" className="drawer__close" id="drawerClose" aria-label="닫기" onClick={onClose}>
             닫기
           </button>
         ) : null}
       </div>
-      {w.backdrop ? (
-        <div className="dw__hero">
-          <img src={w.backdrop} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
-        </div>
-      ) : (
-        <div className="dw__hero" />
-      )}
       <div className="dw__head">
         {w.poster ? (
           <div className="dw__poster">
@@ -319,115 +273,67 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
         )}
         <div className="dw__headtext">
           <p className="dw__kicker">
-            {p.category_label} · {p.rank}위 · {ds.meta.week_label}
+            {p.category_label} {p.rank}위{w.year ? ` · ${w.year}` : ''}
           </p>
           <h2 id="drawerTitle" className="dw__title">
             {w.title}
           </h2>
+          <div className={`dw__verdict dw__verdict--${i.cls}`} data-verdict="">
+            <Badge variant={bv} label={vk} />
+            <span className="dw__verdict-v">{wi.where}</span>
+          </div>
         </div>
       </div>
       <div className="dw__body">
-        <p className="dw__sub">{sub.join(' · ')}</p>
-        <div className={`dw__verdict dw__verdict--${i.cls}`} data-verdict="">
-          <Badge variant={bv} label={vk} />
-          <span className="dw__verdict-v">{vv}</span>
-        </div>
-
-        <div className="dw__sec">
-          <h3 className="dw__h">어디서 보기 · {w.availability_verified_at || ''} 확인</h3>
-          {offers.length ? (
-            offers.map((o, oi) => {
-              const isFree = o.kind === 'free' || o.kind === 'ads';
-              return (
-                <div className="dw__offer" key={o.ott + oi}>
-                  <div className="dw__offer-info">
-                    <span className="dw__offer-ott">
-                      <OttMark k={o.ott} size={16} className="ottmark--row" />
-                      <span>{ix.OTT_NAME[o.ott] || o.ott}</span>
-                    </span>
-                    <span className="dw__offer-kind">
-                      {o.kind_label}
-                      {o.note ? ' · ' + o.note : ''}
-                    </span>
-                  </div>
-                  <a
-                    className={'play' + (isFree ? ' play--free' : '')}
-                    href={o.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title={isSearchUrl(o.url) ? `${ix.OTT_NAME[o.ott] || o.ott} 검색 결과 페이지로 이동` : undefined}
-                  >
-                    {SVG_PLAY}
-                    {(ix.OTT_NAME[o.ott] || o.ott) + '에서 보기'}
-                  </a>
-                </div>
-              );
-            })
-          ) : (
-            <p className="dw__none">
-              <b>{w.yt_free ? '유튜브에서 무료로 볼 수 있어요' : w.availability_checked === false ? '어디서 볼지 아직 확인 중이에요' : '국내 OTT에서는 볼 수 없어요'}</b> · {w.availability_verified_at || ''} 확인.{' '}
-              {w.yt_free ? '공식 유튜브 채널에서 전편을 무료로 볼 수 있는 예능이에요. ' : ''}
-              GenRank.com에서 이 작품이 어떤 질문에 어떻게 답해졌는지 볼 수 있어요.
-            </p>
-          )}
-          {w.yt_free ? (
-            <div className="dw__offer">
-              <div className="dw__offer-info">
-                <span className="dw__offer-ott">
-                  <OttMark k="youtube" size={16} className="ottmark--row" />
-                  <span>유튜브</span>
-                </span>
-                <span className="dw__offer-kind">무료 공개</span>
-              </div>
+        {wi.actKind !== 'off' || others.length ? (
+          <div className="dw__actions">
+            {wi.actKind !== 'off' ? (
               <a
-                className="play play--free"
-                href={ix.SEARCH.youtube.replace('{q}', encodeURIComponent(w.title))}
+                className="btn btn--primary dw__go"
+                href={wi.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="유튜브 검색 결과 페이지로 이동"
+                title={linkTitle}
+                aria-label={`${w.title} — ${goLabel}${searchLink ? ' · OTT 검색 결과 페이지로 이동' : ''}`}
               >
-                {SVG_PLAY}
-                유튜브에서 보기
+                {goLabel} <span aria-hidden="true">↗</span>
               </a>
-            </div>
-          ) : null}
-        </div>
-
-        {privateVote(w, cat, ds, ix)}
-
-        <div className="dw__sec">
-          <h3 className="dw__h">
-            출처 · {ds.meta.week_label} ({ds.meta.edition_date} 판)
-          </h3>
-          <div className="dw__src">
-            <a href={w.genrank_url} target="_blank" rel="noopener noreferrer">
-              GenRank.com에서 「{w.title}」 보기<small>이 작품이 언급된 질문·답변·순위 기록</small>
-            </a>
-            <a href={p.genrank_url} target="_blank" rel="noopener noreferrer">
-              GenRank.com 「{p.category_label}」 순위 전체 보기<small>질문 {cat && cat.question_count ? cat.question_count : ''}개 합쳐서 · 이번 주 전체 순위</small>
-            </a>
-            <span className="dw__srcnote">
-              포스터·배경 이미지: TMDB<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>
-            </span>
-            {cat && cat.questions ? <a href={`q/${cat.key}/index.html`}>이 분야 질문 {cat.questions.length}개 — 질문마다 1위가 달라진 기록</a> : null}
+            ) : null}
+            {alsoLinks}
           </div>
-        </div>
+        ) : null}
 
-        <div className="dw__more">
-          <a className="btn btn--primary" href={`w/${w.id}/index.html`}>
-            작품 상세 보기 →
-          </a>
-          <a className="btn" href={`ott/${st.otts[0] || 'netflix'}/index.html`}>
-            OTT별로 보기
-          </a>
-        </div>
+        {mv ? (
+          <div className="dw__vote">
+            <p
+              className="dw__gap"
+              data-gap={gap ? gap.spread : ''}
+              data-gap-hi={gap ? gap.hiKey : ''}
+              data-gap-lo={gap ? gap.loKey : ''}
+              title={gap ? gap.text : undefined}
+            >
+              {mv.text}
+            </p>
+            <ul className="dw__vlist">
+              {voteRows.map((r) => (
+                <li key={r.k} className={'dw__vrow' + (r.c === 0 ? ' is-zero' : '') + (r.w === 100 && r.c > 0 ? ' is-top' : '')}>
+                  <span className="dw__vname">{r.name}</span>
+                  <span className="dw__vbar" aria-hidden="true">
+                    <i style={{width: r.w + '%'}} />
+                  </span>
+                  <span className="dw__vnum">{r.c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
-        <div className="dw__foot">
-          <span>
-            출처: <b>GenRank.com</b> · {ds.meta.week_label}
+        <p className="dw__foot-min">
+          <span title="포스터·배경 이미지: TMDB — This product uses the TMDB API but is not endorsed or certified by TMDB.">
+            출처: <a href={w.genrank_url} target="_blank" rel="noopener noreferrer">GenRank</a> · TMDB
           </span>
-          <span>AI가 추천한 순위는 품질·판매 순위가 아니에요</span>
-        </div>
+          <a href={`w/${w.id}/index.html`}>작품 페이지 →</a>
+        </p>
       </div>
     </div>
   );
@@ -497,13 +403,13 @@ export default function HomeApp({ds}) {
     return fontsPromise.current;
   }, []);
 
-  const weekHuman = useMemo(() => {
+  /* v6.3 — 좌측 라벨은 짧게: 「2026 53주차 · 12.27」 */
+  const weekCompact = useMemo(() => {
     const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
-    return m ? `${m[1]}년 ${m[2]}주차` : ds.meta.week_label;
-  }, [ds]);
-  const editionMd = useMemo(() => {
-    const m = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
-    return m ? `${m[1]}월 ${m[2]}일` : ds.meta.edition_date;
+    const e = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
+    const a = m ? `${m[1]} ${m[2]}주차` : ds.meta.week_label;
+    const b = e ? `${e[1]}.${e[2]}` : '';
+    return b ? `${a} · ${b}` : a;
   }, [ds]);
 
   /* ── 상태 계산 ── */
@@ -523,15 +429,6 @@ export default function HomeApp({ds}) {
   /* v6.1 — 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산) */
   const heroStats = useMemo(() => top1Stats(ds, ix), [ds, ix]);
   const avgAgeLabel = heroStats.years ? `평균 ${heroStats.avgAge.toFixed(1).replace(/\.0$/, '')}년 된 작품` : '';
-  const hookText = useMemo(() => {
-    const total = heroStats.total;
-    const zero = ix.OTT.filter((k) => heroStats.byOtt[k] === 0);
-    const top = ix.OTT.slice().sort((a, b) => heroStats.byOtt[b] - heroStats.byOtt[a])[0];
-    if (zero.length && top && heroStats.byOtt[top] < total) {
-      return `구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: ${ix.OTT_NAME[zero[0]]} 0/${total}, ${ix.OTT_NAME[top]} ${heroStats.byOtt[top]}/${total}`;
-    }
-    return 'OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요';
-  }, [heroStats, ix]);
   const perOttLine = useMemo(
     () =>
       ix.OTT.slice()
@@ -642,45 +539,46 @@ export default function HomeApp({ds}) {
 
   const maxg = Math.max(1, ...marginal.cands.map((c) => c.gained.length));
 
-  /* ── 판정 문장 ── */
+  /* ── v6.3 판정: 큰 숫자 1개 + 상태 요약 1줄 + 핵심 훅 1줄 ── */
   const verdict = useMemo(() => {
     const n = countsTop1;
     const total = top1.length;
     const big = st.none ? n.free : n.watch;
     const scopeLabel = st.none
-      ? '구독 없음 · 유튜브 무료만'
+      ? '구독 없음'
       : st.otts.length
       ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 기준'
-      : '국내 OTT 전체 기준';
+      : '전체 OTT';
     const unit = st.none ? '편 무료로 볼 수 있어요' : '편 볼 수 있어요';
-    let line;
-    if (st.none) {
-      line = n.free ? `유튜브에서 무료로 볼 수 있는 ${n.free}편 말고는 ${n.miss}편 모두 구독이 필요해요` : `구독 없이 볼 수 있는 1위가 없어요`;
-    } else if (n.miss === 0) {
-      line = n.free ? `${n.free}편은 유튜브에서 무료로 볼 수 있어요` : `${total}편 모두 볼 수 있어요`;
-    } else {
-      line = (n.free ? `${n.free}편은 유튜브에서 무료, ` : '') + `${n.miss}편은 볼 수 없어요`;
-    }
-    let hint = '';
+    const selNames = st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
+    const summary = st.none
+      ? `구독 없음 · 무료 ${n.free} · 못 봄 ${n.miss}`
+      : st.otts.length
+      ? `${selNames} · 유료 ${n.watch} · 무료 ${n.free} · 못 봄 ${n.miss}`
+      : `유료 ${n.watch} · 무료 ${n.free} · 못 봄 ${n.miss}`;
+    const ageTail = avgAgeLabel ? ` · ${avgAgeLabel}` : '';
+    let dynamic = '';
     if (st.none) {
       const best = marginal.cands[0];
-      hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편을 더 볼 수 있어요` : '';
+      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편이 더 열려요` : `구독 없이 볼 수 있는 1위 ${n.free}편`;
     } else if (!st.otts.length) {
-      hint = hookText;
+      const zero = ix.OTT.filter((k) => heroStats.byOtt[k] === 0)[0];
+      dynamic = zero ? `${ix.OTT_NAME[zero]}${topicParticle(ix.OTT_NAME[zero])} 0/${total}` : `OTT를 고르면 볼 수 있는 편수를 세어 드려요`;
     } else if (n.miss === 0) {
-      hint = '고른 OTT로 1위를 모두 볼 수 있어요';
+      dynamic = `${selNames}로 모두 볼 수 있어요`;
     } else {
       const best = marginal.cands[0];
-      hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편이 더 열려요` : '';
+      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편 열려요` : '';
     }
-    return {big, total, scopeLabel, unit, line, hint};
-  }, [countsTop1, st, top1, marginal, ix, hookText]);
+    const hint = dynamic + ageTail;
+    return {big, total, scopeLabel, unit, summary, hint};
+  }, [countsTop1, st, top1, marginal, ix, heroStats, avgAgeLabel]);
 
   const dockHint = st.none
-    ? '구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만 보여 드려요'
+    ? '구독 없음 선택 중'
     : st.otts.length
-    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택됨 · 다시 누르면 해제돼요'
-    : '내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요';
+    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택 중'
+    : '내 OTT 선택';
 
   /* ── 공유 카드 모델 ── */
   const shareModel = useMemo(() => {
@@ -894,27 +792,18 @@ export default function HomeApp({ds}) {
           <div className="dash__mast">
             <p className="dash__eyebrow">
               <span>
-                <b>{weekHuman}</b>
+                <b>{weekCompact}</b>
               </span>
-              <span>AI 6곳의 1위</span>
-              <span>{editionMd} 기준</span>
             </p>
             <h1 className="dash__h1" id="h1">
-              AI 6곳이 1위로 꼽은 {top1.length}편
+              AI 6곳이 꼽은 1위
             </h1>
-            <p className="dash__sub">
-              AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>구독 하나만</b> 고르면 빈칸이 바로 생깁니다.
-            </p>
+            <p className="dash__sub">내 OTT를 고르면 못 보는 작품이 바로 보여요.</p>
           </div>
           <div className="dash__score">
             <p className="score__kicker">
               <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
               <span id="verdictScope">{verdict.scopeLabel}</span>
-              {avgAgeLabel ? (
-                <span className="score__pill" id="heroAgePill" title={`1위 ${heroStats.total}편 평균 발표 연도 ${heroStats.avgYear}년 · ${heroStats.refYear}년 기준`}>
-                  {avgAgeLabel}
-                </span>
-              ) : null}
               <Popover
                 label="편수 세는 방법"
                 placement="below"
@@ -952,31 +841,14 @@ export default function HomeApp({ds}) {
                 {verdict.big}
               </span>
               <span className="score__of tabular">
-                / <span id="verdictTotal">{verdict.total}</span>
+                /<span id="verdictTotal">{verdict.total}</span>
               </span>
-              <span className="score__unit" id="verdictUnit">
+              <span className="score__unit sr-only" id="verdictUnit">
                 {verdict.unit}
               </span>
             </p>
-            <p className="score__break tabular">
-              <span className="sb sb--on">
-                볼 수 있어요 <b key={`w-${countsTop1.watch}`} className="npop">{countsTop1.watch}</b>
-              </span>
-              <span className="sb__sep" aria-hidden="true">
-                ·
-              </span>
-              <span className="sb sb--free">
-                유튜브 무료 <b key={`f-${countsTop1.free}`} className="npop">{countsTop1.free}</b>
-              </span>
-              <span className="sb__sep" aria-hidden="true">
-                ·
-              </span>
-              <span className="sb sb--off">
-                못 봄 <b key={`m-${countsTop1.miss}`} className="npop">{countsTop1.miss}</b>
-              </span>
-            </p>
-            <p className="score__line swap" id="verdictLine" key={`line-${verdict.line}`}>
-              {verdict.line}
+            <p className="score__break tabular swap" id="verdictBreak" key={`sum-${verdict.summary}`}>
+              {verdict.summary}
             </p>
             <p className="score__hint swap" id="verdictHint" key={`hint-${verdict.hint}`}>
               {verdict.hint}
@@ -1034,9 +906,7 @@ export default function HomeApp({ds}) {
               <button type="button" className="linkbtn" onClick={() => setQuery('')}>
                 검색 지우기 ×
               </button>
-            ) : (
-              <span className="rowshead__tip">작품을 누르면 자세히 · 바로보기로 OTT 열기</span>
-            )}
+            ) : null}
           </div>
           <ol className="rows" id="topGrid" aria-label={searching ? '검색 결과' : '이번 주 1위 작품 목록'}>
             {listRows.map((w, idx) => (

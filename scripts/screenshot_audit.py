@@ -116,9 +116,10 @@ CONTRAST_JS = """() => {
   const parse = (s) => { const m = s.match('rgba?[(]([^)]+)[)]'); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const bg = [8, 9, 11];
   const ratio = (fg, b) => { const a = lum(fg), c = lum(b); const hi = Math.max(a, c), lo = Math.min(a, c); return (hi + 0.05) / (lo + 0.05); };
-  const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__pill', '.score__break', '.score__line', '.score__hint', '.score__of',
-    '.ott__hint', '.rowshead__tip', '.row__meta', '.row__rank', '.row__where', '.row__note', '.note', '.sec__lede',
-    '.foot__meta', '.foot__fine', '.foot__tmdb', '.heat__col small', '.heat__lgu', '.qa__a', '.share__line', '.linkbtn'];
+  const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__break', '.score__hint', '.score__of',
+    '.ott__hint', '.row__meta', '.row__rank', '.row__where', '.row__note', '.row__cat', '.note', '.sec__lede',
+    '.foot__meta', '.foot__fine', '.foot__tmdb', '.heat__lead', '.heat__detail', '.heat__cap small', '.heat__agreeh',
+    '.qa__a', '.share__line'];
   const out = [];
   sels.forEach((s) => {
     const el = document.querySelector(s);
@@ -179,8 +180,35 @@ def main():
     avg_age_pre = round(ref_year_pre - sum(years_pre) / len(years_pre), 1)
     zero_k_pre = next(k for k in ott_keys_pre if by_ott_pre[k] == 0)
     top_k_pre = max(ott_keys_pre, key=lambda k: by_ott_pre[k])
-    exp_hook = f"구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: {pnames_pre[zero_k_pre]} 0/{len(t1_pre)}, {pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/{len(t1_pre)}"
     exp_pill = f"평균 {avg_age_pre:.1f}".rstrip("0").rstrip(".") + "년 된 작품"
+    # v6.3 — 핵심 훅 1줄: 「디즈니+는 0/9 · 평균 12.4년 된 작품」
+    def _neun(name):
+        c = name[-1]
+        if "가" <= c <= "힣":
+            return "은" if (ord(c) - 0xAC00) % 28 else "는"
+        return "는"
+    exp_hook = f"{pnames_pre[zero_k_pre]}{_neun(pnames_pre[zero_k_pre])} 0/{len(t1_pre)} · {exp_pill}"
+    def _st_pre(w):
+        oo = [o for o in w["offers"] if o["ott"] in ott_keys_pre]
+        fr = [o for o in w["offers"] if o["kind"] in ("free", "ads")]
+        if oo:
+            return "on"
+        if fr or w.get("yt_free"):
+            return "free"
+        return "off"
+    _cols = [_st_pre(w) for w in t1_pre]
+    _watch, _free, _miss = _cols.count("on"), _cols.count("free"), _cols.count("off")
+    exp_summary = f"유료 {_watch} · 무료 {_free} · 못 봄 {_miss}"
+    exp_summary_netflix = f"넷플릭스 · 유료 7 · 무료 1 · 못 봄 1"
+    exp_summary_disney = f"디즈니+ · 유료 0 · 무료 1 · 못 봄 8"
+    exp_summary_none = f"구독 없음 · 무료 1 · 못 봄 8"
+    exp_hint_netflix = f"티빙을 더하면 1편 열려요 · {exp_pill}"
+    exp_hint_disney = f"넷플릭스를 더하면 7편 열려요 · {exp_pill}"
+    exp_hint_none = f"넷플릭스를 고르면 7편이 더 열려요 · {exp_pill}"
+    exp_sub = "내 OTT를 고르면 못 보는 작품이 바로 보여요."
+    exp_heat_lead = f"최다 Gemini 65회 · 최저 네이버 AI탭 3편 0회"
+    exp_heat_legend = "숫자=언급 답변 수(32개 중) · 칸 클릭 시 자세히"
+    exp_heat_names = ["ChatGPT", "네이버 브리핑", "Claude", "Gemini", "구글 개요", "네이버 AI탭"]
     exp_perott = " · ".join(f"{pnames_pre[k]} {by_ott_pre[k]}/{len(t1_pre)}" for k in sorted(ott_keys_pre, key=lambda k: (-by_ott_pre[k], ott_keys_pre.index(k))))
     _kd = next(c for c in dsj_pre["categories"] if c["key"] == "content-tv-kdramas")
     _mm = _kd["model_mentions"]
@@ -189,7 +217,7 @@ def main():
     _lo_i = min(range(len(_mrow["counts"])), key=lambda i: _mrow["counts"][i])
     _panel = {p["key"]: p["service"] for p in dsj_pre["meta"]["panel"]}
     exp_gap = f"가장 큰 격차: {_panel[_mm['order'][_hi_i]]} {_mrow['counts'][_hi_i]}회 vs {_panel[_mm['order'][_lo_i]]} {_mrow['counts'][_lo_i]}회"
-    report["v61_expected"] = {"hook": exp_hook, "pill": exp_pill, "perOtt": exp_perott, "gap": exp_gap, "byOtt": by_ott_pre, "avgAge": avg_age_pre, "refYear": ref_year_pre}
+    report["v63_expected"] = {"hook": exp_hook, "pill": exp_pill, "perOtt": exp_perott, "gap": exp_gap, "summary": exp_summary, "heatLead": exp_heat_lead, "heatLegend": exp_heat_legend, "byOtt": by_ott_pre, "avgAge": avg_age_pre, "refYear": ref_year_pre}
 
     def ok(cond, msg):
         report["checks"].append({"ok": bool(cond), "msg": msg})
@@ -247,8 +275,8 @@ def main():
             total: (document.querySelector('#verdictTotal') || {}).textContent || '',
             unit: (document.querySelector('#verdictUnit') || {}).textContent || '',
             brk: ((document.querySelector('.score__break') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
-            line: (document.querySelector('#verdictLine') || {}).textContent || '',
             hint: (document.querySelector('#verdictHint') || {}).textContent || '',
+            scopeLabel0: (document.querySelector('#verdictScope') || {}).textContent || '',
             dockHint: (document.querySelector('#dockHint') || {}).textContent.replace(/\\s+/g, ' ').trim(),
             dockCta: !!document.querySelector('#dockHint.ott__hint--cta'),
             qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim()),
@@ -306,7 +334,7 @@ def main():
         })""")
         report["fonts"] = fonts
         ok(fonts["b"] and fonts["r"] and set(fonts["faces"]) == {"Pretendard"}, f"single typeface loaded: Pretendard only ({fonts})")
-        ff = page.evaluate("""() => ['h1', '.row__title', '#ottChips .astryx-toggle-button', '.score__line', '.sec__title', '.score__big']
+        ff = page.evaluate("""() => ['h1', '.row__title', '#ottChips .astryx-toggle-button', '.score__hint', '.sec__title', '.score__big']
             .map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ''; })""")
         ok(all(x.startswith("Pretendard") for x in ff), f"all roles use Pretendard ({ff[0][:44]}…)")
 
@@ -385,8 +413,8 @@ def main():
         report["dash_1440"] = dash
         ok(dash["heroLeft"] == 0 and dash["pgridLeft"] == 0 and dash["backdropImgs"] == 0,
            f"v5 full-bleed hero & poster wall removed from home: hero leftovers {dash['heroLeft']} · pgrid/card {dash['pgridLeft']} · wide backdrops {dash['backdropImgs']}")
-        ok(dash["h1"] == "AI 6곳이 1위로 꼽은 9편" and "2026년 53주차" in dash["eyebrow"] and "AI 6곳의 1위" in dash["eyebrow"] and dash["subLines"] == 1,
-           f"compact masthead: “{dash['eyebrow']}” / “{dash['h1']}” / 1-line subtitle ({dash['subLines']} line) “{dash['sub'][:44]}…”")
+        ok(dash["h1"] == "AI 6곳이 꼽은 1위" and "2026 53주차 · 12.27" in dash["eyebrow"] and dash["subLines"] == 1 and dash["sub"].strip() == exp_sub,
+           f"v6.3 compact masthead: “{dash['eyebrow']}” / “{dash['h1']}” / 1-line subtitle ({dash['subLines']} line, {len(dash['sub'].strip())} chars) “{dash['sub']}”")
         ok(56 <= dash["dash"]["h"] <= 260, f"hero shrunk to a compact dashboard: .dash {dash['dash']['w']}×{dash['dash']['h']}px (+56 nav = {dash['dash']['b']}px from top; v5 stage was 540–720px)")
         ok(dash["posterThumb"] and dash["posterThumb"]["w"] == 44 and dash["posterThumb"]["h"] == 64 and dash["maxImgH"] <= 64,
            f"poster thumbnails are small: {dash['posterThumb']}px (max {dash['maxImgH']}px) · 9 thumbs = {dash['posterAreaPct']}% of the {1440 * 900:,}px² viewport (v5 poster wall ≈ 50%)")
@@ -395,23 +423,25 @@ def main():
         hero = page.evaluate("""() => {
             const txt = (s) => (document.querySelector(s) || {}).textContent || '';
             const vis = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight; };
-            const pill = document.querySelector('#heroAgePill');
             return {
               sub: (document.querySelector('.dash__sub') || {}).innerText || '',
-              hint: txt('#verdictHint').trim(), pill: txt('#heroAgePill').trim(),
-              pillTitle: pill ? pill.title : '', pillShown: vis('#heroAgePill'), hintShown: vis('#verdictHint'),
+              hint: txt('#verdictHint').trim(), summary: txt('#verdictBreak').trim(), scope: txt('#verdictScope').trim(),
+              big: txt('#verdictBig').trim(), of: txt('#verdictTotal').trim(),
+              hintShown: vis('#verdictHint'),
               hintLines: (() => { const e = document.querySelector('#verdictHint'); if (!e) return 0; const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight)); })(),
+              popHover: document.querySelector('#heroAgePill') ? 1 : 0,
+              dashChars: (document.querySelector('.dash') || {}).innerText.replace(/\\s+/g, ' ').trim().length,
             };
         }""")
-        report["hero_v61"] = hero
+        report["hero_v63"] = hero
         ok(hero["hint"] == exp_hook and hero["hintShown"] and hero["hintLines"] == 1,
-           f"v6.1 hero hook: default hint proves “못 봅니다” with real numbers — “{hero['hint']}” (1 line, visible above the fold)")
-        ok(hero["pill"] == exp_pill and hero["pillShown"] and str(ref_year_pre) in hero["pillTitle"] and str(round(sum(years_pre) / len(years_pre), 1)) in hero["pillTitle"],
-           f"v6.1 age data pill computed from dataset.json: “{hero['pill']}” (avg year {round(sum(years_pre) / len(years_pre), 1)} → age {avg_age_pre}, {ref_year_pre} baseline · title “{hero['pillTitle']}”)")
-        ok("구독 하나만" in hero["sub"] and "빈칸" in hero["sub"] and "AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요" in hero["sub"],
-           f"v6.1 masthead subtext sets up the paradox: “{hero['sub']}”")
-        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and f"{pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/{len(t1_pre)}" in hero["hint"] and len(t1_pre) == 9 and by_ott_pre[top_k_pre] == 7 and by_ott_pre[zero_k_pre] == 0,
-           f"v6.1 hook numbers equal dataset.json: {pnames_pre[zero_k_pre]} 0/9 · {pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/9 · per OTT {by_ott_pre}")
+           f"v6.3 hero hook: 1 line from dataset.json — “{hero['hint']}” (visible above the fold, {hero['hintLines']} line)")
+        ok(hero["summary"] == exp_summary and hero["scope"] == "전체 OTT" and hero["big"] == "8" and hero["of"] == "9",
+           f"v6.3 hero ONE KPI + status line: {hero['big']}/{hero['of']} · scope “{hero['scope']}” · “{hero['summary']}”")
+        ok(hero["sub"] == exp_sub and 15 <= len(hero["sub"].strip().replace(" ", "")) <= 24 and hero["popHover"] == 0,
+           f"v6.3 masthead: one short line ({len(hero['sub'].strip().replace(' ', ''))} chars without spaces) “{hero['sub']}” · age pill folded into hook")
+        ok(f"{pnames_pre[zero_k_pre]}는 0/{len(t1_pre)}" in hero["hint"] and exp_pill in hero["hint"] and hero["dashChars"] <= 140,
+           f"v6.3 hero numbers equal dataset.json: “{pnames_pre[zero_k_pre]}는 0/9 · {exp_pill}” · .dash innerText {hero['dashChars']} chars (v6.2 was 244)")
 
         # ── OTT 필터: 1440 한 줄 · Astryx ToggleButton ×9 ──
         chips1440 = page.evaluate(CHIPS_JS)
@@ -441,14 +471,13 @@ def main():
         # ── 기본 점수 · 빠른 필터 ──
         v0 = score_state(page)
         report["score_default"] = v0
-        ok(v0["big"] == "8" and v0["total"] == "9" and v0["unit"] == "편 볼 수 있어요" and v0["scope"] == "국내 OTT 전체 기준",
+        ok(v0["big"] == "8" and v0["total"] == "9" and v0["unit"] == "편 볼 수 있어요" and v0["scope"] == "전체 OTT",
            f"default score: {v0['big']} / {v0['total']} {v0['unit']} · “{v0['scope']}”")
-        ok(v0["brk"] == "볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0", f"instant summary breakdown: “{v0['brk']}”")
-        ok(v0["line"] == "1편은 유튜브에서 무료로 볼 수 있어요" and v0["hint"] == exp_hook,
-           f"default line/hint: “{v0['line']}” / “{v0['hint']}”")
+        ok(v0["brk"] == exp_summary, f"v6.3 instant summary line: “{v0['brk']}” (was “볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0”)")
+        ok(v0["hint"] == exp_hook, f"default hook: “{v0['hint']}”")
         ok(v0["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"], f"quick filter chips: {v0['qf']}")
-        ok(v0["dockCta"] and "내 OTT를 눌러 보세요" in v0["dockHint"] and "여러 곳을 함께" in v0["dockHint"],
-           f"0.5s onboarding hint: “{v0['dockHint']}” (CTA state {v0['dockCta']})")
+        ok(v0["dockCta"] and v0["dockHint"] == "내 OTT 선택",
+           f"v6.3 onboarding hint is one short line: “{v0['dockHint']}” (CTA state {v0['dockCta']})")
         ok(v0["rows"] == 9 and v0["onRows"] == 8 and v0["freeRows"] == 1 and v0["offRows"] == 0 and v0["count"] == "9편" and v0["scopeLabel"] == "이번 주 1위",
            f"9 #1 works list: {v0['rows']} rows (on {v0['onRows']} · free {v0['freeRows']} · off {v0['offRows']}) · “{v0['scopeLabel']} {v0['count']}”")
 
@@ -465,8 +494,8 @@ def main():
         ok(len(directs) == 9, f"1-tap watch links on all 9 rows: {len(directs)}/9 → e.g. 「{rs[0]['title']}」 [{rs[0]['watch']['text']}] → {rs[0]['watch']['href'][:52]}…")
         ok(rs[0]["watch"]["text"].startswith("바로보기") and rs[6]["title"] == "핑계고" and rs[6]["watch"] and rs[6]["watch"]["text"].startswith("유튜브") and "youtube.com" in rs[6]["watch"]["href"] and rs[6]["cls"] == "row--free",
            f"watch link labels: 볼 수 있음 = “{rs[0]['watch']['text']}” · 유튜브 무료 「{rs[6]['title']}」 = “{rs[6]['watch']['text']}” → {rs[6]['watch']['href'][:48]}…")
-        ok(all(r["marks"] >= 1 for r in rs) and rs[3]["marks"] == 4 and "왓챠" in rs[3]["where"],
-           f"availability: dot + OTT names + vector marks on every row — 「{rs[3]['title']}」 “{rs[3]['where']}” ({rs[3]['marks']} marks)")
+        ok(all(r["marks"] == 0 for r in rs) and "넷플릭스 · 티빙" in rs[0]["where"] and "왓챠" in rs[3]["where"],
+           f"v6.3 availability is ONE clean text line per row (marks removed, no double listing): 「{rs[3]['title']}」 “{rs[3]['where']}” · row marks {rs[3]['marks']} (was 4)")
 
         # v3 흉물 0건: 네모 박스 로고 · 평범 배경
         humps = page.evaluate("""() => ({
@@ -476,8 +505,8 @@ def main():
             svgMarks: document.querySelectorAll('svg.ottmark').length,
         })""")
         report["humps"] = humps
-        ok(humps["svgMarks"] >= 30 and humps["imgLogos"] == 0 and humps["rectSvgLogos"] == 0 and humps["boxShadows"] == 0,
-           f"all OTT marks are transparent vector SVGs: {humps['svgMarks']} svg.ottmark · boxed imgs {humps['imgLogos']} · tinted boxes {humps['rectSvgLogos']} · shadow boxes {humps['boxShadows']}")
+        ok(humps["svgMarks"] >= 7 and humps["imgLogos"] == 0 and humps["rectSvgLogos"] == 0 and humps["boxShadows"] == 0,
+           f"all remaining OTT marks are transparent vector SVGs (chips + add-one; row marks folded into text): {humps['svgMarks']} svg.ottmark · boxed imgs {humps['imgLogos']} · tinted boxes {humps['rectSvgLogos']} · shadow boxes {humps['boxShadows']}")
 
         # ── 빠른 필터 동작: 무료 → 핑계고 1편 ──
         page.click('#quickFilter button:has-text("무료")')
@@ -575,29 +604,34 @@ def main():
         dw = page.evaluate("""() => {
             const d = document.querySelector('dialog.astryx-drawer');
             const badge = document.querySelector('.dw__verdict .astryx-badge');
+            const go = document.querySelector('.dw__go');
             return {
               open: !!(d && d.open), astryx: !!(d && d.classList.contains('astryx-drawer')), modal: !!(d && d.matches(':modal')),
               title: (document.querySelector('#drawerTitle') || {}).textContent,
-              hasBackdrop: !!document.querySelector('.dw__hero img'), hasPoster: !!document.querySelector('.dw__poster img'),
-              offers: document.querySelectorAll('.dw__offer').length, offerMarks: document.querySelectorAll('.dw__offer svg.ottmark').length,
-              offerImgs: document.querySelectorAll('.dw__offer img.ott-logo').length,
-              play: [...document.querySelectorAll('.dw__offer a.play')].map(a => a.textContent.trim() + ' → ' + a.getAttribute('href').slice(0, 36)),
+              hasHero: !!document.querySelector('.dw__hero'), hasPoster: !!document.querySelector('.dw__poster img'),
+              go: go ? {href: go.getAttribute('href') || '', target: go.getAttribute('target'), rel: go.getAttribute('rel') || '', text: go.textContent.replace(/\\s+/g, ' ').trim()} : null,
+              also: [...document.querySelectorAll('.dw__also')].map(a => a.textContent.replace(/\\s+/g, ' ').trim()),
+              offerImgs: document.querySelectorAll('.dw img.ott-logo').length,
               badge: badge ? {cls: badge.className.includes('astryx-badge'), text: badge.textContent.trim(), variant: badge.getAttribute('data-variant')} : null,
               verdict: (document.querySelector('.dw__verdict') || {}).innerText || '',
               focus: document.activeElement.id, inert: document.querySelector('main').inert === true,
               bars: document.querySelectorAll('.dw__vrow').length, zeros: document.querySelectorAll('.dw__vrow.is-zero').length,
-              gap: (() => { const g = document.querySelector('.dw__gap'); return g ? {text: g.textContent.trim(), spread: g.getAttribute('data-gap'), hi: g.getAttribute('data-gap-hi'), lo: g.getAttribute('data-gap-lo'), h: Math.round(g.getBoundingClientRect().height)} : null; })(),
-              barBg: (document.querySelector('.dw__vbar i') || {}).parentElement ? getComputedStyle(document.querySelector('.dw__vbar i')).backgroundColor : null
+              gap: (() => { const g = document.querySelector('.dw__gap'); return g ? {text: g.textContent.trim(), title: g.getAttribute('title') || '', spread: g.getAttribute('data-gap'), hi: g.getAttribute('data-gap-hi'), lo: g.getAttribute('data-gap-lo'), h: Math.round(g.getBoundingClientRect().height)} : null; })(),
+              barBg: (document.querySelector('.dw__vbar i') || {}).parentElement ? getComputedStyle(document.querySelector('.dw__vbar i')).backgroundColor : null,
+              hasVoteHeading: !!document.querySelector('.dw__h'), hasSrcLinks: !!document.querySelector('.dw__src a'), hasMore: !!document.querySelector('.dw__more'),
+              chars: (document.querySelector('.dw') || {}).innerText.replace(/\\s+/g, ' ').trim().length,
             };
         }""")
         report["drawer"] = dw
-        ok(dw["open"] and dw["astryx"] and dw["modal"] and dw["title"] == "갯마을 차차차" and dw["hasBackdrop"] and dw["hasPoster"] and dw["offers"] >= 1 and dw["offerMarks"] >= 1 and dw["offerImgs"] == 0 and dw["focus"] == "drawerClose" and dw["inert"],
-           f"drawer opens from the row title: open {dw['open']} · modal {dw['modal']} · “{dw['title']}” · offers {dw['offers']} · vector marks {dw['offerMarks']} · focus {dw['focus']} · main inert {dw['inert']}")
-        ok(dw["badge"] and dw["badge"]["cls"] and dw["badge"]["text"] == "지금 볼 수 있어요" and "바로 볼 수 있어요" in dw["verdict"],
-           f"Astryx Badge labels the verdict: {dw['badge']} · “{dw['verdict'].replace(chr(10), ' / ')[:52]}”")
-        ok(dw["bars"] == 6 and dw["barBg"] and dw["barBg"] != "rgba(0, 0, 0, 0)", f"drawer carries the 6-place mention bar list: {dw['bars']} rows · {dw['zeros']} zero · bar {dw['barBg']}")
-        ok(dw["gap"] and dw["gap"]["text"] == exp_gap and dw["gap"]["spread"] == str(max(_mrow["counts"]) - min(_mrow["counts"])) and dw["gap"]["hi"] == _mm["order"][_hi_i] and dw["gap"]["lo"] == _mm["order"][_lo_i],
-           f"v6.1 drawer 1-line AI gap insight computed from model_mentions: “{dw['gap'] and dw['gap']['text']}” (spread {dw['gap'] and dw['gap']['spread']} · expected “{exp_gap}”)")
+        ok(dw["open"] and dw["astryx"] and dw["modal"] and dw["title"] == "갯마을 차차차" and dw["hasPoster"] and not dw["hasHero"] and dw["go"] and dw["go"]["href"].startswith("https://") and dw["go"]["target"] == "_blank" and "noopener" in dw["go"]["rel"] and "noreferrer" in dw["go"]["rel"] and dw["offerImgs"] == 0 and dw["focus"] == "drawerClose" and dw["inert"],
+           f"v6.3 drawer block 1: open {dw['open']} · modal {dw['modal']} · “{dw['title']}” · poster {dw['hasPoster']} · backdrop hero removed {not dw['hasHero']} · [바로보기] “{dw['go'] and dw['go']['text']}” → {dw['go'] and dw['go']['href'][:40]}… · other {dw['also']} · focus {dw['focus']} · main inert {dw['inert']}")
+        ok(dw["badge"] and dw["badge"]["cls"] and dw["badge"]["text"] == "지금 볼 수 있어요" and "넷플릭스" in dw["verdict"] and "티빙" in dw["verdict"],
+           f"v6.3 block 1 verdict: Astryx Badge {dw['badge']} · “{dw['verdict'].replace(chr(10), ' / ')[:48]}”")
+        ok(dw["bars"] == 6 and dw["barBg"] and dw["barBg"] != "rgba(0, 0, 0, 0)", f"v6.3 block 3: {dw['bars']} mention bars · {dw['zeros']} zero · bar {dw['barBg']}")
+        ok(dw["gap"] and dw["gap"]["text"] == "5/6곳 추천 · 네이버 AI탭 0회" and dw["gap"]["title"] == exp_gap and dw["gap"]["spread"] == str(max(_mrow["counts"]) - min(_mrow["counts"])) and dw["gap"]["hi"] == _mm["order"][_hi_i] and dw["gap"]["lo"] == _mm["order"][_lo_i],
+           f"v6.3 block 2 one-line AI verdict from model_mentions: “{dw['gap'] and dw['gap']['text']}” (tooltip gap “{dw['gap'] and dw['gap']['title']}” · spread {dw['gap'] and dw['gap']['spread']})")
+        ok(not dw["hasVoteHeading"] and not dw["hasSrcLinks"] and not dw["hasMore"] and dw["chars"] <= 220,
+           f"v6.3 drawer diet: long methodology/source/buttons removed (heading {dw['hasVoteHeading']} · src links {dw['hasSrcLinks']} · more {dw['hasMore']}) · .dw innerText {dw['chars']} chars (v6.2 was 877)")
         shot(page, "18-desktop-1440-drawer.png")
         page.keyboard.press("Escape")
         try:
@@ -642,10 +676,10 @@ def main():
                     freeRow: (() => { const f = document.querySelector('#topGrid .row--free'); return f ? f.querySelector('.watchbtn').textContent.replace(/\\s+/g, ' ').trim() : null; })()};
         }""")
         report["netflix"] = nx
-        ok(vn["big"] == "7" and vn["scope"] == "넷플릭스 기준" and vn["brk"] == "볼 수 있어요 7 · 유튜브 무료 1 · 못 봄 1" and vn["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
-           f"넷플릭스 → {vn['big']} / 9 · “{vn['scope']}” · breakdown “{vn['brk']}” · quick filter {vn['qf']}")
-        ok(vn["line"] == "1편은 유튜브에서 무료, 1편은 볼 수 없어요" and vn["hint"] == "티빙을 더하면 1편이 더 열려요" and "넷플릭스 선택됨 · 다시 누르면 해제돼요" in vn["dockHint"] and not vn["dockCta"],
-           f"넷플릭스 line/hint: “{vn['line']}” / “{vn['hint']}” · rail “{vn['dockHint']}”")
+        ok(vn["big"] == "7" and vn["scope"] == "넷플릭스 기준" and vn["brk"] == exp_summary_netflix and vn["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
+           f"넷플릭스 → {vn['big']} / 9 · “{vn['scope']}” · summary “{vn['brk']}” · quick filter {vn['qf']}")
+        ok(vn["hint"] == exp_hint_netflix and vn["dockHint"] == "넷플릭스 선택 중" and not vn["dockCta"],
+           f"v6.3 넷플릭스 hook: “{vn['hint']}” · rail “{vn['dockHint']}”")
         ok(nx["pressed"] == "true" and nx["bg"] == "rgb(245, 245, 244)" and nx["markColor"] == "rgb(229, 9, 20)",
            f"selected chip = ivory pill + brand-red N mark: bg {nx['bg']} · mark {nx['markColor']}")
         ok(nx["offWork"] == "fma-brotherhood" and nx["filter"] and "grayscale(1)" in nx["filter"] and nx["where"] == "티빙 · 쿠팡플레이 · 왓챠에 있음" and nx["offLabel"] == "못 봄",
@@ -661,8 +695,8 @@ def main():
         page.wait_for_timeout(450)
         vd = score_state(page)
         report["score_disney"] = vd
-        ok(vd["big"] == "0" and vd["line"] == "1편은 유튜브에서 무료, 8편은 볼 수 없어요" and vd["hint"] == "넷플릭스를 더하면 7편이 더 열려요" and vd["offRows"] == 8 and vd["freeRows"] == 1,
-           f"디즈니+ → 0 / 9 · “{vd['line']}” · hint “{vd['hint']}” · off rows {vd['offRows']}")
+        ok(vd["big"] == "0" and vd["brk"] == exp_summary_disney and vd["hint"] == exp_hint_disney and vd["offRows"] == 8 and vd["freeRows"] == 1,
+           f"디즈니+ → 0 / 9 · summary “{vd['brk']}” · hook “{vd['hint']}” · off rows {vd['offRows']}")
         sd = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText, help:(document.getElementById('shareHelp')||{}).textContent||'', btn:(document.getElementById('shareSave')||{}).innerText||''}; }")
         report["share_single_disney"] = {"rows": sd["n"], "minGap": sd["minGap"], "line": sd["line"][:80]}
         ok(sd["n"] == 9 and sd["minGap"] >= 28 and sd["line"].startswith("내 OTT: 디즈니+") and "SNS" in sd["help"],
@@ -676,10 +710,10 @@ def main():
         page.wait_for_timeout(450)
         vno = score_state(page)
         report["score_none"] = vno
-        ok(vno["big"] == "1" and vno["unit"] == "편 무료로 볼 수 있어요" and vno["scope"] == "구독 없음 · 유튜브 무료만" and vno["qf"] == ["전체 (9)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (8)"],
+        ok(vno["big"] == "1" and vno["unit"] == "편 무료로 볼 수 있어요" and vno["scope"] == "구독 없음" and vno["qf"] == ["전체 (9)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (8)"],
            f"구독 없음 → 1 / 9 · {vno['unit']} · “{vno['scope']}” · quick filter {vno['qf']}")
-        ok(vno["line"].startswith("유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요") and vno["hint"] == "넷플릭스를 고르면 7편을 더 볼 수 있어요",
-           f"구독 없음 line/hint: “{vno['line']}” / “{vno['hint']}”")
+        ok(vno["brk"] == exp_summary_none and vno["hint"] == exp_hint_none,
+           f"v6.3 구독 없음 summary/hook: “{vno['brk']}” / “{vno['hint']}”")
         sdn = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText}; }")
         report["share_single_none"] = {"rows": sdn["n"], "minGap": sdn["minGap"], "line": sdn["line"][:80]}
         ok(sdn["n"] == 9 and sdn["minGap"] >= 28 and sdn["line"].startswith("구독 없음 · 유튜브 무료만"),
@@ -803,6 +837,27 @@ def main():
         })""")
         ok(heat["table"] and heat["rows"] == 10 and heat["cols"] == 6 and heat["cells"] == 60 and heat["shaded"] >= 50,
            f"Astryx Table mounts the K-drama heatmap: {heat['rows']}×{heat['cols']} · {heat['cells']} cells ({heat['shaded']} shaded)")
+        # v6.3 — 1줄 결론 · 한글 간결 헤더(풀네임은 title/aria) · 5/6 한 칸 · 1줄 범례
+        heat63 = page.evaluate("""() => ({
+          lead: ((document.querySelector('#tasteApp .heat__lead') || {}).textContent || '').trim(),
+          heads: [...document.querySelectorAll('#tasteApp .heat__col')].map(b => ({t: (b.querySelector('.heat__short') || b).textContent.trim(), title: b.title || '', aria: b.getAttribute('aria-label') || '', small: !!b.querySelector('small'), long: !!b.querySelector('.heat__long')})),
+          agreeHead: ((document.querySelector('#tasteApp .heat__agreeh') || {}).textContent || '').trim(),
+          agreeCell: ((document.querySelector('#tasteApp tbody .agree__m') || {}).textContent || '').trim(),
+          agreeZ: document.querySelectorAll('#tasteApp .agree__z').length,
+          legend: ((document.querySelector('#heatDetail') || {}).textContent || '').trim(),
+          lgu: !!document.querySelector('#tasteApp .heat__lgu'),
+          leadAboveTable: (() => { const l = document.querySelector('#tasteApp .heat__lead'); const t = document.querySelector('#tasteApp table'); return !!(l && t && l.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1); })(),
+          detailH: Math.round(document.querySelector('#heatDetail').getBoundingClientRect().height),
+          cap: ((document.querySelector('#tasteApp .heat__cap') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
+        })""")
+        report["heat_v63"] = heat63
+        ok(heat63["lead"] == exp_heat_lead and heat63["leadAboveTable"],
+           f"v6.3 heatmap 1-line conclusion right above the table from dataset.json: “{heat63['lead']}” (above table {heat63['leadAboveTable']})")
+        ok([h["t"] for h in heat63["heads"]] == exp_heat_names and all("·" in h["title"] and "(" in h["aria"] for h in heat63["heads"]) and not any(h["small"] or h["long"] for h in heat63["heads"]),
+           f"v6.3 heatmap headers are short Korean 1-liners with full name/model in title+aria only: {[h['t'] for h in heat63['heads']]} · title “{heat63['heads'][1]['title']}” · aria “{heat63['heads'][1]['aria']}”")
+        ok(heat63["agreeHead"] == "언급" and heat63["agreeCell"] == "5/6" and heat63["agreeZ"] == 0 and heat63["legend"] == exp_heat_legend and not heat63["lgu"],
+           f"v6.3 right column is one big 5/6 (no 0회 부제) + bottom 1-line legend: head “{heat63['agreeHead']}” · cell “{heat63['agreeCell']}” · legend “{heat63['legend']}” ({heat63['detailH']}px box) · caption “{heat63['cap']}”")
+        ok(len(heat63["cap"].replace(" ", "")) <= 40, f"v6.3 heatmap caption trimmed to title + data window: “{heat63['cap']}” ({len(heat63['cap'].replace(' ', ''))} chars without spaces, was 157)")
         page.click('#tasteApp .heat__col[data-heat-col="0"]')
         page.wait_for_timeout(250)
         heat1 = page.inner_text("#heatDetail")
@@ -980,8 +1035,20 @@ def main():
             const cs = (e) => e ? getComputedStyle(e) : null;
             return {rowH: Math.round(row.getBoundingClientRect().height), longD: long ? cs(long).display : null, tinyD: tiny ? cs(tiny).display : null, shortD: short ? cs(short).display : null, hcBg: hc ? cs(hc).backgroundColor : null, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }""")
         report["category_heat"] = ch
-        ok(ch and ch["rowH"] >= 44 and ch["longD"] == "none" and ch["tinyD"] == "none" and ch["shortD"] not in (None, "none") and ch["hcBg"] not in (None, "rgba(0, 0, 0, 0)") and ch["sw"] <= 0,
-           f"v6.2 /c/ SSR heatmap table is styled like the home heatmap: row {ch and ch['rowH']}px · label spans long/tiny {ch and ch['longD']}/{ch and ch['tinyD']} · short {ch and ch['shortD']} · heat cell bg {ch and ch['hcBg']} · overflow {ch and ch['sw']}px")
+        ok(ch and ch["rowH"] >= 44 and ch["longD"] in (None, "none") and ch["tinyD"] in (None, "none") and ch["shortD"] not in (None, "none") and ch["hcBg"] not in (None, "rgba(0, 0, 0, 0)") and ch["sw"] <= 0,
+           f"v6.3 /c/ SSR heatmap table styled like home: row {ch and ch['rowH']}px · hidden long/tiny {ch and ch['longD']}/{ch and ch['tinyD']} (absent ok) · short {ch and ch['shortD']} · heat cell bg {ch and ch['hcBg']} · overflow {ch and ch['sw']}px")
+        c63 = p2.evaluate("""() => ({
+          lead: ((document.querySelector('#taste .heat__lead') || {}).textContent || '').trim(),
+          legend: ((document.querySelector('#heatDetail') || {}).textContent || '').trim(),
+          heads: [...document.querySelectorAll('#taste .heat__col')].map(b => (b.querySelector('.heat__short') || b).textContent.trim()),
+          agreeHead: ((document.querySelector('#taste .heat__agreeh') || {}).textContent || '').trim(),
+          agreeZ: document.querySelectorAll('#taste .agree__z').length,
+          lgu: !!document.querySelector('#taste .heat__lgu'),
+          noteInSec: document.querySelectorAll('#taste .subsec > .note').length,
+        })""")
+        report["cat_heat_v63"] = c63
+        ok(c63["lead"] == exp_heat_lead and c63["legend"] == exp_heat_legend and c63["heads"] == exp_heat_names and c63["agreeHead"] == "언급" and c63["agreeZ"] == 0 and not c63["lgu"] and c63["noteInSec"] == 0,
+           f"v6.3 /c/ heatmap diet: lead “{c63['lead']}” · legend “{c63['legend']}” · heads {c63['heads']} · agree “{c63['agreeHead']}” · 0회 부제 {c63['agreeZ']} · lgu {c63['lgu']} · duplicate note {c63['noteInSec']}")
         p2.evaluate("document.querySelector('#taste').scrollIntoView({block:'start'})")
         p2.wait_for_timeout(250)
         shot(p2, "26-desktop-1280-category-heat.png")
@@ -1037,7 +1104,8 @@ def main():
                     qfScroll: qf.scrollWidth, qfClient: qf.clientWidth, qfItems: qf.querySelectorAll('button').length,
                     chipsVisibleInFold: chips, vh: innerHeight,
                     hint: (() => { const e = document.querySelector('#verdictHint'); if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return {text: e.textContent.trim(), shown: r.width > 0 && r.height > 0, lines: Math.round(r.height / parseFloat(cs.lineHeight))}; })(),
-                    pill: (document.querySelector('#heroAgePill') || {}).textContent || '',
+                    summary: ((document.querySelector('#verdictBreak') || {}).textContent || '').trim(),
+                    scope: ((document.querySelector('#verdictScope') || {}).textContent || '').trim(),
                     rowAvail: (() => { const a = rows[0].querySelector('.row__avail').getBoundingClientRect(); const m = rows[0].querySelector('.row__main').getBoundingClientRect(); return {availTop: Math.round(a.top), mainBottom: Math.round(m.bottom), availRight: Math.round(a.right)}; })(),
                     watchRight: Math.round(document.querySelector('#topGrid .watchbtn').getBoundingClientRect().right)};
         }""")
@@ -1050,8 +1118,8 @@ def main():
         ok(mc["labels"] == ["전체", "넷플릭스", "티빙", "쿠팡플레이", "웨이브", "디즈니+", "왓챠", "라프텔", "구독 없음"] and mc["over"] == 0,
            f"all 9 labels intact (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
         ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
-        ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["pill"].strip() == exp_pill,
-           f"v6.1 mobile hero keeps the hook + age pill above the fold: hint “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line) · pill “{mfold['pill']}”")
+        ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
+           f"v6.3 mobile hero keeps 1-line summary + hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
         ok(mfold["chipH"] >= 44 and mfold["imgW"] == 40 and mfold["imgH"] == 58 and mfold["rowH"] <= 80 and mfold["watchRight"] <= 390 and mfold["rowAvail"]["availRight"] <= 390,
            f"mobile row: thumb {mfold['imgW']}×{mfold['imgH']} · row height {mfold['rowH']}px · watch button right {mfold['watchRight']}px · avail right {mfold['rowAvail']['availRight']}px")
         ok(mfold["qfItems"] == 4 and mfold["qfScroll"] <= mfold["qfClient"] + 1, f"quick filter fits 390: 4 items · scrollW {mfold['qfScroll']} ≤ clientW {mfold['qfClient']}")
@@ -1075,8 +1143,8 @@ def main():
         p3.wait_for_timeout(200)
         check_page(p3, "home-390-netflix")
         mob = score_state(p3)
-        ok(mob["big"] == "7" and mob["line"] == "1편은 유튜브에서 무료, 1편은 볼 수 없어요" and mob["offRows"] == 1 and mob["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
-           f"mobile 넷플릭스: {mob['big']} / 9 · “{mob['line']}” · off rows {mob['offRows']} · quick filter {mob['qf']}")
+        ok(mob["big"] == "7" and mob["brk"] == exp_summary_netflix and mob["hint"] == exp_hint_netflix and mob["offRows"] == 1 and mob["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
+           f"v6.3 mobile 넷플릭스: {mob['big']} / 9 · “{mob['brk']}” · hook “{mob['hint']}” · off rows {mob['offRows']} · quick filter {mob['qf']}")
         shot(p3, "30-mobile-390-netflix.png")
         check_images(p3, "home-390-netflix")
 
@@ -1155,13 +1223,14 @@ def main():
         report["screenshots"] += ["41-ott-filter-2x.png", "41-ott-filter-200pct.png"]
         ok(db["marks"] == 7 and db["heights"] == [14] and rclip["width"] >= 600, f"200% crop of the 9-button OTT filter: {db['marks']} inline vector marks · heights {db['heights']}px · source {_r.width}×{_r.height}")
 
-        # 행 마크 200% 크롭 — 왓챠·웨이브가 13px에서도 구분되는지 육안 검수
+        # v6.3 행 우측 가용성 200% 크롭 — 마크 없이 상태 점 + 텍스트 한 줄만 남았는지 육안 검수
         cap = pb.evaluate("""() => {
             const rows = [...document.querySelectorAll('#topGrid .row')];
-            const r = rows.find(el => el.querySelector('.row__marks svg.ottmark--wavve') && el.querySelector('.row__marks svg.ottmark--watcha'));
+            const r = rows.find(el => { const t = (el.querySelector('.row__where') || {}).textContent || ''; return t.includes('왓챠') && t.includes('웨이브'); });
             if (!r) return null;
             const a = r.querySelector('.row__avail').getBoundingClientRect();
-            return {x: a.x, y: a.y, w: a.width, h: a.height, work: r.getAttribute('data-work'), marks: [...r.querySelectorAll('.row__marks svg.ottmark')].map(s => [...s.classList].find(c => c.startsWith('ottmark--')))};
+            return {x: a.x, y: a.y, w: a.width, h: a.height, work: r.getAttribute('data-work'), where: r.querySelector('.row__where').textContent,
+                    marks: r.querySelectorAll('.row__marks svg, .row__marks').length, rowMarksAll: document.querySelectorAll('#topGrid .row__marks').length};
         }""")
         report["row_marks_crop"] = cap
         if cap:
@@ -1170,9 +1239,10 @@ def main():
             _c = _PILImage.open(SHOTS / "42-row-avail-2x.png")
             _c.resize((_c.width * 2, _c.height * 2), _PILImage.LANCZOS).save(SHOTS / "42-row-avail-200pct.png")
             report["screenshots"] += ["42-row-avail-2x.png", "42-row-avail-200pct.png"]
-            ok(_c.width >= 300 and "ottmark--watcha" in cap["marks"] and "ottmark--wavve" in cap["marks"], f"row availability crop at 200%: 「{cap['work']}」 marks {cap['marks']} · source {_c.width}×{_c.height}")
+            ok(_c.width >= 300 and cap["marks"] == 0 and cap["rowMarksAll"] == 0 and "왓챠" in cap["where"],
+               f"v6.3 row availability crop at 200% is text only: 「{cap['work']}」 “{cap['where']}” · row marks {cap['rowMarksAll']} · source {_c.width}×{_c.height}")
         else:
-            ok(False, "row availability crop: no row with wavve+watcha marks found")
+            ok(False, "row availability crop: no row with wavve+watcha text found")
         ctxb.close()
 
         # ═══ Astryx 런타임 · 레이어 점검 ═══
@@ -1216,8 +1286,8 @@ def main():
         # ── 모션 · reduced-motion · 로딩 ──
         page.click('#ottChips button[aria-label="넷플릭스"]')
         page.wait_for_timeout(120)
-        popm = page.evaluate("() => ({npop: document.querySelectorAll('.score__break b.npop').length, swap: !!document.querySelector('#verdictLine.swap'), big: document.querySelector('#verdictBig').textContent})")
-        ok(popm["npop"] == 3 and popm["swap"] and popm["big"] == "7", f"tactile count feedback: breakdown npop {popm['npop']} · line swap {popm['swap']} · big {popm['big']}")
+        popm = page.evaluate("() => ({swap: !!document.querySelector('#verdictBreak.swap'), swap2: !!document.querySelector('#verdictHint.swap'), big: document.querySelector('#verdictBig').textContent, brk: document.querySelector('#verdictBreak').textContent.trim()})")
+        ok(popm["swap"] and popm["swap2"] and popm["big"] == "7" and popm["brk"] == exp_summary_netflix, f"v6.3 tactile count feedback: summary swap {popm['swap']} · hook swap {popm['swap2']} · big {popm['big']} · “{popm['brk']}”")
         page.click('#ottChips button[aria-label="넷플릭스"]')
         page.wait_for_timeout(250)
         topimg = page.evaluate("() => { const imgs = [...document.querySelectorAll('#topGrid img.row__img')]; return {n: imgs.length, first: {loading: imgs[0].loading, prio: imgs[0].getAttribute('fetchpriority'), decoding: imgs[0].decoding}, lazy: imgs.filter(i => i.loading === 'lazy').length, async: imgs.filter(i => i.decoding === 'async').length}; }")
@@ -1344,14 +1414,18 @@ def main():
         _jargon = [w for w in ["실측", "스냅샷", "방법론", "에디션", "한계가치", "매트릭스", "TMDB 미등록", "브랜드 수", "api-snapshot", "4주 가중", "매칭률", "SSG", "JustWatch"] if w in _visible]
         ok(len(_jargon) == 0 and _tech is not None, f"first-level copy free of developer jargon (outside collapsible data-source details): {_jargon}")
         ok("데이터 출처" in home_html and "이 데이터는 어디서 왔나요?" in home_html and "데이터 출처·기술 상세 보기" in home_html, "#data reads as friendly Q&A + collapsible 데이터 출처·기술 상세")
-        ok("AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요" in home_html and "AI 6곳이 모두 고른" not in home_html, "masthead sub copy is literal about how the ranking is made")
-        ok("내 OTT를 눌러 보세요" in home_html and "여러 곳을 함께 골라도 돼요" in home_html, "SSR carries the onboarding hint “내 OTT를 눌러 보세요”")
+        ok(exp_sub in home_html and "AI 6곳이 모두 고른" not in home_html and '<h1 class="dash__h1" id="h1">AI 6곳이 꼽은 1위</h1>' in home_html, f"v6.3 SSR masthead: title “AI 6곳이 꼽은 1위” + one short line “{exp_sub}”")
+        ok(">내 OTT 선택<" in home_html and "내 OTT를 눌러 보세요" not in home_html and "rowshead__tip" not in home_html, "v6.3 SSR onboarding hint is one line “내 OTT 선택” · rowshead tip removed")
         ok("제목 또는 장르 검색…" in home_html and "전체 (9)" in home_html and "볼 수 있음 (8)" in home_html and "무료 (1)" in home_html and "못 봄 (0)" in home_html,
            "SSR carries quick filter counts + search placeholder")
         ok("죽은" not in _visible and "YouTube 무료" not in _visible and "볼 수 없음" not in _visible, "old wording gone from visible home")
         # v6.1 — SSR 첫 화면도 React 와 같은 데이터 훅·연식 필(pill)·부제를 담고, 전체 44편 순번은 01..44
-        ok(exp_hook in home_html and exp_pill in home_html and "구독 하나만" in home_html and "빈칸이 바로 생깁니다" in home_html,
-           f"v6.1 SSR hero carries the dataset hook + age pill + paradox subtitle: “{exp_hook}” · “{exp_pill}”")
+        ok(exp_hook in home_html and exp_pill in home_html and exp_summary in home_html and "2026 53주차 · 12.27" in home_html,
+           f"v6.3 SSR hero carries dataset summary + hook: “{exp_summary}” · “{exp_hook}”")
+        ok('id="verdictLine"' not in home_html and 'id="heroAgePill"' not in home_html and 'class="row__marks"' not in home_html and "score__line" not in home_html,
+           "v6.3 SSR removed the extra verdict line, age pill and row marks (single clean representation)")
+        ok(exp_heat_lead in home_html and exp_heat_legend in home_html and "최다 Gemini 65회" in home_html,
+           f"v6.3 SSR heatmap carries the data conclusion + 1-line legend: “{exp_heat_lead}” · “{exp_heat_legend}”")
         _all_ol = re.search(r'<ol class="rows rows--all" id="allGrid"[^>]*>(.*?)</ol>', home_html, re.S)
         _all_ranks = re.findall(r'class="row__rank tabular" aria-hidden="true">(\d+)<', _all_ol.group(1)) if _all_ol else []
         ok(_all_ranks == [f"{i:02d}" for i in range(1, 45)], f"v6.1 SSR 전체 44편 rows are numbered 01..44 sequentially ({len(_all_ranks)} rows, duplicates {len(_all_ranks) - len(set(_all_ranks))})")
@@ -1407,8 +1481,8 @@ def main():
            "v6.2 share section says what the image is for: “결과 이미지 저장 · SNS 공유용 · PNG 1080×1350” + 1-line helper")
         _panel_services = [p["service"] for p in dsj_pre["meta"]["panel"]]
         _panel_models = [p["model"] for p in dsj_pre["meta"]["panel"]]
-        ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and "네이버 브리핑" not in home_html and "구글 개요" not in home_html,
-           f"v6.2 AI 6곳 naming is identical in legend and heatmap headers: {_panel_services}")
+        ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and all(n in home_html for n in ["네이버 브리핑", "구글 개요"]) and 'title="네이버 AI 브리핑 · Naver AI Briefing"' in home_html,
+           f"v6.3 AI 6곳: full service/model in weights + tooltip title, short Korean headers in the heatmap: {exp_heat_names}")
         og_home = png_size(ROOT / "og/home.png")
         og_files = list((ROOT / "og").glob("*.png"))
         ok(og_home == (1200, 630) and len(og_files) == 70, f"OG images: {len(og_files)} PNG · home {og_home}")

@@ -2,17 +2,17 @@ import React, {useMemo, useState} from 'react';
 import {Table, proportional, pixel} from '@astryxdesign/core/Table';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
+import {heatLead} from './logic.js';
 
-// v6.2 — AI 6곳 이름은 데이터(panel.service · panel.model)를 그대로 쓴다. 범례·열 헤더·드로어가 모두 같은 표기.
-const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 AI 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 AI 개요', naver_tab: '네이버 AI탭'};
-const TINY = {chatgpt: '챗GPT', naver_briefing: '네이버', claude: '클로드', gemini: 'Gemini', google_aio: '구글', naver_tab: 'AI탭'};
+// v6.3 — 히트맵 컬럼 헤더는 한글 1줄 간결명만. 풀네임·영문 모델명은 title/aria-label 에만 둔다.
+const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 개요', naver_tab: '네이버 AI탭'};
 const MODEL_SHORT = {gemini: 'Gemini', claude: 'Claude', chatgpt: 'ChatGPT'};
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 }
 
-/* ── AI 6곳 표심 (Astryx Table) ──────────────────────────── */
+/* ── AI 6곳 표심 (Astryx Table) — v6.3 정보 다이어트 ───────── */
 function Heat({cat, panel}) {
   const mm = cat.model_mentions;
   const order = mm.order;
@@ -25,6 +25,13 @@ function Heat({cat, panel}) {
   const [sel, setSel] = useState(null);
 
   const names = order.map((k) => panel[k].service);
+  const lead = useMemo(() => heatLead(cat, panel), [cat, panel]);
+  const ansN = useMemo(() => {
+    const m = String(mm.unit || '').match(/답변\s*(\d+)개/);
+    return m ? m[1] : '';
+  }, [mm.unit]);
+  const legendLine = `숫자=언급 답변 수${ansN ? `(${ansN}개 중)` : ''} · 칸 클릭 시 자세히`;
+  const capSmall = `${cat.label} 상위 ${mm.rows.length}편${ansN ? ` · 답변 ${ansN}개` : ''}`;
 
   const rows = useMemo(() => {
     const arr = mm.rows.map((r, idx) => ({
@@ -43,16 +50,7 @@ function Heat({cat, panel}) {
   const toggleRow = (idx) => setSel((cur) => (cur && cur.type === 'row' && cur.idx === idx ? null : {type: 'row', idx}));
 
   const detail = useMemo(() => {
-    if (!sel) {
-      const top = [...mm.rows].sort((a, b) => sum(b.counts) - sum(a.counts) || Math.max(...b.counts) - Math.max(...a.counts))[0];
-      const mentioned = top.counts.filter((c) => c > 0).length;
-      return (
-        <>
-          <span className="heat__hint">칸을 누르면 그 AI가 많이 부른 작품을, 작품 이름을 누르면 6곳의 선택을 알려 드려요. 두 번 누르면 풀려요.</span>{' '}
-          예: 「{top.name}」은 6곳 중 {mentioned}곳이 이야기했어요.
-        </>
-      );
-    }
+    if (!sel) return <>{legendLine}</>;
     if (sel.type === 'col') {
       const i = sel.idx;
       let total = 0,
@@ -68,12 +66,9 @@ function Heat({cat, panel}) {
         }
         if (c === 0) zeros.push(r.name);
       });
-      const first = mm.rows[0];
       return (
         <>
-          <b>{names[i]}</b> — 이 {mm.rows.length}편에서 합쳐 {total}회 이야기했어요
-          {zeros.length ? ` · 한 번도 안 부른 작품 ${zeros.length}편(${zeros.join(' · ')})` : ` · ${mm.rows.length}편 모두에서 이야기했어요`}
-          {' · '}가장 많이 부른 작품 「{top}」 {topc}회{first ? ` · 종합 1위 「${first.name}」는 ${first.counts[i]}회` : ''}
+          <b>{names[i]}</b> — 합쳐 {total}회{zeros.length ? ` · 0회 ${zeros.length}편(${zeros.join(' · ')})` : ` · ${mm.rows.length}편 모두 언급`} · 최다 「{top}」 {topc}회
         </>
       );
     }
@@ -99,12 +94,12 @@ function Heat({cat, panel}) {
     });
     return (
       <>
-        <b>「{r.name}」</b> — 6곳 중 {mentioned}곳이 이야기했어요 · 가장 많이 부른 곳 {maxN.join(' · ')} {max}회 ·{' '}
-        {min === 0 ? '한 번도 안 부른 곳 ' : '가장 적게 부른 곳 '}
+        <b>「{r.name}」</b> — {r.counts.length}곳 중 {mentioned}곳 언급 · 최다 {maxN.join(' · ')} {max}회 ·{' '}
+        {min === 0 ? '0회 ' : '최저 '}
         {minN.join(' · ')} {min}회
       </>
     );
-  }, [sel, mm, names]);
+  }, [sel, mm, names, legendLine]);
 
   const columns = useMemo(() => {
     const cols = [
@@ -127,6 +122,7 @@ function Heat({cat, panel}) {
     ];
     order.forEach((k, i) => {
       const p = panel[k];
+      const name = SHORT[k] || p.service;
       cols.push({
         key: 'c' + i,
         header: (
@@ -135,13 +131,12 @@ function Heat({cat, panel}) {
             className={'heat__col' + (sel && sel.type === 'col' && sel.idx === i ? ' is-on' : '')}
             data-heat-col={i}
             data-name={p.service}
+            title={`${p.service} · ${p.model}`}
+            aria-label={`${p.service} (${p.model})`}
             aria-pressed={!!(sel && sel.type === 'col' && sel.idx === i)}
             onClick={() => toggleCol(i)}
           >
-            <span className="heat__long">{p.service}</span>
-            <span className="heat__short">{SHORT[k] || p.service}</span>
-            <span className="heat__tiny">{TINY[k] || SHORT[k] || p.service}</span>
-            <small>{p.model}</small>
+            <span className="heat__short">{name}</span>
           </button>
         ),
         width: proportional(1, {minWidth: 58}),
@@ -159,7 +154,7 @@ function Heat({cat, panel}) {
     });
     cols.push({
       key: 'agree',
-      header: <span className="heat__agreeh">이야기한 곳</span>,
+      header: <span className="heat__agreeh">언급</span>,
       width: pixel(84),
       align: 'end',
       renderCell: (r) => (
@@ -173,11 +168,9 @@ function Heat({cat, panel}) {
 
   return (
     <div className="heat" data-heat>
-      <div className="heat__cap blocktitle">
+      <div className="heat__cap blocktitle" title={`${mm.window} 답변 기준`}>
         AI 6곳이 이 작품을 이야기한 횟수
-        <small>
-          {cat.label} 상위 {mm.rows.length}편 · {mm.window} 답변 기준 · 칸이 밝을수록 많이 이야기했어요 · 칸이나 작품 이름을 눌러 보세요
-        </small>
+        <small>{capSmall}</small>
       </div>
       <div className="heat__bar">
         <div className="heat__legend" aria-label="색 범례">
@@ -186,13 +179,13 @@ function Heat({cat, panel}) {
           <span className="heat__lg"><i className="h2" />{b1 + 1}–{b2}</span>
           <span className="heat__lg"><i className="h3" />{b2 + 1}–{b3}</span>
           <span className="heat__lg"><i className="h4" />{b3 + 1}–{maxc}</span>
-          <span className="heat__lgu">{mm.unit}</span>
         </div>
         <SegmentedControl label="정렬" value={sortMode} onChange={setSortMode} size="sm">
           <SegmentedControlItem value="rank" label="순위대로" />
           <SegmentedControlItem value="split" label="의견이 갈린 순" />
         </SegmentedControl>
       </div>
+      <p className="heat__lead" id="heatLead">{lead}</p>
       <div className="tablewrap heat__table">
         <Table data={rows} columns={columns} idKey="id" density="compact" dividers="rows" hasHover />
       </div>

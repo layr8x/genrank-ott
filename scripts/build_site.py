@@ -39,6 +39,8 @@ ORIGIN_SHORT = PUBLIC_ORIGIN.replace("https://", "").replace("http://", "").rstr
 
 # v6.2 — AI 6곳 표기는 데이터(meta.panel.service)를 그대로 쓴다. 범례·열 헤더·드로어가 모두 같은 이름.
 PANEL_TINY = {"chatgpt": "챗GPT", "naver_briefing": "네이버", "claude": "클로드", "gemini": "Gemini", "google_aio": "구글", "naver_tab": "AI탭"}
+# v6.3 — 히트맵 컬럼 헤더는 한글 1줄 간결명만. 풀네임·영문 모델명은 title/aria-label 에만 둔다.
+PANEL_SHORT = {"chatgpt": "ChatGPT", "naver_briefing": "네이버 브리핑", "claude": "Claude", "gemini": "Gemini", "google_aio": "구글 개요", "naver_tab": "네이버 AI탭"}
 CAT_TAG = {
     "content-tv-kdramas": "K-드라마", "content-tv-drama": "드라마", "content-tv-comedy": "코미디",
     "content-tv-jdramas": "일드", "content-tv-anime": "애니", "content-tv-reality": "리얼리티",
@@ -244,6 +246,16 @@ def card_logo_keys(w) -> list[str]:
     return keys
 
 
+def particle_neun(name: str) -> str:
+    """받침에 맞춘 주제 조사(은/는). '+'·영문으로 끝나면 '는'."""
+    if not name:
+        return "는"
+    o = ord(name[-1])
+    if 0xAC00 <= o <= 0xD7A3:
+        return "은" if (o - 0xAC00) % 28 else "는"
+    return "는"
+
+
 def particle_eun(title: str) -> str:
     if not title:
         return "은"
@@ -368,6 +380,15 @@ def edition_md() -> str:
     return f"{mm.group(1)}월 {mm.group(2)}일" if mm else str(EDITION)
 
 
+def week_compact() -> str:
+    """v6.3 — 히어로 좌측 라벨: '2026 53주차 · 12.27'."""
+    w = re.match(r"(\d{4})-(\d+)주", str(WEEK))
+    e = re.search(r"(\d+)월\s*(\d+)일", str(EDITION))
+    a = f"{w.group(1)} {w.group(2)}주차" if w else str(WEEK)
+    b = f"{e.group(1)}.{e.group(2)}" if e else ""
+    return f"{a} · {b}" if b else a
+
+
 def footer(rel: str) -> str:
     avail_line = "OTT 정보는 샘플(가상) 값이에요" if SAMPLE else f"OTT 정보는 TMDB 기준, {esc(META.get('availability_verified_at') or '')} 확인"
     poster_line = (
@@ -481,7 +502,7 @@ def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, 
     else:
         poster = f'<a class="row__poster" href="{href}" aria-label="{esc(aria)}">{inner}</a>'
         title_el = f'<a class="row__title" href="{href}">{esc(title)}</a>'
-    marks = "".join(logo_svg(k, 13, "mark") for k in wi["marks"])
+    # v6.3 — 행 우측은 상태 점 + 텍스트 한 가지만(마크·텍스트 이중 나열 제거)
     cat_text = f"{cat_label} {p['rank']}위" if show_cat_rank else cat_label
     meta = f'<a class="row__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_text)}</a>'
     if w.get("year"):
@@ -507,7 +528,7 @@ def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, 
         f"{rank_html}{poster}"
         f'<div class="row__main">{title_el}<p class="row__meta">{meta}</p></div>'
         f'<span class="row__avail"><span class="row__dot row__dot--{wi["cls"]}" aria-hidden="true"></span>'
-        f'<span class="row__where">{esc(wi["where"])}</span><span class="row__marks" aria-hidden="true">{marks}</span></span>'
+        f'<span class="row__where">{esc(wi["where"])}</span></span>'
         f'<div class="row__act">{act}</div>'
         f"</li>"
     )
@@ -538,6 +559,27 @@ def matrix_example(mm, short: bool = False) -> str:
     return f'예를 들어 「{row["name"]}」{particle_eun(row["name"])} {len(counts)}곳 중 {mentioned}곳이 언급했습니다 — {hi_nm} {max(counts)}회가 가장 많았습니다.'
 
 
+def heat_lead(mm) -> str:
+    """v6.3 — 히트맵 표 바로 위 1줄 결론: 가장 많이·적게 언급한 AI (dataset 수치로만 계산).
+    web/src/logic.js heatLead() 와 같은 규칙·같은 문장."""
+    if not mm or not mm.get("rows"):
+        return ""
+    panel = {p["key"]: p for p in META["panel"]}
+    order = mm["order"]
+    rows = mm["rows"]
+    totals = [sum(r["counts"][i] for r in rows) for i in range(len(order))]
+    zeros = [sum(1 for r in rows if r["counts"][i] == 0) for i in range(len(order))]
+    hi, lo = 0, 0
+    for i, t in enumerate(totals):
+        if t > totals[hi]:
+            hi = i
+        if t < totals[lo]:
+            lo = i
+    nm = lambda k: panel.get(k, {}).get("service", k)
+    lo_part = f"{nm(order[lo])} {zeros[lo]}편 0회" if zeros[lo] else f"{nm(order[lo])} {totals[lo]}회"
+    return f"최다 {nm(order[hi])} {totals[hi]}회 · 최저 {lo_part}"
+
+
 def matrix_html(cat) -> str:
     mm = cat.get("model_mentions")
     if not mm:
@@ -561,10 +603,9 @@ def matrix_html(cat) -> str:
         return 4
 
     thead = "".join(
-        f'<th scope="col"><button class="heat__col" type="button" data-heat-col="{i}" data-name="{esc(panel[k]["service"])}" aria-pressed="false">'
-        f'<span class="heat__long">{esc(panel[k]["service"])}</span><span class="heat__short">{esc(panel[k]["service"])}</span>'
-        f'<span class="heat__tiny">{esc(PANEL_TINY.get(k, panel[k]["service"]))}</span>'
-        f'<small>{esc(panel[k]["model"])}</small></button></th>'
+        f'<th scope="col"><button class="heat__col" type="button" data-heat-col="{i}" data-name="{esc(panel[k]["service"])}" '
+        f'title="{esc(panel[k]["service"])} · {esc(panel[k]["model"])}" aria-label="{esc(panel[k]["service"])} ({esc(panel[k]["model"])})" aria-pressed="false">'
+        f'<span class="heat__short">{esc(PANEL_SHORT.get(k, panel[k]["service"]))}</span></button></th>'
         for i, k in enumerate(order)
     )
     rows = []
@@ -583,8 +624,12 @@ def matrix_html(cat) -> str:
             f'<tr data-heat-row="{idx}" data-zero="{zeros}" data-spread="{spread}">'
             f'<th scope="row"><button class="heat__row" type="button" data-heat-row="{idx}" aria-pressed="false">{esc(r["name"])}</button></th>'
             + "".join(tds)
-            + f'<td class="hagree"><span class="agree__m"><b>{mentioned}</b>/{len(counts)}</span><span class="agree__z">0회 <b>{zeros}</b>곳</span></td></tr>'
+            + f'<td class="hagree" title="0회 {zeros}곳"><span class="agree__m"><b>{mentioned}</b>/{len(counts)}</span></td></tr>'
         )
+    m_unit = re.search(r"답변\s*(\d+)개", str(mm.get("unit") or ""))
+    ans_n = m_unit.group(1) if m_unit else ""
+    legend_line = f"숫자=언급 답변 수{('(' + ans_n + '개 중)') if ans_n else ''} · 칸 클릭 시 자세히"
+    cap_small = f'{cat["label"]} 상위 {len(mm["rows"])}편' + (f" · 답변 {ans_n}개" if ans_n else "")
     legend = (
         '<div class="heat__legend" aria-label="색 범례">'
         '<span class="heat__lg"><i class="h0"></i>0회</span>'
@@ -592,7 +637,6 @@ def matrix_html(cat) -> str:
         f'<span class="heat__lg"><i class="h2"></i>{b1 + 1}–{b2}</span>'
         f'<span class="heat__lg"><i class="h3"></i>{b2 + 1}–{b3}</span>'
         f'<span class="heat__lg"><i class="h4"></i>{b3 + 1}–{maxc}</span>'
-        f'<span class="heat__lgu">{esc(mm["unit"])}</span>'
         "</div>"
     )
     return (
@@ -603,13 +647,13 @@ def matrix_html(cat) -> str:
         '<button class="seg seg--sm seg--square" type="button" data-heat-sort="rank" aria-pressed="true">순위대로</button>' 
         '<button class="seg seg--sm seg--square" type="button" data-heat-sort="split" aria-pressed="false">의견이 갈린 순</button>' 
         "</div></div>"
-        '<div class="tablewrap"><table class="matrix matrix--heat">'
-        '<caption class="blocktitle">AI 6곳이 이 작품을 언급한 횟수' 
-        f'<small>{esc(cat["label"])} 상위 {len(mm["rows"])}편 · {esc(mm["window"])} 답변 기준 · 칸이 밝을수록 많이 언급했어요 · 칸이나 작품 이름을 눌러 보세요</small></caption>' 
+        f'<p class="heat__lead" id="heatLead">{esc(heat_lead(mm))}</p>'
+        '<div class="tablewrap heat__table"><table class="matrix matrix--heat">'
+        f'<caption class="blocktitle" title="{esc(mm["window"])} 답변 기준">AI 6곳이 이 작품을 이야기한 횟수'
+        f'<small>{esc(cap_small)}</small></caption>' 
         f'<thead><tr><th scope="col" class="heat__corner">작품</th>{thead}<th scope="col" class="heat__agreeh">언급</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div>'
-        '<p class="heat__detail" id="heatDetail" aria-live="polite"><span class="heat__hint">칸을 누르면 그 AI가 고른 작품을, 작품 이름을 누르면 6곳의 선택을 보여 드려요. ' 
-        f"{esc(matrix_example(mm, short=True))}</span></p>"
+        f'<p class="heat__detail" id="heatDetail" aria-live="polite"><span class="heat__hint">{esc(legend_line)}</span></p>'
         "</div>"
     )
 
@@ -683,26 +727,17 @@ def taste_section(rel_home: str = "") -> str:
     qs_ = kd.get("questions") or []
     distinct = len({q["top3"][0][0] for q in qs_}) if qs_ else 0
     # v6.2 — "언급한 답변 32개 중 언급한 답변 수" 같은 겹문장을 피해 자연스럽게 다시 쓴다.
-    _unit = (kd.get("model_mentions") or {}).get("unit") or "답변 수"
-    _unit_n = re.search(r"답변\s*(\d+)개", _unit)
-    heat_note = (
-        f"칸의 숫자는 그 작품을 언급한 답변 수예요 — {_unit_n.group(1)}개 답변 가운데 몇 개의 답변에서 그 작품 이름이 나왔는지 셌어요."
-        if _unit_n else f"칸의 숫자는 AI가 그 작품을 언급한 {esc(_unit)}예요."
-    )
     return (
         '<section class="sec sec--rule taste" id="taste" aria-labelledby="tasteTitle"><div class="wrap">'
         '<p class="eyebrow"><span class="eyebrow__no">04</span>AI 6곳의 선택</p>'
         '<h2 class="sec__title" id="tasteTitle">같은 질문을 물었는데, AI마다 1위가 달라요</h2>'
-        '<p class="sec__lede">똑같은 질문을 AI 6곳에 물어보고, 어떤 작품을 더 자주·앞에서 이야기했는지로 순위를 매겼어요. '
-        f'<b><span style="white-space:nowrap">K-드라마</span> 상위 10편</b>을 6곳이 각각 몇 번 언급했는지, <b>질문 {len(qs_)}개에서는 1위가 어떻게 바뀌는지</b> 한눈에 볼 수 있어요.</p>'
+        '<p class="sec__lede">같은 질문을 AI 6곳에 물어 많이 언급한 작품일수록 위로 올라와요.</p>'
         f'<div class="panel-list">{panel_html}</div>'
         '<div id="tasteApp" class="taste__app">'
         f'<div class="taste-heat">{matrix_html(kd)}</div>'
-        f'<p class="note" style="margin-top:16px">{heat_note} '
-        f'0인 칸은 한 번도 언급하지 않았다는 뜻이에요. {esc(matrix_example(kd.get("model_mentions")))} 출처: GenRank.com {esc(week_human())}.</p>'
         f'<div class="taste-q">{questions_block(kd, rel_home)}</div>'
         '</div>'
-        f'<p class="note" style="margin-top:16px">질문별 상위 3편과 답변에 나온 작품 수는 매주 월요일 새로 확인해서 업데이트해요. '
+        f'<p class="note" style="margin-top:16px">매주 월요일 갱신 · '
         f'<a href="{esc(kd["genrank_url"])}" target="_blank" rel="noopener noreferrer">GenRank.com K-드라마 순위 보기 ↗</a></p>'
         "</div></section>\n"
     )
@@ -884,10 +919,11 @@ def hero_hook():
     age_label = (f"평균 {avg_age:.1f}".rstrip("0").rstrip(".") + "년 된 작품") if years else ""
     zero = next((o for o in OTTS if by_ott.get(o["key"], 0) == 0), None)
     top = sorted(OTTS, key=lambda o: by_ott.get(o["key"], 0), reverse=True)[0] if OTTS else None
+    # v6.3 — 핵심 훅 1줄: 「디즈니+는 0/9 · 평균 12.4년 된 작품」
     if zero and top and by_ott[top["key"]] < total:
-        hook = f"구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: {zero['name']} 0/{total}, {top['name']} {by_ott[top['key']]}/{total}"
+        hook = f"{zero['name']}{particle_neun(zero['name'])} 0/{total}" + (f" · {age_label}" if age_label else "")
     else:
-        hook = "OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요"
+        hook = "OTT를 고르면 볼 수 있는 편수를 세어 드려요" + (f" · {age_label}" if age_label else "")
     return {
         "by_ott": by_ott, "ref_year": ref_year, "avg_year": round(avg_year, 1), "avg_age": avg_age,
         "age_label": age_label, "hook": hook,
@@ -935,21 +971,16 @@ def build_home():
     dash = (
         '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in">'
         '<div class="dash__mast">'
-        f'<p class="dash__eyebrow"><span><b>{esc(week_human())}</b></span><span>AI 6곳의 1위</span><span>{esc(edition_md())} 기준</span></p>'
-        f'<h1 class="dash__h1" id="h1">AI 6곳이 1위로 꼽은 {len(TOP1)}편</h1>'
-        '<p class="dash__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>구독 하나만</b> 고르면 빈칸이 바로 생깁니다.</p>'
+        f'<p class="dash__eyebrow"><span><b>{esc(week_compact())}</b></span></p>'
+        '<h1 class="dash__h1" id="h1">AI 6곳이 꼽은 1위</h1>'
+        '<p class="dash__sub">내 OTT를 고르면 못 보는 작품이 바로 보여요.</p>'
         '</div>'
         '<div class="dash__score">'
-        '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">국내 OTT 전체 기준</span>'
-        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button>'
-        + (f'<span class="score__pill" id="heroAgePill" title="1위 {len(TOP1)}편 평균 발표 연도 {hh["avg_year"]}년 · {hh["ref_year"]}년 기준">{esc(hh["age_label"])}</span>' if hh["age_label"] else "")
-        + '</p>' 
+        '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">전체 OTT</span>'
+        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button></p>'
         f'<p class="score" id="liveCount" aria-live="polite" aria-atomic="true"><span class="score__big tabular" id="verdictBig">{watch}</span>'
-        f'<span class="score__of tabular">/ <span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit" id="verdictUnit">편 볼 수 있어요</span></p>'
-        f'<p class="score__break tabular"><span class="sb sb--on">볼 수 있어요 <b>{watch}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
-        f'<span class="sb sb--free">유튜브 무료 <b>{free}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
-        f'<span class="sb sb--off">못 봄 <b>{miss}</b></span></p>'
-        f'<p class="score__line" id="verdictLine">{esc(vline)}</p>'
+        f'<span class="score__of tabular">/<span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit sr-only" id="verdictUnit">편 볼 수 있어요</span></p>'
+        f'<p class="score__break tabular swap" id="verdictBreak">유료 {watch} · 무료 {free} · 못 봄 {miss}</p>'
         f'<p class="score__hint" id="verdictHint">{esc(hh["hook"])}</p>'
         '</div></div></section>\n'
     )
@@ -957,7 +988,7 @@ def build_home():
     board = (
         '<section class="board" id="list" aria-labelledby="listScope"><div class="wrap">'
         '<div class="ott">'
-        '<p class="ott__hint ott__hint--cta" id="dockHint"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요</p>'
+        '<p class="ott__hint ott__hint--cta" id="dockHint"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT 선택</p>'
         f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
         '</div>'
         '<div class="bar">'
@@ -969,8 +1000,7 @@ def build_home():
         '</div>'
         '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"></div>'
         '</div>'
-        '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2>'
-        '<span class="rowshead__tip">작품을 누르면 자세히 · 바로보기로 OTT 열기</span></div>'
+        '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2></div>'
         f'<ol class="rows" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_rows}</ol>'
         '<div id="emptySlot"></div>'
         '</div></section>\n'
@@ -1053,7 +1083,7 @@ def build_category(cat):
         mblock = (
             '<section class="subsec" id="taste"><h2 class="subsec__title">6곳은 각각 몇 번 언급했을까요</h2>'
             + matrix_html(cat)
-            + f'<p class="note" style="margin-top:16px">{esc(cat["label"])} 상위 10편을 6곳이 각각 몇 번 언급했는지 보여 줘요. 0인 칸은 한 번도 부르지 않았다는 뜻이에요. 출처: GenRank.com {esc(week_human())}.</p></section>'
+            + "</section>"
         )
     siblings = [c for c in CATS if c["group"] == cat["group"] and c["key"] != key]
     sib_html = ""

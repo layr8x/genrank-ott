@@ -171,6 +171,55 @@ export function mentionGap(cat, title, ds) {
   };
 }
 
+/* v6.3 — 히트맵 표 바로 위 1줄 결론: 가장 많이·적게 언급한 AI를 dataset.json 수치로만 계산한다. */
+export function heatLead(cat, panel) {
+  const mm = cat && cat.model_mentions;
+  if (!mm || !mm.rows || !mm.rows.length) return '';
+  const order = mm.order;
+  const totals = order.map((k, i) => mm.rows.reduce((s, r) => s + r.counts[i], 0));
+  const zeros = order.map((k, i) => mm.rows.filter((r) => r.counts[i] === 0).length);
+  let hi = 0,
+    lo = 0;
+  totals.forEach((t, i) => {
+    if (t > totals[hi]) hi = i;
+    if (t < totals[lo]) lo = i;
+  });
+  const nm = (k) => (panel[k] && panel[k].service) || k;
+  const loPart = zeros[lo] ? `${nm(order[lo])} ${zeros[lo]}편 0회` : `${nm(order[lo])} ${totals[lo]}회`;
+  return `최다 ${nm(order[hi])} ${totals[hi]}회 · 최저 ${loPart}`;
+}
+
+/* v6.3 — 드로어 AI 한 줄 판정: 「5/6곳 추천 · 네이버 AI탭 0회」. 데이터가 없으면 null. */
+export function mentionVerdict(cat, title, ds) {
+  const mm = cat && cat.model_mentions;
+  if (!mm || !mm.rows) return null;
+  const row = mm.rows.find((r) => r.name === title);
+  if (!row || !row.counts || !row.counts.length) return null;
+  const panel = {};
+  (ds.meta.panel || []).forEach((p) => (panel[p.key] = p));
+  const total = row.counts.length;
+  const mentioned = row.counts.filter((c) => c > 0).length;
+  const zeros = mm.order.filter((k, i) => row.counts[i] === 0).map((k) => (panel[k] && panel[k].service) || k);
+  const max = Math.max(...row.counts);
+  const maxNames = mm.order.filter((k, i) => row.counts[i] === max).map((k) => (panel[k] && panel[k].service) || k);
+  const head = `${mentioned}/${total}곳 추천`;
+  const tail = zeros.length
+    ? zeros.length > 1
+      ? `${zeros[0]} 외 ${zeros.length - 1}곳 0회`
+      : `${zeros[0]} 0회`
+    : `최다 ${maxNames.join(' · ')} ${max}회`;
+  return {text: `${head} · ${tail}`, mentioned, total, zeros};
+}
+
+/* v6.3 — 받침에 맞춘 주제 조사(은/는). 디즈니+처럼 '+'로 끝나면 '는'. */
+export function topicParticle(name) {
+  const s = String(name || '');
+  if (!s) return '는';
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? '은' : '는';
+  return '는';
+}
+
 /* v6.1 — OTT 링크가 작품 딥링크가 아니라 검색 결과 페이지인지 판별(링크가 정직한지 안내에 쓴다). */
 export function isSearchUrl(url) {
   return /(\/search|[?&](q|query|keyword|searchWord|search_query)=|\/results\?)/i.test(String(url || ''));

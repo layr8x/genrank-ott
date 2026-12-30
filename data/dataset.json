@@ -88,7 +88,10 @@
   "genrank_source": "api-snapshot",
   "availability_source": "tmdb",
   "availability_verified_at": "2026-12-30",
-  "built_at": "2026-12-30T07:14:22+09:00"
+  "poster_source": null,
+  "poster_fetched_at": null,
+  "poster_attribution": null,
+  "built_at": "2026-12-30T13:32:36+09:00"
  },
  "otts": [
   {
@@ -895,6 +898,8 @@
     "netflix",
     "tving"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -905,7 +910,10 @@
     "score": 112.2792,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "squid-game",
@@ -943,6 +951,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -953,7 +963,10 @@
     "score": 107.4681,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "my-mister",
@@ -999,6 +1012,8 @@
     "netflix",
     "tving"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1009,7 +1024,10 @@
     "score": 92.8613,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "the-glory",
@@ -1047,6 +1065,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1057,7 +1077,10 @@
     "score": 80.8524,
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "stranger",
@@ -1119,6 +1142,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1129,7 +1154,10 @@
     "score": 79.8514,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "breaking-bad",
@@ -1167,6 +1195,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1177,7 +1207,10 @@
     "score": 161.2269,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "suits",
@@ -1215,6 +1248,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1225,7 +1260,10 @@
     "score": 100.2858,
     "previous_rank": 204,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "the-wire",
@@ -1253,6 +1291,8 @@
    "best_rank": 3,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -1263,7 +1303,10 @@
     "score": 92.5921,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "mindhunter",
@@ -1301,6 +1344,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1311,7 +1356,10 @@
     "score": 90.3134,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "better-call-saul",
@@ -1349,6 +1397,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1359,7 +1409,10 @@
     "score": 77.2593,
     "previous_rank": 11,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-drama"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "friends",
@@ -1397,6 +1450,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1407,7 +1462,10 @@
     "score": 207.2407,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "seinfeld",
@@ -1445,6 +1503,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1455,7 +1515,10 @@
     "score": 148.1571,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "high-kick",
@@ -1501,6 +1564,8 @@
     "tving",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1511,7 +1576,10 @@
     "score": 142.6987,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "soonpoong-clinic",
@@ -1549,6 +1617,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1559,7 +1629,10 @@
     "score": 137.4538,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "the-office",
@@ -1597,6 +1670,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1607,7 +1682,10 @@
     "score": 96.8214,
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-comedy"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "unnatural",
@@ -1669,6 +1747,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1679,7 +1759,10 @@
     "score": 111.9561,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "love-will-continue-anyway",
@@ -1707,6 +1790,8 @@
    "best_rank": 2,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -1717,7 +1802,10 @@
     "score": 85.4936,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "midnight-diner",
@@ -1763,6 +1851,8 @@
     "netflix",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1773,7 +1863,10 @@
     "score": 82.5,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "kodoku-no-gurume",
@@ -1827,6 +1920,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1837,7 +1932,10 @@
     "score": 80.084,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "miu404",
@@ -1891,6 +1989,8 @@
     "tving",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1901,7 +2001,10 @@
     "score": 79.5358,
     "previous_rank": null,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "fma-brotherhood",
@@ -1955,6 +2058,8 @@
     "coupangplay",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -1965,7 +2070,10 @@
     "score": 141.6977,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "attack-on-titan",
@@ -2019,6 +2127,8 @@
     "tving",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2029,7 +2139,10 @@
     "score": 96.2696,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "spy-x-family",
@@ -2057,6 +2170,8 @@
    "best_rank": 3,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2067,7 +2182,10 @@
     "score": 95.0076,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "frieren",
@@ -2121,6 +2239,8 @@
     "tving",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2131,7 +2251,10 @@
     "score": 75.3326,
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "apothecary-diaries-3",
@@ -2159,6 +2282,8 @@
    "best_rank": 5,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2169,7 +2294,10 @@
     "score": 73.0028,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-anime"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "i-am-solo",
@@ -2223,6 +2351,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2233,7 +2363,10 @@
     "score": 130.6723,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "black-white-chef",
@@ -2271,6 +2404,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2281,7 +2416,10 @@
     "score": 125.5188,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "transit-love",
@@ -2319,6 +2457,8 @@
    "ott_keys": [
     "tving"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2329,7 +2469,10 @@
     "score": 115.9137,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "i-live-alone",
@@ -2383,6 +2526,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2393,7 +2538,10 @@
     "score": 94.9771,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "earth-arcade",
@@ -2447,6 +2595,8 @@
     "tving",
     "wavve"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2457,7 +2607,10 @@
     "score": 69.8144,
     "previous_rank": 7,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-reality"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "pinggyego",
@@ -2485,7 +2638,9 @@
    "best_rank": 1,
    "top1": true,
    "ott_keys": [],
-   "free": false,
+   "yt_free": true,
+   "yt_label": "YouTube 무료 공개",
+   "free": true,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
@@ -2495,7 +2650,10 @@
     "score": 164.9807,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "youtube"
   },
   {
    "id": "salon-drip",
@@ -2523,7 +2681,9 @@
    "best_rank": 2,
    "top1": false,
    "ott_keys": [],
-   "free": false,
+   "yt_free": true,
+   "yt_label": "YouTube 무료 공개",
+   "free": true,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
@@ -2533,7 +2693,10 @@
     "score": 97.862,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "youtube"
   },
   {
    "id": "jjanhanhyung",
@@ -2561,7 +2724,9 @@
    "best_rank": 3,
    "top1": false,
    "ott_keys": [],
-   "free": false,
+   "yt_free": true,
+   "yt_label": "YouTube 무료 공개",
+   "free": true,
    "has_any_ott": false,
    "primary": {
     "category": "content-tv-talk",
@@ -2571,7 +2736,10 @@
     "score": 97.7446,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "youtube"
   },
   {
    "id": "you-quiz",
@@ -2608,6 +2776,8 @@
    "best_rank": 4,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2618,7 +2788,10 @@
     "score": 107.6333,
     "previous_rank": 6,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "knee-park-doctor",
@@ -2656,6 +2829,8 @@
    "ott_keys": [
     "wavve"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2666,7 +2841,10 @@
     "score": 79.0123,
     "previous_rank": 6,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-talk"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "our-planet",
@@ -2704,6 +2882,8 @@
    "ott_keys": [
     "netflix"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2714,7 +2894,10 @@
     "score": 99.6146,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "planet-earth-2",
@@ -2742,6 +2925,8 @@
    "best_rank": 2,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2752,7 +2937,10 @@
     "score": 85.0907,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "planet-earth",
@@ -2780,6 +2968,8 @@
    "best_rank": 3,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2790,7 +2980,10 @@
     "score": 80.8999,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "넷플릭스",
@@ -2818,6 +3011,8 @@
    "best_rank": 4,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2828,7 +3023,10 @@
     "score": 76.5794,
     "previous_rank": 11,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "chama-godo",
@@ -2856,6 +3054,8 @@
    "best_rank": 5,
    "top1": false,
    "ott_keys": [],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": false,
    "primary": {
@@ -2866,7 +3066,10 @@
     "score": 73.8596,
     "previous_rank": 4,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-docseries"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "running-man",
@@ -2912,6 +3115,8 @@
     "netflix",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2922,7 +3127,10 @@
     "score": 281.2547,
     "previous_rank": 1,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "infinite-challenge",
@@ -2968,6 +3176,8 @@
     "wavve",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -2978,7 +3188,10 @@
     "score": 122.603,
     "previous_rank": 2,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "new-journey-to-the-west",
@@ -3024,6 +3237,8 @@
     "tving",
     "watcha"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -3034,7 +3249,10 @@
     "score": 111.4138,
     "previous_rank": 3,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   },
   {
    "id": "earth-arcade-room",
@@ -3072,6 +3290,8 @@
    "ott_keys": [
     "tving"
    ],
+   "yt_free": false,
+   "yt_label": null,
    "free": false,
    "has_any_ott": true,
    "primary": {
@@ -3082,7 +3302,10 @@
     "score": 106.1525,
     "previous_rank": 5,
     "genrank_url": "https://www.genrank.com/ko-kr/c/content-tv-variety"
-   }
+   },
+   "poster": null,
+   "backdrop": null,
+   "poster_state": "none"
   }
  ],
  "top1_ids": [
@@ -3099,10 +3322,15 @@
  "stats": {
   "top1_count": 9,
   "work_count": 44,
-  "top1_no_ott": [
+  "top1_no_ott": [],
+  "top1_free": [
    "pinggyego"
   ],
-  "top1_free": [],
+  "top1_yt_free": [
+   "pinggyego"
+  ],
+  "with_poster": [],
+  "with_backdrop": [],
   "top1_by_ott": {
    "netflix": 7,
    "tving": 3,
@@ -3132,9 +3360,6 @@
    "love-will-continue-anyway",
    "spy-x-family",
    "apothecary-diaries-3",
-   "pinggyego",
-   "salon-drip",
-   "jjanhanhyung",
    "you-quiz",
    "planet-earth-2",
    "planet-earth",

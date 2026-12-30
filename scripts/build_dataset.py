@@ -43,6 +43,14 @@ EXTRA_PROVIDERS = [
 ]
 KIND_LABEL = {"flatrate": "구독 포함", "free": "무료", "ads": "광고 포함 무료", "rent": "대여", "buy": "구매"}
 
+# TMDB 국내 제공처(JustWatch)에는 잡히지 않지만 공식 YouTube 채널에서 전편 무료 공개 중인 웹예능.
+# "국내 OTT 어디에도 없음"이라고 적지 않고 "YouTube 무료 공개"로 정확히 표시한다.
+YOUTUBE_FREE = {
+    "pinggyego": "YouTube 무료 공개",   # 핑계고 (뜬뜬)
+    "salon-drip": "YouTube 무료 공개",   # 살롱드립 (TEO)
+    "jjanhanhyung": "YouTube 무료 공개",  # 짠한형 신동엽
+}
+
 # GenRank 엔티티 slug → 이 사이트의 짧은 주소 slug
 GENRANK_TO_LOCAL = {
     "갯마을-차차차": "hometown-cha-cha-cha",
@@ -198,19 +206,52 @@ def build() -> dict:
             cat_out["model_mentions"] = cat["model_mentions"]
         categories.append(cat_out)
 
+    # TMDB 포스터·백드롭 — availability.json 안의 posters 블록(fetch_tmdb.py 가 같은 detail 응답에서 받음).
+    # data/posters.json 이 별도로 있으면 그쪽을 우선한다.
+    posters_path = ROOT / "data/posters.json"
+    if posters_path.exists():
+        posters = load(posters_path)
+        pw = posters.get("works", {})
+    else:
+        posters = {}
+        pw = {}
+        if avail_source == "tmdb" and isinstance(avail.get("posters"), dict):
+            pw = avail["posters"]
+            posters = dict(avail.get("poster_meta") or {})
+            posters["works"] = pw
+
     work_list = list(works.values())
     for w in work_list:
         w["appearances"].sort(key=lambda a: (a["rank"], -a["score"]))
         w["best_rank"] = w["appearances"][0]["rank"]
         w["top1"] = w["best_rank"] == 1
         w["ott_keys"] = [o["ott"] for o in w["offers"] if o["ott"] in ott_keys]
-        w["free"] = any(o["kind"] in ("free", "ads") for o in w["offers"])
+        w["yt_free"] = w["id"] in YOUTUBE_FREE
+        w["yt_label"] = YOUTUBE_FREE.get(w["id"])
+        w["free"] = any(o["kind"] in ("free", "ads") for o in w["offers"]) or w["yt_free"]
         w["has_any_ott"] = len(w["ott_keys"]) > 0
         w["primary"] = w["appearances"][0]
+        p = pw.get(w["id"])
+        if p and p.get("matched"):
+            w["tmdb_id"] = p.get("tmdb_id")
+            w["tmdb_name"] = p.get("name")
+            w["poster"] = p.get("poster_url")
+            w["backdrop"] = p.get("backdrop_url")
+            w["tmdb_vote"] = p.get("vote_average")
+            if p.get("year") and not w.get("year"):
+                w["year"] = p.get("year")
+            w["poster_state"] = "tmdb" if p.get("poster_url") else "tmdb-no-poster"
+        else:
+            w["poster"] = None
+            w["backdrop"] = None
+            w["poster_state"] = "none"
+            if w["yt_free"]:
+                w["poster_state"] = "youtube"
 
     top1 = [w for w in work_list if w["top1"]]
-    top1_no_ott = [w["id"] for w in top1 if not w["has_any_ott"]]
+    top1_no_ott = [w["id"] for w in top1 if not w["has_any_ott"] and not w["yt_free"]]
     top1_free = [w["id"] for w in top1 if w["free"]]
+    top1_yt_free = [w["id"] for w in top1 if w["yt_free"]]
     top1_by_ott = {k: sum(1 for w in top1 if k in w["ott_keys"]) for k in ott_keys}
     top1_single_ott = [w["id"] for w in top1 if len(w["ott_keys"]) == 1]
     changed = []
@@ -229,7 +270,7 @@ def build() -> dict:
                 "old_title": works[old["work"]]["title"] if old else None,
                 "new_rank_prev": prev,
             })
-    all_no_ott = [w["id"] for w in work_list if not w["has_any_ott"]]
+    all_no_ott = [w["id"] for w in work_list if not w["has_any_ott"] and not w["yt_free"]]
 
     meta = dict(src["meta"])
     wl = str(meta.get("week_label") or "")
@@ -242,6 +283,9 @@ def build() -> dict:
         "genrank_source": genrank_source,
         "availability_source": avail_source,
         "availability_verified_at": avail.get("verified_at"),
+        "poster_source": (posters or {}).get("source") if posters else None,
+        "poster_fetched_at": (posters or {}).get("fetched_at") if posters else None,
+        "poster_attribution": (posters or {}).get("attribution") if posters else None,
         "built_at": datetime.now(KST).isoformat(timespec="seconds"),
     })
 
@@ -259,6 +303,9 @@ def build() -> dict:
             "work_count": len(work_list),
             "top1_no_ott": top1_no_ott,
             "top1_free": top1_free,
+            "top1_yt_free": top1_yt_free,
+            "with_poster": [w["id"] for w in work_list if w.get("poster")],
+            "with_backdrop": [w["id"] for w in work_list if w.get("backdrop")],
             "top1_by_ott": top1_by_ott,
             "top1_single_ott": top1_single_ott,
             "changed_top1": changed,

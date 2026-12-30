@@ -50,12 +50,65 @@ KIND_KEEP = ("flatrate", "free", "ads")
 KIND_LABEL = {"flatrate": "구독 포함", "free": "무료", "ads": "광고 포함 무료"}
 KIND_RANK = {"flatrate": 0, "free": 1, "ads": 2}
 OTT_ORDER = ["netflix", "tving", "coupangplay", "wavve", "disneyplus", "watcha", "laftel", "youtube"]
+IMG_BASE = "https://image.tmdb.org/t/p"
+# TMDB 미매칭 작품을 다시 찾을 때 쓰는 별칭(검색어). normalize 후 제목이 정확히 같은 것만 채택한다.
+EXTRA_QUERIES = {
+    "spy-x-family": ["SPY×FAMILY", "SPY x FAMILY", "SPY FAMILY", "스파이 패밀리"],
+    "apothecary-diaries-3": ["약사의 혼잣말", "The Apothecary Diaries", "薬屋のひとりごと"],
+    "you-quiz": ["유 퀴즈 온 더 블록", "You Quiz on the Block"],
+    "planet-earth-2": ["Planet Earth II", "플래닛 어스 2", "Planet Earth 2"],
+    "planet-earth": ["Planet Earth", "플래닛 어스"],
+    "love-will-continue-anyway": ["사랑은 계속될 거야 어디까지나", "Love Will Continue Anyway"],
+    "jjanhanhyung": ["짠한형", "짠한형 신동엽", "Jjanhanhyung"],
+    "chama-godo": ["차마고도", "Chama Godo", "Insight Asia"],
+    "pinggyego": ["핑계고", "Pinggyego"],
+    "salon-drip": ["살롱드립", "Salon Drip"],
+}
+SKIP_SEARCH = {"넷플릭스"}   # 동명의 다른 작품이 걸리기 쉬워 검색하지 않는다
 
 
 def norm(s: str) -> str:
     s = unicodedata.normalize("NFKC", str(s or "")).casefold()
-    s = re.sub(r"[\s·・\-_:：,.'\"()\[\]〈〉<>!?]", "", s)
+    s = re.sub(r"[\s·・\-_:：,.'\"()\[\]〈〉<>!?×x]", "", s)
     return s
+
+
+def head_status(url: str, timeout: int = 20) -> int:
+    """이미지 CDN 에 실제로 있는지 HTTP 상태 코드를 돌려준다."""
+    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "genrank-ott/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except Exception:
+        return 0
+
+
+def exact_search(tmdb: "Tmdb", slug: str, title: str) -> dict | None:
+    """제목이 정확히 같은 TV 작품만 찾는다(별칭 포함). 못 찾으면 None."""
+    if slug in SKIP_SEARCH:
+        return None
+    queries: list[str] = []
+    for q in EXTRA_QUERIES.get(slug, []) + query_variants(title):
+        if q not in queries:
+            queries.append(q)
+    for q in queries:
+        try:
+            resp = tmdb.get("/search/tv", {"query": q, "language": "ko-KR", "include_adult": "false"})
+        except RuntimeError:
+            continue
+        nq = norm(q)
+        cands = [r for r in (resp.get("results") or [])
+                 if any(norm(n) == nq for n in (r.get("name"), r.get("original_name")) if n)]
+        if cands:
+            cands.sort(key=lambda r: -(r.get("popularity") or 0))
+            r = cands[0]
+            y = None
+            if r.get("first_air_date") and str(r["first_air_date"])[:4].isdigit():
+                y = int(str(r["first_air_date"])[:4])
+            return {"id": r.get("id"), "name": r.get("name"), "year": y, "score": 4}
+    return None
 
 
 def match_provider(name: str) -> str | None:
@@ -227,6 +280,7 @@ def main():
         print("KR 제공자 목록을 비어 있습니다 — /watch/providers 응답을 확인하세요.", file=sys.stderr)
 
     works_out = {}
+    posters = {}
     unmatched = []
     items = list(match["works"].items())
     if args.limit:
@@ -241,6 +295,8 @@ def main():
                 hit = pick_search_hit(resp.get("results", []), qv, year, media_type)
                 if hit:
                     break
+            if not hit:
+                hit = exact_search(tmdb, slug, title)
             if not hit:
                 unmatched.append({"slug": slug, "title": title, "year": year, "why": "search no strong match"})
                 continue
@@ -263,24 +319,63 @@ def main():
         works_out[slug] = {"year": y, "note": "", "offers": offers}
         if link:
             works_out[slug]["justwatch_url"] = link
-        print(f"  {slug:26s} {len(offers)} offer(s): " + ", ".join(f"{o['ott']}({o['kind']})" for o in offers))
+        # 포스터(w500)·백드롭(w1280)·vote_average — 같은 detail 응답에 들어 있다(추가 호출 없음)
+        pp, bp = detail.get("poster_path"), detail.get("backdrop_path")
+        poster_url = f"{IMG_BASE}/w500{pp}" if pp else None
+        backdrop_url = f"{IMG_BASE}/w1280{bp}" if bp else None
+        ver = {}
+        if poster_url:
+            ver["poster"] = head_status(poster_url)
+        if backdrop_url:
+            ver["backdrop"] = head_status(backdrop_url)
+        ok_p = bool(poster_url) and ver.get("poster") == 200
+        ok_b = bool(backdrop_url) and ver.get("backdrop") == 200
+        posters[slug] = {
+            "tmdb_id": tmdb_id,
+            "matched": True,
+            "title": title,
+            "name": detail.get("name") or detail.get("title") or m.get("tmdb_name"),
+            "original_name": detail.get("original_name") or detail.get("original_title"),
+            "year": y,
+            "vote_average": round(float(detail.get("vote_average") or 0), 1) or None,
+            "poster_path": pp if ok_p else None,
+            "backdrop_path": bp if ok_b else None,
+            "poster_url": poster_url if ok_p else None,
+            "backdrop_url": backdrop_url if ok_b else None,
+            "verified": ver,
+        }
+        print(f"  {slug:26s} {len(offers)} offer(s): " + ", ".join(f"{o['ott']}({o['kind']})" for o in offers) + (f" · poster {ver.get('poster')} backdrop {ver.get('backdrop')}"))
 
     if args.dry_run:
         print(json.dumps({"works": works_out, "unmatched": unmatched}, ensure_ascii=False)[:2000])
         print("--dry-run: 파일을 쓰지 않았습니다.")
         return 0
 
+    # 작품 정보를 찾지 못한 기존 작품도 posters 에 unmatched 로 남긴다
+    for slug, m in items:
+        if slug not in posters:
+            posters[slug] = {"matched": False, "title": m.get("title"), "poster_url": None, "backdrop_url": None}
+
     OUT.write_text(json.dumps({
         "region": region,
         "verified_at": datetime.now(KST).date().isoformat(),
         "source": "tmdb",
         "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.",
+        "poster_meta": {
+            "source": "TMDB API v3 · /tv/{id} poster_path(w500) · backdrop_path(w1280)",
+            "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+            "fetched_at": datetime.now(KST).isoformat(timespec="seconds"),
+            "image_base": IMG_BASE,
+        },
         "works": works_out,
+        "posters": posters,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     MATCH.write_text(json.dumps(match, ensure_ascii=False, indent=1), encoding="utf-8")
     (ROOT / "data/unmatched.json").write_text(json.dumps(unmatched, ensure_ascii=False, indent=1), encoding="utf-8")
     n_none = sum(1 for w in works_out.values() if not w["offers"])
-    print(f"availability.json 저장: {len(works_out)} works · no-offer {n_none} · unmatched {len(unmatched)} · TMDB 호출 {tmdb.calls}회")
+    n_poster = sum(1 for p in posters.values() if p.get("poster_url"))
+    n_back = sum(1 for p in posters.values() if p.get("backdrop_url"))
+    print(f"availability.json 저장: {len(works_out)} works · no-offer {n_none} · unmatched {len(unmatched)} · poster {n_poster} · backdrop {n_back} · TMDB 호출 {tmdb.calls}회")
     return 0
 
 
@@ -298,6 +393,7 @@ def selftest():
                            {"id": 2, "name": "갯마을 차차차 2", "first_air_date": "2030-01-01"}], "갯마을 차차차", 2021, "tv")
     assert hit["id"] == 1, hit
     assert pick_search_hit([{"id": 9, "name": "전혀 다른 것", "first_air_date": "2020-01-01"}], "갯마을 차차차", 2021, "tv") is None
+    assert norm("SPY×FAMILY") == norm("SPY x FAMILY") == norm("spyxfamily")
     offers, link = providers_to_offers({"flatrate": [{"provider_id": 8, "provider_name": "Netflix"}],
                                         "free": [{"provider_id": 8, "provider_name": "Netflix"}],
                                         "rent": [{"provider_id": 2, "provider_name": "Apple TV"}],

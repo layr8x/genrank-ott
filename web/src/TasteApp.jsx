@@ -210,14 +210,24 @@ function sum(a) {
   return a.reduce((x, y) => x + y, 0);
 }
 
-/* ── 질문 보드 (Astryx TabList) ──────────────────────────── */
-function Questions({cat, overall}) {
+/* ── 질문 보드 (Astryx TabList) ────────────────────────────
+   v7.2 — 질문 숫자 2종 미니 바(랭킹 점수 · 답변에 나온 작품) + 1·2·3위 행마다
+   순위 칩 · 매칭되는 포스터 썸네일 · 상대 막대 · 종합 점수(실제 dataset 수치만). */
+const PODIUM_BAR = [100, 67, 33];
+
+function Questions({cat, overall, worksByTitle}) {
   const qs = cat.questions || [];
   const key = cat.key;
   const [val, setVal] = useState('1');
   if (!qs.length) return null;
   const distinct = new Set(qs.map((q) => q.top3[0][0])).size;
   const t1Count = qs.filter((q) => q.top3[0][0] === overall).length;
+  const maxBrands = Math.max(...qs.map((q) => q.brands || 0), 1);
+  const workScore = (w) => {
+    if (!w) return null;
+    const ap = (w.appearances || []).find((a) => a.category === key) || (w.appearances || [])[0];
+    return ap ? ap.score : null;
+  };
   return (
     <div className="qboard" data-qboard>
       <h3 className="blocktitle">
@@ -239,6 +249,8 @@ function Questions({cat, overall}) {
           const pos = q.top3.findIndex((t) => t[0] === overall) + 1 || null;
           const mr = q.model_rank || {};
           const mrLine = Object.keys(mr).map((k) => `${MODEL_SHORT[k] || k} ${mr[k]}위`).join(' · ');
+          const rscore = q.rank_score || 0;
+          const brandsPct = Math.round((100 * (q.brands || 0)) / maxBrands);
           return (
             <section key={n} className="qpanel" id={`qp-${n}`} role="tabpanel" aria-label={`질문 ${n}`} data-qi={n} hidden={!sel}>
               <p className="qpanel__meta">
@@ -247,14 +259,51 @@ function Questions({cat, overall}) {
               <h4 className="qpanel__q">
                 <a href={`q/${esc(key)}-${n}/index.html`}>{q.text}</a>
               </h4>
+              <div className="qstats" role="list" aria-label="이 질문의 숫자">
+                <div className="qstat" role="listitem" data-stat="rank-score">
+                  <span className="qstat__k">질문 랭킹 점수</span>
+                  <span className="qstat__track" aria-hidden="true">
+                    <i style={{width: `${rscore}%`}} />
+                  </span>
+                  <b className="qstat__v tabular">{rscore}</b>
+                </div>
+                <div className="qstat" role="listitem" data-stat="brands">
+                  <span className="qstat__k">답변에 나온 작품</span>
+                  <span className="qstat__track" aria-hidden="true">
+                    <i style={{width: `${brandsPct}%`}} />
+                  </span>
+                  <b className="qstat__v tabular">{q.brands}편</b>
+                </div>
+              </div>
               <ol className="podium">
-                {q.top3.map((t, j) => (
-                  <li className={'podium__row' + (j === 0 ? ' podium__row--1' : '')} key={j}>
-                    <span className="podium__r">{j + 1}</span>
-                    <span className="podium__name">{t[0]}</span>
-                    {j === 0 ? <span className="podium__tag">이 질문의 1위</span> : null}
-                  </li>
-                ))}
+                {q.top3.map((t, j) => {
+                  const w = worksByTitle[t[0]];
+                  const sc = workScore(w);
+                  return (
+                    <li className={'podium__row' + (j === 0 ? ' podium__row--1' : '')} key={j} data-rank={j + 1} style={{'--i': j}}>
+                      <span className="podium__r tabular">{String(j + 1).padStart(2, '0')}</span>
+                      {w && w.poster ? (
+                        <a className="podium__thumb" href={`w/${esc(w.id)}/index.html`} tabIndex={-1} aria-hidden="true">
+                          <img src={w.poster} alt="" width="32" height="48" loading="lazy" decoding="async" />
+                        </a>
+                      ) : null}
+                      <span className="podium__main">
+                        <span className="podium__line">
+                          <span className="podium__name">{t[0]}</span>
+                          {j === 0 ? <span className="podium__tag">이 질문의 1위</span> : null}
+                        </span>
+                        <span className="podium__meter" aria-hidden="true">
+                          <i style={{width: `${PODIUM_BAR[j]}%`}} />
+                        </span>
+                      </span>
+                      {sc != null ? (
+                        <span className="podium__score tabular" title="이번 주 종합 점수">
+                          종합 <b>{Number(sc).toFixed(1)}</b>점
+                        </span>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ol>
               <p className="qpanel__cmp">
                 {pos === 1
@@ -283,13 +332,17 @@ export default function TasteApp({ds}) {
   ds.meta.panel.forEach((p) => (panel[p.key] = p));
   const top0 = cat.top && cat.top[0] ? ds.works.find((w) => w.id === cat.top[0].work) : null;
   const overall = top0 ? top0.title : '';
+  const worksByTitle = {};
+  ds.works.forEach((w) => {
+    worksByTitle[w.title] = w;
+  });
   return (
     <>
       <div className="taste-heat">
         <Heat cat={cat} panel={panel} />
       </div>
       <div className="taste-q">
-        <Questions cat={cat} overall={overall} />
+        <Questions cat={cat} overall={overall} worksByTitle={worksByTitle} />
       </div>
     </>
   );

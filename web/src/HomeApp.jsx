@@ -24,12 +24,75 @@ const SVG_PLAY = (
   </svg>
 );
 
+/* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=disneyplus · ?ott=none) → 상태. 쿼리가 있으면 저장값보다 우선. */
+function queryState(OTT) {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get('ott');
+    if (raw == null) return null;
+    const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return null;
+    if (parts.length === 1 && parts[0] === 'none') return {otts: [], none: true};
+    const valid = parts.filter((k) => OTT.indexOf(k) >= 0).filter((k, i, a) => a.indexOf(k) === i);
+    if (valid.length) return {otts: valid, none: false};
+  } catch (e) {
+    /* ignore */
+  }
+  return null;
+}
+
+function ottQuery(st) {
+  if (st.none) return 'none';
+  if (st.otts.length) return st.otts.join(',');
+  return '';
+}
+
+function syncUrl(st) {
+  try {
+    const url = new URL(window.location.href);
+    const q = ottQuery(st);
+    if (q) url.searchParams.set('ott', q);
+    else url.searchParams.delete('ott');
+    /* v7.2 — 사람이 읽는 ?ott=netflix,tving 그대로 (URLSearchParams 가 쉼표를 %2C 로 바꾸지 않게) */
+    const search = url.searchParams.toString().replace(/%2C/gi, ',');
+    const next = url.pathname + (search ? `?${search}` : '') + url.hash;
+    window.history.replaceState(null, '', next);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function copyPlain(text, done) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {
+      /* ignore */
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
 function loadState(OTT) {
+  const fromQuery = queryState(OTT);
+  if (fromQuery) return fromQuery;
   try {
     const saved = JSON.parse(localStorage.getItem(OTT_KEY_STORE) || '[]');
     if (Array.isArray(saved)) {
       if (saved.indexOf('none') >= 0) return {otts: [], none: true};
-      return {otts: saved.filter((k) => OTT.indexOf(k) >= 0), none: false};
+      const valid = saved.filter((k) => OTT.indexOf(k) >= 0);
+      if (valid.length) return {otts: valid, none: false};
+      return {otts: [], none: false};
     }
   } catch (e) {
     /* ignore */
@@ -344,6 +407,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
   }
 
   const offers = w.offers.slice().sort((x, y) => (st.otts.indexOf(x.ott) >= 0 ? 0 : 1) - (st.otts.indexOf(y.ott) >= 0 ? 0 : 1));
+  const allOttWhere = ottNames(ottOffers(w, ix.OTT), ix.OTT_NAME).join(' · ');
   const searchLink = isSearchUrl(wi.href);
   const linkTitle = searchLink ? `${wi.actName || wi.short} 검색 결과 페이지로 이동` : `${wi.actName || wi.short}에서 작품 페이지 열기`;
   /* v6.4 — 드로어 버튼은 「바로보기」 같은 일반 말 대신 실제로 열리는 플랫폼 이름을 그대로 쓴다: 넷플릭스 ↗ · 티빙 ↗ */
@@ -408,7 +472,10 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
           </h2>
           <div className={`dw__verdict dw__verdict--${i.cls}`} data-verdict="">
             <Badge variant={bv} label={vk} />
-            <span className="dw__verdict-v">{wi.where}</span>
+            {/* v7.2 — 데스크톱 드로어·모바일 바텀시트가 같은 제공처 목록을 보여 준다: 지금 볼 수 있으면 그 작품의 모든 국내 OTT 를 나열 */}
+            <span className="dw__verdict-v" data-providers={allOttWhere}>
+              {i.cls === 'on' ? allOttWhere : wi.where}
+            </span>
           </div>
         </div>
       </div>
@@ -477,18 +544,24 @@ export default function HomeApp({ds}) {
   const [query, setQuery] = useState('');
   const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(null);
   const lastWork = useRef(null);
 
   const top1 = ix.top1;
   const workById = ix.workById;
 
+  /* v7.2 — 선택 조합을 localStorage 와 URL 쿼리(?ott=…)에 같이 저장한다. */
   useEffect(() => {
     try {
       localStorage.setItem(OTT_KEY_STORE, JSON.stringify(st.none ? ['none'] : st.otts));
     } catch (e) {
       /* ignore */
     }
+    syncUrl(st);
   }, [st]);
+
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
   /* v7.1 — 키보드: 「/」 를 누르면 검색창으로, 검색 중 Esc 를 누르면 검색어를 지운다 */
   useEffect(() => {
@@ -588,21 +661,47 @@ export default function HomeApp({ds}) {
   const listScope = searching ? '검색 결과' : status === 'all' ? '이번 주 1위' : status === 'watch' ? '볼 수 있는 1위' : status === 'free' ? '무료로 볼 수 있는 1위' : '볼 수 없는 1위';
 
   /* 44편 전체 목록 */
-  const allRows = useMemo(() => {
-    return ds.works
-      .filter((w) => (group === 'all' || primaryApp(w).group === group) && statusOk(w) && matchesQuery(w, q, ix))
-      .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b));
-  }, [ds, group, statusOk, q, ix, catIdx]);
+  const allBase = useMemo(
+    () => ds.works.filter((w) => (group === 'all' || primaryApp(w).group === group) && matchesQuery(w, q, ix)),
+    [ds, group, q, ix]
+  );
+  const allRows = useMemo(
+    () => allBase.filter((w) => statusOk(w)).sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b)),
+    [allBase, statusOk, catIdx]
+  );
 
   /* ── 칩 값 ── */
   const chipValues = st.none ? ['none'] : st.otts.length ? st.otts : ['all'];
-  const onChips = useCallback((vals) => {
-    const arr = Array.isArray(vals) ? vals : [vals];
-    const rest = arr.filter((k) => k !== 'all' && k !== 'none');
-    if (rest.length) setSt({otts: rest, none: false});
-    else if (arr.indexOf('none') >= 0) setSt({otts: [], none: true});
-    else setSt({otts: [], none: false});
-  }, []);
+  /* v7.2 — 개별 OTT 는 켜고 끄기 토글(복수 선택), 「전체」·「구독 없음」은 전용 동작으로 되돌린다.
+     모두 꺼지면 자동으로 「전체」로 복귀. */
+  const onChips = useCallback(
+    (vals) => {
+      const arr = (Array.isArray(vals) ? vals : [vals]).filter(Boolean);
+      const rest = arr.filter((k) => k !== 'all' && k !== 'none');
+      const prevAll = !st.none && st.otts.length === 0;
+      const prevNone = st.none;
+      const wantAll = arr.indexOf('all') >= 0;
+      const wantNone = arr.indexOf('none') >= 0;
+      if (wantAll && !prevAll) {
+        setSt({otts: [], none: false});
+        return;
+      }
+      if (wantNone && !prevNone) {
+        setSt({otts: [], none: true});
+        return;
+      }
+      if (rest.length) {
+        setSt({otts: rest, none: false});
+        return;
+      }
+      if (wantNone && !prevAll) {
+        setSt({otts: [], none: true});
+        return;
+      }
+      setSt({otts: [], none: false});
+    },
+    [st]
+  );
 
   const addOtt = useCallback((k) => {
     setSt((prev) => {
@@ -623,7 +722,7 @@ export default function HomeApp({ds}) {
     let msg;
     if (st.none) msg = `구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     else if (!st.otts.length) msg = `OTT 선택을 비웠어요. 국내 OTT 전체 기준으로 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
-    else msg = `${st.otts.map((k) => ix.OTT_NAME[k]).join(', ')} 선택. 1위 ${top1.length}편 가운데 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
+    else msg = `${st.otts.map((k) => ix.OTT_NAME[k]).join(' + ')} 선택. 1위 ${top1.length}편 가운데 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     el.textContent = msg;
   }, [st, countsTop1, listRows.length, top1.length, ix]);
 
@@ -669,10 +768,10 @@ export default function HomeApp({ds}) {
     const scopeLabel = st.none
       ? '구독 없음'
       : st.otts.length
-      ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 기준'
+      ? st.otts.map((k) => ix.OTT_NAME[k]).join(' + ') + ' 기준'
       : '전체 OTT';
     const unit = st.none ? '편 무료로 볼 수 있어요' : '편 볼 수 있어요';
-    const selNames = st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
+    const selNames = st.otts.map((k) => ix.OTT_NAME[k]).join(' + ');
     /* v6.4 — 「유료 8 · 무료 1 · 못 봄 0」 → 「볼 수 있음 8 · 무료 1 · 못 봄 0」, OTT 선택 시 「디즈니+로 0편 · 무료 1 · 못 봄 8」 */
     const summary = st.none
       ? `무료 ${n.free}편 · 못 봄 ${n.miss}`
@@ -699,8 +798,28 @@ export default function HomeApp({ds}) {
   const dockHint = st.none
     ? '구독 없음 선택 중'
     : st.otts.length
-    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택 중'
+    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' + ') + ' 선택 중'
     : '내 OTT 선택';
+
+  /* v7.2 — 선택 조합이 「전체」가 아닐 때만 보이는 「링크 복사」: 현재 조합 URL 을 클립보드로 */
+  const hasSel = st.none || st.otts.length > 0;
+  const copyLink = useCallback(() => {
+    const q = ottQuery(st);
+    const url = window.location.origin + window.location.pathname + (q ? `?ott=${q}` : '');
+    copyPlain(url, () => {
+      setCopied(true);
+      clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => setCopied(false), 1500);
+    });
+  }, [st]);
+
+  /* v7.2 — 전체 44편 우측 카운트: 선택 OTT·분야 필터까지 반영한 실시간 수치 */
+  const allBaseCounts = useMemo(() => stateCounts(allBase, st, ix), [allBase, st, ix]);
+  const allCountText = !hasSel
+    ? `${allBase.length}편`
+    : st.none
+    ? `${allBase.length}편 중 ${allBaseCounts.free}편 무료`
+    : `${allBase.length}편 중 ${allBaseCounts.watch}편 볼 수 있음`;
 
   /* ── 드로어 ── */
   const openWork = openId ? workById[openId] : null;
@@ -751,10 +870,10 @@ export default function HomeApp({ds}) {
       title = '구독 없이 볼 수 있는 1위가 없어요';
       txt = '유튜브 무료를 눌러 무료로 볼 수 있는 작품을 확인해 보세요.';
     } else if (names.length && status === 'watch') {
-      title = names.join(' · ') + '에서는 볼 수 있는 1위가 없어요';
+      title = names.join(' + ') + '에서는 볼 수 있는 1위가 없어요';
       txt = 'OTT를 바꾸거나 조건을 전체로 돌려 보세요.';
     } else if (names.length && status === 'miss') {
-      title = names.join(' · ') + '에서 못 보는 1위가 없어요';
+      title = names.join(' + ') + '에서 못 보는 1위가 없어요';
       txt = '고른 OTT만으로 1위를 모두 볼 수 있어요.';
     } else {
       title = '이 조건에 맞는 작품이 없어요';
@@ -868,17 +987,30 @@ export default function HomeApp({ds}) {
       <section className="board" id="list" aria-labelledby="listScope">
         <div className="wrap">
           <div className="ott">
+          <div className="ott__row">
             <p className={'ott__hint' + (!st.otts.length && !st.none ? ' ott__hint--cta' : '')} id="dockHint">
               {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
               {dockHint}
             </p>
+            {hasSel ? (
+              <button
+                type="button"
+                className={'ott__copy' + (copied ? ' is-copied' : '')}
+                id="copyOttLink"
+                onClick={copyLink}
+                aria-label="선택한 OTT 조합 링크 복사"
+              >
+                {copied ? '복사했어요' : '링크 복사'}
+              </button>
+            ) : null}
+          </div>
             <div className="chips" id="ottChips">
               <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
-                <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기">
+                <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기 (선택 해제)">
                   전체
                 </ToggleButton>
                 {ix.OTT.map((k) => (
-                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)`}>
+                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
                     <span className="chip-in">
                       <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
                       <OttMark k={k} size={14} className="chip__logo" />
@@ -978,7 +1110,7 @@ export default function HomeApp({ds}) {
                     </SegmentedControl>
                   </div>
                   <span className="allbar__count tabular" id="allCount">
-                    {allRows.length}편
+                    {allCountText}
                   </span>
                 </div>
                 <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>

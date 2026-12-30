@@ -443,14 +443,23 @@ table { border-collapse: collapse; }
 .pinfo__list b { color: var(--color-text-primary); font-weight: 700; }
 .pinfo__n { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); font-size: 11.5px; color: var(--color-text-secondary); }
 /* v7 — 「왜 1위가 다 고전일까?」 실측 한 줄 — 팝오버 안에서 앰버 온도로 살짝 구분 */
-.pinfo__why { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(232, 179, 106, 0.28); background: rgba(232, 179, 106, 0.09); font-size: 12px; line-height: 1.55; color: #F1E2C8; }
-.qa__why { display: block; margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(232, 179, 106, 0.28); border-radius: 10px; background: rgba(232, 179, 106, 0.09); color: #F1E2C8; font-size: 13px; line-height: 1.6; }
+.pinfo__why { margin-top: 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(232, 179, 106, 0.28); background: rgba(232, 179, 106, 0.09); font-size: 12px; line-height: 1.55; color: #F1E2C8; word-spacing: 0.16em; letter-spacing: 0; }
+/* v7.2 — Pretendard 의 좁은 공백(≈0.23em) + 음수 자간이 겹쳐 「AI에던진」처럼 붙어 보이던 것: 단어 간격을 벌려 시각·DOM 모두 정확한 띄어쓰기 유지 */
+.qa__why { display: block; margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(232, 179, 106, 0.28); border-radius: 10px; background: rgba(232, 179, 106, 0.09); color: #F1E2C8; font-size: 13px; line-height: 1.6; word-spacing: 0.16em; letter-spacing: 0; }
+.qa__note { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: #C3C8CE; font-size: 12px; line-height: 1.6; }
 
 /* ── OTT 필터(9개) + 빠른 필터 · 검색 바 ─────────────────────────────────── */
 .board { position: relative; padding-top: 14px; padding-bottom: clamp(18px, 2.4vw, 30px); background: var(--surface-1); border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .ott__hint { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; font-size: 12.5px; color: #B0B5BC; letter-spacing: -0.005em; }
 .ott__hint--cta { color: var(--color-text-primary); font-weight: 600; }
 .ott__hintdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #F5F5F4; animation: hintPulse 1.9s infinite; }
+/* v7.2 — 선택 중 상태 줄 끝의 절제된 「링크 복사」 (전체일 땐 렌더하지 않음) */
+.ott__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.ott__row > .ott__hint { margin-bottom: 0; min-width: 0; }
+.ott__copy { flex: none; height: 26px; padding: 0 10px; border: 1px solid var(--surface-edge); border-radius: 999px; background: var(--surface-2); color: #C3C8CE; font-family: var(--font-family-body); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.ott__copy:hover { background: var(--surface-2-hover); border-color: var(--surface-edge-strong); color: var(--color-text-primary); }
+.ott__copy:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
+.ott__copy.is-copied { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; }
 @keyframes hintPulse { 0% { box-shadow: 0 0 0 0 rgba(245, 245, 244, 0.4); } 70% { box-shadow: 0 0 0 8px rgba(245, 245, 244, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 245, 244, 0); } }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 #ottChips .astryx-toggle-button-group { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
@@ -518,13 +527,15 @@ table { border-collapse: collapse; }
 .pcard__badge { position: absolute; top: 10px; right: 10px; z-index: 3; display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; pointer-events: none; animation: badgeIn 0.24s cubic-bezier(0.2, 0, 0, 1); }
 .pcard__badge--free { background: #E50914; color: #FFFFFF; box-shadow: 0 6px 18px -6px rgba(229, 9, 20, 0.7); }
 .pcard__badge--off { background: #F5F5F4; color: #0B0C0E; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.8); }
-.pcard__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(6, 7, 10, 0.5) 0%, rgba(6, 7, 10, 0) 30%), linear-gradient(180deg, rgba(6, 7, 10, 0) 34%, rgba(6, 7, 10, 0.58) 60%, rgba(6, 7, 10, 0.94) 100%); }
+/* v7.2 — 홈 포스터 카드 스크림: 하단을 더 깊게 잡아 인쇄 제목 위 흰 제목·장르·OTT 메타 가독성 확보(상단 생동감은 유지) */
+.pcard__scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(6, 7, 10, 0.5) 0%, rgba(6, 7, 10, 0) 26%), linear-gradient(180deg, rgba(6, 7, 10, 0) 30%, rgba(6, 7, 10, 0.66) 54%, rgba(6, 7, 10, 0.86) 74%, rgba(6, 7, 10, 0.98) 100%); }
 .pcard__open { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; background: none; cursor: pointer; }
 .pcard__open:focus-visible { outline: 2px solid #F5F5F4; outline-offset: -2px; }
 .pcard__info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 12px 10px; pointer-events: none; }
 .pcard__info a { pointer-events: auto; }
 .pcard__info .pcard__availin[tabindex] { pointer-events: auto; }
-.pcard__title { color: #F5F5F4; font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
+.pcard__title { color: #F5F5F4; font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.24; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 2px 14px rgba(0, 0, 0, 0.8); }
+.pcard__meta, .pcard__avail { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.7); }
 .pcard__meta { display: flex; align-items: center; gap: 0 5px; margin-top: 2px; color: #C3C8CE; font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .pcard__cat { color: #C3C8CE; text-decoration: none; }
 .pcard__cat:hover { color: #F5F5F4; text-decoration: underline; text-underline-offset: 2px; }
@@ -552,6 +563,7 @@ table { border-collapse: collapse; }
 .pcard--off:hover .pcard__img { transform: none; }
 .pcard--off .pcard__title { color: #9AA0A9; text-shadow: none; }
 .pcard--off .pcard__meta, .pcard--off .pcard__where { color: #8E949D; }
+.pcard--off .pcard__meta, .pcard--off .pcard__avail { text-shadow: none; }
 .pcard--off .pcard__cat { color: #8E949D; }
 .pcard--off .pcard__scrim { background: linear-gradient(180deg, rgba(6, 7, 10, 0.5) 0%, rgba(6, 7, 10, 0) 30%), linear-gradient(180deg, rgba(6, 7, 10, 0) 30%, rgba(6, 7, 10, 0.9) 100%); }
 .pcard--off .pcard__rank { background: rgba(6, 7, 10, 0.6); color: #A3A9B1; border-color: rgba(255, 255, 255, 0.08); }
@@ -749,8 +761,17 @@ table { border-collapse: collapse; }
 .panel-list .pl em { font-style: normal; font-size: 11.5px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .panel-list .pl i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
 .panel-list .pl__meter { display: block; height: 3px; margin-top: 8px; border-radius: 2px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-.panel-list .pl__fill { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--heat-3), var(--heat-4)); }
+.panel-list .pl__fill { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--heat-3), var(--heat-4)); transform-origin: left center; }
 .panel-list .pl:first-child .pl__fill { box-shadow: 0 0 10px rgba(240, 220, 180, 0.4); }
+/* v7.2 — 가중치 명암 위계 3단: 상위 2곳 밝은 아이보리/앰버 · 중간 2곳 앰버 · 하위 2곳 muted 톤 */
+.panel-list .pl--t1 .pl__fill { background: linear-gradient(90deg, #F0DCB4, #F5F5F4); box-shadow: 0 0 10px rgba(240, 220, 180, 0.45); }
+.panel-list .pl--t1 .pl__top i { color: #F5F5F4; }
+.panel-list .pl--t2 .pl__fill { background: linear-gradient(90deg, #9E7440, #C9A46C); }
+.panel-list .pl--t2 .pl__top i { color: #E4D3B4; }
+.panel-list .pl--t3 .pl__fill { background: #4A4F5A; box-shadow: none; }
+.panel-list .pl--t3 .pl__top i, .panel-list .pl--t3 b { color: #B7BCC4; }
+/* v7.2 — 320px 2줄 제목에서도 모든 미터 바 기준선을 카드 하단에 일직선 정렬 */
+.panel-list .pl__meter { margin-top: auto; }
 .heat { margin-top: clamp(28px, 3vw, 40px); }
 .heat__cap { margin-top: 0; }
 .heat__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-top: var(--spacing-4); padding: 8px 10px 8px 14px; border: 1px solid var(--surface-edge); border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
@@ -862,7 +883,42 @@ table { border-collapse: collapse; }
 .podium__row--1 { margin-inline: -10px; border-radius: 10px; background: linear-gradient(90deg, rgba(185, 138, 78, 0.15), rgba(185, 138, 78, 0) 72%); }
 .podium__row--1 .podium__name { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); }
 .podium__row--1 .podium__r { color: #E6C999; }
-.podium__tag { margin-left: var(--spacing-2); padding: 2px 8px; border: var(--border-width) solid rgba(232, 179, 106, 0.32); border-radius: var(--radius-full); background: rgba(232, 179, 106, 0.10); font-size: var(--font-size-xs); font-weight: 600; color: #F1E2C8; }
+.podium__tag { margin-left: var(--spacing-2); padding: 2px 8px; border: var(--border-width) solid rgba(232, 179, 106, 0.32); border-radius: var(--radius-full); background: rgba(232, 179, 106, 0.10); font-size: var(--font-size-xs); font-weight: 600; color: #F1E2C8; word-spacing: 0.12em; letter-spacing: 0; }
+/* v7.2 — 질문 보드 고도화: 질문 숫자 2종 미니 바 + 1·2·3위 행 순위 칩·포스터 썸네일·상대 막대·종합 점수 */
+.qstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--surface-edge); border-radius: 12px; background: var(--surface-1); }
+.qstat { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 10px; min-width: 0; }
+.qstat__k { font-size: 11.5px; color: #B0B5BC; white-space: nowrap; }
+.qstat__track { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.qstat__track i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--heat-3), var(--heat-4)); }
+.qstat[data-stat="brands"] .qstat__track i { background: linear-gradient(90deg, #6F7A8C, #A3AEBE); }
+.qstat__v { font-size: 12.5px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; }
+.podium__row { align-items: center; gap: 12px; }
+.podium__r { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--surface-edge); background: var(--surface-1); font-size: 11.5px; font-weight: 700; color: #B0B5BC; letter-spacing: 0.02em; }
+.podium__row--1 .podium__r { border-color: rgba(232, 179, 106, 0.5); background: rgba(232, 179, 106, 0.18); color: #F1E2C8; }
+.podium__thumb { flex: none; display: block; width: 32px; height: 48px; border-radius: 5px; overflow: hidden; background: var(--surface-1); box-shadow: 0 0 0 1px var(--surface-edge); }
+.podium__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.podium__main { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.podium__line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; min-width: 0; }
+.podium__meter { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.07); overflow: hidden; width: min(100%, 420px); }
+.podium__meter i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, rgba(185, 138, 78, 0.55), rgba(185, 138, 78, 0.9)); transform-origin: left center; }
+.podium__row--1 .podium__meter i { background: linear-gradient(90deg, var(--heat-3), var(--heat-4)); }
+.podium__score { flex: none; margin-left: auto; padding: 3px 9px; border: 1px solid var(--surface-edge); border-radius: 999px; background: var(--surface-1); font-size: 11.5px; color: #C3C8CE; white-space: nowrap; }
+.podium__score b { color: var(--color-text-primary); font-weight: 700; }
+.podium__row--1 .podium__score { border-color: rgba(232, 179, 106, 0.36); }
+/* v7.2 — 탭 전환 시 1·2·3위 행·앰버 배지·미니 바가 차례로 부드럽게 들어온다 (reduced-motion 에서는 정지) */
+.qpanel:not([hidden]) .podium__row { animation: rowIn 0.34s cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.qpanel:not([hidden]) .podium__tag { animation: badgeIn 0.3s cubic-bezier(0.2, 0, 0, 1) 0.12s both; }
+.qpanel:not([hidden]) .podium__meter i { animation: barIn 0.5s cubic-bezier(0.2, 0, 0, 1) 0.08s both; }
+.qpanel:not([hidden]) .qstat__track i { animation: barIn 0.5s cubic-bezier(0.2, 0, 0, 1) 0.04s both; }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes barIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 560px) {
+  .qstats { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; }
+  .podium__row { gap: 6px 10px; flex-wrap: wrap; }
+  .podium__main { flex: 1 1 140px; }
+  .podium__tag { white-space: nowrap; }
+  .podium__score { margin-left: auto; padding: 2px 8px; font-size: 11px; }
+}
 .qpanel__cmp { margin-top: var(--spacing-4); color: var(--color-text-secondary); font-size: var(--font-size-base); }
 .qpanel__cmp b { color: var(--color-text-primary); }
 
@@ -1247,6 +1303,7 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .score__big, .npop, .score__line.swap, .score__hint.swap, .score__break.swap { animation: none; }
+  .qpanel:not([hidden]) .podium__row, .qpanel:not([hidden]) .podium__tag, .qpanel:not([hidden]) .podium__meter i, .qpanel:not([hidden]) .qstat__track i { animation: none; transition: none; }
   .pcard:hover, .pcard:has(.pcard__open:focus-visible), .pcard:has(.pcard__open:active), .qa__item:hover { transform: none; }
   .pcard:hover .pcard__img { transform: scale(1.001); }
 }

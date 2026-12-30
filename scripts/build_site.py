@@ -57,6 +57,11 @@ OTT_NAME = {p["key"]: p["name"] for p in PROVIDERS}
 CATS = DATA["categories"]
 WORKS = DATA["works"]
 WORK = {w["id"]: w for w in WORKS}
+WORK_BY_TITLE = {w["title"]: w for w in WORKS}
+# v7.2 — GenRank 원본이 OTT 플랫폼 이름과 같은 문자열을 작품 엔티티로 잡은 경우(예: '넷플릭스' — 다큐멘터리 시리즈 4위).
+# data/ 는 건드리지 않고, Q4 예시·시청 정보 안내에서만 플랫폼명을 작품 예시로 쓰지 않는다.
+PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔")
+PODIUM_BAR = (100, 67, 33)
 CAT = {c["key"]: c for c in CATS}
 TOP1 = [WORK[i] for i in DATA["top1_ids"]]
 GROUPS = DATA["groups"]
@@ -784,7 +789,35 @@ def questions_block(cat, rel: str) -> str:
                 pos = j
             cls = " podium__row--1" if j == 1 else ""
             tag = '<span class="podium__tag">이 질문의 1위</span>' if j == 1 else ""
-            prows.append(f'<li class="podium__row{cls}"><span class="podium__r">{j}</span><span class="podium__name">{esc(name)}</span>{tag}</li>')
+            # v7.2 — 실제 dataset 필드만 사용: 매칭되는 작품이면 포스터 썸네일 + 종합 점수, 없으면 순위 칩만.
+            w = WORK_BY_TITLE.get(name)
+            ap = None
+            if w:
+                ap = next((a for a in w.get("appearances") or [] if a.get("category") == cat["key"]), None)
+            thumb = ""
+            if w and w.get("poster"):
+                thumb = (f'<a class="podium__thumb" href="{rel}w/{esc(w["id"])}/index.html" tabindex="-1" aria-hidden="true">'
+                         f'<img src="{esc(w["poster"])}" alt="" width="32" height="48" loading="lazy" decoding="async"></a>')
+            score = (f'<span class="podium__score tabular" title="이번 주 종합 점수">종합 <b>{ap["score"]:.1f}</b>점</span>'
+                     if ap else "")
+            barw = PODIUM_BAR[j - 1]
+            prows.append(
+                f'<li class="podium__row{cls}" data-rank="{j}" style="--i:{j - 1}">'
+                f'<span class="podium__r tabular">{j:02d}</span>{thumb}'
+                f'<span class="podium__main"><span class="podium__line"><span class="podium__name">{esc(name)}</span>{tag}</span>'
+                f'<span class="podium__meter" aria-hidden="true"><i style="width:{barw}%"></i></span></span>{score}</li>'
+            )
+        max_brands = max((q.get("brands") or 0) for q in qs_) or 1
+        brands_pct = round(100 * (q.get("brands") or 0) / max_brands)
+        rscore = q.get("rank_score") or 0
+        qstats = (
+            '<div class="qstats" role="list" aria-label="이 질문의 숫자">'
+            f'<div class="qstat" role="listitem" data-stat="rank-score"><span class="qstat__k">질문 랭킹 점수</span>'
+            f'<span class="qstat__track" aria-hidden="true"><i style="width:{rscore}%"></i></span><b class="qstat__v tabular">{rscore}</b></div>'
+            f'<div class="qstat" role="listitem" data-stat="brands"><span class="qstat__k">답변에 나온 작품</span>'
+            f'<span class="qstat__track" aria-hidden="true"><i style="width:{brands_pct}%"></i></span><b class="qstat__v tabular">{q["brands"]}편</b></div>'
+            "</div>"
+        )
         if pos == 1:
             cmp_ = f'종합 1위 「{esc(overall)}」가 이 질문에서도 1위예요.' 
         elif pos:
@@ -799,6 +832,7 @@ def questions_block(cat, rel: str) -> str:
             + (f" · AI별 질문 순위 {esc(mr_line)}" if mr_line else "")
             + "</p>"
             f'<h4 class="qpanel__q"><a href="{rel}q/{esc(key)}-{i}/index.html">{esc(q["text"])}</a></h4>'
+            + qstats +
             f'<ol class="podium">{"".join(prows)}</ol>'
             f'<p class="qpanel__cmp">{cmp_}</p>'
             f'<div class="links"><a class="btn btn--sm" href="{rel}q/{esc(key)}-{i}/index.html">이 질문의 답 보기 →</a></div>' 
@@ -820,8 +854,12 @@ def taste_section(rel_home: str = "") -> str:
         return ""
     panel = META["panel"]
     wmax = max((float(p["weight"]) for p in panel), default=1) or 1
+    # v7.2 — 가중치 6곳을 3단 명암 위계로: 상위 2곳 밝은 아이보리/앰버 · 중간 2곳 앰버 · 하위 2곳 muted
+    _order = sorted(panel, key=lambda p: -float(p["weight"]))
+    _tier = {p["key"]: (1 if _k < 2 else 2 if _k < 4 else 3) for _k, p in enumerate(_order)}
     panel_html = "".join(
-        f'<span class="pl"><span class="pl__top"><b>{esc(p["service"])}</b><i>{p["weight"]}%</i></span>'
+        f'<span class="pl pl--t{_tier[p["key"]]}" data-tier="{_tier[p["key"]]}" data-weight="{p["weight"]}" role="listitem">'
+        f'<span class="pl__top"><b>{esc(p["service"])}</b><i>{p["weight"]}%</i></span>'
         f'<em>{esc(p["model"])}</em>'
         f'<span class="pl__meter" aria-hidden="true"><span class="pl__fill" style="width:{round(float(p["weight"]) / wmax * 100)}%"></span></span></span>'
         for p in panel
@@ -831,7 +869,7 @@ def taste_section(rel_home: str = "") -> str:
     # v6.2 — "언급한 답변 32개 중 언급한 답변 수" 같은 겹문장을 피해 자연스럽게 다시 쓴다.
     return (
         '<section class="sec sec--rule taste" id="taste" aria-labelledby="tasteTitle"><div class="wrap">'
-        '<p class="eyebrow"><span class="eyebrow__no">04</span>AI 6곳의 선택</p>'
+        '<p class="eyebrow"><span class="eyebrow__no">03</span>AI 6곳의 선택</p>'
         '<h2 class="sec__title" id="tasteTitle">같은 질문을 물었는데, AI마다 1위가 달라요</h2>'
         '<p class="sec__lede">AI 6곳이 같은 질문에 답한 내용을 모아, 많이 언급한 작품일수록 위로 올라와요.</p>'
         '<div class="weights">'
@@ -938,7 +976,21 @@ def data_section() -> str:
     oo = STATS["top1_by_ott"]
     by_ott = " · ".join(f"{OTT_NAME[k]} {v}편" for k, v in oo.items())
     unmatched = [w for w in WORKS if w.get("availability_checked") is False]
-    unmatched_names = " · ".join("「" + esc(w["title"]) + "」" for w in unmatched)
+    # v7.2 — Q4 예시에서 OTT 플랫폼 이름을 작품처럼 보여 주지 않는다 (데이터는 그대로 두고 문구만 거른다).
+    platform_entities = [w for w in unmatched if w["title"] in PLATFORM_TITLES]
+    unmatched_works = [w for w in unmatched if w["title"] not in PLATFORM_TITLES]
+    unmatched_names = " · ".join("「" + esc(w["title"]) + "」" for w in unmatched_works)
+    platform_note = ""
+    if platform_entities:
+        def _ent(w):
+            ap = (w.get("appearances") or [{}])[0]
+            lb = f"{ap.get('category_label', '')} {ap.get('rank', '')}위".strip()
+            return f'「{esc(w["title"])}」' + (f"({esc(lb)})" if lb else "")
+        platform_note = (
+            "<br><span class=\"qa__note\">참고: GenRank.com 원본 데이터에는 OTT 플랫폼과 이름이 같은 엔티티 "
+            + " · ".join(_ent(w) for w in platform_entities)
+            + "가 작품으로 잡혀 있어요. 작품이 아니라 플랫폼 이름으로 보고 위 예시와 시청 정보 확인 대상에서 뺐어요.</span>"
+        )
     yt_only = [w for w in WORKS if w.get("yt_free")]
     yt_names = " · ".join("「" + esc(w["title"]) + "」" for w in yt_only)
     qa = [
@@ -950,7 +1002,8 @@ def data_section() -> str:
         ("유튜브에서만 보는 작품도 있나요?",
          f"있어요. {yt_names} — 모두 공식 유튜브 채널에서 무료로 공개하는 예능이라 <b>유튜브에서 무료</b>로 따로 표시해요." if yt_only else "이번 주에는 유튜브에서만 볼 수 있는 작품이 없어요."),
         ("어디서 볼지 아직 모르는 작품도 있나요?",
-         (f"있어요. {unmatched_names} — 이 작품들은 아직 어디서 볼 수 있는지 확인하지 못했어요. 볼 수 없다고 단정하지 않고 <b>‘어디서 볼지 확인 중’</b>으로 남겨 두었어요." if unmatched else "지금은 모든 작품의 시청 정보를 확인했어요.")),
+         ((f"있어요. {unmatched_names} — 이 작품들은 아직 어디서 볼 수 있는지 확인하지 못했어요. 볼 수 없다고 단정하지 않고 <b>‘어디서 볼지 확인 중’</b>으로 남겨 두었어요." if unmatched_works else "지금은 모든 작품의 시청 정보를 확인했어요.")
+          + platform_note)),
         ("언제 다시 바뀌나요?",
          "매주 일요일에 새 주차가 시작되고, 이 사이트는 <b>월요일 오전 6시</b>에 새 순위를 받아 다시 만들어요."),
         ("AI가 뽑은 1위, 어떻게 읽으면 좋을까요?",
@@ -978,7 +1031,7 @@ def data_section() -> str:
     )
     return (
         '<section class="sec sec--rule" id="data" aria-labelledby="dataTitle"><div class="wrap">'
-        '<p class="eyebrow"><span class="eyebrow__no">05</span>데이터 출처</p>'
+        '<p class="eyebrow"><span class="eyebrow__no">04</span>데이터 출처</p>'
         '<h2 class="sec__title" id="dataTitle">이 데이터는 어디서 왔나요?</h2>'
         f'<div class="qa">{qa_html}</div>'
         '<div id="dataApp" class="data__app">'

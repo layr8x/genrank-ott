@@ -13,7 +13,7 @@
   "edition_date": "2026년 12월 27일",
   "methodology_version": "v7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T07:02:32+09:00",
+  "confirmed_at": "2026-12-31T00:19:06+09:00",
   "panel": [
    {
     "key": "chatgpt",
@@ -84,14 +84,13 @@
     "GET /questions/tv-kdramas-best-general/results?language=ko"
    ]
   },
-  "question_top3_note": "top3·브랜드 수는 GenRank.com 공개 페이지(2026-12-30)와 대조 일치 — API cells_4w 가중치(언급 수 우선)로 재현, 당일 API 한도(100/일) 소진으로 질문별 검증은 공개 페이지 기준",
   "genrank_source": "api-snapshot",
   "availability_source": "tmdb",
-  "availability_verified_at": "2026-12-30",
+  "availability_verified_at": "2026-12-31",
   "poster_source": "TMDB API v3 · /tv/{id} poster_path(w500) · backdrop_path(w1280)",
-  "poster_fetched_at": "2026-12-30T13:43:25+09:00",
+  "poster_fetched_at": "2026-12-31T00:21:33+09:00",
   "poster_attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-  "built_at": "2026-12-30T13:43:25+09:00"
+  "built_at": "2026-12-31T00:21:33+09:00"
  },
  "otts": [
   {
@@ -293,12 +292,12 @@
      "brands": 51,
      "top3": [
       [
-       "철인왕후",
-       "철인왕후"
-      ],
-      [
        "옷소매 붉은 끝동",
        "옷소매-붉은-끝동"
+      ],
+      [
+       "철인왕후",
+       "철인왕후"
       ],
       [
        "구르미 그린 달빛 (드라마)",
@@ -862,7 +861,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/갯마을-차차차",
    "year": 2021,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -926,7 +925,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/오징어-게임",
    "year": 2021,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -982,7 +981,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/나의-아저씨",
    "year": 2018,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1046,7 +1045,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/더-글로리",
    "year": 2022,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1102,7 +1101,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/비밀의-숲",
    "year": 2017,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1182,7 +1181,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/breaking-bad-2",
    "year": 2008,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1238,7 +1237,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/슈츠",
    "year": 2011,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1294,7 +1293,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-wire-2",
    "year": 2002,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -1340,7 +1339,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/mindhunter-2",
    "year": 2017,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1396,7 +1395,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/better-call-saul-2",
    "year": 2015,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1452,7 +1451,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/프렌즈",
    "year": 1994,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1508,7 +1507,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/seinfeld-2",
    "year": 1989,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1564,7 +1563,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/거침없이-하이킥",
    "year": 2006,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1628,7 +1627,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/순풍산부인과",
    "year": 1998,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1684,7 +1683,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-office-2",
    "year": 2005,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1740,7 +1739,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/언내추럴",
    "year": 2018,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1820,7 +1819,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/사랑은-계속될-거야-어디까지나",
    "year": 2020,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1884,7 +1883,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/midnight-diner-japanese-tv-series",
    "year": 2009,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -1948,7 +1947,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/고독한-미식가-tv-series",
    "year": 2012,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2020,7 +2019,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/miu404",
    "year": 2020,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2037,6 +2036,13 @@
      "kind_label": "구독 포함",
      "note": "",
      "url": "https://www.tving.com/search?keyword=MIU404"
+    },
+    {
+     "ott": "wavve",
+     "kind": "flatrate",
+     "kind_label": "구독 포함",
+     "note": "",
+     "url": "https://www.wavve.com/search?searchWord=MIU404"
     },
     {
      "ott": "watcha",
@@ -2062,6 +2068,7 @@
    "ott_keys": [
     "netflix",
     "tving",
+    "wavve",
     "watcha"
    ],
    "yt_free": false,
@@ -2092,7 +2099,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/강철의-연금술사-brotherhood",
    "year": 2009,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2164,7 +2171,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/attack-on-titan-anime-series",
    "year": 2013,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2236,7 +2243,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/스파이-가족",
    "year": 2022,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2308,7 +2315,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/장송의-프리렌",
    "year": 2023,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2380,7 +2387,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/the-apothecary-diaries-season-3-anime",
    "year": 2023,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2436,7 +2443,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/나는-solo",
    "year": 2021,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2508,7 +2515,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/흑백요리사-요리-계급-전쟁",
    "year": 2024,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2564,7 +2571,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/환승연애",
    "year": 2021,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2620,7 +2627,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/나-혼자-산다",
    "year": 2013,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2692,7 +2699,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/지구마불-세계여행",
    "year": 2023,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -2764,7 +2771,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/핑계고",
    "year": 2022,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -2810,7 +2817,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/살롱드립",
    "year": 2023,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -2856,7 +2863,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/짠한형-신동엽",
    "year": 2023,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -2902,7 +2909,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/유-퀴즈-온-더-블록",
    "year": null,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": false,
    "offers": [],
@@ -2954,7 +2961,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/무릎팍도사",
    "year": 2007,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3010,7 +3017,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/our-planet-2",
    "year": 2019,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3066,7 +3073,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스-2",
    "year": 2016,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -3112,7 +3119,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/플래닛-어스",
    "year": 2006,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3168,7 +3175,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/넷플릭스",
    "year": null,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": false,
    "offers": [],
@@ -3211,7 +3218,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/kbs-인사이트-아시아-차마고도",
    "year": 2007,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [],
@@ -3257,7 +3264,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/런닝맨",
    "year": 2010,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3321,7 +3328,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/무한도전",
    "year": 2005,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3385,7 +3392,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/신서유기",
    "year": 2015,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [
@@ -3449,7 +3456,7 @@
    "genrank_url": "https://www.genrank.com/ko-kr/e/뿅뿅-지구오락실",
    "year": 2022,
    "note": "",
-   "availability_verified_at": "2026-12-30",
+   "availability_verified_at": "2026-12-31",
    "availability_source": "tmdb",
    "availability_checked": true,
    "offers": [

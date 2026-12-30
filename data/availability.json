@@ -1,12 +1,12 @@
 {
  "region": "KR",
- "verified_at": "2026-12-30",
+ "verified_at": "2026-12-31",
  "source": "tmdb",
  "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.",
  "poster_meta": {
   "source": "TMDB API v3 · /tv/{id} poster_path(w500) · backdrop_path(w1280)",
   "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-  "fetched_at": "2026-12-30T13:43:25+09:00",
+  "fetched_at": "2026-12-31T00:21:33+09:00",
   "image_base": "https://image.tmdb.org/t/p"
  },
  "works": {
@@ -307,6 +307,11 @@
     },
     {
      "ott": "tving",
+     "kind": "flatrate",
+     "note": ""
+    },
+    {
+     "ott": "wavve",
      "kind": "flatrate",
      "note": ""
     },

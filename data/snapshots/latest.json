@@ -6,7 +6,7 @@
   "edition_date": "2026년 12월 27일",
   "methodology_version": "7.3",
   "language": "ko",
-  "confirmed_at": "2026-12-30T07:02:32+09:00",
+  "confirmed_at": "2026-12-31T00:19:06+09:00",
   "panel": [
    {
     "key": "chatgpt",
@@ -76,8 +76,7 @@
     "GET /questions/tv-kdramas-best-general-6/results?language=ko",
     "GET /questions/tv-kdramas-best-general/results?language=ko"
    ]
-  },
-  "question_top3_note": "top3·브랜드 수는 GenRank.com 공개 페이지(2026-12-30)와 대조 일치 — API cells_4w 가중치(언급 수 우선)로 재현, 당일 API 한도(100/일) 소진으로 질문별 검증은 공개 페이지 기준"
+  }
  },
  "groups": [
   {
@@ -189,12 +188,12 @@
      "brands": 51,
      "top3": [
       [
-       "철인왕후",
-       "철인왕후"
-      ],
-      [
        "옷소매 붉은 끝동",
        "옷소매-붉은-끝동"
+      ],
+      [
+       "철인왕후",
+       "철인왕후"
       ],
       [
        "구르미 그린 달빛 (드라마)",

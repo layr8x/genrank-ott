@@ -161,37 +161,27 @@ function privateVote(w, cat, ds, ix) {
       <h3 className="dw__h">
         AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit}
       </h3>
-      <div className="tablewrap" style={{minWidth: 0}}>
-        <table className="dw__votes">
-          <thead>
-            <tr>
-              <th scope="col">작품</th>
-              {mm.order.map((k) => (
-                <th key={k} scope="col">
-                  {SHORT[k] || (services[k] ? services[k].service : k)}
-                  <span>{services[k] ? services[k].model : ''}</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">{w.title}</th>
-              {mm.order.map((k, i) => {
-                const c = row.counts[i];
-                if (c === 0) return <td key={k} className="zero">0</td>;
-                const alpha = 0.12 + 0.62 * (c / (max || 1));
-                const clr = alpha >= 0.5 ? 'var(--color-on-accent)' : 'var(--color-text-primary)';
-                return (
-                  <td key={k} className="hot" style={{background: `rgba(245,245,244,${alpha.toFixed(2)})`, color: clr}}>
-                    {c}
-                  </td>
-                );
-              })}
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <ul className="dw__vlist">
+        {mm.order
+          .map((k, i) => ({k, c: row.counts[i]}))
+          .sort((a, b) => b.c - a.c || mm.order.indexOf(a.k) - mm.order.indexOf(b.k))
+          .map(({k, c}) => {
+            const svc = services[k];
+            const w = max ? Math.round((100 * c) / max) : 0;
+            return (
+              <li key={k} className={'dw__vrow' + (c === 0 ? ' is-zero' : '') + (c === max && c > 0 ? ' is-top' : '')}>
+                <span className="dw__vname">
+                  {SHORT[k] || (svc ? svc.service : k)}
+                  <em>{svc ? svc.model : ''}</em>
+                </span>
+                <span className="dw__vbar" aria-hidden="true">
+                  <i style={{width: w + '%'}} />
+                </span>
+                <span className="dw__vnum">{c}</span>
+              </li>
+            );
+          })}
+      </ul>
       <p className="dw__vote-line">
         6곳 중 <b>{mentioned}곳</b>이 답변에서 이 작품을 이야기했어요{zeros.length ? ' · 한 번도 안 부른 곳: ' + zeros.join(', ') : ''}. ({mm.window}, {mm.unit})
       </p>
@@ -607,11 +597,20 @@ export default function HomeApp({ds}) {
   const scrollToCard = useCallback((id) => {
     const el = document.querySelector(`#topGrid .card[data-work="${id}"]`);
     if (!el) return;
-    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
     el.classList.remove('card--flash');
     // reflow so the animation can restart
     void el.offsetWidth;
     el.classList.add('card--flash');
+    const frame = el.querySelector('.card__frame');
+    if (frame) {
+      try {
+        frame.focus({preventScroll: true});
+      } catch (e) {
+        /* ignore */
+      }
+    }
     if (flashTimer.current) clearTimeout(flashTimer.current);
     flashTimer.current = setTimeout(() => el.classList.remove('card--flash'), 1900);
   }, []);
@@ -905,7 +904,7 @@ export default function HomeApp({ds}) {
               </p>
             </div>
             <div className="chapter">
-              <div className="chapter__cap">
+              <div className="chapter__cap" key={chapterSafe}>
                 <p className="chapter__kicker">
                   <span className="chapter__no">{String(chapterSafe + 1).padStart(2, '0')}</span> / {String(top1.length).padStart(2, '0')}{' '}
                   <span aria-hidden="true">·</span> {cp ? catTag(cp.category) : ''} 1위
@@ -932,18 +931,25 @@ export default function HomeApp({ds}) {
                   size="sm"
                 >
                   {top1.map((w, i) => (
-                    <ToggleButton
+                    <Tooltip
                       key={w.id}
-                      value={String(i)}
-                      data-chapter={i}
-                      label={`${String(i + 1).padStart(2, '0')} ${w.title} 스틸 보기`}
-                      tooltip={`${w.title} · ${catTag(primaryApp(w).category)} 1위`}
+                      content={`${w.title} · ${catTag(primaryApp(w).category)} 1위`}
+                      placement="below"
+                      alignment="center"
+                      delay={140}
+                      hideDelay={60}
                     >
-                      <span className="chap" aria-hidden="true">
-                        <span className="chap__bar" />
-                        <span className="chap__no">{String(i + 1).padStart(2, '0')}</span>
-                      </span>
-                    </ToggleButton>
+                      <ToggleButton
+                        value={String(i)}
+                        data-chapter={i}
+                        label={`${String(i + 1).padStart(2, '0')} ${w.title} 스틸 보기`}
+                      >
+                        <span className="chap" aria-hidden="true">
+                          <span className="chap__bar" />
+                          <span className="chap__no">{String(i + 1).padStart(2, '0')}</span>
+                        </span>
+                      </ToggleButton>
+                    </Tooltip>
                   ))}
                 </ToggleButtonGroup>
               </div>

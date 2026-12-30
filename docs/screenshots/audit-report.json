@@ -5,21 +5,21 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 9976
+   "bodyH": 10114
   },
   {
    "name": "home-1440-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 9891
+   "bodyH": 10028
   },
   {
    "name": "home-1280",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 9750
+   "bodyH": 9876
   },
   {
    "name": "work-1280",
@@ -47,21 +47,21 @@
    "url": "/404.html",
    "overflow_px": 0,
    "title": "찾으시는 화면이 없어요 (404) — 1위인데, 못 봅니다",
-   "bodyH": 1612
+   "bodyH": 1846
   },
   {
    "name": "home-390",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16626
+   "bodyH": 16778
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16489
+   "bodyH": 16623
   }
  ],
  "errors": [],
@@ -221,6 +221,10 @@
   {
    "ok": true,
    "msg": "chapter ToggleButton Astryx Tooltip: “Breaking Bad · 드라마 1위”"
+  },
+  {
+   "ok": true,
+   "msg": "chapter Tooltip opens below the film switcher and never covers 「포스터로 보기」: tooltip 639–678px ≥ switch bottom 641px · button 543–571px · covers button False"
   },
   {
    "ok": true,
@@ -404,6 +408,18 @@
   },
   {
    "ok": true,
+   "msg": "heatmap cell text stays WCAG AA on every ramp step: h1 rgb(245, 245, 244) on rgba(245, 245, 244, 0.1) = 14.78:1 · h2 rgb(245, 245, 244) on rgba(245, 245, 244, 0.24) = 9.23:1 · h3 rgb(11, 12, 14) on rgba(245, 245, 244, 0.5) = 4.89:1 · h4 rgb(11, 12, 14) on rgba(245, 245, 244, 0.78) = 10.87:1"
+  },
+  {
+   "ok": true,
+   "msg": "drawer carries the 6-place mention bar list (6 rows, 1 zero): bar rgb(245, 245, 244)"
+  },
+  {
+   "ok": true,
+   "msg": "all 7 vector marks share one optical height at 14px: [12.8]px (spread 0.0px) · ['ottmark--netflix', 'ottmark--netflix', 'ottmark--tving', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--watcha', 'ottmark--laftel', 'ottmark--laftel']"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @home-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
   },
   {
@@ -480,11 +496,11 @@
   },
   {
    "ok": true,
-   "msg": "mobile 390 hero grid: 2 cols · frame 171×257 · first row top 762 (fold 844)"
+   "msg": "mobile 390 hero grid: 2 cols · frame 171×257 · first row top 766 (fold 844)"
   },
   {
    "ok": true,
-   "msg": "mobile full-bleed hero stage: 390×593px"
+   "msg": "mobile full-bleed hero stage: 390×597px"
   },
   {
    "ok": true,
@@ -492,15 +508,19 @@
   },
   {
    "ok": true,
-   "msg": "mobile chip scroll fade hint: scrollW 788 > clientW 342 · mask linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, …"
+   "msg": "mobile chip scroll fade hint: scrollW 784 > clientW 342 · mask linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, …"
   },
   {
    "ok": true,
-   "msg": "mobile film chapter switcher: 9 toggles · scrollW 399 > clientW 352 · fade mask on"
+   "msg": "mobile film chapter switcher = 9-segment progress bar that fits 390 with no cut: 9 toggles · segment widths [35] · height 44px · right 363 ≤ 390 · number labels hidden (0 shown) · scrollW 352 ≤ clientW 352"
   },
   {
    "ok": true,
    "msg": "all <img> loaded @home-390: 72 images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "mobile hero legibility on all 9 stills: worst .hero__sub @ chapter 04 → 4.7:1 (≥4.5 vs 95th-pct scrim-composited background under the text)"
   },
   {
    "ok": true,
@@ -536,7 +556,7 @@
   },
   {
    "ok": true,
-   "msg": "200% crop of the vector OTT rail: 7 visible inline svg marks · keys ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · heights [14]px (optical 13–15) · boxed imgs 0 · source 1652×128"
+   "msg": "200% crop of the vector OTT rail: 7 visible inline svg marks · keys ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · heights [14]px (optical 13–15) · boxed imgs 0 · source 1646×128"
   },
   {
    "ok": true,
@@ -956,7 +976,7 @@
   "navH": 56,
   "blur": "blur(16px) saturate(1.4)",
   "wordBreak": "keep-all",
-  "touchIcon": "http://127.0.0.1:57905/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:53731/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "backdrop": {
@@ -1198,7 +1218,13 @@
   },
   "tooltip": {
    "text": "Breaking Bad · 드라마 1위",
-   "cls": true
+   "cls": true,
+   "top": 639,
+   "bottom": 678,
+   "swBottom": 641,
+   "btnTop": 543,
+   "btnBottom": 571,
+   "coversBtn": false
   }
  },
  "initial": {
@@ -1327,8 +1353,8 @@
   },
   {
    "sel": ".chapter__kicker",
-   "color": "rgb(195, 200, 206)",
-   "ratio": 11.83,
+   "color": "rgb(201, 205, 211)",
+   "ratio": 12.48,
    "size": "12px"
   },
   {
@@ -1401,7 +1427,7 @@
    "sel": ".heat__lgu",
    "color": "rgb(128, 133, 142)",
    "ratio": 5.37,
-   "size": "10px"
+   "size": "11.5px"
   },
   {
    "sel": ".qa__a",
@@ -1422,6 +1448,97 @@
    "size": "8px"
   }
  ],
+ "heat_contrast": [
+  {
+   "lv": "h1",
+   "bg": "rgba(245, 245, 244, 0.1)",
+   "color": "rgb(245, 245, 244)",
+   "ratio": 14.78
+  },
+  {
+   "lv": "h2",
+   "bg": "rgba(245, 245, 244, 0.24)",
+   "color": "rgb(245, 245, 244)",
+   "ratio": 9.23
+  },
+  {
+   "lv": "h3",
+   "bg": "rgba(245, 245, 244, 0.5)",
+   "color": "rgb(11, 12, 14)",
+   "ratio": 4.89
+  },
+  {
+   "lv": "h4",
+   "bg": "rgba(245, 245, 244, 0.78)",
+   "color": "rgb(11, 12, 14)",
+   "ratio": 10.87
+  }
+ ],
+ "drawer_bars": {
+  "bar": "rgb(245, 245, 244)",
+  "name": "rgb(232, 241, 246)",
+  "num": "rgb(232, 241, 246)",
+  "rows": 6,
+  "zeros": 1
+ },
+ "mark_glyphs": [
+  {
+   "k": "ottmark--netflix",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--netflix",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--tving",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--tving",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--coupangplay",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--coupangplay",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--wavve",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--wavve",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--disneyplus",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--disneyplus",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--watcha",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--watcha",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--laftel",
+   "glyphPx": 12.8
+  },
+  {
+   "k": "ottmark--laftel",
+   "glyphPx": 12.8
+  }
+ ],
  "work_page": {
   "bg": true,
   "bgW": 1306,
@@ -1440,24 +1557,113 @@
   "cols": 2,
   "frameW": 171,
   "frameH": 257,
-  "firstTop": 762,
-  "firstBottom": 1069,
+  "firstTop": 766,
+  "firstBottom": 1073,
   "vh": 844,
   "chipH": 44,
-  "scrollW": 788,
+  "scrollW": 784,
   "clientW": 342,
   "mask": "linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) calc(100% - 30px), rgba(0, 0, 0, 0) 100%)",
   "chapters": 9,
-  "chapScrollW": 399,
+  "chapScrollW": 352,
   "chapClientW": 352,
-  "chapMask": "linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) calc(100% - 28px), rgba(0, 0, 0, 0) 100%)",
-  "stageH": 593,
+  "chapMask": "none",
+  "chapSegs": [
+   35,
+   35,
+   35,
+   35,
+   35,
+   35,
+   35,
+   35,
+   35
+  ],
+  "chapH": 44,
+  "chapRight": 363,
+  "chapNoShown": 0,
+  "vw": 390,
+  "stageH": 597,
   "stageW": 390
  },
+ "mobile_hero_contrast": {
+  "worst": {
+   "ch": 3,
+   "sel": ".hero__sub",
+   "ratio": 4.7,
+   "bgL": 0.083,
+   "color": "rgb(195, 200, 206)"
+  },
+  "per_chapter": [
+   {
+    "ch": 0,
+    "sel": ".hero__sub",
+    "ratio": 5.24,
+    "bgL": 0.069,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 1,
+    "sel": ".verdict__legend",
+    "ratio": 6.99,
+    "bgL": 0.023,
+    "color": "rgb(176, 181, 188)"
+   },
+   {
+    "ch": 2,
+    "sel": ".hero__sub",
+    "ratio": 6.9,
+    "bgL": 0.04,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 3,
+    "sel": ".hero__sub",
+    "ratio": 4.7,
+    "bgL": 0.083,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 4,
+    "sel": ".hero__sub",
+    "ratio": 7.99,
+    "bgL": 0.028,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 5,
+    "sel": ".verdict__kicker",
+    "ratio": 5.5,
+    "bgL": 0.063,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 6,
+    "sel": ".verdict__kicker",
+    "ratio": 8.4,
+    "bgL": 0.024,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 7,
+    "sel": ".hero__sub",
+    "ratio": 7.1,
+    "bgL": 0.038,
+    "color": "rgb(195, 200, 206)"
+   },
+   {
+    "ch": 8,
+    "sel": ".hero__sub",
+    "ratio": 4.7,
+    "bgL": 0.083,
+    "color": "rgb(195, 200, 206)"
+   }
+  ]
+ },
  "rail_crop": {
-  "x": 314.53125,
+  "x": 316.15625,
   "y": 705.5,
-  "w": 810.921875,
+  "w": 807.671875,
   "h": 48,
   "marks": 7,
   "keys": [
@@ -1509,8 +1715,8 @@
  },
  "important_count": 5,
  "summary": {
-  "checks": 137,
-  "passed": 137,
+  "checks": 142,
+  "passed": 142,
   "failed": 0,
   "screenshots": 38,
   "errors": []

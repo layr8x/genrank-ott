@@ -443,7 +443,7 @@ def main():
         page.wait_for_timeout(1200)
         bd1 = backdrop_state(page)
         ch1 = chapter_state(page)
-        tt = page.evaluate("() => { const t = document.querySelector('[role=tooltip]'); return t ? {text: t.textContent.trim(), cls: t.className.includes('astryx-tooltip')} : null; }")
+        tt = page.evaluate("""() => { const t = document.querySelector('[role=tooltip]'); if (!t) return null; const r = t.getBoundingClientRect(); const btn = document.querySelector('.chapter__acts .astryx-button').getBoundingClientRect(); const sw = document.querySelector('#chapterSwitch').getBoundingClientRect(); return {text: t.textContent.trim(), cls: t.className.includes('astryx-tooltip'), top: Math.round(r.top), bottom: Math.round(r.bottom), swBottom: Math.round(sw.bottom), btnTop: Math.round(btn.top), btnBottom: Math.round(btn.bottom), coversBtn: r.top < btn.bottom && r.bottom > btn.top && r.left < btn.right && r.right > btn.left}; }""")
         report["chapter_hover"] = {"chapter": ch1, "backdrop": bd1, "tooltip": tt}
         ok(bd1["onIdx"] == 1 and bd1["op"][1] == 1 and bd1["op"][0] == 0,
            f"hovering chapter 02 crossfades the hero still: on #{bd1['onIdx']} · opacities {bd1['op']}")
@@ -451,6 +451,8 @@ def main():
            and ch1["badge"] == "지금 볼 수 있어요" and "넷플릭스에서 볼 수 있어요" in ch1["verdict"],
            f"chapter 02 caption updates: “{ch1['kicker']}” · “{ch1['caption']}” · “{ch1['verdict']}”")
         ok(tt and tt["cls"] and "Breaking Bad" in tt["text"], f"chapter ToggleButton Astryx Tooltip: “{tt and tt['text']}”")
+        ok(tt and not tt["coversBtn"] and tt["top"] >= tt["swBottom"] - 2,
+           f"chapter Tooltip opens below the film switcher and never covers 「포스터로 보기」: tooltip {tt and tt['top']}–{tt and tt['bottom']}px ≥ switch bottom {tt and tt['swBottom']}px · button {tt and tt['btnTop']}–{tt and tt['btnBottom']}px · covers button {tt and tt['coversBtn']}")
         shot(page, "06-desktop-1440-chapter-02.png")
         page.mouse.move(1400, 10)
         page.wait_for_timeout(300)
@@ -729,6 +731,68 @@ def main():
         low = [c for c in con if c["ratio"] < 4.5]
         ok(len(low) == 0 and worst is not None and len(con) >= 20, f"WCAG AA contrast on muted text roles (bg #08090B): worst {worst and worst['sel']} {worst and worst['ratio']}:1 (≥4.5) · {len(con)} checked · below AA: {low}")
 
+        # ═══ v4.1: 표심 히트맵·드로어 바 목록의 실색 대비 + OTT 마크 광학 높이 균일 ═══
+        heat_con = page.evaluate("""() => {
+            const lin = (v) => { v = v / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+            const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+            const parse = (s) => (s.match(/[0-9.]+/g) || []).map(Number);
+            const out = [];
+            for (const lv of ['h1', 'h2', 'h3', 'h4']) {
+                const el = document.querySelector('#tasteApp .heat__cell.' + lv);
+                if (!el) continue;
+                const cs = getComputedStyle(el);
+                const fg = parse(cs.color).slice(0, 3);
+                const parts = parse(cs.backgroundColor);
+                const bg = parts.slice(0, 3);
+                const a = parts.length > 3 ? parts[3] : 1;
+                const base = [8, 9, 11];
+                const mixed = bg.map((v, i) => Math.round(v * a + base[i] * (1 - a)));
+                const l1 = lum(fg), l2 = lum(mixed);
+                out.push({lv, bg: cs.backgroundColor, color: cs.color, ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100});
+            }
+            return out;
+        }""")
+        report["heat_contrast"] = heat_con
+        hlow = [h for h in heat_con if h["ratio"] < 4.5]
+        ok(len(heat_con) == 4 and not hlow,
+           "heatmap cell text stays WCAG AA on every ramp step: " + " · ".join(f"{h['lv']} {h['color']} on {h['bg']} = {h['ratio']}:1" for h in heat_con))
+
+        dw_con = page.evaluate("""() => {
+            const el = document.querySelector('.dw__vbar i');
+            const nm = document.querySelector('.dw__vname');
+            const num = document.querySelector('.dw__vnum');
+            if (!el) return null;
+            return {bar: getComputedStyle(el).backgroundColor, name: getComputedStyle(nm).color, num: getComputedStyle(num).color,
+                    rows: document.querySelectorAll('.dw__vrow').length, zeros: document.querySelectorAll('.dw__vrow.is-zero').length};
+        }""")
+        report["drawer_bars"] = dw_con
+        ok(dw_con and dw_con["rows"] == 6 and dw_con["bar"] != "rgba(0, 0, 0, 0)",
+           f"drawer carries the 6-place mention bar list (6 rows, {dw_con and dw_con['zeros']} zero): bar {dw_con and dw_con['bar']}")
+
+        # OTT 마크 광학 높이: 14px 레일에서 글리프 실제 높이가 모두 같아야 한다
+        marks_glyph = page.evaluate("""() => [...document.querySelectorAll('#ottChips svg.ottmark')].filter(s => s.getBoundingClientRect().width > 0).map(s => {
+            const vb = s.viewBox.baseVal; let bb = null;
+            try { bb = s.getBBox ? s.getBBox() : null; } catch (e) { bb = null; }
+            const h = s.getBoundingClientRect().height;
+            // 스트로크 마크는 getBBox 가 획을 빼고 재므로 획 두께를 더해 잉크 높이를 낸다
+            let ink = bb ? bb.height : 0;
+            for (const el of s.querySelectorAll('path, rect, circle')) {
+                const cs = getComputedStyle(el);
+                const sw = cs.stroke && cs.stroke !== 'none' ? (parseFloat(cs.strokeWidth) || 0) : 0;
+                if (sw) ink = Math.max(ink, (bb ? bb.height : 0) + sw);
+            }
+            return {k: [...s.classList].find(c => c.startsWith('ottmark--')), glyphPx: bb ? Math.round((ink / vb.height) * h * 10) / 10 : null};
+        })""")
+        report["mark_glyphs"] = marks_glyph
+        # Astryx Button 은 라벨을 두 번(보이는 것 + 폭 예약용, aria-hidden) 그리므로 키로 중복을 없앤다
+        uniq = {}
+        for m in marks_glyph:
+            if m["glyphPx"]:
+                uniq[m["k"]] = m["glyphPx"]
+        gy = list(uniq.values())
+        ok(len(gy) == 7 and max(gy) - min(gy) <= 0.6 and 12.4 <= min(gy),
+           f"all 7 vector marks share one optical height at 14px: {sorted(set(gy))}px (spread {round(max(gy) - min(gy), 2)}px) · {[m['k'] for m in marks_glyph]}")
+
         # ═══ Desktop 1280×800 ═════════════════════════════
         ctx2 = b.new_context(viewport={"width": 1280, "height": 800}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=1)
         p2 = ctx2.new_page()
@@ -820,20 +884,84 @@ def main():
             const chips = document.querySelector('#ottChips'); const chip = chips.querySelector('button').getBoundingClientRect(); const cs = getComputedStyle(chips);
             const sw = document.querySelector('#chapterSwitch'); const scs = getComputedStyle(sw);
             const stage = document.querySelector('.hero__stage').getBoundingClientRect();
+            const toggles = [...sw.querySelectorAll('button')];
             return {cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, frameW: Math.round(f.width), frameH: Math.round(f.height),
                     firstTop: Math.round(c.getBoundingClientRect().top), firstBottom: Math.round(c.getBoundingClientRect().bottom), vh: innerHeight, chipH: Math.round(chip.height),
                     scrollW: chips.scrollWidth, clientW: chips.clientWidth, mask: cs.maskImage || cs.webkitMaskImage || '',
-                    chapters: sw.querySelectorAll('button').length, chapScrollW: sw.scrollWidth, chapClientW: sw.clientWidth, chapMask: scs.maskImage || scs.webkitMaskImage || '',
-                    stageH: Math.round(stage.height), stageW: Math.round(stage.width)}; }""")
+                    chapters: toggles.length, chapScrollW: sw.scrollWidth, chapClientW: sw.clientWidth, chapMask: scs.maskImage || scs.webkitMaskImage || '',
+                    chapSegs: toggles.map(b => Math.round(b.getBoundingClientRect().width)),
+                    chapH: toggles.length ? Math.round(toggles[0].getBoundingClientRect().height) : 0,
+                    chapRight: toggles.length ? Math.round(Math.max(...toggles.map(b => b.getBoundingClientRect().right))) : 0,
+                    chapNoShown: [...sw.querySelectorAll('.chap__no')].filter(e => getComputedStyle(e).display !== 'none').length,
+                    vw: innerWidth, stageH: Math.round(stage.height), stageW: Math.round(stage.width)}; }""")
         report["mobile"] = mfold
         ok(mfold["cols"] == 2 and abs(mfold["frameW"] / mfold["frameH"] - 2 / 3) < 0.02, f"mobile 390 hero grid: {mfold['cols']} cols · frame {mfold['frameW']}×{mfold['frameH']} · first row top {mfold['firstTop']} (fold {mfold['vh']})")
         ok(mfold["stageW"] == 390 and mfold["stageH"] >= 500, f"mobile full-bleed hero stage: {mfold['stageW']}×{mfold['stageH']}px")
         ok(mfold["chipH"] >= 44, f"mobile touch targets: chip height {mfold['chipH']}px (≥44)")
         ok(mfold["scrollW"] > mfold["clientW"] and "gradient" in mfold["mask"], f"mobile chip scroll fade hint: scrollW {mfold['scrollW']} > clientW {mfold['clientW']} · mask {mfold['mask'][:48]}…")
-        ok(mfold["chapters"] == 9 and "gradient" in mfold["chapMask"] and mfold["chapScrollW"] > mfold["chapClientW"] and mfold["chapClientW"] <= 360,
-           f"mobile film chapter switcher: {mfold['chapters']} toggles · scrollW {mfold['chapScrollW']} > clientW {mfold['chapClientW']} · fade mask on")
+        ok(mfold["chapters"] == 9 and mfold["chapScrollW"] <= mfold["chapClientW"] + 1 and len(mfold["chapSegs"]) == 9 and min(mfold["chapSegs"]) >= 30
+           and mfold["chapH"] >= 44 and mfold["chapRight"] <= mfold["vw"] and mfold["chapNoShown"] == 0,
+           f"mobile film chapter switcher = 9-segment progress bar that fits 390 with no cut: {mfold['chapters']} toggles · segment widths {sorted(set(mfold['chapSegs']))} · height {mfold['chapH']}px · right {mfold['chapRight']} ≤ {mfold['vw']} · number labels hidden ({mfold['chapNoShown']} shown) · scrollW {mfold['chapScrollW']} ≤ clientW {mfold['chapClientW']}")
         shot(p3, "28-mobile-390-home.png")
         check_images(p3, "home-390")
+
+        # ── 모바일 히어로 가독성 실측: 9개 스틸컷 각각, 텍스트를 숨긴 실제 스크림 합성 배경의 95th 백분위 밝기로 WCAG 대비 계산 ──
+        import io as _io
+        from PIL import Image as _PILImage2
+        hero_sel = [".hero__eyebrow", ".hero__h1", ".hero__sub", ".verdict__kicker", ".verdict__num", ".verdict__line", ".verdict__hint", ".verdict__legend", ".chapter__kicker", ".chapter__title", ".chapter__verdict"]
+
+        def _lin(v):
+            v = v / 255.0
+            return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+        def _lum(rgb):
+            return 0.2126 * _lin(rgb[0]) + 0.7152 * _lin(rgb[1]) + 0.0722 * _lin(rgb[2])
+
+        def _boxes():
+            return p3.evaluate("""(sels) => { const out = {};
+                for (const s of sels) { const el = document.querySelector(s); if (!el) continue; const r = el.getBoundingClientRect(); out[s] = {x: r.x, y: r.y, w: r.width, h: r.height, color: getComputedStyle(el).color}; }
+                const st = document.querySelector('.hero__stage').getBoundingClientRect(); out.__stage = {x: st.x, y: st.y, w: st.width, h: st.height}; return out; }""", hero_sel)
+
+        p3.evaluate("window.scrollTo(0, 0)")
+        p3.wait_for_timeout(250)
+        p3.evaluate("document.querySelector('.hero__in').style.visibility = 'hidden'")
+        worst_hc, per_ch = None, []
+        for ci in range(9):
+            p3.evaluate(f"document.querySelector('#chapterSwitch [data-chapter=\"{ci}\"]').click()")
+            p3.wait_for_timeout(1100)
+            bx = _boxes()
+            st = bx["__stage"]
+            clip_hc = {"x": 0, "y": max(0, st["y"]), "width": 390, "height": min(844, st["h"] - max(0, st["y"]))}
+            png = p3.screenshot(clip=clip_hc)
+            im = _PILImage2.open(_io.BytesIO(png)).convert("RGB")
+            sx = im.width / clip_hc["width"]
+            cworst = None
+            for s in hero_sel:
+                rb = bx.get(s)
+                if not rb or rb["h"] <= 0 or rb["w"] <= 0:
+                    continue
+                x0 = max(0, int((rb["x"] - clip_hc["x"] + 2) * sx)); x1 = min(im.width, int((rb["x"] - clip_hc["x"] + rb["w"] - 2) * sx))
+                y0 = max(0, int((rb["y"] - clip_hc["y"] + 1) * sx)); y1 = min(im.height, int((rb["y"] - clip_hc["y"] + rb["h"] - 1) * sx))
+                if x1 <= x0 or y1 <= y0:
+                    continue
+                crop = im.crop((x0, y0, x1, y1))
+                lums = sorted(_lum(px) for px in crop.getdata())
+                bg_l = lums[int(len(lums) * 0.95)]
+                nums = [float(v) for v in re.findall(r"[0-9.]+", rb["color"])[:3]]
+                tl = _lum(nums)
+                ratio = (max(tl, bg_l) + 0.05) / (min(tl, bg_l) + 0.05)
+                rec = {"ch": ci, "sel": s, "ratio": round(ratio, 2), "bgL": round(bg_l, 3), "color": rb["color"]}
+                if cworst is None or ratio < cworst["ratio"]:
+                    cworst = rec
+                if worst_hc is None or ratio < worst_hc["ratio"]:
+                    worst_hc = rec
+            per_ch.append(cworst)
+        p3.evaluate("document.querySelector('.hero__in').style.visibility = ''")
+        p3.evaluate("document.querySelector('#chapterSwitch [data-chapter=\"0\"]').click()")
+        p3.wait_for_timeout(700)
+        report["mobile_hero_contrast"] = {"worst": worst_hc, "per_chapter": per_ch}
+        ok(worst_hc is not None and worst_hc["ratio"] >= 4.5,
+           f"mobile hero legibility on all 9 stills: worst {worst_hc and worst_hc['sel']} @ chapter {worst_hc and worst_hc['ch'] + 1:02d} → {worst_hc and worst_hc['ratio']}:1 (≥4.5 vs 95th-pct scrim-composited background under the text)")
 
         p3.tap('#ottChips button[aria-label="넷플릭스"]')
         p3.wait_for_timeout(550)

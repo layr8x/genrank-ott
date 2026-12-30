@@ -645,7 +645,9 @@ def taste_section(rel_home: str = "") -> str:
     if not kd:
         return ""
     panel = META["panel"]
-    panel_html = "".join(f'<span><b>{esc(p["service"])}</b> {esc(p["model"])} {p["weight"]}%</span>' for p in panel)
+    panel_html = "".join(
+        f'<span class="pl"><b>{esc(p["service"])}</b><em>{esc(p["model"])}</em><i>{p["weight"]}%</i></span>' for p in panel
+    )
     qs_ = kd.get("questions") or []
     distinct = len({q["top3"][0][0] for q in qs_}) if qs_ else 0
     return (

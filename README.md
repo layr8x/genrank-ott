@@ -10,6 +10,19 @@
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
 
+## v4.1 — 디자인 정밀 디벨롭 · OTT 마크 재건 · 모바일 히어로·챕터 · 하단 밀도 (2026-12-30)
+
+> v4의 풀블리드 시네마 히어로 · `@astryxdesign/theme-gothic` 네이티브 구조 · 데이터는 그대로 두고, 라이브 화면에서 바로 거슬리던 다섯 곳만 손봤다. 감사 **142항목 전부 통과**.
+
+- **OTT 마크 8종 재건 (`web/src/logos.json` · `assets/logos/*.svg` · `scripts/gen_logo_svgs.py`)**: v4에서 어설펐던 4개를 공개 공식 벡터로 교체했다 — **티빙**은 위키미디어 `TVING_logo.svg`(CJ ENM, 2022)의 T 글리프를 발췌한 기하학 T(기존 아웃라인 스크린+재생 폐기) · **쿠팡플레이**는 공개 공식 심볼(플레이 윙) path(열린 링+재생 폐기) · **왓챠**는 공개 WATCHA 워드마크의 W 글리프 · **웨이브**는 공식 w 글리프를 13px에서 'N'처럼 뭉개지지 않도록 소문자 w 스트로크(둥글 두 골, 획 3.4/24)로 다시 빚음 · **디즈니+**는 우산/십자처럼 보이던 아크를 버리고 기하학 **D+**(같은 획 굵기) · **라프텔**은 돔+눈 대신 직각 **L** 모노그램. 넷플릭스 N · 유튜브 재생은 공식 path 유지.
+  - **광학 정규화**: 8종 모두 글리프 높이를 24단위 박스의 22로 맞춰(14px 레일에서 실제 잉크 높이 **전부 12.8px, 편차 0.0px** — 감사 실측) 13·14·16px에서 같은 무게로 읽힌다. 스트로크 마크는 획 두께까지 포함해 측정한다.
+- **모바일 390×844 히어로**: 세로 스크림을 단일 그라데이션 → **3겹(상 0.86 · 중 0.74 · 하 0.97 ~ `#08090B`)** + 좌하단 라디얼로 다시 깔고 텍스트 섀도를 넣어, **9개 스틸 컷 전부**에서 텍스트 아래 배경의 95퍼센타일 밝기로 계산한 WCAG 대비 최저가 **4.7:1**(기준 4.5)이 되게 했다(스틸별 자동 실측을 감사에 추가). `8 / 9` · 부제가 갯마을 차차차의 밝은 등대·하늘 위에서도 칼같이 읽힌다.
+- **모바일 챕터 01–09 = 9칸 진행 바**: 390px에서 08·09가 잘리던 가로 스크롤 + 페이드 마스크를 폐기하고, 390px에 꼭 맞는 **9분할 진행 바**(세그먼트 35px · 터치 높이 44px · 활성 24×5px 백색 바 + 글로우, 현재 번호는 위 캡션 `01 / 09` 로 이동)로 바꿨다. `scrollWidth ≤ clientWidth` · 우측 끝 363px ≤ 390px · 번호 라벨 0개 노출을 감사에서 실측.
+- **데스크톱 챕터 Tooltip 겹침 해소**: `ToggleButton` 의 자동 `tooltip`(above)을 `Tooltip placement="below"` 로 교체 — 툴팁이 「포스터로 보기」 버튼을 더는 가리지 않는다(감사: 툴팁 639–678px vs 스위치 하단 641px · 버튼 543–571px · 겹침 false). 챕터 전환 때 캡션 페이드(`chapIn` 520ms) · `1 / 9` 숫자 주변 자간·행간·간격을 다시 잡았다.
+- **하단 섹션 전수 점검**: 드로어·바텀시트의 **AI 6곳 언급 표를 520px에서 잘리던 표 → 압축 바 목록**(6행 · 최다 강조 · 0회 회색)으로 교체 · 포스터 월 캡션 마크 광학 정규화 · 「하나 더 고르면」 썸네일 30×45 · CTA 에 화살표 · AI 6곳 모델·비중 행을 6열 그리드(헤어라인 구분)로 · 데이터 출처 Q&A 에 `01–06` 번호 · 히트맵 4단 램프를 다시 깔고 흰 글자/잉크 글자를 단계별로 갈라 **네 단계 전부 WCAG AA**(4.89–14.78:1, 감사 실측) · 질문 트랙 앞에 헤어라인 구분 · letter-spacing 0.14→0.08em 정리.
+- **검증**: `scripts/screenshot_audit.py` **142항목 전부 통과** — JS 오류 0 · 깨진 이미지 0 · 가로 넘침 0px · 본문 대비 최저 5.37:1 · 히트맵 4단 램프 AA · 마크 광학 높이 편차 0.0px · 모바일 챕터 9칸 잘림 0 · 모바일 9스틸 최저 4.7:1 · `!important` 5개 유지 · Astryx 19종 마운트.
+- **다시 빌드**: `python3 scripts/gen_logo_svgs.py` → `cd web && /workspace/tmp_astryx/cli/node_modules/.bin/astryx theme build src/cinema.theme.js --out src/cinema.built.css && node node_modules/vite/bin/vite.js build` → `python3 scripts/build_site.py` → `python3 scripts/screenshot_audit.py`.
+
 ## v4 — 시네마 매거진 전면 재구축 · 풀블리드 스틸 히어로 · 투명 벡터 OTT 마크 (2026-12-30)
 
 > v3의 9칸 흰 스트립 · 네모 박스 앱 아이콘 로고 · `#0D0E10` 단색 대시보드 히어로를 전부 폐기하고, Apple TV+ × MUBI × A24 에디토리얼로 첫 화면부터 다시 빚었다. 데이터(`api-snapshot` · TMDB · 2026-53주) · 브랜드 B2(열린 뷰파인더 + 한 점) · UX 라이팅은 그대로다.
@@ -184,15 +197,15 @@ python3 scripts/build_dataset.py && python3 scripts/build_site.py
 - 첫 HTML 에 본문이 전부 들어 있다(SSG). JS 는 칩·필터·드로어·히트맵·공유 이미지만 한다.
 - `robots.txt` 는 `Allow: /` 이고 `noindex` 없음.
 
-## 디자인 — 시네마 매거진 (Art Direction v4)
+## 디자인 — 시네마 매거진 (Art Direction v4 → v4.1)
 
 - **컨셉: Apple TV+ × MUBI × A24 에디토리얼.** 화면의 색은 전부 포스터·백드롭이 담당하고 UI 는 무채색(아이보리/화이트)만 쓴다.
-  - **팔레트**: 본문 `#08090B` · 서피스 `#0F1013` · 팝오버 `#13151A` · muted `#15171C` · 헤어라인 `rgba(255,255,255,0.08)` · 글자 `#F5F5F4` / `#A3A9B1` / `#80858E` · 볼 수 있음 초록 `#4ADE80` 한 점 · 유튜브 무료 빨간 도트 `#FF453A`. 브랜드 악센트는 선택된 OTT 마크에만(넷플릭스 `#E50914` · 티빙 `#FF153C` · 쿠팡플레이 `#1E90FF` · 웨이브 `#3D5CFF` · 디즈니+ `#11294D` · 왓챠 `#FF2F87` · 라프텔 `#7B5CFA` · 유튜브 `#FF0000`).
+  - **팔레트**: 본문 `#08090B` · 서피스 `#0F1013` · 팝오버 `#13151A` · muted `#15171C` · 헤어라인 `rgba(255,255,255,0.08)` · 글자 `#F5F5F4` / `#A3A9B1` / `#80858E` · 볼 수 있음 초록 `#4ADE80` 한 점 · 유튜브 무료 빨간 도트 `#FF453A`. 브랜드 악센트는 선택된 OTT 마크에만(넷플릭스 `#E50914` · 티빙 `#FF153C` · 쿠팡플레이 `#0E9BD8` · 웨이브 `#3D5CFF` · 디즈니+ `#11294D` · 왓챠 `#FF2F87` · 라프텔 `#7B5CFA` · 유튜브 `#FF0000`).
   - **Astryx 네이티브 테마**: `web/src/cinema.theme.js` 가 `@astryxdesign/theme-gothic@0.7.36` 을 extends 해 `genrank-cinema` 테마를 정의하고, `astryx theme build src/cinema.theme.js --out src/cinema.built.css` 가 `@layer astryx-theme` CSS 와 `genrank-cinema.js` 를 만든다. 토큰(`--color-background-body #08090B` · surface/popover/muted · accent/on-accent · border · text · success · Pretendard · `--text-hero-size/leading/tracking` · `--font-size-6xl/7xl`)과 **컴포넌트 override 63개**(`toggle-button` · `toggle-button-group` · `segmented-control(-item)` · `badge` variants · `button` · `progress-bar*` · `text-input` · `popover` · `tooltip` · `hover-card` · `toast` · `drawer` · `collapsible-trigger/content` · `tab` · `table*`)를 테마 안에서 조율한다. `assets/style.css` 는 `@layer reset, astryx-base, astryx-theme, genrank-overrides` 순서를 명시하고 사이트 고유 레이아웃·시네마 미학만 정의 — **`!important` 5개**(=`[hidden]` 1 + `prefers-reduced-motion` 4). 런타임은 React 19 아일랜드가 `@astryxdesign/core@0.7.36` 의 실제 컴포넌트 19종을 마운트하고(가짜 CSS 컴포넌트 0건), 나머지 70개 정적 라우트·OG·SEO 는 Python SSR 이다.
   - **서체 단일 체계**: 전 페이지 · 공유 PNG · OG 70장 전부 **Pretendard 한 서체**(가변 woff2 1벌, 외부 CDN 없음). 숫자에만 `tabular-nums`.
   - **단일 컨테이너**: `--wrap: 1180px`, 모든 섹션 좌우 엣지 오차 0px (Playwright 실측).
   - **상단 내비 56px sticky**: frosted obsidian(`backdrop-filter: blur(16px)`), 왼쪽 B2 심볼(열린 뷰파인더 + 한 점) + 워드마크 `1위인데, 못 봅니다`, 가운데 `전체 목록 · 하나 더 고르면 · AI 6곳의 선택 · 데이터 출처`, 오른쪽 `GenRank.com ↗`.
-  - **히어로 (v4)**: 풀블리드 72vh 스테이지에 9편 TMDB 백드롭 스틸(크로스페이드 900ms · settle 7.2s) + 4겹 스크림, 마스트헤드(`2026년 53주차 · AI 6곳의 1위 · 12월 27일 기준` → `AI 6곳이 1위로 꼽은 9편`) + 매거진 커버 숫자 `8 / 9` + 우측 하단 필름 챕터 01–09. 스테이지 아래로 글래스 OTT 레일이 -30px 겹쳐 떠 있고, 첫 포스터 행이 폴드 안에 살짝 비친다(1440×900: 102px · 1280×800: 74px).
+  - **히어로 (v4)**: 풀블리드 72vh 스테이지에 9편 TMDB 백드롭 스틸(크로스페이드 900ms · settle 7.2s) + 4겹 스크림, 마스트헤드(`2026년 53주차 · AI 6곳의 1위 · 12월 27일 기준` → `AI 6곳이 1위로 꼽은 9편`) + 매거진 커버 숫자 `8 / 9` + 우측 하단 필름 챕터 01–09(v4.1: Tooltip below · 캡션 페이드 · 모바일은 390px 9칸 진행 바). 스테이지 아래로 글래스 OTT 레일이 -30px 겹쳐 떠 있고, 첫 포스터 행이 폴드 안에 살짝 비친다(1440×900: 102px · 1280×800: 74px).
   - **캡션 2줄 위계**: 제목 먼저, 아래 `분야 · 연도` + 투명 벡터 OTT 마크(13px). 「핑계고」 `무료` 태그에는 Astryx `HoverCard` 미리보기. 포스터 위 로고·배지 0건(불가 작품만 저조도 + 마이크로 필 1개).
   - **타이포 프레임 폴백**: 포스터가 없는 2편(「유 퀴즈 온 더 블록」·「넷플릭스」)은 `어디서 볼지 확인 중` 키커 + 제목 + 분야·순위의 미니멀 다크 프레임. `img` 로드 실패 시에도 같은 프레임으로 조용히 바뀐다(깨진 이미지 0건).
   - **하단 섹션 전부 같은 리듬**: `clamp(72px, 8vw, 120px)` 여백 · `rgba(255,255,255,0.08)` 헤어라인 · eyebrow 번호 `01`–`05` — 전체 목록(44편) · 하나만 더 고른다면?(Astryx `ProgressBar`) · 결과 저장(1080×1350 공유 PNG, 벡터 마크 캔버스 드로잉) · AI 6곳의 선택(Astryx `Table` 히트맵) · 질문 8개(Astryx `TabList`) · 데이터 출처(Q&A + Astryx `Collapsible`).

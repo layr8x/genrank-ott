@@ -7,3 +7,8 @@ data/cache/
 data/font-cache/
 data/availability.json.tmp
 .DS_Store
+
+# Node build workspace (bundle is committed to assets/bundle/)
+web/node_modules/
+web/.vite/
+web/dist/

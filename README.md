@@ -9,6 +9,14 @@
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
 
+## v2 — 브랜드 · 실제 OTT 로고 · Astryx 런타임 (2026-12-30)
+
+- **브랜드 아이덴티티**: 기존 4칸 창문 아이콘을 폐기하고, 아이보리 라운드 타일에 **"1"을 가로지르는 클린 슬래시 컷** 심볼(`assets/favicon.svg` · `assets/brand/mark.png` · `assets/apple-touch-icon.png` · `assets/icon-512.png`)을 새로 만들었다. 워드마크는 `1위인데,`(굵게 아이보리) + `못 봅니다`(보통 회색) 두 무게로 문장의 호흡을 살렸고, 상단 내비·푸터·OG 70장 헤더·공유 카드 헤더까지 같은 시스템을 쓴다. 200% 확대 크롭은 `docs/screenshots/27-brand-200pct.png`.
+- **실제 OTT 공식 로고**: TMDB/JustWatch 제공처 로고(넷플릭스 `gkBLKY6…` · 티빙 `eN8tQq…` · 쿠팡플레이 `uAoAk8…` · 웨이브 `cNHgGE…` · 디즈니+ `iLCmLL…` · 와챠 `amqBNt…`)와 라프텔 공식 아이콘(`static.laftel.net/favicon-152.png`), YouTube 공식 레드 재생 마크(Wikimedia 공식 SVG path)를 `assets/logos/`에 로컬 번들(160px PNG + `youtube.svg`). 필터 독 · 포스터 카드 · 44편 목록 · 하나 더 고르면 · 드로어 · 작품 상세 · OTT 페이지 · 공유 카드 PNG에 전부 배치했다.
+- **용어·마이크로 카피**: `다 없다` → **`구독 없음`**, 포스터 가운데 배지 `내 OTT에 없음` → **`볼 수 없음`**, 「핑계고」류 무료 작품은 **YouTube 로고 + `무료`** 배지. 포스터 캡션에서 OTT 이름 중복 나열 삭제(연도만). 전역 `word-break: keep-all; overflow-wrap: break-word`.
+- **Astryx 실제 사용 (런타임)**: 홈 상호작용을 **React 19 + Vite**(`web/`)로 옮기고 `@astryxdesign/core@0.7.36` · `@astryxdesign/theme-gothic@0.7.36`을 extends 한 자체 테마 `genrank-cinema`(`astryx theme build` 로 정적 CSS 빌드)를 쓴다. 실제 마운트되는 컴포넌트: `Theme`, `ToggleButtonGroup`/`ToggleButton`, `SegmentedControl`/`SegmentedControlItem`, `TextInput`, `Button`, `Drawer`, `Toast`(`useToast`), `StatusDot`, `ProgressBar`, `Tooltip`(칩 hover). 스타일은 `@layer reset, astryx-base, astryx-theme, genrank-overrides` 순서를 `assets/style.css` 첫 줄에 명시한다. 나머지 70개 정적 라우트·OG·SEO는 Python SSR 그대로이며, 홈도 SSR 마크업을 유지한 뒤 React 아일랜드가 컨트롤·목록·계산기·공유 카드를 다시 그린다(`assets/bundle/genrank.js` 919KB·`genrank.css` 360KB, 전부 자체 호스팅).
+- **다시 빌드**: `cd web && npx astryx theme build src/cinema.theme.js --out src/cinema.built.css && npx vite build` → `assets/bundle/genrank.{js,css}` 갱신 후 `python3 scripts/build_site.py`.
+
 ## 누가, 언제, 왜 여는가
 
 - **금요일 밤 10시, 소파.** "뭐 보지" 하며 AI에게 물어본 1위 작품이 내 OTT에 없는 경우가 있다.
@@ -19,13 +27,13 @@
 
 | 기능 | 화면·동작 |
 |---|---|
-| 내 OTT 선택 | `전체` + OTT 7곳(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔) + `다 없다` 칩, 여러 개 선택 가능, `localStorage`(`gr-ott:otts`)에 저장. 데스크톱에서 필터 바는 한 줄 |
-| **2:3 실제 포스터 그리드** | 첫 화면에서 AI 6곳이 꼽은 1위 9편이 5열×2행 실제 TMDB 포스터(w500)로 들어온다. 선택한 OTT에서 볼 수 있는 작품은 풀컬러 + 초록 도트 뱃지, 없는 작품은 흑백·저조도(`grayscale(100%) brightness(0.32)`) + 가운데 `내 OTT에 없음`. 「핑계고」는 `YouTube 무료 공개` 뱃지 |
-| 실시간 한 줄 요약 | 필터 바 오른쪽 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` (넷플릭스 선택 시 `넷플릭스 · 9편 중 7편 볼 수 있어요 · 1편 YouTube 무료 · 1편은 볼 수 없어요`) |
-| 포스터 상세 드로어 | 포스터를 누르면 오른쪽(모바일은 아래에서 올라오는 시트)에서 열린다 — 배경 이미지 · 포스터 · 판정 · 어디서 보기(OTT별 바로 보기) · AI 6곳의 선택 표 · GenRank.com 출처. Esc·바깥 클릭·닫기, 포커스 가둠, 배경 `inert` |
-| 전체 목록 (44편) | 9개 분야 1~5위 44편 포스터 그리드(데스크톱 6열) + 순위 뱃지. 상태(전체·볼 수 있음·무료·볼 수 없음) · 분야(한국드라마·해외시리즈·애니·예능·다큐) · 범위(44편 전체 ↔ 1위 9편만) 필터 |
-| **하나만 더 고른다면?** | 지금 고른 OTT를 기준으로 **안 고른 OTT마다 "+N편 새로"(1위 9편 기준 · 1~5위까지 +M편)**를 계산해 순위로 늘어놓는다. 줄(`더하기`)을 누르면 그 자리에서 추가되고 칩의 `×`로 뺀다. 아무것도 안 고른 기본 후보: 넷플릭스 +7 · 와챠 +4 · 티빙 +3 · 웨이브 +2 · 쿠팡플레이 +1 · 디즈니+ 0 · 라프텔 0. 맨 아래 "다 보려면 최소 2곳 — 넷플릭스 · 티빙. 나머지 1편(「핑계고」)은 YouTube에서 무료로 볼 수 있어요" |
-| **결과 저장 (공유 이미지)** | 선택에 따라 실시간으로 다시 그려지는 **1080×1350 PNG** — 다크 리스트 카드(`내 OTT: 넷플릭스` · `7 / 9 볼 수 있어요` · 9편 목록 · 출처 · 사이트 주소). `이미지 저장`으로 내려받고 `문구 복사`로 같은 내용을 글로 복사. 모바일은 `공유…`(`navigator.share` 파일 공유) 버튼이 추가로 뜬다 |
+| 내 OTT 선택 | **Astryx `ToggleButtonGroup`**(`@astryxdesign/core@0.7.36`) — `전체` + OTT 7곳(공식 로고 + 넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔) + `구독 없음` 칩, 여러 개 선택 가능, `localStorage`(`gr-ott:otts`)에 저장. 선택 안 된 로고는 차분하게(그레이스케일), 선택 시 풀컬러 + 아이보리 링. 데스크톱에서 필터 바는 한 줄 |
+| **2:3 실제 포스터 그리드** | 첫 화면에서 AI 6곳이 꼽은 1위 9편이 5열×2행 실제 TMDB 포스터(w500)로 들어온다. 포스터 하단 좌측에 **실제 OTT 공식 로고 아이콘(22px)** 만 깔끔하게 나열(긴 텍스트 알약 삭제), 포스터 아래 캡션은 `카테고리 N위 / 제목 / 연도`만. 선택한 OTT에서 볼 수 없는 작품은 흑백·저조도(`grayscale(100%) brightness(0.28)`) + 가운데 마이크로 배지 `볼 수 없음`. 「핑계고」는 **YouTube 공식 레드 재생 로고 + `무료`** 배지 |
+| 실시간 한 줄 요약 | 필터 바 오른쪽 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` (넷플릭스 선택 시 `9편 중 7편 볼 수 있어요 · 1편 YouTube 무료 · 1편은 볼 수 없어요`) — Astryx `StatusDot` |
+| 포스터 상세 드로어 | **Astryx `Drawer`**(모달 `<dialog>` · 상단 레이어) — 포스터를 누르면 오른쪽에서 열린다 — 배경 이미지 · 포스터 · 판정 · 어디서 보기(**OTT 공식 로고** + 바로 보기) · AI 6곳의 선택 표 · GenRank.com 출처. Esc·바깥 클릭·닫기, 포커스 가둠, 배경 `inert` |
+| 전체 목록 (44편) | 9개 분야 1~5위 44편 포스터 그리드(데스크톱 6열) + 순위 뱃지. **Astryx `SegmentedControl`** 상태(전체·볼 수 있음·무료·볼 수 없음) · 분야(한국드라마·해외시리즈·애니·예능·다큐) · 범위(44편 전체 ↔ 1위 9편만) + **Astryx `TextInput` 제목 검색** |
+| **하나만 더 고른다면?** | 지금 고른 OTT를 기준으로 **안 고른 OTT마다 "+N편 새로"(1위 9편 기준 · 1~5위까지 +M편)**를 계산해 순위로 늘어놓는다. 줄마다 **OTT 로고 + 새로 열리는 작품의 미니 포스터 썸네일 + Astryx `ProgressBar`**, `더하기`를 누르면 그 자리에서 추가되고 Astryx `Button` 칩의 `×`로 뺀다. 아무것도 안 고른 기본 후보: 넷플릭스 +7 · 와챠 +4 · 티빙 +3 · 웨이브 +2 · 쿠팡플레이 +1 · 디즈니+ 0 · 라프텔 0. 맨 아래 "다 보려면 최소 2곳 — 넷플릭스 · 티빙. 나머지 1편(「핑계고」)은 YouTube에서 무료로 볼 수 있어요" |
+| **결과 저장 (공유 이미지)** | 선택에 따라 실시간으로 다시 그려지는 **1080×1350 PNG** — 브랜드 심볼+두 무게 워드마크 헤더 · `내 OTT: [로고] 넷플릭스` · `7 / 9 볼 수 있어요` · 9편 목록(행 오른쪽에 **실제 OTT 로고 아이콘** 캔버스 드로잉) · 출처 · 사이트 주소. Astryx `Button` `이미지 저장`/`문구 복사`/`공유…`, 결과는 **Astryx `Toast`** 로 알린다 |
 | **AI마다 취향이 다를까요?** | K-드라마 상위 10편 × AI 6곳 언급 횟수를 무채색 5단계 히트맵(0회는 빈칸)으로. **열 머리를 누르면** 그 AI가 고른 작품, **작품 이름을 누르면** 그 작품의 6곳 선택이 한 줄로 열린다. `순위대로` / `의견이 갈린 순` 정렬 |
 | **질문 8개, 1위는 8번 바뀌었어요** | 질문 8개 타일(Q01~Q08)에 그 질문의 1위 이름이 다 다르게 박혀 있고, 타일을 누르면 상위 3편과 "종합 1위 「갯마을 차차차」는 이 질문에서 3위"가 열린다. 8개 패널 전부 첫 HTML에 들어 있다 |
 | **출처와 안내 (#data)** | 차가운 스펙 표 대신 Q&A 6개("이 순위는 어디서 왔나요?" · "어디서 볼 수 있는지는 어떻게 알았나요?" · "언제 다시 바뀌나요?" …). 방법론·API·이미지 해상도·HTTP 200 확인 같은 기술·출처 상세는 아래 접이식 **기술·출처 상세 보기**에 그대로 남겨 두었다 |
@@ -76,7 +84,7 @@ python3 scripts/fetch_genrank.py --selftest
 python3 scripts/fetch_tmdb.py --selftest
 ```
 
-의존성: `pillow`(OG 이미지), `playwright`(검수 선택). 사이트 자체는 의존성 0.
+의존성: `pillow`(OG 이미지), `playwright`(검수 선택). 사이트 자체는 의존성 0. 홈의 React/Astryx 번들은 `web/`에서 미리 빌드해 `assets/bundle/`에 커밋해 두므로 배포에는 Node가 필요 없다.
 
 ## 실측 수집 (이미 연결됨)
 
@@ -166,9 +174,12 @@ genrank-ott/
   index.html · 404.html · robots.txt · sitemap.xml        (생성물)
   c/{key}/index.html · w/{slug}/index.html · ott/{key}/index.html · q/…   (생성물, 70쪽)
   og/*.png                                                  (생성물, 70장)
-  assets/style.css · app.js · favicon.svg · fonts/         (Pretendard 가변 woff2 + OG용 TTF 5종)
+  assets/style.css · enhance.js · favicon.svg · fonts/   (Pretendard 가변 woff2 + OG용 TTF 5종)
+  assets/bundle/genrank.{js,css}                        (React 19 + Astryx 아일랜드 빌드)
+  assets/logos/ · assets/brand/                         (OTT 공식 로고 7 + YouTube · 브랜드 심볼)
+  web/                                                  (Vite + React 19 + @astryxdesign/core 0.7.36 소스)
   data/
-    dataset.json            빌드된 데이터(사이트·app.js 공용)
+    dataset.json            빌드된 데이터(사이트 SSR·React 아일랜드 공용)
     categories.config.json  수집 카테고리 설정
     match.json              slug ↔ TMDB id
     availability.json       TMDB/JustWatch 국내 실측 + posters(poster w500 · backdrop w1280)
@@ -213,6 +224,6 @@ genrank-ott/
 ## 검증 기록
 
 - `scripts/test_fetch.py` — 목 GenRank/TMDB 서버로 수집→빌드 파이프라인 **전부 통과**.
-- `scripts/screenshot_audit.py` — 1440×900(홈·넷플릭스·전체 목록·AI 6곳의 선택·출처와 안내·기술 상세·공유·드로어) · 1280×800(홈·하나 더 고르면·추가 후·AI 6곳의 선택·작품 상세·카테고리·OTT별·404) · 390×844(홈·넷플릭스·드로어·전체 목록·하나 더 고르면·AI 6곳의 선택·출처와 안내)에서 **JS 오류 0 · 가로 넘침 0px**, 자동 검증 **63건 전부 통과**: 컨테이너 정렬(좌우 오차 0px, 폭 1180px) · Pretendard 한 서체만 로드 · Astryx 토큰 값 · OTT 필터 한 줄(1440·1280) · 5열×2행 2:3 포스터 그리드(첫 줄 바닥 720px ≤ 900) · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` · 넷플릭스 `9편 중 7편 볼 수 있어요 … 1편은 볼 수 없어요` · 흑백 필터 `grayscale(1) brightness(0.32)` + `내 OTT에 없음` · 핑계고 `YouTube 무료 공개` 뱃지 · 타이포 프레임 `시청 정보 없음` 2편 · 모든 `<img>` `complete && naturalWidth > 0`(51~53장, 깨진 이미지 0) · 히트맵 열/행/의견이 갈린 순 · 질문 보드 Q02 · `#data` Q&A 6개 + 접이식 기술 상세 · 공유 PNG 1080×1350 · 드로어(포커스·inert·Esc) · 하나 더 고르면 계산기 · 작품 상세 풀블리드 배경 1306px · 모바일 하단 시트 · 1차 화면 개발 용어 0 · TMDB 고지 71쪽 전부 · 로컬 링크 전부 해석 · OG 70장(홈 1200×630).
+- `scripts/screenshot_audit.py` — 1440×900(홈·넷플릭스·전체 목록·AI 6곳의 선택·출처와 안내·기술 상세·공유·드로어) · 1280×800(홈·하나 더 고르면·추가 후·AI 6곳의 선택·작품 상세·카테고리·OTT별·404) · 390×844(홈·넷플릭스·드로어·전체 목록·하나 더 고르면·AI 6곳의 선택·출처와 안내)에서 **JS 오류 0 · 가로 넘침 0px**, 자동 검증 **77건 전부 통과**: 컨테이너 정렬(좌우 오차 0px, 폭 1180px) · Pretendard 한 서체만 로드 · Astryx 토큰 값 · OTT 필터 한 줄(1440·1280) · 5열×2행 2:3 포스터 그리드(첫 줄 바닥 720px ≤ 900) · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` · 넷플릭스 `9편 중 7편 볼 수 있어요 … 1편은 볼 수 없어요` · 흑백 필터 `grayscale(1) brightness(0.28)` + `볼 수 없음` · 핑계고 YouTube 로고 + `무료` 뱃지 · 브랜드 락업(1+슬래시 타일 · 두 무게 워드마크) · Apple touch icon · keep-all 실측 · 필터 독 공식 로고 7 · Astryx 런타임 마운트/레이어 순서 · Toast · 타이포 프레임 `시청 정보 없음` 2편 · 모든 `<img>` `complete && naturalWidth > 0`(51~53장, 깨진 이미지 0) · 히트맵 열/행/의견이 갈린 순 · 질문 보드 Q02 · `#data` Q&A 6개 + 접이식 기술 상세 · 공유 PNG 1080×1350 · 드로어(포커스·inert·Esc) · 하나 더 고르면 계산기 · 작품 상세 풀블리드 배경 1306px · 모바일 하단 시트 · 1차 화면 개발 용어 0 · TMDB 고지 71쪽 전부 · 로컬 링크 전부 해석 · OG 70장(홈 1200×630).
 - `python3 scripts/build_site.py` — 70쪽 + og 70장 + sitemap 70 + robots + favicon + 404 exit 0 · `posters 42/44`.
 - 라이브(https://layr8x.github.io/genrank-ott/, 커밋 `d88e451`) — HTTP 200 · Playwright로 재확인: 1440×900 / 390×844에서 JS 오류 0 · 이미지 51장 전부 로드 · 가로 넘침 0px · Pretendard 로드 · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` → 넷플릭스 `9편 중 7편 볼 수 있어요 · 1편 YouTube 무료 · 1편은 볼 수 없어요` · 캡처 `25-live-desktop-1440.png` · `26-live-mobile-390.png`.

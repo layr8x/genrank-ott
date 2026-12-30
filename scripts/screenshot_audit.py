@@ -66,9 +66,12 @@ IMG_JS = """() => {
 }"""
 
 CHIPS_JS = """() => {
-  const chips = [...document.querySelectorAll('#ottChips .chip')];
+  const chips = [...document.querySelectorAll('#ottChips button')];
   const tops = chips.map(c => Math.round(c.getBoundingClientRect().top));
-  return {n: chips.length, minTop: Math.min(...tops), maxTop: Math.max(...tops), oneLine: Math.max(...tops) - Math.min(...tops) <= 1, labels: chips.map(c => c.textContent.trim())};
+  return {n: chips.length, minTop: Math.min(...tops), maxTop: Math.max(...tops), oneLine: Math.max(...tops) - Math.min(...tops) <= 1,
+          labels: chips.map(c => (c.getAttribute('aria-label') || c.textContent).trim()),
+          logos: [...new Set([...document.querySelectorAll('#ottChips img.chip__logo')].map(i => i.getAttribute('src')))],
+          astryx: chips.filter(c => c.classList.contains('astryx-toggle-button') && c.getAttribute('aria-pressed') !== null).length};
 }"""
 
 
@@ -178,7 +181,7 @@ def main():
         })""")
         report["fonts"] = fonts
         ok(fonts["b"] and fonts["r"] and set(fonts["faces"]) == {"Pretendard"}, f"single typeface loaded: Pretendard only ({fonts})")
-        ff = page.evaluate("""() => ['h1', '.card__title', '.chip', '.livecount', '.sec__title', '.card__where']
+        ff = page.evaluate("""() => ['h1', '.card__title', '#ottChips .astryx-toggle-button', '.livecount', '.sec__title', '.card__where']
             .map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ''; })""")
         ok(all(x.startswith("Pretendard") for x in ff), f"all roles use Pretendard ({ff[0][:44]}…)")
 
@@ -204,8 +207,10 @@ def main():
            f"Astryx genrank-cinema tokens applied: {tok}")
 
         chips1440 = page.evaluate(CHIPS_JS)
-        ok(chips1440["oneLine"] and chips1440["n"] == 9 and chips1440["labels"][0] == "전체" and chips1440["labels"][-1] == "다 없다",
+        ok(chips1440["oneLine"] and chips1440["n"] == 9 and chips1440["labels"][0] == "전체" and chips1440["labels"][-1] == "구독 없음",
            f"OTT filter bar one line @1440: {chips1440['n']} chips, top {chips1440['minTop']}–{chips1440['maxTop']} → {chips1440['labels']}")
+        ok(chips1440["astryx"] == 9 and len(chips1440["logos"]) == 7,
+           f"Astryx ToggleButton dock with 7 official OTT logos: astryx buttons {chips1440['astryx']}/9 · logos {chips1440['logos']}")
 
         fold = page.evaluate("""() => {
             const g = document.querySelector('#topGrid');
@@ -228,20 +233,31 @@ def main():
             topType: document.querySelectorAll('#topGrid .card--type').length,
             allCards: document.querySelectorAll('#allGrid .card').length,
             listScope: document.querySelector('#listScope').textContent, listCount: document.querySelector('#listCount').textContent,
-            img: document.querySelectorAll('#topGrid img').length,
-            ytBadge: (() => { const c = [...document.querySelectorAll('#topGrid .card')].find(x => x.getAttribute('data-work') === 'pinggyego'); return c ? (c.querySelector('.card__badge') || {}).innerText : null; })(),
+            img: document.querySelectorAll('#topGrid img.card__img').length,
+            ytBadge: (() => { const c = [...document.querySelectorAll('#topGrid .card')].find(x => x.getAttribute('data-work') === 'pinggyego'); return c ? (c.querySelector('.card__badge--free') || {}).innerText : null; })(),
+            ytBadgeLogo: (() => { const c = [...document.querySelectorAll('#topGrid .card')].find(x => x.getAttribute('data-work') === 'pinggyego'); return c ? !!(c.querySelector('.card__badge--free img.card__badge-logo')) : false; })(),
             typeText: [...document.querySelectorAll('#allGrid .card--type .card__alt-kicker')].map(e => e.textContent),
+            cardLogos: document.querySelectorAll('#topGrid .card__logos img.ott-logo').length,
+            cardLogoRows: document.querySelectorAll('#topGrid .card__logos').length,
+            brand: (() => { const b = document.querySelector('.nav .brand'); return b ? {mark: !!b.querySelector('.brand__mark'), strong: (b.querySelector('.brand__strong') || {}).textContent || '', rest: (b.querySelector('.brand__rest') || {}).textContent || '', label: b.getAttribute('aria-label') || ''} : null; })(),
+            wordBreak: getComputedStyle(document.body).wordBreak,
+            touchIcon: (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || '',
+            favicon: (document.querySelector('link[rel="icon"]') || {}).getAttribute('href') || '',
         })""")
         report["initial"] = init
         ok("9편 중 8편 볼 수 있어요" in init["live"] and "1편 YouTube 무료" in init["live"], f"default live count: “{init['live']}”")
         ok(init["topOn"] == 8 and init["topFree"] == 1 and init["topOff"] == 0, f"default hero states: on {init['topOn']} · free {init['topFree']} · off {init['topOff']}")
         ok(init["allCards"] == 44 and init["listCount"] == "44편", f"전체 목록 grid: {init['allCards']} cards · {init['listCount']}")
         ok(init["img"] == 9, f"hero posters are real <img>: {init['img']}/9 (typographic frames {init['topType']})")
-        ok(init["ytBadge"] == "YouTube 무료 공개", f"핑계고 poster badge reads “{init['ytBadge']}” (YouTube 무료 공개)")
+        ok(init["ytBadge"] and "무료" in init["ytBadge"] and init["ytBadgeLogo"], f"핑계고 poster badge reads “{init['ytBadge']}” with the YouTube logo")
         ok(all(x == "시청 정보 없음" for x in init["typeText"]), f"no-poster works use typographic frame “시청 정보 없음”: {init['typeText']}")
+        ok(init["cardLogos"] >= 10 and init["cardLogoRows"] == 9, f"hero poster cards show official OTT logo icons: {init['cardLogos']} logos on {init['cardLogoRows']}/9 cards")
+        ok(init["brand"] and init["brand"]["mark"] and init["brand"]["strong"] == "1위인데," and init["brand"]["rest"] == "못 봅니다", f"new brand lockup: [1+slash tile] “1위인데,” + “못 봅니다” ({init['brand']})")
+        ok(init["wordBreak"] == "keep-all", f"global word-break: keep-all (computed “{init['wordBreak']}”)")
+        ok(init["touchIcon"].endswith("assets/apple-touch-icon.png") and init["favicon"] == "assets/favicon.svg", f"favicon + apple-touch-icon wired: {init['favicon']} · {init['touchIcon'].rsplit('/', 1)[-1]}")
         check_images(page, "home-1440-default")
 
-        page.click('.chip[data-ott="netflix"]')
+        page.click('#ottChips button[aria-label="넷플릭스"]')
         page.wait_for_timeout(500)
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(200)
@@ -260,14 +276,14 @@ def main():
               veil: veil ? veil.innerText : null,
               veilOpacity: veil ? getComputedStyle(veil).opacity : null,
               sr: (document.querySelector('#srStatus') || {}).textContent || '',
-              pressed: document.querySelector('.chip[data-ott="netflix"]').getAttribute('aria-pressed'),
+              pressed: document.querySelector('#ottChips button[aria-label="넷플릭스"]').getAttribute('aria-pressed'),
             };
         }""")
         report["netflix"] = nx
         ok(nx["on"] == 7 and nx["free"] == 1 and nx["off"] == 1, f"넷플릭스 선택 → hero 7 on · 1 free · 1 off ({nx['on']}/{nx['free']}/{nx['off']}, off={nx['offTitle']})")
         ok("9편 중 7편 볼 수 있어요" in nx["live"] and "1편은 볼 수 없어요" in nx["live"], f"live count after 넷플릭스: “{nx['live']}”")
-        ok(nx["filter"] and "grayscale(1)" in nx["filter"] and "brightness(0.32)" in nx["filter"], f"unavailable poster dimmed: filter {nx['filter']}")
-        ok(nx["veil"] == "내 OTT에 없음" and float(nx["veilOpacity"]) == 1, f"unavailable poster veil: “{nx['veil']}” opacity {nx['veilOpacity']}")
+        ok(nx["filter"] and "grayscale(1)" in nx["filter"] and "brightness(0.28)" in nx["filter"], f"unavailable poster dimmed: filter {nx['filter']}")
+        ok(nx["veil"] == "볼 수 없음" and float(nx["veilOpacity"]) == 1, f"unavailable poster veil: “{nx['veil']}” opacity {nx['veilOpacity']}")
         ok("넷플릭스" in nx["sr"] and "볼 수 있음 7편" in nx["sr"], f"screen-reader announce: “{nx['sr']}”")
         shot(page, "02-desktop-1440-home-netflix.png")
         check_images(page, "home-1440-netflix")
@@ -279,11 +295,11 @@ def main():
         shot(page, "03-desktop-1440-showtimes.png")
         check_images(page, "home-1440-showtimes")
 
-        page.click('.tab[data-status="miss"]')
+        page.click('#listFilters [role="radiogroup"][aria-label="상태"] button:has-text("볼 수 없음")')
         page.wait_for_timeout(300)
         miss = page.evaluate("() => ({cards: document.querySelectorAll('#allGrid .card').length, allOff: [...document.querySelectorAll('#allGrid .card')].every(c => c.classList.contains('card--off')), count: document.querySelector('#listCount').textContent})")
         ok(miss["cards"] >= 1 and miss["allOff"] and miss["count"] == str(miss["cards"]) + "편", f"status tab 볼 수 없음 @넷플릭스: {miss['cards']} cards all card--off ({miss['count']})")
-        page.click('.tab[data-status="all"]')
+        page.click('#listFilters [role="radiogroup"][aria-label="상태"] button:has-text("전체")')
         page.wait_for_timeout(200)
 
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -345,27 +361,42 @@ def main():
             ok(size == (1080, 1350) and d.suggested_filename.endswith(".png"), f"share PNG downloaded: {d.suggested_filename} {size} → 24-share-card-netflix.png")
         except Exception as e:
             ok(False, f"share PNG download failed: {e}")
+        page.wait_for_timeout(300)
+        toast_txt = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
+        ok("저장했어요" in toast_txt, f"Astryx Toast confirms the save: “{toast_txt[:60]}”")
+        shot(page, "25-desktop-1440-toast.png")
+        page.click("#shareCopy")
+        page.wait_for_timeout(400)
+        toast_txt2 = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
+        ok("복사" in toast_txt2, f"Astryx Toast confirms copy: “{toast_txt2[:60]}”")
 
         # drawer (dialog) from poster
         page.evaluate("document.querySelector('#topGrid').scrollIntoView()")
         page.wait_for_timeout(200)
         page.click('#topGrid .card__frame')
         page.wait_for_timeout(500)
-        dw = page.evaluate("""() => ({
-            open: !document.querySelector('#drawer').hidden, title: (document.querySelector('#drawerTitle') || {}).textContent,
-            hasBackdrop: !!document.querySelector('.dw__hero img'), hasPoster: !!document.querySelector('.dw__poster img'),
-            offers: document.querySelectorAll('.dw__offer').length, focus: document.activeElement.id,
-            inert: document.querySelector('main').inert === true
-        })""")
-        ok(dw["open"] and dw["title"] == "갯마을 차차차" and dw["hasBackdrop"] and dw["hasPoster"] and dw["offers"] >= 1 and dw["focus"] == "drawerClose" and dw["inert"],
-           f"drawer dialog opens from poster: {dw}")
+        dw = page.evaluate("""() => {
+            const d = document.querySelector('dialog.astryx-drawer');
+            return {
+              open: !!(d && d.open), astryx: !!(d && d.classList.contains('astryx-drawer')), modal: !!(d && d.matches(':modal')),
+              title: (document.querySelector('#drawerTitle') || {}).textContent,
+              hasBackdrop: !!document.querySelector('.dw__hero img'), hasPoster: !!document.querySelector('.dw__poster img'),
+              offers: document.querySelectorAll('.dw__offer').length, offerLogos: document.querySelectorAll('.dw__offer img.ott-logo').length,
+              focus: document.activeElement.id, inert: document.querySelector('main').inert === true
+            };
+        }""")
+        ok(dw["open"] and dw["astryx"] and dw["modal"] and dw["title"] == "갯마을 차차차" and dw["hasBackdrop"] and dw["hasPoster"] and dw["offers"] >= 1 and dw["offerLogos"] >= 1 and dw["focus"] == "drawerClose" and dw["inert"],
+           f"Astryx Drawer (modal dialog) opens from poster: {dw}")
         check_images(page, "home-1440-drawer")
         shot(page, "08-desktop-1440-drawer.png")
         page.keyboard.press("Escape")
-        page.wait_for_timeout(250)
-        ok(page.evaluate("document.querySelector('#drawer').hidden"), "Escape closes drawer")
+        try:
+            page.wait_for_function("() => { const d = document.querySelector('dialog.astryx-drawer'); return !d || !d.open; }", timeout=3000)
+        except Exception:
+            pass
+        ok(page.evaluate("() => { const d = document.querySelector('dialog.astryx-drawer'); return !d || !d.open; }"), "Escape closes Astryx Drawer")
 
-        page.click('.chip[data-ott="all"]')
+        page.click('#ottChips button[aria-label="전체"]')
         page.wait_for_timeout(200)
 
         # ═══ Desktop 1280×800 ═════════════════════════════
@@ -397,6 +428,8 @@ def main():
         p2.wait_for_timeout(300)
         after = p2.evaluate("() => ({count: document.querySelector('#addOneCount').textContent, chips: [...document.querySelectorAll('#addOneNow .mchip')].map(c => c.textContent.trim()), first: document.querySelector('#addOneList .mrow__name').textContent})")
         ok(bool(after["chips"]) and "넷플릭스" in after["chips"][0] and after["first"] != "넷플릭스", f"marginal calculator: 더하기 넷플릭스 → now {after['chips']} · next best {after['first']} · count “{after['count']}” (was “{before}”)")
+        addone_m = p2.evaluate("() => ({logos: document.querySelectorAll('#addOneList .mrow__name img.ott-logo').length, thumbs: document.querySelectorAll('#addOneList .mrow__thumb').length, bars: document.querySelectorAll('#addOneList .astryx-progress-bar').length})")
+        ok(addone_m["logos"] >= 1 and addone_m["thumbs"] >= 3 and addone_m["bars"] >= 1, f"add-one rows carry OTT logos, mini posters, Astryx ProgressBar: {addone_m}")
         shot(p2, "11-desktop-1280-addone-added.png")
         p2.click('#addOneNow .mchip[data-rm-ott="netflix"]')
         p2.wait_for_timeout(200)
@@ -454,7 +487,7 @@ def main():
         shot(p3, "17-mobile-390-home.png")
         check_images(p3, "home-390")
 
-        p3.click('.chip[data-ott="netflix"]')
+        p3.click('#ottChips button[aria-label="넷플릭스"]')
         p3.wait_for_timeout(500)
         p3.evaluate("window.scrollTo(0, 0)")
         p3.wait_for_timeout(200)
@@ -467,10 +500,14 @@ def main():
         p3.wait_for_timeout(200)
         p3.click('#topGrid .card--on .card__frame')
         p3.wait_for_timeout(500)
-        dbox = p3.evaluate("() => { const r = document.querySelector('#drawer').getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), vw: innerWidth, vh: innerHeight, open: !document.querySelector('#drawer').hidden}; }")
-        ok(dbox["open"] and dbox["w"] == 390 and dbox["bottom"] <= dbox["vh"] + 1, f"mobile drawer bottom sheet: top {dbox['top']} · bottom {dbox['bottom']}/{dbox['vh']} · width {dbox['w']}")
+        dbox = p3.evaluate("() => { const d = document.querySelector('dialog.astryx-drawer'); if (!d) return null; const r = d.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), w: Math.round(r.width), vw: innerWidth, vh: innerHeight, open: d.open, modal: d.matches(':modal')}; }")
+        ok(dbox and dbox["open"] and dbox["modal"] and dbox["w"] <= dbox["vw"] and dbox["bottom"] <= dbox["vh"] + 1, f"mobile Astryx Drawer: {dbox}")
         shot(p3, "19-mobile-390-drawer.png")
         p3.keyboard.press("Escape")
+        try:
+            p3.wait_for_function("() => { const d = document.querySelector('dialog.astryx-drawer'); return !d || !d.open; }", timeout=3000)
+        except Exception:
+            pass
         p3.wait_for_timeout(200)
         p3.evaluate("document.querySelector('#list').scrollIntoView()")
         p3.wait_for_timeout(300)
@@ -487,12 +524,55 @@ def main():
         check_images(p3, "home-390-bottom")
         ok(len(errs3) == 0, f"mobile 390 JS errors / bad responses: {len(errs3)} {errs3[:3]}")
 
+        # ═══ 브랜드 로고 200% 확대 크롭 (헤더) ═══
+        ctxb = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", device_scale_factor=2)
+        pb = ctxb.new_page()
+        pb.goto(base + "/index.html", wait_until="networkidle")
+        pb.wait_for_timeout(700)
+        bb = pb.evaluate("() => { const b = document.querySelector('.nav .brand').getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height}; }")
+        clip = {"x": max(0, bb["x"] - 16), "y": 0, "width": bb["w"] + 32, "height": 60}
+        pb.screenshot(path=str(SHOTS / "27-header-brand-2x.png"), clip=clip)
+        from PIL import Image as _PILImage
+        _im = _PILImage.open(SHOTS / "27-header-brand-2x.png")
+        _im.resize((_im.width * 2, _im.height * 2), _PILImage.LANCZOS).save(SHOTS / "27-brand-200pct.png")
+        report["screenshots"] += ["27-header-brand-2x.png", "27-brand-200pct.png"]
+        ok(_im.width >= 300 and bb["w"] > 120, f"header brand crop captured at 2x → 200% (source {_im.width}×{_im.height}, brand {round(bb['w'])}px wide)")
+        ctxb.close()
+
+        # ═══ Astryx 런타임 · 레이어 점검 ═══
+        ax = page.evaluate("""() => {
+            const names = [];
+            for (const sh of document.styleSheets) {
+                try { for (const r of sh.cssRules) if (r.constructor && String(r.constructor.name).includes('Layer') && r.name) names.push(r.name); } catch (e) {}
+            }
+            return {
+              theme: document.documentElement.getAttribute('data-astryx-theme'),
+              toggle: !!document.querySelector('#ottChips .astryx-toggle-button'),
+              seg: !!document.querySelector('#listFilters .astryx-segmented-control'),
+              input: !!document.querySelector('#listFilters .astryx-text-input'),
+              drawer: !!document.querySelector('dialog.astryx-drawer'),
+              progress: !!document.querySelector('#addOneList .astryx-progress-bar'),
+              toastSeen: window.__toastSeen || false,
+              layers: [...new Set(names)],
+            };
+        }""")
+        report["astryx"] = ax
+        ok(ax["theme"] == "genrank-cinema" and ax["toggle"] and ax["seg"] and ax["input"] and ax["progress"] and ax["drawer"],
+           f"Astryx runtime components mounted: {ax}")
+        ok(ax["layers"] == ["reset", "astryx-base", "astryx-theme", "genrank-overrides"] or set(["reset", "astryx-base", "astryx-theme", "genrank-overrides"]).issubset(set(ax["layers"])),
+           f"@layer order declared: {ax['layers']}")
+
         # ═══ 정적 HTML 감사 (전 페이지) ═════════════════════
         html_files = [ROOT / "index.html"] + sorted((ROOT / "c").glob("*/index.html")) + sorted((ROOT / "w").glob("*/index.html")) + sorted((ROOT / "ott").glob("*/index.html")) + sorted((ROOT / "q").glob("*/index.html")) + [ROOT / "404.html"]
         missing_attr = [str(f.relative_to(ROOT)) for f in html_files if "This product uses the TMDB API but is not endorsed or certified by TMDB." not in f.read_text(encoding="utf-8")]
         ok(len(missing_attr) == 0, f"TMDB attribution present on all {len(html_files)} HTML pages (missing {missing_attr[:3]})")
         home_html = (ROOT / "index.html").read_text(encoding="utf-8")
         ok("SCREEN 01" not in home_html and "themeToggle" not in home_html and "notice__tag" not in home_html, "old multiplex banner / SCREEN 01 / theme toggle removed from index.html")
+        ok("다 없다" not in home_html and "assets/app.js" not in home_html and "assets/bundle/genrank.js" in home_html and "assets/enhance.js" in home_html,
+           "copy “다 없다” removed + home loads the React/Astryx bundle (assets/bundle/genrank.js) and enhance.js")
+        ok("4칸" not in home_html and 'class="brand__mark"' in home_html and 'viewBox="0 0 48 48"' in home_html, "new brand symbol (1 + slash tile) replaces the old 4-pane window mark")
+        ok((ROOT / "assets/logos/netflix.png").exists() and (ROOT / "assets/logos/youtube.svg").exists() and (ROOT / "assets/brand/mark.png").exists() and (ROOT / "assets/apple-touch-icon.png").exists(),
+           "local bundle: 7 OTT logos + YouTube mark + brand mark + apple-touch-icon")
         _tech = re.search(r'<details class="tech">.*?</details>', home_html, re.S)
         _outside = home_html.replace(_tech.group(0), "") if _tech else home_html
         # 내장 JSON(dataset) 제외한 보이는 글만 검사

@@ -130,7 +130,7 @@ def main():
     from playwright.sync_api import sync_playwright
 
     for old in SHOTS.glob("*.png"):
-        if "v4-live" not in old.name:
+        if "live" not in old.name:
             old.unlink()
 
     httpd, port = serve()
@@ -713,6 +713,14 @@ def main():
            f"Astryx Drawer (modal dialog) opens from poster: open {dw['open']} · astryx {dw['astryx']} · modal {dw['modal']} · title “{dw['title']}” · offers {dw['offers']} · vector marks {dw['offerMarks']} · focus {dw['focus']}")
         ok(dw["badge"] and dw["badge"]["cls"] and dw["badge"]["text"] == "지금 볼 수 있어요" and "바로 볼 수 있어요" in dw["verdict"],
            f"Astryx Badge labels the verdict: {dw['badge']} · “{dw['verdict'].replace(chr(10), ' / ')[:60]}”")
+        tov = page.evaluate("""() => { const d = document.querySelector('dialog.astryx-drawer'); const ts = [...document.querySelectorAll('.astryx-toast')];
+            if (!d || !ts.length) return {n: 0};
+            const dr = d.getBoundingClientRect();
+            const hit = ts.some(t => { const r = t.getBoundingClientRect(); return r.left < dr.right && r.right > dr.left && r.top < dr.bottom && r.bottom > dr.top; });
+            return {n: ts.length, overlap: hit, toastRight: Math.max(...ts.map(t => Math.round(t.getBoundingClientRect().right))), drawerLeft: Math.round(dr.left)}; }""")
+        report["drawer_toast"] = tov
+        ok(tov["n"] >= 1 and not tov.get("overlap") and tov["toastRight"] <= tov["drawerLeft"] + 1,
+           f"toast viewport steps aside while the drawer is open: {tov['n']} toast(s) end at {tov.get('toastRight')}px ≤ drawer left {tov.get('drawerLeft')}px · overlap {tov.get('overlap')}")
         check_images(page, "home-1440-drawer")
         shot(page, "18-desktop-1440-drawer.png")
         page.keyboard.press("Escape")
@@ -850,6 +858,17 @@ def main():
         ok(work["onArt"] == 0 and work["marks"] >= 4, f"sub-page cards keep poster artwork clean too: {work['onArt']} on frames · {work['marks']} caption marks")
         check_images(p2, "work-1280")
         shot(p2, "22-desktop-1280-work-detail.png")
+        wk = p2.evaluate("""() => {
+            const kick = document.querySelector('.bhero__kicker');
+            const subs = [...document.querySelectorAll('.subsec__title')].map(h => getComputedStyle(h, '::before').content + '|' + getComputedStyle(h).counterIncrement);
+            const bg = document.querySelector('.bhero__bg img');
+            return {kicker: kick ? kick.textContent.replace(/\\s+/g, ' ').trim() : '', nos: subs,
+                    bgPrio: bg ? bg.getAttribute('fetchpriority') : null};
+        }""")
+        report["work_v5"] = wk
+        ok(bool(wk["kicker"]) and "K-드라마 1위" in wk["kicker"] and "GenRank.com 2026년 53주차" in wk["kicker"] and "갯마을 차차차" not in wk["kicker"]
+           and all("counter(subsec" in n for n in wk["nos"]) and len(wk["nos"]) >= 4 and wk["bgPrio"] == "high",
+           f"work page v5 editorial rhythm: kicker “{wk['kicker']}” · {len(wk['nos'])} numbered sub-sections · backdrop fetchpriority {wk['bgPrio']}")
 
         p2.goto(base + "/c/content-tv-anime/", wait_until="networkidle")
         p2.wait_for_timeout(500)
@@ -865,6 +884,20 @@ def main():
         p2.wait_for_timeout(400)
         check_page(p2, "404-1280")
         shot(p2, "27-desktop-1280-404.png")
+
+        # ── v5 서브페이지: 질문 목록 · 단일 질문 · 질문의 답까지 같은 리듬인지 ──
+        p2.goto(base + "/q/content-tv-kdramas/", wait_until="networkidle")
+        p2.wait_for_timeout(500)
+        check_page(p2, "questions-list-1280")
+        ql = p2.evaluate("""() => ({h1: document.querySelector('h1').innerText.slice(0, 30), items: document.querySelectorAll('.qitem').length,
+            crumb: !!document.querySelector('.crumb'), kicker: getComputedStyle(document.querySelector('.sub__h1')).fontSize})""")
+        ok(ql["items"] == 8 and ql["crumb"], f"questions list page: {ql['items']} questions · h1 “{ql['h1']}…” · crumb {ql['crumb']}")
+        shot(p2, "36-desktop-1280-questions-list.png")
+        p2.goto(base + "/q/content-tv-kdramas-3/", wait_until="networkidle")
+        p2.wait_for_timeout(400)
+        check_page(p2, "question-1280")
+        shot(p2, "37-desktop-1280-question.png")
+        check_images(p2, "questions-1280")
 
         ok(len(errs) == 0, f"desktop 1440 JS errors / bad responses: {len(errs)} {errs[:3]}")
         ok(len(errs2) == 0, f"desktop 1280 JS errors / bad responses: {len(errs2)} {errs2[:3]}")
@@ -981,6 +1014,25 @@ def main():
         mchap = chapter_state(p3)
         ok(mchap["caption"] == "언내추럴" and mchap["active"] == 3, f"mobile: tapping chapter 04 → “{mchap['caption']}” · badge “{mchap['badge']}”")
 
+        # v5 — 모바일 히어로 좌우 스와이프로 챕터 넘기기 (왼쪽으로 밀어 다음 챕터, 오른쪽으로 밀어 이전 챕터)
+        SWIPE_JS = """(dir) => {
+            const stage = document.querySelector('.hero__stage');
+            const x0 = dir < 0 ? 330 : 80, x1 = dir < 0 ? 90 : 320;
+            const mk = (x) => new Touch({identifier: 7, target: stage, clientX: x, clientY: 320, pageX: x, pageY: 320});
+            const t0 = mk(x0), t1 = mk(x1);
+            stage.dispatchEvent(new TouchEvent('touchstart', {bubbles: true, cancelable: true, touches: [t0], targetTouches: [t0], changedTouches: [t0]}));
+            stage.dispatchEvent(new TouchEvent('touchend', {bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [t1]}));
+        }"""
+        p3.evaluate(SWIPE_JS, -1)
+        p3.wait_for_timeout(500)
+        sw1 = chapter_state(p3)
+        p3.evaluate(SWIPE_JS, 1)
+        p3.wait_for_timeout(500)
+        sw2 = chapter_state(p3)
+        report["mobile_swipe"] = {"after_left": sw1["active"], "after_right": sw2["active"]}
+        ok(sw1["active"] == 4 and sw2["active"] == 3, f"mobile hero swipe: swipe left → chapter {sw1['active'] + 1:02d} (“{sw1['caption']}”) · swipe right → chapter {sw2['active'] + 1:02d} (“{sw2['caption']}”)")
+        shot(p3, "38-mobile-390-chapter-swipe.png")
+
         # BottomSheet (mobile < 640) instead of Drawer
         p3.evaluate("document.querySelector('#topGrid .card--on .card__frame').scrollIntoView({block:'center'})")
         p3.wait_for_timeout(200)
@@ -1010,6 +1062,11 @@ def main():
         p3.wait_for_timeout(300)
         shot(p3, "33-mobile-390-data.png")
         check_images(p3, "home-390-bottom")
+        p3.goto(base + "/c/content-tv-kdramas/", wait_until="networkidle")
+        p3.wait_for_timeout(500)
+        check_page(p3, "category-390")
+        shot(p3, "39-mobile-390-category.png")
+        check_images(p3, "category-390")
         ok(len(errs3) == 0, f"mobile 390 JS errors / bad responses: {len(errs3)} {errs3[:3]}")
 
         # ═══ 200% 크롭: 브랜드 + 투명 벡터 OTT 로고 바 ═══
@@ -1045,6 +1102,32 @@ def main():
         report["screenshots"] += ["35-ott-rail-2x.png", "35-ott-rail-200pct.png"]
         ok(db["marks"] == 7 and len(db["keys"]) == 7 and db["imgLogos"] == 0 and db["heights"] == [14] and rclip["width"] >= 600,
            f"200% crop of the vector OTT rail: {db['marks']} visible inline svg marks · keys {db['keys']} · heights {db['heights']}px (optical 13–15) · boxed imgs {db['imgLogos']} · source {_r.width}×{_r.height}")
+
+        # v5 — 13px 캡션 마크 400% 크롭: 웨이브(물결) 와 왓챠(기울어진 W) 가 13px 에서도 구분되는지 눈으로 검수한다
+        cap = pb.evaluate("""() => {
+            const cards = [...document.querySelectorAll('#topGrid .card')];
+            const c = cards.find(el => el.querySelector('.card__marks svg.ottmark--wavve') && el.querySelector('.card__marks svg.ottmark--watcha')) || cards.find(el => el.querySelector('.card__marks svg.ottmark--watcha'));
+            if (!c) return null;
+            const m = c.querySelector('.card__marks');
+            const r = m.getBoundingClientRect();
+            return {x: r.x, y: r.y, w: r.width, h: r.height, work: c.getAttribute('data-work'), marks: [...m.querySelectorAll('svg.ottmark')].map(s => [...s.classList].find(c => c.startsWith('ottmark--')))};
+        }""")
+        report["caption_marks"] = cap
+        if cap:
+            pb.evaluate("document.querySelector('[data-work=\"%s\"]').scrollIntoView({block:'center'})" % cap["work"])
+            pb.wait_for_timeout(350)
+            cap = pb.evaluate("""(work) => { const m = document.querySelector('[data-work="' + work + '"] .card__marks'); const r = m.getBoundingClientRect();
+                return {x: r.x, y: r.y, w: r.width, h: r.height, work, marks: [...m.querySelectorAll('svg.ottmark')].map(s => [...s.classList].find(c => c.startsWith('ottmark--')))}; }""", cap["work"])
+            cclip = {"x": max(0, cap["x"] - 8), "y": max(0, cap["y"] - 8), "width": cap["w"] + 16, "height": cap["h"] + 16}
+            pb.screenshot(path=str(SHOTS / "40-caption-marks-2x.png"), clip=cclip)
+            _c = _PILImage.open(SHOTS / "40-caption-marks-2x.png")
+            _c = _c.resize((_c.width * 2, _c.height * 2), _PILImage.LANCZOS)
+            _c.save(SHOTS / "40-caption-marks-400pct.png")
+            report["screenshots"] += ["40-caption-marks-2x.png", "40-caption-marks-400pct.png"]
+            ok(_c.width >= 120 and "ottmark--watcha" in cap["marks"],
+               f"caption marks crop at 400%: 「{cap['work']}」 marks {cap['marks']} · source {_c.width}×{_c.height}")
+        else:
+            ok(False, "caption marks crop: no card with watcha mark found")
         ctxb.close()
 
         # ═══ Astryx 런타임 · 레이어 점검 ═══
@@ -1087,6 +1170,69 @@ def main():
         report["astryx_interactive"] = mounted
         ok(all(mounted.values()), f"interactive Astryx layers verified: {mounted}")
 
+        # ═══ v5: 챕터 키보드 내비게이션 · Ken Burns/crossfade · 인접 백드롭 선로딩 · 카운트 팝 · reduced-motion ═══
+        page.evaluate("window.scrollTo(0, 0); if (document.activeElement) document.activeElement.blur();")
+        page.wait_for_timeout(350)
+        page.keyboard.press("ArrowRight")
+        page.wait_for_timeout(450)
+        kb1 = chapter_state(page)
+        page.keyboard.press("ArrowLeft")
+        page.wait_for_timeout(450)
+        kb2 = chapter_state(page)
+        report["keyboard_nav"] = {"right": kb1["active"], "left": kb2["active"], "caption": kb1["caption"]}
+        ok(kb1["active"] == 1 and kb1["caption"] == "Breaking Bad" and kb2["active"] == 0 and kb2["caption"] == "갯마을 차차차",
+           f"hero keyboard navigation: ArrowRight → chapter {kb1['active'] + 1:02d} “{kb1['caption']}” · ArrowLeft → chapter {kb2['active'] + 1:02d} “{kb2['caption']}”")
+        # 아직 입력창 안에서는 화살표가 챕터를 바꾸지 않는다
+        page.focus('#listFilters input')
+        page.keyboard.press("ArrowRight")
+        page.wait_for_timeout(250)
+        kb3 = chapter_state(page)
+        ok(kb3["active"] == kb2["active"], f"typing in the search field does not hijack Arrow keys: active stays chapter {kb3['active'] + 1:02d}")
+        page.evaluate("if (document.activeElement) document.activeElement.blur()")
+
+        cine = page.evaluate("""() => {
+            const on = document.querySelector('.hero__back.is-on img');
+            const back = document.querySelector('.hero__back.is-on');
+            const imgs = [...document.querySelectorAll('.hero__backs img')].map(i => ({loading: i.loading, prio: i.getAttribute('fetchpriority'), decoding: i.decoding}));
+            const cs = getComputedStyle(on), cb = getComputedStyle(back);
+            return {transform: cs.transform, imgDur: cs.transitionDuration, fadeDur: cb.transitionDuration, imgs,
+                    activeNo: document.querySelector('.hero__back.is-on').getAttribute('data-chapter')};
+        }""")
+        report["cinema_motion"] = cine
+        ok(cine["transform"] != "none" and "9s" in cine["imgDur"] and "0.95s" in cine["fadeDur"],
+           f"hero cinema motion: Ken Burns transition {cine['imgDur']} · crossfade {cine['fadeDur']} · transform {cine['transform'][:28]}…")
+        ok(cine["imgs"][0]["prio"] == "high" and cine["imgs"][0]["loading"] == "eager" and cine["imgs"][1]["loading"] == "eager" and cine["imgs"][0]["decoding"] == "async"
+           and sum(1 for i in cine["imgs"] if i["loading"] == "lazy") >= 5,
+           f"hero backdrop loading: chapter 01 fetchpriority {cine['imgs'][0]['prio']} eager · adjacent 02 {cine['imgs'][1]['loading']} · far chapters lazy {sum(1 for i in cine['imgs'] if i['loading'] == 'lazy')}/{len(cine['imgs'])}")
+        # OTT 토글 → 바뀌진 숫자·문장이 npop/swap 애니메이션과 함께 갱신된다
+        page.click('#ottChips button[aria-label="넷플릭스"]')
+        page.wait_for_timeout(120)
+        pop = page.evaluate("""() => ({npop: document.querySelectorAll('.verdict__legend b.npop').length, swap: !!document.querySelector('#verdictLine.swap'),
+            legend: [...document.querySelectorAll('.verdict__legend b')].map(b => b.textContent), big: document.querySelector('#verdictBig').textContent}) """)
+        ok(pop["npop"] == 3 and pop["swap"] and pop["legend"] == ["7", "1", "1"] and pop["big"] == "7", f"tactile count feedback: legend {pop['legend']} · big {pop['big']} · npop {pop['npop']} · line swap {pop['swap']}")
+        page.click('#ottChips button[aria-label="넷플릭스"]')
+        page.wait_for_timeout(200)
+
+        # below-the-fold 포스터는 lazy + async 로 내려받는다
+        lazy = page.evaluate("""() => { const imgs = [...document.querySelectorAll('#allGrid img.card__img')]; return {n: imgs.length, lazy: imgs.filter(i => i.loading === 'lazy').length, async: imgs.filter(i => i.decoding === 'async').length, hi: imgs.filter(i => i.getAttribute('fetchpriority') === 'high').length}; }""")
+        ok(lazy["n"] > 20 and lazy["lazy"] == lazy["n"] and lazy["async"] == lazy["n"] and lazy["hi"] == 0,
+           f"below-the-fold poster loading: {lazy['lazy']}/{lazy['n']} loading=lazy · {lazy['async']}/{lazy['n']} decoding=async · high-priority below fold {lazy['hi']}")
+
+        # reduced-motion 사용자에게는 Ken Burns·카드 페이드를 끈다
+        ctxr = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        pr = ctxr.new_page(); pr.goto(base + "/index.html", wait_until="networkidle"); pr.wait_for_timeout(500)
+        rm = pr.evaluate("""() => { const on = document.querySelector('.hero__back.is-on img'); const cs = getComputedStyle(on); const card = document.querySelector('#topGrid .card'); return {transform: cs.transform, anim: getComputedStyle(card).animationName, back: getComputedStyle(document.querySelector('.hero__back.is-on')).transitionDuration}; }""")
+        report["reduced_motion"] = rm
+        ok(rm["transform"] == "none" and rm["anim"] == "none", f"prefers-reduced-motion: Ken Burns transform {rm['transform']} · card fade animation {rm['anim']} · crossfade {rm['back']}")
+        ctxr.close()
+
+        style_css_v5 = (ROOT / "assets/style.css").read_text(encoding="utf-8")
+        ok(":focus-visible" in style_css_v5 and ".card__frame:focus-visible" in style_css_v5 and ".mrow__btn:focus-visible" in style_css_v5 and ".dw__src a:focus-visible" in style_css_v5,
+           "v5 focus-visible rings wired on poster frames, add-one rows, drawer source rows and global controls")
+        marks_js = json.loads((ROOT / "web/src/logos.json").read_text(encoding="utf-8"))["marks"]
+        ok("skewX(-14)" in marks_js["watcha"]["body"] and "M1.8 12.4" in marks_js["wavve"]["body"] and "stroke-width=\"0.9\"" in marks_js["coupangplay"]["body"],
+           f"v5 OTT marks: watcha = slanted W (skewX -14°, {marks_js['watcha']['vb']}) · wavve = wave stroke ({marks_js['wavve']['vb']}) · coupangplay wing stroked 0.9")
+
         # ═══ 정적 HTML 감사 (전 페이지) ═══
         html_files = [ROOT / "index.html"] + sorted((ROOT / "c").glob("*/index.html")) + sorted((ROOT / "w").glob("*/index.html")) + sorted((ROOT / "ott").glob("*/index.html")) + sorted((ROOT / "q").glob("*/index.html")) + [ROOT / "404.html"]
         missing_attr = [str(f.relative_to(ROOT)) for f in html_files if "This product uses the TMDB API but is not endorsed or certified by TMDB." not in f.read_text(encoding="utf-8")]
@@ -1120,6 +1266,7 @@ def main():
         _jargon = [w for w in ["실측", "스냅샷", "방법론", "에디션", "한계가치", "매트릭스", "TMDB 미등록", "브랜드 수", "api-snapshot", "4주 가중", "매칭률", "SSG", "JustWatch"] if w in _visible]
         ok(len(_jargon) == 0 and _tech is not None, f"first-level copy free of developer jargon (outside collapsible data-source details): {_jargon}")
         ok("데이터 출처" in home_html and "이 데이터는 어디서 왔나요?" in home_html and "데이터 출처·기술 상세 보기" in home_html, "#data reads as friendly Q&A + collapsible 데이터 출처·기술 상세")
+        ok("AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요" in home_html and "AI 6곳이 모두 고른" not in home_html, "v5 hero sub copy is literal about how the ranking is made (same question to 6 AIs)")
         ok("YouTube 무료" not in _visible and "걸러" not in _visible and "시청 정보를 아직" not in _visible and "볼 수 없음" not in _visible,
            "old copy gone from visible home: no “YouTube 무료” / “걸러” / “시청 정보를…” / “볼 수 없음”")
         ok("내 OTT를 눌러 보세요" in home_html and "여러 곳을 함께 골라도 돼요" in home_html, "SSR carries the onboarding hint “내 OTT를 눌러 보세요”")

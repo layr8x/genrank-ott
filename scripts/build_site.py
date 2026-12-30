@@ -931,7 +931,7 @@ def build_home():
         '<div class="hero__mast">'
         f'<p class="hero__eyebrow"><span><b>{esc(week_human())}</b></span><span>AI 6곳의 1위</span><span>{esc(edition_md())} 기준</span></p>'
         f'<h1 class="hero__h1" id="h1">AI 6곳이 1위로 꼽은 {len(TOP1)}편</h1>'
-        '<p class="hero__sub">AI 6곳이 모두 고른 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>'
+        '<p class="hero__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>'
         '</div>'
         '<div class="hero__foot">'
         '<div class="verdict">'
@@ -944,7 +944,7 @@ def build_home():
         '</div>'
         '<div class="chapter">'
         '<div class="chapter__cap">'
-        f'<p class="chapter__kicker"><span class="chapter__no">01</span> / {len(TOP1):02d} <span aria-hidden="true">·</span> {esc(c0_tag)} 1위</p>'
+        f'<p class="chapter__kicker"><span class="chapter__pos"><span class="chapter__no">01</span> / {len(TOP1):02d}</span> <span aria-hidden="true">·</span> {esc(c0_tag)} 1위</p>'
         f'<p class="chapter__title">{esc(w0["title"])}</p>'
         f'<p class="chapter__verdict"><span class="chapter__badge">{esc(c0_badge)}</span><span>{esc(c0_where)}</span></p>'
         '</div>'
@@ -1011,7 +1011,7 @@ def build_category(cat):
         "itemListElement": [{"@type": "ListItem", "position": t["rank"], "name": WORK[t["work"]]["title"], "url": f"{PUBLIC_ORIGIN}/w/{t['work']}/"} for t in cat["top"]],
     }
     bd = _backdrop_of(t1)
-    bg = f'<div class="bhero__bg"><img src="{esc(bd)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async"></div>' if bd else '<div class="bhero__bg" aria-hidden="true"></div>'
+    bg = f'<div class="bhero__bg"><img src="{esc(bd)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async" fetchpriority="high"></div>' if bd else '<div class="bhero__bg" aria-hidden="true"></div>'
     cards = "".join(card_html(w, rel, rank=w["appearances"][0]["rank"], eager=(i == 0)) for i, w in enumerate(top))
     qblock = ""
     if has_q:
@@ -1192,9 +1192,9 @@ def build_work(w):
     )
 
     bd = w.get("backdrop")
-    bg = f'<div class="bhero__bg"><img src="{esc(bd)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async"></div>' if bd else '<div class="bhero__bg" aria-hidden="true"></div>'
+    bg = f'<div class="bhero__bg"><img src="{esc(bd)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async" fetchpriority="high"></div>' if bd else '<div class="bhero__bg" aria-hidden="true"></div>'
     if w.get("poster"):
-        poster = f'<div class="bhero__poster"><img src="{esc(w["poster"])}" alt="「{esc(w["title"])}」 포스터" width="500" height="750" loading="eager" decoding="async"></div>'
+        poster = f'<div class="bhero__poster"><img src="{esc(w["poster"])}" alt="「{esc(w["title"])}」 포스터" width="500" height="750" loading="eager" decoding="async" fetchpriority="high"></div>'
     else:
         poster = f'<div class="bhero__poster bhero__poster--type" aria-hidden="true"><span>{esc(alt_kicker(w))}</span><span>{esc(w["title"])}</span></div>'
     meta_line = (
@@ -1211,7 +1211,8 @@ def build_work(w):
         + crumb(rel, [("홈", f"{rel}index.html"), (p["category_label"], f"{rel}c/{p['category']}/index.html"), (w["title"], None)])
         + '<div class="bhero__grid" style="margin-top:20px">' + poster +
         '<div class="bhero__text">'
-        f'<h1 class="sub__h1" style="margin-top:0">{esc(w["title"])}</h1>'
+        f'<p class="bhero__kicker"><span>{esc(p["category_label"])} <b>{p["rank"]}위</b></span> <span aria-hidden="true">·</span> <span>GenRank.com {esc(week_human())}</span></p>'
+        f'<h1 class="sub__h1" style="margin-top:10px">{esc(w["title"])}</h1>'
         f'<p class="sub__meta">{meta_line}</p>'
         "</div></div></div></section>\n"
         '<main><div class="wrap sub">'
@@ -1261,7 +1262,7 @@ def build_ott(ott):
         f'<a class="btn{" btn--primary" if o["key"] == k else ""}" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {len([w for w in TOP1 if o["key"] in w["ott_keys"]])}편</a>' for o in OTTS
     )
     bd_src = (watch[0] if watch else TOP1[0]).get("backdrop")
-    bg = f'<div class="bhero__bg"><img src="{esc(bd_src)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async"></div>' if bd_src else '<div class="bhero__bg" aria-hidden="true"></div>'
+    bg = f'<div class="bhero__bg"><img src="{esc(bd_src)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async" fetchpriority="high"></div>' if bd_src else '<div class="bhero__bg" aria-hidden="true"></div>'
     body = (
         '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + topbar(rel) +
         f'<section class="bhero" id="top">{bg}<div class="wrap bhero__in">'

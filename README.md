@@ -10,6 +10,20 @@
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
 
+## v5 — 전체 고도화 · 챕터 내비게이션·시네마 모션 · OTT 마크 재구별 · 서브페이지·공유 카드 파리티 (2026-12-30)
+
+> v4.1의 시네마 매거진·Astryx 네이티브 구조·실측 데이터(`api-snapshot` · 2026-53주)는 그대로 두고, 홈·서브페이지·공유 카드·모바일·모션·성능을 사이트 전체에서 한 단계 끌어올렸다. 감사 **162항목 전부 통과**.
+
+- **히어로 스토리텔링 & 내비게이션**: 데스크톱 `←`/`→` 키(입력창·버튼·드로어 안에서는 동작하지 않음)·모바일 히어로 좌우 스와이프(42px 임계 · 700ms)로 01–09 챕터 이동. 크로스페이드 950ms + Ken Burns drift 9s(scale 1.065 → 1.0), `prefers-reduced-motion: reduce`에서는 transform·animation·transition 완전 정지. 활성·인접 백드롭 `loading="eager"` + `fetchPriority` high(활성)/auto(인접)/low(나머지), 아래 전체 목록 42장은 전부 `loading="lazy" · decoding="async"`.
+- **모바일 챕터 01–09**: 캡션의 `01 / 09`를 유리 알약(`chapter__pos`)으로 승격하고, 9칸 진행 바는 지나온 칸(0.72 · 24px) · 현재 칸(30×5px 백색 + 글로우) · 앞으로(0.26 · 20px) 3단으로 읽힌다. `#chapterStatus` aria-live가 현재 챕터를 읽어 준다.
+- **OTT 마크 v5 — 13px에서도 구별되게**: **왓챠**는 공식 W 글리프에 브랜드 고유의 기울어진 각도(`skewX(-14°)`)와 각진 조인을 적용한 기울어진 W로, **웨이브**는 소문자 w 대신 한 획의 사인 곡선(물결)으로 다시 빚어 13px 캡션에서도 서로 겹치지 않는다. **쿠팡플레이** 윙은 공식 path에 0.9단위 라운드 스트로크를 더해 13px에서도 얇은 결이 살아 있다. 세 마크 모두 광학 높이 12.8px@14px 유지(감사 실측 · 400% 캡션 크롭 `40-caption-marks-400pct.png`).
+- **촉감 있는 마이크로 인터랙션**: OTT 토글 시 `8 / 9` 큰 숫자·범례 카운트(`npop`)·판정 문장(`swap`)이 미세하게 팝/슬라이드. 포스터 프레임·「하나 더 고르면」 행·드로어 출처 행까지 `:focus-visible` 링(2px 아이보리)과 호버 리프트(썸네일 -2px · 마크 이름 +3px · 진행 바 글로우). 드로어가 열려 있으면 토스트 뷰포트가 544px 비켜 앉아 드로어 본문을 가리지 않는다.
+- **서브페이지 파리티**: 작품 페이지에 편집 킥커(`K-드라마 1위 · GenRank.com 2026년 53주차`)·커진 포스터(204px)·그린 액센트 바 판정 박스, 모든 서브페이지 섹션 제목에 `01`–`0N` 번호, 404는 6.4vw 디스플레이 타이틀, 질문 페이지는 같은 여백 리듬. 서브페이지 히어로 백드롭·포스터 `fetchpriority="high"`.
+- **공유 카드 (1080×1350)**: 7종 마크의 실제 가로세로 비율로 폭을 계산해 행·스코프 줄을 그린다. 「내 OTT」 7곳을 모두 골라도 폭을 넘지 않게 자동 축소(최소 0.55배), `구독 없음` 상태는 큰 숫자·단위가 `1 / 9 편 무료로 볼 수 있어요`로 바뀐다.
+- **카피**: 히어로 부제를 “AI 6곳이 모두 고른 1위예요” → “AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요”로 바로잡아 순위 산출 방식을 정확히 말한다.
+- **검증**: `scripts/screenshot_audit.py` **162항목 전부 통과** — 기존 142항목 + v5 20항목(키보드 ←/→ · 입력창 가로채기 방지 · 모바일 스와이프 · Ken Burns/크로스페이드 실측 · 백드롭 priority/eager·lazy · 카운트 팝 · reduced-motion · 토스트·드로어 비겹침 · 400% 캡션 마크 크롭 · 서브페이지 질문 2종·모바일 카테고리 · 작업 페이지 킥커·섹션 번호). `!important` 5개 유지 · Astryx 19종 유지 · `data/` 0변경 · `.github/workflows/weekly_refresh.yml` 0변경.
+- **다시 빌드**: `python3 scripts/gen_logo_svgs.py` → `cd web && /workspace/tmp_astryx/cli/node_modules/.bin/astryx theme build src/cinema.theme.js --out src/cinema.built.css && node node_modules/vite/bin/vite.js build` → `python3 scripts/build_site.py` → `python3 scripts/brand_sheet.py` → `python3 scripts/screenshot_audit.py`.
+
 ## v4.1 — 디자인 정밀 디벨롭 · OTT 마크 재건 · 모바일 히어로·챕터 · 하단 밀도 (2026-12-30)
 
 > v4의 풀블리드 시네마 히어로 · `@astryxdesign/theme-gothic` 네이티브 구조 · 데이터는 그대로 두고, 라이브 화면에서 바로 거슬리던 다섯 곳만 손봤다. 감사 **142항목 전부 통과**.

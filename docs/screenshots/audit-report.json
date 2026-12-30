@@ -26,21 +26,21 @@
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 2736
+   "bodyH": 2800
   },
   {
    "name": "category-1280",
    "url": "/c/content-tv-anime/",
    "overflow_px": 0,
    "title": "애니메이션 시리즈 1위는 「강철의 연금술사: BROTHERHOOD」 — AI 6곳이 1위로 뽑은 애니메이션 시리즈 (2026-53주)",
-   "bodyH": 1409
+   "bodyH": 1420
   },
   {
    "name": "ott-1280",
    "url": "/ott/netflix/",
    "overflow_px": 0,
    "title": "넷플릭스에서 볼 수 있는 AI 1위 7편 — GenRank.com 2026-53주",
-   "bodyH": 4211
+   "bodyH": 4222
   },
   {
    "name": "404-1280",
@@ -50,18 +50,39 @@
    "bodyH": 1846
   },
   {
+   "name": "questions-list-1280",
+   "url": "/q/content-tv-kdramas/",
+   "overflow_px": 0,
+   "title": "K-드라마 질문 8개 — 질문마다 1위가 달라요 (GenRank.com 2026-53주)",
+   "bodyH": 1304
+  },
+  {
+   "name": "question-1280",
+   "url": "/q/content-tv-kdramas-3/",
+   "overflow_px": 0,
+   "title": "재밌는 사극 드라마 추천해 줘 — AI 6곳 1위는 「철인왕후」 (GenRank.com 2026-53주)",
+   "bodyH": 1041
+  },
+  {
    "name": "home-390",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16778
+   "bodyH": 16788
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16623
+   "bodyH": 16633
+  },
+  {
+   "name": "category-390",
+   "url": "/c/content-tv-kdramas/",
+   "overflow_px": 0,
+   "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
+   "bodyH": 3975
   }
  ],
  "errors": [],
@@ -396,6 +417,10 @@
   },
   {
    "ok": true,
+   "msg": "toast viewport steps aside while the drawer is open: 2 toast(s) end at 896px ≤ drawer left 920px · overlap False"
+  },
+  {
+   "ok": true,
    "msg": "all <img> loaded @home-1440-drawer: 74 images, broken 0 []"
   },
   {
@@ -468,6 +493,10 @@
   },
   {
    "ok": true,
+   "msg": "work page v5 editorial rhythm: kicker “K-드라마 1위 · GenRank.com 2026년 53주차” · 4 numbered sub-sections · backdrop fetchpriority high"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @category-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
   },
   {
@@ -484,6 +513,22 @@
   },
   {
    "ok": true,
+   "msg": "no horizontal overflow @questions-list-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "questions list page: 8 questions · h1 “K-드라마 질문 8개, 1위는 8번 바뀌었어요…” · crumb True"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @question-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "all <img> loaded @questions-1280: 0 images, broken 0 []"
+  },
+  {
+   "ok": true,
    "msg": "desktop 1440 JS errors / bad responses: 0 []"
   },
   {
@@ -496,11 +541,11 @@
   },
   {
    "ok": true,
-   "msg": "mobile 390 hero grid: 2 cols · frame 171×257 · first row top 766 (fold 844)"
+   "msg": "mobile 390 hero grid: 2 cols · frame 171×257 · first row top 776 (fold 844)"
   },
   {
    "ok": true,
-   "msg": "mobile full-bleed hero stage: 390×597px"
+   "msg": "mobile full-bleed hero stage: 390×607px"
   },
   {
    "ok": true,
@@ -508,7 +553,7 @@
   },
   {
    "ok": true,
-   "msg": "mobile chip scroll fade hint: scrollW 784 > clientW 342 · mask linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, …"
+   "msg": "mobile chip scroll fade hint: scrollW 791 > clientW 342 · mask linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, …"
   },
   {
    "ok": true,
@@ -540,11 +585,23 @@
   },
   {
    "ok": true,
+   "msg": "mobile hero swipe: swipe left → chapter 05 (“강철의 연금술사: BROTHERHOOD”) · swipe right → chapter 04 (“언내추럴”)"
+  },
+  {
+   "ok": true,
    "msg": "mobile Astryx BottomSheet (not Drawer) opens the work detail: {'top': 0, 'bottom': 844, 'w': 390, 'vh': 844, 'vw': 390, 'open': True, 'modal': True, 'drawer': False, 'sheet': True, 'title': '갯마을 차차차', 'hasClose': False}"
   },
   {
    "ok": true,
    "msg": "all <img> loaded @home-390-bottom: 65 images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @category-390: scrollWidth 390 = clientWidth 390 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "all <img> loaded @category-390: 6 images, broken 0 []"
   },
   {
    "ok": true,
@@ -556,7 +613,11 @@
   },
   {
    "ok": true,
-   "msg": "200% crop of the vector OTT rail: 7 visible inline svg marks · keys ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · heights [14]px (optical 13–15) · boxed imgs 0 · source 1646×128"
+   "msg": "200% crop of the vector OTT rail: 7 visible inline svg marks · keys ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · heights [14]px (optical 13–15) · boxed imgs 0 · source 1660×128"
+  },
+  {
+   "ok": true,
+   "msg": "caption marks crop at 400%: 「unnatural」 marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--wavve', 'ottmark--watcha'] · source 356×116"
   },
   {
    "ok": true,
@@ -569,6 +630,42 @@
   {
    "ok": true,
    "msg": "interactive Astryx layers verified: {'hoverCard': True, 'popover': True, 'tooltip': True, 'toast': True, 'drawer': True, 'bottomSheet': True}"
+  },
+  {
+   "ok": true,
+   "msg": "hero keyboard navigation: ArrowRight → chapter 02 “Breaking Bad” · ArrowLeft → chapter 01 “갯마을 차차차”"
+  },
+  {
+   "ok": true,
+   "msg": "typing in the search field does not hijack Arrow keys: active stays chapter 01"
+  },
+  {
+   "ok": true,
+   "msg": "hero cinema motion: Ken Burns transition 9s, 0.95s · crossfade 0.95s · transform matrix(1.00081, 0, 0, 1.0008…"
+  },
+  {
+   "ok": true,
+   "msg": "hero backdrop loading: chapter 01 fetchpriority high eager · adjacent 02 eager · far chapters lazy 7/9"
+  },
+  {
+   "ok": true,
+   "msg": "tactile count feedback: legend ['7', '1', '1'] · big 7 · npop 3 · line swap True"
+  },
+  {
+   "ok": true,
+   "msg": "below-the-fold poster loading: 42/42 loading=lazy · 42/42 decoding=async · high-priority below fold 0"
+  },
+  {
+   "ok": true,
+   "msg": "prefers-reduced-motion: Ken Burns transform none · card fade animation none · crossfade 1e-05s"
+  },
+  {
+   "ok": true,
+   "msg": "v5 focus-visible rings wired on poster frames, add-one rows, drawer source rows and global controls"
+  },
+  {
+   "ok": true,
+   "msg": "v5 OTT marks: watcha = slanted W (skewX -14°, [69.67, 56.617, 294.42, 251.196]) · wavve = wave stroke ([-0.49, 4.48, 26.18, 15.31]) · coupangplay wing stroked 0.9"
   },
   {
    "ok": true,
@@ -620,6 +717,10 @@
   },
   {
    "ok": true,
+   "msg": "v5 hero sub copy is literal about how the ranking is made (same question to 6 AIs)"
+  },
+  {
+   "ok": true,
    "msg": "old copy gone from visible home: no “YouTube 무료” / “걸러” / “시청 정보를…” / “볼 수 없음”"
   },
   {
@@ -664,16 +765,22 @@
   "23-desktop-1280-category.png",
   "25-desktop-1280-ott-netflix.png",
   "27-desktop-1280-404.png",
+  "36-desktop-1280-questions-list.png",
+  "37-desktop-1280-question.png",
   "28-mobile-390-home.png",
   "29-mobile-390-netflix.png",
+  "38-mobile-390-chapter-swipe.png",
   "30-mobile-390-bottomsheet.png",
   "31-mobile-390-list.png",
   "32-mobile-390-taste.png",
   "33-mobile-390-data.png",
+  "39-mobile-390-category.png",
   "34-header-brand-2x.png",
   "34-brand-200pct.png",
   "35-ott-rail-2x.png",
-  "35-ott-rail-200pct.png"
+  "35-ott-rail-200pct.png",
+  "40-caption-marks-2x.png",
+  "40-caption-marks-400pct.png"
  ],
  "align": {
   "home-1440": {
@@ -902,47 +1009,57 @@
   "home-1440-default": {
    "total": 72,
    "bad": [],
-   "lazyHidden": 71
+   "lazyHidden": 70
   },
   "home-1440-netflix": {
    "total": 63,
    "bad": [],
-   "lazyHidden": 62
+   "lazyHidden": 61
   },
   "home-1440-showtimes": {
    "total": 72,
    "bad": [],
-   "lazyHidden": 71
+   "lazyHidden": 70
   },
   "home-1440-drawer": {
    "total": 74,
    "bad": [],
-   "lazyHidden": 71
+   "lazyHidden": 70
   },
   "home-1280": {
    "total": 72,
    "bad": [],
-   "lazyHidden": 71
+   "lazyHidden": 70
   },
   "work-1280": {
    "total": 7,
    "bad": [],
    "lazyHidden": 5
   },
+  "questions-1280": {
+   "total": 0,
+   "bad": [],
+   "lazyHidden": 0
+  },
   "home-390": {
    "total": 72,
    "bad": [],
-   "lazyHidden": 71
+   "lazyHidden": 70
   },
   "home-390-netflix": {
    "total": 63,
    "bad": [],
-   "lazyHidden": 62
+   "lazyHidden": 61
   },
   "home-390-bottom": {
    "total": 65,
    "bad": [],
-   "lazyHidden": 62
+   "lazyHidden": 60
+  },
+  "category-390": {
+   "total": 6,
+   "bad": [],
+   "lazyHidden": 4
   }
  },
  "tokens": {
@@ -976,7 +1093,7 @@
   "navH": 56,
   "blur": "blur(16px) saturate(1.4)",
   "wordBreak": "keep-all",
-  "touchIcon": "http://127.0.0.1:53731/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:50993/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "backdrop": {
@@ -1314,6 +1431,12 @@
   ],
   "saved": "24-share-card.png"
  },
+ "drawer_toast": {
+  "n": 2,
+  "overlap": false,
+  "toastRight": 896,
+  "drawerLeft": 920
+ },
  "contrast": [
   {
    "sel": ".hero__eyebrow",
@@ -1553,15 +1676,25 @@
   "onArt": 0,
   "marks": 10
  },
+ "work_v5": {
+  "kicker": "K-드라마 1위 · GenRank.com 2026년 53주차",
+  "nos": [
+   "counter(subsec, decimal-leading-zero)|subsec 1",
+   "counter(subsec, decimal-leading-zero)|subsec 1",
+   "counter(subsec, decimal-leading-zero)|subsec 1",
+   "counter(subsec, decimal-leading-zero)|subsec 1"
+  ],
+  "bgPrio": "high"
+ },
  "mobile": {
   "cols": 2,
   "frameW": 171,
   "frameH": 257,
-  "firstTop": 766,
-  "firstBottom": 1073,
+  "firstTop": 776,
+  "firstBottom": 1083,
   "vh": 844,
   "chipH": 44,
-  "scrollW": 784,
+  "scrollW": 791,
   "clientW": 342,
   "mask": "linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) calc(100% - 30px), rgba(0, 0, 0, 0) 100%)",
   "chapters": 9,
@@ -1583,7 +1716,7 @@
   "chapRight": 363,
   "chapNoShown": 0,
   "vw": 390,
-  "stageH": 597,
+  "stageH": 607,
   "stageW": 390
  },
  "mobile_hero_contrast": {
@@ -1605,15 +1738,15 @@
    {
     "ch": 1,
     "sel": ".verdict__legend",
-    "ratio": 6.99,
-    "bgL": 0.023,
+    "ratio": 7.15,
+    "bgL": 0.021,
     "color": "rgb(176, 181, 188)"
    },
    {
     "ch": 2,
     "sel": ".hero__sub",
-    "ratio": 6.9,
-    "bgL": 0.04,
+    "ratio": 6.84,
+    "bgL": 0.041,
     "color": "rgb(195, 200, 206)"
    },
    {
@@ -1633,37 +1766,41 @@
    {
     "ch": 5,
     "sel": ".verdict__kicker",
-    "ratio": 5.5,
-    "bgL": 0.063,
+    "ratio": 5.43,
+    "bgL": 0.065,
     "color": "rgb(195, 200, 206)"
    },
    {
     "ch": 6,
     "sel": ".verdict__kicker",
-    "ratio": 8.4,
-    "bgL": 0.024,
+    "ratio": 8.31,
+    "bgL": 0.025,
     "color": "rgb(195, 200, 206)"
    },
    {
     "ch": 7,
     "sel": ".hero__sub",
-    "ratio": 7.1,
-    "bgL": 0.038,
+    "ratio": 7.15,
+    "bgL": 0.037,
     "color": "rgb(195, 200, 206)"
    },
    {
     "ch": 8,
     "sel": ".hero__sub",
-    "ratio": 4.7,
-    "bgL": 0.083,
+    "ratio": 4.72,
+    "bgL": 0.082,
     "color": "rgb(195, 200, 206)"
    }
   ]
  },
+ "mobile_swipe": {
+  "after_left": 4,
+  "after_right": 3
+ },
  "rail_crop": {
-  "x": 316.15625,
+  "x": 312.953125,
   "y": 705.5,
-  "w": 807.671875,
+  "w": 814.078125,
   "h": 48,
   "marks": 7,
   "keys": [
@@ -1680,6 +1817,19 @@
    14
   ],
   "bg": "rgba(15, 17, 21, 0.66)"
+ },
+ "caption_marks": {
+  "x": 996.34375,
+  "y": 1167.125,
+  "w": 73.65625,
+  "h": 13,
+  "work": "unnatural",
+  "marks": [
+   "ottmark--netflix",
+   "ottmark--tving",
+   "ottmark--wavve",
+   "ottmark--watcha"
+  ]
  },
  "astryx": {
   "theme": "genrank-cinema",
@@ -1713,12 +1863,75 @@
   "drawer": true,
   "bottomSheet": true
  },
+ "keyboard_nav": {
+  "right": 1,
+  "left": 0,
+  "caption": "Breaking Bad"
+ },
+ "cinema_motion": {
+  "transform": "matrix(1.00081, 0, 0, 1.00081, 0.107385, 0.0161077)",
+  "imgDur": "9s, 0.95s",
+  "fadeDur": "0.95s",
+  "imgs": [
+   {
+    "loading": "eager",
+    "prio": "high",
+    "decoding": "async"
+   },
+   {
+    "loading": "eager",
+    "prio": "auto",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   },
+   {
+    "loading": "lazy",
+    "prio": "low",
+    "decoding": "async"
+   }
+  ],
+  "activeNo": "0"
+ },
+ "reduced_motion": {
+  "transform": "none",
+  "anim": "none",
+  "back": "1e-05s"
+ },
  "important_count": 5,
  "summary": {
-  "checks": 142,
-  "passed": 142,
+  "checks": 162,
+  "passed": 162,
   "failed": 0,
-  "screenshots": 38,
+  "screenshots": 44,
   "errors": []
  }
 }

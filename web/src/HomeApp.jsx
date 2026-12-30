@@ -367,6 +367,7 @@ export default function HomeApp({ds}) {
   const fontsPromise = useRef(null);
   const lastWork = useRef(null);
   const flashTimer = useRef(null);
+  const touchStart = useRef(null);
 
   const top1 = ix.top1;
   const workById = ix.workById;
@@ -439,6 +440,55 @@ export default function HomeApp({ds}) {
     const n = parseInt(b.getAttribute('data-chapter'), 10);
     if (!isNaN(n)) setChapter(n);
   }, []);
+
+  /* ── 챕터 넘기기 — 데스크톱 ← → 키 · 모바일 좌우 스와이프 ── */
+  const stepChapter = useCallback(
+    (dir) => {
+      const n = top1.length;
+      if (!n) return;
+      setChapter((c) => (c + dir + n) % n);
+    },
+    [top1.length]
+  );
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (openId) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, button, a, [role="dialog"], [role="tablist"], [contenteditable="true"]')) return;
+      const hero = document.getElementById('heroApp');
+      if (!hero) return;
+      const r = hero.getBoundingClientRect();
+      if (r.bottom < 120 || r.top > window.innerHeight - 80) return;
+      e.preventDefault();
+      stepChapter(e.key === 'ArrowRight' ? 1 : -1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openId, stepChapter]);
+
+  const onHeroTouchStart = useCallback((e) => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    touchStart.current = {x: t.clientX, y: t.clientY, at: Date.now(), onControl: !!(e.target && e.target.closest && e.target.closest('button, a, input, [role="dialog"]'))};
+  }, []);
+  const onHeroTouchEnd = useCallback(
+    (e) => {
+      const s = touchStart.current;
+      touchStart.current = null;
+      if (!s || s.onControl) return;
+      if (Date.now() - s.at > 700) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      stepChapter(dx < 0 ? 1 : -1);
+    },
+    [stepChapter]
+  );
   const weekHuman = useMemo(() => {
     const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
     return m ? `${m[1]}년 ${m[2]}주차` : ds.meta.week_label;
@@ -829,7 +879,7 @@ export default function HomeApp({ds}) {
 
   return (
     <>
-      <div className="hero__stage">
+      <div className="hero__stage" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd} data-swipe="chapter">
         <div className="hero__backs" aria-hidden="true">
           {top1.map((w, i) =>
             w.backdrop ? (
@@ -839,9 +889,9 @@ export default function HomeApp({ds}) {
                   alt=""
                   width="1280"
                   height="720"
-                  loading={i === 0 ? 'eager' : 'lazy'}
+                  loading={Math.abs(i - chapterSafe) <= 1 ? 'eager' : 'lazy'}
                   decoding="async"
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  fetchPriority={i === chapterSafe ? 'high' : Math.abs(i - chapterSafe) === 1 ? 'auto' : 'low'}
                 />
               </figure>
             ) : null
@@ -856,7 +906,7 @@ export default function HomeApp({ds}) {
               <span>{editionMd} 기준</span>
             </p>
             <h1 className="hero__h1" id="h1">AI 6곳이 1위로 꼽은 {top1.length}편</h1>
-            <p className="hero__sub">AI 6곳이 모두 고른 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>
+            <p className="hero__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>
           </div>
           <div className="hero__foot">
             <div className="verdict">
@@ -889,24 +939,26 @@ export default function HomeApp({ds}) {
                 </span>
                 <span className="verdict__unit" id="verdictUnit">{verdict.unit}</span>
               </p>
-              <p className="verdict__line" id="verdictLine">{verdict.line}</p>
-              <p className="verdict__hint" id="verdictHint">{verdict.hint}</p>
+              <p className="verdict__line swap" id="verdictLine" key={`line-${verdict.line}`}>{verdict.line}</p>
+              <p className="verdict__hint swap" id="verdictHint" key={`hint-${verdict.hint}`}>{verdict.hint}</p>
               <p className="verdict__legend">
                 <Tooltip content="내 OTT에서 지금 바로 볼 수 있어요">
-                  <span className="lg lg--on" tabIndex={0}><i></i>볼 수 있어요 <b>{countsTop1.watch}</b></span>
+                  <span className="lg lg--on" tabIndex={0}><i></i>볼 수 있어요 <b key={`w-${countsTop1.watch}`} className="npop">{countsTop1.watch}</b></span>
                 </Tooltip>
                 <Tooltip content="구독 없이 유튜브에서 무료로 볼 수 있어요">
-                  <span className="lg lg--free" tabIndex={0}><i></i>유튜브 무료 <b>{countsTop1.free}</b></span>
+                  <span className="lg lg--free" tabIndex={0}><i></i>유튜브 무료 <b key={`f-${countsTop1.free}`} className="npop">{countsTop1.free}</b></span>
                 </Tooltip>
                 <Tooltip content="내 OTT에는 없어요. 다른 OTT에 있으면 카드 아래 마크로 알려 드려요">
-                  <span className="lg lg--off" tabIndex={0}><i></i>볼 수 없어요 <b>{countsTop1.miss}</b></span>
+                  <span className="lg lg--off" tabIndex={0}><i></i>볼 수 없어요 <b key={`m-${countsTop1.miss}`} className="npop">{countsTop1.miss}</b></span>
                 </Tooltip>
               </p>
             </div>
             <div className="chapter">
               <div className="chapter__cap" key={chapterSafe}>
                 <p className="chapter__kicker">
-                  <span className="chapter__no">{String(chapterSafe + 1).padStart(2, '0')}</span> / {String(top1.length).padStart(2, '0')}{' '}
+                  <span className="chapter__pos">
+                    <span className="chapter__no">{String(chapterSafe + 1).padStart(2, '0')}</span> / {String(top1.length).padStart(2, '0')}
+                  </span>{' '}
                   <span aria-hidden="true">·</span> {cp ? catTag(cp.category) : ''} 1위
                 </p>
                 <p className="chapter__title">{cw.title}</p>
@@ -942,6 +994,8 @@ export default function HomeApp({ds}) {
                       <ToggleButton
                         value={String(i)}
                         data-chapter={i}
+                        data-no={String(i + 1).padStart(2, '0')}
+                        className={'chap-opt' + (i < chapterSafe ? ' is-past' : '')}
                         label={`${String(i + 1).padStart(2, '0')} ${w.title} 스틸 보기`}
                       >
                         <span className="chap" aria-hidden="true">
@@ -956,6 +1010,9 @@ export default function HomeApp({ds}) {
             </div>
           </div>
         </div>
+        <p className="sr-only" id="chapterStatus" aria-live="polite">
+          {cw ? `챕터 ${String(chapterSafe + 1).padStart(2, '0')} / ${String(top1.length).padStart(2, '0')} · ${cw.title}` : ''}
+        </p>
       </div>
 
       <div className="wrap hero__lower">

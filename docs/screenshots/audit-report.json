@@ -47,7 +47,7 @@
    "url": "/404.html",
    "overflow_px": 0,
    "title": "찾으시는 화면이 없어요 (404) — 1위인데, 못 봅니다",
-   "bodyH": 1846
+   "bodyH": 1897
   },
   {
    "name": "questions-list-1280",
@@ -1093,7 +1093,7 @@
   "navH": 56,
   "blur": "blur(16px) saturate(1.4)",
   "wordBreak": "keep-all",
-  "touchIcon": "http://127.0.0.1:50993/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:47827/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "backdrop": {
@@ -1869,7 +1869,7 @@
   "caption": "Breaking Bad"
  },
  "cinema_motion": {
-  "transform": "matrix(1.00081, 0, 0, 1.00081, 0.107385, 0.0161077)",
+  "transform": "matrix(1.00081, 0, 0, 1.00081, 0.107475, 0.0161212)",
   "imgDur": "9s, 0.95s",
   "fadeDur": "0.95s",
   "imgs": [

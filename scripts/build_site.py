@@ -1044,7 +1044,7 @@ def build_category(cat):
         f'<span>후보 <b>{esc(cat.get("brand_count") or "—")}</b>편 가운데</span>'
         f'<span><a href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 공식 순위 보기 ↗</a></span></p>'
         f'<p class="sub__lede">1위는 「{esc(t1["title"])}」 ({t1p["score"]:.1f}점). {esc(status_short(t1))}. '
-        f"아래 1~5위 시청 정보는 {esc(META.get('availability_verified_at') or '')} 기준이에요.</p>"
+        f"아래 1~5위 시청 정보는 <span class=\"nw\">{esc(META.get('availability_verified_at') or '')}</span> 기준이에요.</p>"
         "</div></section>\n"
         '<main><div class="wrap sub">'
         f'<section><h2 class="subsec__title" style="margin-top:0">1~5위 포스터</h2><ol class="pgrid" style="margin-top:16px">{cards}</ol></section>'
@@ -1121,7 +1121,7 @@ def build_work(w):
     sample_note = (
         f'<p class="verdictbox__note">샘플 모드 — OTT 제공 정보는 아직 가상(샘플)이며 TMDB 키 연결 후 실측으로 바뀝니다. 확인일 {esc(w["availability_verified_at"] or "")}.</p>'
         if w["availability_source"] == "sample" else
-        f'<p class="verdictbox__note">시청 정보는 {esc(w["availability_verified_at"] or "")}에 확인했어요. 포스터·배경 이미지는 TMDB에서 가져왔어요{(" · TMDB 평점 " + str(w["tmdb_vote"])) if w.get("tmdb_vote") else ""}.</p>'
+        f'<p class="verdictbox__note">시청 정보는 <span class="nw">{esc(w["availability_verified_at"] or "")}</span>에 확인했어요. 포스터·배경 이미지는 TMDB에서 가져왔어요{(" · TMDB 평점 " + str(w["tmdb_vote"])) if w.get("tmdb_vote") else ""}.</p>'
     )
     vote = ""
     mm = cat.get("model_mentions")
@@ -1272,7 +1272,7 @@ def build_ott(ott):
         f'<a href="{rel}index.html">내 OTT 전부 고르기 →</a></p>'
         f'<p class="sub__lede">{esc(name)}에서 볼 수 있는 1위는 {len(watch)}편, 볼 수 없는 1위는 {len(miss)}편이에요. '
         + (f"유튜브에서 무료로 볼 수 있는 {len(yt)}편은 따로 적었어요. " if yt else "")
-        + f"시청 정보는 {esc(META.get('availability_verified_at') or '')} 기준이에요.</p>"
+        + f"시청 정보는 <span class=\"nw\">{esc(META.get('availability_verified_at') or '')}</span> 기준이에요.</p>"
         "</div></section>\n"
         '<main><div class="wrap sub">'
         f'<section><h2 class="subsec__title" style="margin-top:0">볼 수 있어요 · {len(watch)}편</h2>{wgrid}</section>'

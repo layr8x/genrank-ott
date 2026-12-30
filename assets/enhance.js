@@ -19,9 +19,9 @@
   /* ── 포스터 이미지 폴백 ── */
   document.addEventListener('error', function (e) {
     var t = e.target;
-    if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('card__img')) {
-      var card = t.closest('.card');
-      if (card) card.classList.add('card--imgfail');
+    if (t && t.tagName === 'IMG' && t.classList && t.classList.contains('row__img')) {
+      var row = t.closest('.row');
+      if (row) row.classList.add('row--imgfail');
     }
   }, true);
 

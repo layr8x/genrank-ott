@@ -4,11 +4,27 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v5 라이브 캡처**(`v5-live-desktop.png` · `v5-live-chapter.png` · `v5-live-netflix.png` · `v5-live-addone.png` · `v5-live-taste.png` · `v5-live-data.png` · `v5-live-drawer.png` · `v5-live-share-card.png` · `v5-live-mobile.png` · `v5-live-mobile-chapter.png` · `v5-live-mobile-netflix.png` · `v5-live-work.png` · `v5-live-category.png` · `v5-live-questions.png` · `v5-live-ott.png` · `v5-live-404.png` · `v5-live-rail-200pct.png` · `v5-live-caption-marks-400pct.png`) · **v4 라이브 캡처**(`v4-live-desktop.png` · `v4-live-netflix.png` · `v4-live-chapter.png` · `v4-live-addone.png` · `v4-live-taste.png` · `v4-live-mobile.png` · `v4-live-mobile-netflix.png`) · v4 감사 캡처 38장(1440×900 홈·hover 힌트·챕터 크로스페이드·챕터 플래시·Popover·넷플릭스·디즈니+·구독 없음·목록·하나 더 고르면·AI 6곳 표심·질문·데이터 출처·공유·Toast·드로어 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404 / 390×844 홈·넷플릭스·BottomSheet·목록·표심·데이터) + 내려받은 공유 PNG + 헤더 브랜드·OTT 레일 200% 크롭(`34-brand-200pct.png` · `35-ott-rail-200pct.png`) + `audit-report.json`
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v6 라이브 캡처**(`v6-live-desktop.png` · `v6-live-netflix.png` · `v6-live-search.png` · `v6-live-all44.png` · `v6-live-mobile.png` · `v6-live-mobile-netflix.png` · `v6-live-drawer.png` · `v6-live-work.png` · `v6-live-share-card.png`) · **v6 감사 캡처 42장**(1440×900 홈·빠른 필터 무료/빈 상태·검색·HoverCard·Popover·드로어·넷플릭스·디즈니+·구독 없음·전체 44편·하나 더 고르면·공유·Toast·AI 6곳의 선택·질문·데이터 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404·질문 2종 / 390×844 홈·검색·넷플릭스·BottomSheet·전체 44편·표심·데이터·카테고리·작품) + 내려받은 공유 PNG + 200% 크롭(`40-brand-200pct.png` · `41-ott-filter-200pct.png` · `42-row-avail-200pct.png`) + `audit-report.json` · v5/v4 라이브 캡처(v5-live-*.png · v4-live-*.png) 보존
 - 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
+
+## v6 — 사용성·레이아웃 전면 개편 · 답 먼저 보여 주는 컴팩트 대시보드 (2026-12-30)
+
+> 사용자가 직접 지적한 다섯 불편(모바일 OTT 필터 가로 스크롤 · 히어로/챕터 넘기기 · 보고 싶은 작품·시청 링크를 바로 찾기 · 정보량·화면 구성 복잡 · **포스터가 화면을 너무 차지**)을 모두 해결한 전면 개편. 데이터(`api-snapshot` · 2026-53주)와 Astryx 네이티브 구조는 그대로 두고, 홈·행 목록·서브페이지·감사를 Utility-first editorial calm 한 화면 철학으로 다시 썼다. 감사 **147항목 전부 통과**.
+
+- **포스터 다이어트**: 풀블리드 시네마 히어로(540–720px)와 5열 포스터 월을 폐기하고 **컴팩트 대시보드(데스크톱 178px · 1280 174px · 모바일 220px)** 로 교체. 화면의 색은 은은한 그라데이션 틴트만 남기고, 포스터는 **44×64(모바일 40×58) 썸네일**로 줄였다 — 9편 썸네일 전체가 1440×900 뷰포트의 **1.96%**(v5 포스터 월 ≈ 50%)만 차지한다. 히어로 백드롭 0장.
+- **첫 화면에 답부터**: `1440×900`·`1280×800`·`390×844` 모두에서 제목 + 1줄 부제 → **9개 OTT 필터 전부** → **큰 점수 `8 / 9 편 볼 수 있어요` + `볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0`** → 빠른 필터 4개 + 검색 → **9편 목록 첫 줄과 `[바로보기 ↗]`** 까지 한 화면에 들어온다(1440 6행 · 1280 4행 · 390 3행, 폴드 안).
+- **OTT 필터 — 가로 스크롤 0**: 모바일 390의 `overflow-x: auto` + 페이드 마스크를 없애고 **3×3 그리드(114×44px, 44px 터치 타깃)** 로 9개를 전부 펼쳤다. `scrollWidth = clientWidth = 354px`, 라벨 잘림 0(`쿠팡플레이` 온전히 표시) · 마스크 없음 · 9개 모두 390px 뷰포트 안. 데스크톱 1440·1280은 한 줄 40px.
+- **필름 챕터 스위처 폐기 → 목록이 곧 내비게이션**: 작은 9칸 챕터 바 · 히어로 스틸 크로스페이드 · Ken Burns · 좌우 스와이프/←→ 키를 제거. 9편 목록의 각 행에서 **분야(장르) 라벨이 카테고리 페이지 링크**, 행 제목·썸네일이 상세 드로어를 연다. 행마다 상태 점(초록 볼 수 있음 · 빨강 유튜브 무료 · 회색 못 봄) + OTT 벡터 마크 + 어디서 보는지.
+- **1탭 시청 링크**: 9편 각 행과 44편 전체 목록 모든 행에 **`[바로보기 ↗]`**(선택 OTT 우선, 없으면 첫 제공처 URL) · 무료 **`[유튜브 ↗]`** · 불가 **`[못 봄]`** 액션을 바로 붙였다. 시청까지 클릭 `드로어 열기 → OTT에서 보기` 2–3번 → **1번**.
+- **빠른 필터 + 인라인 검색**: `전체 (9) · 볼 수 있음 (8) · 무료 (1) · 못 봄 (0)` Astryx SegmentedControl 이 OTT 선택에 따라 즉시 갱신(넷플릭스 → 7·1·1, 구독 없음 → 0·1·8). Astryx TextInput 검색은 **44편 전체**에서 제목·장르를 찾는다(`드라마` → 15편, `핑계고` → 1편, `검색 지우기 ×` → 9편).
+- **정보 다이어트 3층**: ① 답·9편 목록 → ② `전체 44편 보기`(Astryx Button, 접힘 기본 · 분야 SegmentedControl) · `하나 더 고르면?`(컴팩트 계산기) · `결과 저장` → ③ `AI 6곳의 선택` · `데이터 출처`. 섹션 여백 `clamp(72→120px)` → `clamp(40→64px)`, 섹션 제목 축소.
+- **서브페이지 파리티**: `/c/ · /w/ · /ott/ · 404` 의 5열 포스터 그리드를 같은 컴팩트 행(`[바로보기 ↗]` 포함)으로 교체, `bhero` 배경 흐림 0.46→0.30 · 패딩 76→30px · 작품 포스터 204→112px(모바일 72px) → 작품 페이지 `bhero` 266px.
+- **유지**: 투명 벡터 OTT 마크 8종(14px 광학 높이 편차 0.0px) · 공유 카드 04 「언내추럴」 4마크(다운로드 PNG 픽셀 프로브로 검증) · `!important` 5개 · Astryx 컴포넌트 19종(Theme · ToggleButtonGroup/ToggleButton ×9 · SegmentedControl · TextInput · Button · Badge · Drawer · BottomSheet · Toast · StatusDot · ProgressBar · Tooltip · HoverCard · Popover · Table · TabList/Tab · Collapsible) · `data/` 0변경 · `.github/workflows/weekly_refresh.yml` 0변경.
+- **검증**: `scripts/screenshot_audit.py` **147항목 전부 통과** — 대시보드 높이 · 44×64 썸네일 · 폴드 안 9/9 OTT·점수·빠른 필터·검색·행 · 390 3×3 그리드(`scrollWidth ≤ clientWidth` · 라벨 잘림 0 · 44px) · 빠른 필터/검색 동작 · 행별 1탭 시청 링크 9/9 · 44편 전체 44/44(링크 42 + 못 봄 2) · 공유 PNG 1080×1350 + 04 4마크 · WCAG AA 최저 5.37:1 · 히트맵 4단 램프 AA · 1440/1280/390 가로 넘침 0px · JS 오류 0 · 깨진 이미지 0.
+- **다시 빌드**: `cd web && /workspace/tmp_astryx/cli/node_modules/.bin/astryx theme build src/cinema.theme.js --out src/cinema.built.css && node node_modules/vite/bin/vite.js build` → `python3 scripts/build_site.py` → `python3 scripts/screenshot_audit.py`.
 
 ## v5 — 전체 고도화 · 챕터 내비게이션·시네마 모션 · OTT 마크 재구별 · 서브페이지·공유 카드 파리티 (2026-12-30)
 

@@ -49,7 +49,7 @@ export const cinema = defineTheme({
   components: {
     /* OTT 필터 독 · 히어로 챕터 스위처 — 같은 ToggleButton, 두 맥락을 모두 받는 초슬림 알약 */
     'toggle-button-group': {
-      base: {display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'nowrap'},
+      base: {display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap'},
     },
     'toggle-button': {
       base: {

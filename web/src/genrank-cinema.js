@@ -838,8 +838,8 @@ export const genrankCinemaTheme = {
       "base": {
         "display": "flex",
         "alignItems": "center",
-        "gap": "4px",
-        "flexWrap": "nowrap"
+        "gap": "6px",
+        "flexWrap": "wrap"
       }
     },
     "toggle-button": {

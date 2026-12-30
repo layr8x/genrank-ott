@@ -1,5 +1,4 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {createPortal} from 'react-dom';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -10,16 +9,18 @@ import {BottomSheet} from '@astryxdesign/core/BottomSheet';
 import {useToast} from '@astryxdesign/core/Toast';
 import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
-import {Tooltip} from '@astryxdesign/core/Tooltip';
 import {HoverCard} from '@astryxdesign/core/HoverCard';
 import {Popover} from '@astryxdesign/core/Popover';
 
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
-  stateOf, hasSelection, info, whereLine, altKicker, catTag, logoUrl, objParticle,
+  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle,
+  watchInfo, matchesQuery,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
 import {OttMark} from './Logos.jsx';
+
+const SITE_URL = 'layr8x.github.io/genrank-ott';
 
 const SVG_PLAY = (
   <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -51,94 +52,141 @@ function useIsMobile(maxWidth = 640) {
   return m;
 }
 
-/* ── 포스터 카드 ─────────────────────────────────────────── */
-function Card({w, i, showRank = false, onOpen}) {
+function minCover(works, OTT) {
+  const need = works.filter((w) => (w.ott_keys || []).length);
+  let best = null;
+  for (let mask = 1; mask < 1 << OTT.length; mask++) {
+    const keys = OTT.filter((_, i) => mask & (1 << i));
+    if (best && keys.length >= best.length) continue;
+    if (need.every((w) => w.ott_keys.some((k) => keys.indexOf(k) >= 0))) best = keys;
+  }
+  return best || [];
+}
+
+/* ── v6 컴팩트 행 — 44×64 포스터 썸네일 · 제목 · 상태 점 + OTT 마크 · 1탭 바로보기 ── */
+function Row({w, rank, st, ix, onOpen, eager = false}) {
   const p = primaryApp(w);
-  const thumb = w.poster;
-  const cls = `card card--${i.cls}${thumb ? '' : ' card--type'}${showRank ? ' card--ranked' : ''}`;
-  const marks = (i.logos || []).filter((k) => k !== 'youtube');
-  const isFree = i.cls === 'free';
-  const where = whereLine(w, i);
-  const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${i.label} · ${i.where} · 자세히 보기`;
-  return (
-    <li className={cls} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
+  const wi = watchInfo(w, st, ix);
+  const marks = wi.marks;
+  const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where} · 자세히 보기`;
+  const openBtn = (cls, children, extra) =>
+    onOpen ? (
       <button
-        className="card__frame"
+        className={cls}
         type="button"
         data-open={w.id}
+        data-href={`w/${w.id}/index.html`}
         aria-haspopup="dialog"
         aria-controls="drawer"
-        aria-label={aria}
         onClick={() => onOpen(w.id)}
+        {...extra}
       >
-        {thumb ? (
-          <img className="card__img" src={thumb} alt={`「${w.title}」 포스터`} width="500" height="750" loading="lazy" decoding="async" />
-        ) : null}
-        <span className="card__alt" aria-hidden="true">
-          <span className="card__alt-kicker">{altKicker(w)}</span>
-          <span className="card__alt-title">{w.title}</span>
-          <span className="card__alt-meta">
-            {p.category_label} {p.rank}위
-          </span>
-        </span>
-        {i.veil ? (
-          <span className="card__veil" aria-hidden="true">
-            <span className="card__veilpill">{i.veil}</span>
-          </span>
-        ) : null}
-        <span className="card__hint" aria-hidden="true">
-          <span>
-            {i.cls === 'off' ? '왜 못 볼까?' : '어디서 볼까?'} <i>→</i>
-          </span>
-        </span>
+        {children}
       </button>
-      <div className="card__meta">
-        <h3 className="card__title">
-          <a href={`w/${w.id}/index.html`}>{w.title}</a>
-        </h3>
-        <p className="card__meta-row">
-          <span className="card__tags">
-            {showRank ? (
-              <>
-                <b className="card__rk">{p.rank}위</b>
-                <i className="card__sep" aria-hidden="true">·</i>
-              </>
-            ) : null}
-            <a href={`c/${p.category}/index.html`}>{p.category_label}</a>
-            {w.year ? (
-              <>
-                <i className="card__sep" aria-hidden="true">·</i>
-                <span className="card__yr">{w.year}</span>
-              </>
-            ) : null}
+    ) : (
+      <a className={cls} href={`w/${w.id}/index.html`} {...extra}>
+        {children}
+      </a>
+    );
+
+  const availInner = (
+    <>
+      <span className={`row__dot row__dot--${wi.cls}`} aria-hidden="true" />
+      <span className="row__where">{wi.where}</span>
+      <span className="row__marks" aria-hidden="true">
+        {marks.map((k) => (
+          <OttMark key={k} k={k} size={13} className="mark" />
+        ))}
+      </span>
+    </>
+  );
+
+  return (
+    <li className={`row row--${wi.cls}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
+      <span className="row__rank tabular" aria-hidden="true">
+        {String(rank).padStart(2, '0')}
+      </span>
+      {openBtn(
+        'row__poster',
+        w.poster ? (
+          <img
+            className="row__img"
+            src={w.poster}
+            alt={`「${w.title}」 포스터`}
+            width="88"
+            height="128"
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={eager ? 'high' : undefined}
+          />
+        ) : (
+          <span className="row__imgalt" aria-hidden="true">
+            {altKicker(w)}
           </span>
-          <span className="card__marks" aria-hidden="true">
-            {marks.map((k) => (
-              <OttMark key={k} k={k} size={13} className="mark" />
-            ))}
-            {isFree ? (
-              <HoverCard
-                placement="above"
-                alignment="end"
-                delay={240}
-                hideDelay={70}
-                label={`${w.title} 무료로 보기`}
-                content={
-                  <div className="hfree">
-                    <p className="hfree__t">유튜브에서 무료로 볼 수 있어요</p>
-                    <p className="hfree__d">구독 없이 공식 유튜브 채널에서 전편을 볼 수 있는 예능이에요.</p>
-                  </div>
-                }
-              >
-                <span className="card__free">
-                  <OttMark k="youtube" size={13} className="mark card__free-yt" />
-                  <span>무료</span>
-                </span>
-              </HoverCard>
-            ) : null}
-          </span>
+        ),
+        {'aria-label': aria}
+      )}
+      <div className="row__main">
+        {openBtn('row__title', w.title, {})}
+        <p className="row__meta">
+          <a className="row__cat" href={`c/${p.category}/index.html`}>
+            {p.category_label}
+          </a>
+          {w.year ? (
+            <>
+              <i className="row__sep" aria-hidden="true">
+                ·
+              </i>
+              <span>{w.year}</span>
+            </>
+          ) : null}
+          {w.note ? (
+            <>
+              <i className="row__sep" aria-hidden="true">
+                ·
+              </i>
+              <span className="row__note">{w.note}</span>
+            </>
+          ) : null}
         </p>
-        {where ? <p className="card__where">{where}</p> : null}
+      </div>
+      {wi.cls === 'free' ? (
+        <HoverCard
+          placement="above"
+          alignment="start"
+          delay={240}
+          hideDelay={70}
+          label={`${w.title} 무료로 보기`}
+          content={
+            <div className="hfree">
+              <p className="hfree__t">유튜브에서 무료로 볼 수 있어요</p>
+              <p className="hfree__d">구독 없이 공식 유튜브 채널에서 전편을 볼 수 있는 예능이에요.</p>
+            </div>
+          }
+        >
+          <span className="row__avail" tabIndex={0}>
+            {availInner}
+          </span>
+        </HoverCard>
+      ) : (
+        <span className="row__avail">{availInner}</span>
+      )}
+      <div className="row__act">
+        {wi.actKind === 'off' ? (
+          <span className="watchbtn watchbtn--off" aria-label={`${w.title} — 지금은 볼 수 없어요`}>
+            못 봄
+          </span>
+        ) : (
+          <a
+            className={'watchbtn' + (wi.actKind === 'free' ? ' watchbtn--free' : '')}
+            href={wi.href}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${w.title} — ${wi.actKind === 'free' ? '유튜브에서 무료로 보기' : wi.short + '에서 바로보기'}`}
+          >
+            {wi.actLabel} <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </li>
   );
@@ -304,6 +352,21 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
               GenRank.com에서 이 작품이 어떤 질문에 어떻게 답해졌는지 볼 수 있어요.
             </p>
           )}
+          {w.yt_free ? (
+            <div className="dw__offer">
+              <div className="dw__offer-info">
+                <span className="dw__offer-ott">
+                  <OttMark k="youtube" size={16} className="ottmark--row" />
+                  <span>유튜브</span>
+                </span>
+                <span className="dw__offer-kind">무료 공개</span>
+              </div>
+              <a className="play play--free" href={ix.SEARCH.youtube.replace('{q}', encodeURIComponent(w.title))} target="_blank" rel="noopener">
+                {SVG_PLAY}
+                유튜브에서 보기
+              </a>
+            </div>
+          ) : null}
         </div>
 
         {privateVote(w, cat, ds, ix)}
@@ -354,20 +417,17 @@ export default function HomeApp({ds}) {
   const [st, setSt] = useState(() => loadState(ix.OTT));
   const [status, setStatus] = useState('all');
   const [group, setGroup] = useState('all');
-  const [scope, setScope] = useState('all');
   const [query, setQuery] = useState('');
+  const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [shareMsg, setShareMsg] = useState('');
   const [shareBusy, setShareBusy] = useState(false);
   const [nativeOk, setNativeOk] = useState(false);
   const [imgTick, setImgTick] = useState(0);
-  const [chapter, setChapter] = useState(0);
 
   const imgsRef = useRef({});
   const fontsPromise = useRef(null);
   const lastWork = useRef(null);
-  const flashTimer = useRef(null);
-  const touchStart = useRef(null);
 
   const top1 = ix.top1;
   const workById = ix.workById;
@@ -413,6 +473,15 @@ export default function HomeApp({ds}) {
     return fontsPromise.current;
   }, []);
 
+  const weekHuman = useMemo(() => {
+    const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
+    return m ? `${m[1]}년 ${m[2]}주차` : ds.meta.week_label;
+  }, [ds]);
+  const editionMd = useMemo(() => {
+    const m = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
+    return m ? `${m[1]}월 ${m[2]}일` : ds.meta.edition_date;
+  }, [ds]);
+
   /* ── 상태 계산 ── */
   const countsTop1 = useMemo(() => {
     let watch = 0,
@@ -427,117 +496,41 @@ export default function HomeApp({ds}) {
     return {watch, free, miss};
   }, [st, top1, ix]);
 
-  /* ── 히어로 챕터 (01–09) — 호버/클릭/포커스로 히어로 스틸을 크로스페이드하고 캡션을 바꾼다 ── */
-  const chapterSafe = Math.min(chapter, Math.max(0, top1.length - 1));
-  const cw = top1[chapterSafe];
-  const cp = cw ? primaryApp(cw) : null;
-  const ci = cw ? info(cw, st, ds, ix) : null;
-  const cBadgeVariant = ci && ci.cls === 'on' ? 'success' : 'neutral';
-  const cBadgeLabel = !ci ? '' : ci.cls === 'on' ? '지금 볼 수 있어요' : ci.cls === 'free' ? '유튜브에서 무료' : ci.veil;
-  const onChapOver = useCallback((e) => {
-    const b = e.target && e.target.closest ? e.target.closest('[data-chapter]') : null;
-    if (!b) return;
-    const n = parseInt(b.getAttribute('data-chapter'), 10);
-    if (!isNaN(n)) setChapter(n);
-  }, []);
-
-  /* ── 챕터 넘기기 — 데스크톱 ← → 키 · 모바일 좌우 스와이프 ── */
-  const stepChapter = useCallback(
-    (dir) => {
-      const n = top1.length;
-      if (!n) return;
-      setChapter((c) => (c + dir + n) % n);
-    },
-    [top1.length]
-  );
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (openId) return;
-      const t = e.target;
-      if (t && t.closest && t.closest('input, textarea, select, button, a, [role="dialog"], [role="tablist"], [contenteditable="true"]')) return;
-      const hero = document.getElementById('heroApp');
-      if (!hero) return;
-      const r = hero.getBoundingClientRect();
-      if (r.bottom < 120 || r.top > window.innerHeight - 80) return;
-      e.preventDefault();
-      stepChapter(e.key === 'ArrowRight' ? 1 : -1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openId, stepChapter]);
-
-  const onHeroTouchStart = useCallback((e) => {
-    const t = e.touches && e.touches[0];
-    if (!t) return;
-    touchStart.current = {x: t.clientX, y: t.clientY, at: Date.now(), onControl: !!(e.target && e.target.closest && e.target.closest('button, a, input, [role="dialog"]'))};
-  }, []);
-  const onHeroTouchEnd = useCallback(
-    (e) => {
-      const s = touchStart.current;
-      touchStart.current = null;
-      if (!s || s.onControl) return;
-      if (Date.now() - s.at > 700) return;
-      const t = e.changedTouches && e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - s.x;
-      const dy = t.clientY - s.y;
-      if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      stepChapter(dx < 0 ? 1 : -1);
-    },
-    [stepChapter]
-  );
-  const weekHuman = useMemo(() => {
-    const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
-    return m ? `${m[1]}년 ${m[2]}주차` : ds.meta.week_label;
-  }, [ds]);
-  const editionMd = useMemo(() => {
-    const m = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
-    return m ? `${m[1]}월 ${m[2]}일` : ds.meta.edition_date;
-  }, [ds]);
-
-  const inGroup = useCallback((w) => group === 'all' || primaryApp(w).group === group, [group]);
-  const base = useMemo(() => (scope === 'top1' ? top1 : ds.works).filter(inGroup), [scope, group, top1, ds, inGroup]);
-  const tabsCounts = useMemo(() => {
-    const c = {all: base.length, watch: 0, miss: 0, free: 0};
-    base.forEach((w) => {
-      const s = stateOf(w, st, ix.OTT);
-      if (s === 'on') c.watch++;
-      else if (s === 'free') c.free++;
-      else c.miss++;
-    });
-    return c;
-  }, [base, st, ix]);
-
   const q = query.trim().toLowerCase();
-  const visible = useMemo(() => {
-    let list = base.filter((w) => {
-      if (status === 'all') return true;
+  const searching = q.length > 0;
+  const catIdx = useCallback((w) => ix.CAT_ORDER.indexOf(primaryApp(w).category), [ix]);
+
+  const statusOk = useCallback(
+    (w) => {
+      if (!hasSelection(st) && status === 'all') return true;
       const s = stateOf(w, st, ix.OTT);
+      if (status === 'all') return true;
       if (status === 'watch') return s === 'on';
-      if (status === 'miss') return s === 'off';
       if (status === 'free') return s === 'free';
+      if (status === 'miss') return s === 'off';
       return true;
-    });
-    if (q) list = list.filter((w) => String(w.title).toLowerCase().indexOf(q) >= 0 || String(w.tmdb_name || '').toLowerCase().indexOf(q) >= 0);
-    const catIdx = (w) => ix.CAT_ORDER.indexOf(primaryApp(w).category);
-    const sel = hasSelection(st);
-    const ord = {on: 0, free: 1, off: 2};
-    return list.slice().sort((a, b) => {
-      if (sel) {
-        const oa = ord[stateOf(a, st, ix.OTT)],
-          ob = ord[stateOf(b, st, ix.OTT)];
-        if (oa !== ob) return oa - ob;
-      }
-      if (scope === 'top1') return catIdx(a) - catIdx(b);
-      const pa = primaryApp(a),
-        pb = primaryApp(b);
-      if (pa.rank !== pb.rank) return pa.rank - pb.rank;
-      return catIdx(a) - catIdx(b);
-    });
-  }, [base, status, q, st, scope, ix]);
+    },
+    [st, status, ix]
+  );
+
+  /* 9편 목록 — 검색어가 있으면 44편 전체에서 찾는다 */
+  const listRows = useMemo(() => {
+    if (searching) {
+      return ds.works
+        .filter((w) => statusOk(w) && matchesQuery(w, q, ix))
+        .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b));
+    }
+    return top1.filter((w) => statusOk(w));
+  }, [searching, ds, top1, statusOk, q, ix, catIdx]);
+
+  const listScope = searching ? '검색 결과' : status === 'all' ? '이번 주 1위' : status === 'watch' ? '볼 수 있는 1위' : status === 'free' ? '무료로 볼 수 있는 1위' : '볼 수 없는 1위';
+
+  /* 44편 전체 목록 */
+  const allRows = useMemo(() => {
+    return ds.works
+      .filter((w) => (group === 'all' || primaryApp(w).group === group) && statusOk(w) && matchesQuery(w, q, ix))
+      .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b));
+  }, [ds, group, statusOk, q, ix, catIdx]);
 
   /* ── 칩 값 ── */
   const chipValues = st.none ? ['none'] : st.otts.length ? st.otts : ['all'];
@@ -559,25 +552,18 @@ export default function HomeApp({ds}) {
     setSt((prev) => ({otts: prev.otts.filter((x) => x !== k), none: false}));
   }, []);
 
-  /* ── 화면 읽어 주기 + 목록 제목의 편수·범위(SSR 텍스트 노드) 갱신 ── */
-  useEffect(() => {
-    const sc = document.getElementById('listScope');
-    if (sc) sc.textContent = scope === 'top1' ? '이번 주 1위' : '이번 주 1~5위';
-    const lc = document.getElementById('listCount');
-    if (lc) lc.textContent = `${visible.length}편`;
-  }, [scope, visible.length]);
-
+  /* ── 화면 읽어 주기 ── */
   useEffect(() => {
     const el = document.getElementById('srStatus');
     if (!el) return;
     const n = countsTop1;
-    const tail = ` 목록에 ${visible.length}편 보임.`;
+    const tail = ` 목록에 ${listRows.length}편 보임.`;
     let msg;
     if (st.none) msg = `구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     else if (!st.otts.length) msg = `OTT 선택을 비웠어요. 국내 OTT 전체 기준으로 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     else msg = `${st.otts.map((k) => ix.OTT_NAME[k]).join(', ')} 선택. 1위 ${top1.length}편 가운데 볼 수 있는 1위 ${n.watch}편, 유튜브 무료 ${n.free}편, 볼 수 없는 1위 ${n.miss}편.${tail}`;
     el.textContent = msg;
-  }, [st, countsTop1, visible.length, top1.length, ix]);
+  }, [st, countsTop1, listRows.length, top1.length, ix]);
 
   /* ── 애드원 계산기 ── */
   const marginal = useMemo(() => {
@@ -602,7 +588,7 @@ export default function HomeApp({ds}) {
 
   const maxg = Math.max(1, ...marginal.cands.map((c) => c.gained.length));
 
-  /* ── 히어로 판정 문장 ── */
+  /* ── 판정 문장 ── */
   const verdict = useMemo(() => {
     const n = countsTop1;
     const total = top1.length;
@@ -615,9 +601,7 @@ export default function HomeApp({ds}) {
     const unit = st.none ? '편 무료로 볼 수 있어요' : '편 볼 수 있어요';
     let line;
     if (st.none) {
-      line = n.free
-        ? `유튜브에서 무료로 볼 수 있는 ${n.free}편 말고는 ${n.miss}편 모두 구독이 필요해요`
-        : `구독 없이 볼 수 있는 1위가 없어요`;
+      line = n.free ? `유튜브에서 무료로 볼 수 있는 ${n.free}편 말고는 ${n.miss}편 모두 구독이 필요해요` : `구독 없이 볼 수 있는 1위가 없어요`;
     } else if (n.miss === 0) {
       line = n.free ? `${n.free}편은 유튜브에서 무료로 볼 수 있어요` : `${total}편 모두 볼 수 있어요`;
     } else {
@@ -644,27 +628,6 @@ export default function HomeApp({ds}) {
     ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택됨 · 다시 누르면 해제돼요'
     : '내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요';
 
-  const scrollToCard = useCallback((id) => {
-    const el = document.querySelector(`#topGrid .card[data-work="${id}"]`);
-    if (!el) return;
-    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
-    el.classList.remove('card--flash');
-    // reflow so the animation can restart
-    void el.offsetWidth;
-    el.classList.add('card--flash');
-    const frame = el.querySelector('.card__frame');
-    if (frame) {
-      try {
-        frame.focus({preventScroll: true});
-      } catch (e) {
-        /* ignore */
-      }
-    }
-    if (flashTimer.current) clearTimeout(flashTimer.current);
-    flashTimer.current = setTimeout(() => el.classList.remove('card--flash'), 1900);
-  }, []);
-
   /* ── 공유 카드 모델 ── */
   const shareModel = useMemo(() => {
     const rows = top1.map((w) => {
@@ -686,10 +649,9 @@ export default function HomeApp({ds}) {
     if (st.none) scopeText = '구독 없음 · 유튜브 무료만';
     else if (!st.otts.length) scopeText = '국내 OTT 전체 기준';
     else scopeText = '내 OTT: ' + st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
-    const siteEl = document.getElementById('sharecard');
     return {
       scope: scopeText, watch, free, miss, total: top1.length, rows,
-      week: ds.meta.week_label, site: siteEl ? siteEl.getAttribute('data-site-url') || '' : '',
+      week: ds.meta.week_label, site: SITE_URL,
       names: st.otts.map((k) => ix.OTT_NAME[k]), namesByKey, scopeKeys: st.otts.slice(), none: st.none,
     };
   }, [st, top1, ds, ix]);
@@ -831,204 +793,148 @@ export default function HomeApp({ds}) {
 
   const resetFilters = () => {
     setStatus('all');
-    setGroup('all');
     setQuery('');
   };
 
   /* ── 목록 빈 상태 ── */
   const emptyInfo = useMemo(() => {
-    if (visible.length) return null;
+    if (listRows.length) return null;
     const names = st.otts.map((k) => ix.OTT_NAME[k]);
     let title, txt;
-    if (st.otts.length && status === 'watch') {
-      title = names.join(' · ') + '에서는 이 조건의 작품을 지금 볼 수 없어요';
-      txt = 'OTT를 바꾸거나 범위를 넓혀 보세요.';
-    } else if (st.otts.length && status === 'miss') {
-      title = names.join(' · ') + '에서 볼 수 없는 작품이 없어요';
-      txt = '고른 OTT만으로 이 조건을 모두 볼 수 있어요.';
+    if (searching) {
+      title = `「${query.trim()}」에 맞는 작품이 없어요`;
+      txt = '제목이나 장르를 다르게 입력하거나 검색어를 지워 보세요.';
     } else if (st.none && status === 'watch') {
       title = '구독 없이 볼 수 있는 1위가 없어요';
-      txt = '구독이 없으면 유료 작품은 볼 수 없어요. ‘유튜브 무료’에서 무료로 볼 수 있는 작품을 확인해 보세요.';
-    } else if (q) {
-      title = `「${query.trim()}」에 맞는 작품이 없어요`;
-      txt = '제목을 다르게 입력하거나 검색어를 지워 보세요.';
+      txt = '유튜브 무료를 눌러 무료로 볼 수 있는 작품을 확인해 보세요.';
+    } else if (names.length && status === 'watch') {
+      title = names.join(' · ') + '에서는 볼 수 있는 1위가 없어요';
+      txt = 'OTT를 바꾸거나 조건을 전체로 돌려 보세요.';
+    } else if (names.length && status === 'miss') {
+      title = names.join(' · ') + '에서 못 보는 1위가 없어요';
+      txt = '고른 OTT만으로 1위를 모두 볼 수 있어요.';
     } else {
       title = '이 조건에 맞는 작품이 없어요';
-      txt = '상태나 분야를 “전체”로 돌려 보세요.';
+      txt = '조건을 “전체”로 돌려 보세요.';
     }
-    const fb = scope === 'top1' && status === 'watch' && st.otts.length
-      ? ds.works
-          .filter((w) => primaryApp(w).rank !== 1 && (group === 'all' || primaryApp(w).group === group) && ottOffers(w, ix.OTT).some((o) => st.otts.indexOf(o.ott) >= 0))
-          .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank)
-          .slice(0, 6)
-          .map((w) => {
-            const p = primaryApp(w);
-            const o = ottOffers(w, ix.OTT).filter((x) => st.otts.indexOf(x.ott) >= 0)[0];
-            return {w, p, ottName: ix.OTT_NAME[o.ott] || o.ott};
-          })
-      : [];
-    return {kicker: st.none ? '구독 없음' : names.length ? names.join(' · ') : 'OTT 미선택', title, txt, fb};
-  }, [visible.length, st, status, scope, group, q, query, ds, ix]);
+    return {title, txt};
+  }, [listRows.length, st, status, q, query, ix, searching]);
 
-  const listSegEl = document.getElementById('listSeg');
-  const listFiltersEl = document.getElementById('listFilters');
-  const allGridEl = document.getElementById('allGrid');
-  const emptySlotEl = document.getElementById('emptySlot');
-  const addOneEl = document.getElementById('addOneApp');
-  const shareAppEl = document.getElementById('shareApp');
+  /* ── 44편 전체 커버리지 ── */
+  const cover = useMemo(() => minCover(top1, ix.OTT), [top1, ix]);
+  const coverNames = cover.map((k) => ix.OTT_NAME[k]).join(' · ');
+  const ytFree = top1.filter((w) => w.yt_free);
+  const noOtt = top1.filter((w) => !(w.ott_keys || []).length && !w.yt_free);
+  const ottTop1 = top1.length - ytFree.length - noOtt.length;
+
+  const listRanks = useMemo(() => {
+    const m = {};
+    top1.forEach((w, i) => (m[w.id] = i + 1));
+    return m;
+  }, [top1]);
 
   return (
     <>
-      <div className="hero__stage" onTouchStart={onHeroTouchStart} onTouchEnd={onHeroTouchEnd} data-swipe="chapter">
-        <div className="hero__backs" aria-hidden="true">
-          {top1.map((w, i) =>
-            w.backdrop ? (
-              <figure key={w.id} className={'hero__back' + (i === chapterSafe ? ' is-on' : '')} data-chapter={i}>
-                <img
-                  src={w.backdrop}
-                  alt=""
-                  width="1280"
-                  height="720"
-                  loading={Math.abs(i - chapterSafe) <= 1 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  fetchPriority={i === chapterSafe ? 'high' : Math.abs(i - chapterSafe) === 1 ? 'auto' : 'low'}
-                />
-              </figure>
-            ) : null
-          )}
-        </div>
-        <div className="hero__veil" aria-hidden="true" />
-        <div className="wrap hero__in">
-          <div className="hero__mast">
-            <p className="hero__eyebrow">
-              <span><b>{weekHuman}</b></span>
+      <section className="dash" id="top" aria-labelledby="h1">
+        <div className="wrap dash__in">
+          <div className="dash__mast">
+            <p className="dash__eyebrow">
+              <span>
+                <b>{weekHuman}</b>
+              </span>
               <span>AI 6곳의 1위</span>
               <span>{editionMd} 기준</span>
             </p>
-            <h1 className="hero__h1" id="h1">AI 6곳이 1위로 꼽은 {top1.length}편</h1>
-            <p className="hero__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>
+            <h1 className="dash__h1" id="h1">
+              AI 6곳이 1위로 꼽은 {top1.length}편
+            </h1>
+            <p className="dash__sub">
+              AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내 OTT</b>를 누르면 볼 수 있는 편을 바로 셉니다.
+            </p>
           </div>
-          <div className="hero__foot">
-            <div className="verdict">
-              <p className="verdict__kicker">
-                <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
-                <span id="verdictScope">{verdict.scopeLabel}</span>
-                <Popover
-                  label="편수 세는 방법"
-                  placement="below"
-                  alignment="start"
-                  content={
-                    <div className="pinfo">
-                      <p className="pinfo__t">이 숫자는 이렇게 세요</p>
-                      <ul className="pinfo__list">
-                        <li><b>볼 수 있어요</b> — 내 OTT 구독으로 바로 볼 수 있는 1위</li>
-                        <li><b>유튜브 무료</b> — 구독 없이도 유튜브에서 무료로 볼 수 있는 1위</li>
-                        <li><b>볼 수 없어요</b> — 내 OTT에는 없는 1위. 카드 아래 마크로 어디에 있는지 알려 드려요</li>
-                      </ul>
-                      <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
-                    </div>
-                  }
-                >
-                  <button type="button" className="verdict__info" aria-label="편수 세는 방법 보기">?</button>
-                </Popover>
-              </p>
-              <p className="verdict__num" id="liveCount" aria-live="polite" aria-atomic="true">
-                <span className="verdict__big tabular" id="verdictBig" key={verdict.big}>{verdict.big}</span>
-                <span className="verdict__of tabular">
-                  / <span id="verdictTotal">{verdict.total}</span>
-                </span>
-                <span className="verdict__unit" id="verdictUnit">{verdict.unit}</span>
-              </p>
-              <p className="verdict__line swap" id="verdictLine" key={`line-${verdict.line}`}>{verdict.line}</p>
-              <p className="verdict__hint swap" id="verdictHint" key={`hint-${verdict.hint}`}>{verdict.hint}</p>
-              <p className="verdict__legend">
-                <Tooltip content="내 OTT에서 지금 바로 볼 수 있어요">
-                  <span className="lg lg--on" tabIndex={0}><i></i>볼 수 있어요 <b key={`w-${countsTop1.watch}`} className="npop">{countsTop1.watch}</b></span>
-                </Tooltip>
-                <Tooltip content="구독 없이 유튜브에서 무료로 볼 수 있어요">
-                  <span className="lg lg--free" tabIndex={0}><i></i>유튜브 무료 <b key={`f-${countsTop1.free}`} className="npop">{countsTop1.free}</b></span>
-                </Tooltip>
-                <Tooltip content="내 OTT에는 없어요. 다른 OTT에 있으면 카드 아래 마크로 알려 드려요">
-                  <span className="lg lg--off" tabIndex={0}><i></i>볼 수 없어요 <b key={`m-${countsTop1.miss}`} className="npop">{countsTop1.miss}</b></span>
-                </Tooltip>
-              </p>
-            </div>
-            <div className="chapter">
-              <div className="chapter__cap" key={chapterSafe}>
-                <p className="chapter__kicker">
-                  <span className="chapter__pos">
-                    <span className="chapter__no">{String(chapterSafe + 1).padStart(2, '0')}</span> / {String(top1.length).padStart(2, '0')}
-                  </span>{' '}
-                  <span aria-hidden="true">·</span> {cp ? catTag(cp.category) : ''} 1위
-                </p>
-                <p className="chapter__title">{cw.title}</p>
-                <p className="chapter__verdict">
-                  <Badge variant={cBadgeVariant} label={cBadgeLabel} />
-                  <span>{ci.where}</span>
-                </p>
-                <div className="chapter__acts">
-                  <Button variant="secondary" size="sm" label={`「${cw.title}」 포스터로 가기`} onClick={() => scrollToCard(cw.id)}>
-                    포스터로 보기 →
-                  </Button>
-                </div>
-              </div>
-              <div className="chapter__switch" id="chapterSwitch" onMouseOver={onChapOver} onFocusCapture={onChapOver}>
-                <ToggleButtonGroup
-                  label={`1위 ${top1.length}편 히어로 스틸 바꾸기`}
-                  type="single"
-                  value={String(chapterSafe)}
-                  onChange={(v) => {
-                    if (v != null) setChapter(parseInt(v, 10));
-                  }}
-                  size="sm"
-                >
-                  {top1.map((w, i) => (
-                    <Tooltip
-                      key={w.id}
-                      content={`${w.title} · ${catTag(primaryApp(w).category)} 1위`}
-                      placement="below"
-                      alignment="center"
-                      delay={140}
-                      hideDelay={60}
-                    >
-                      <ToggleButton
-                        value={String(i)}
-                        data-chapter={i}
-                        data-no={String(i + 1).padStart(2, '0')}
-                        className={'chap-opt' + (i < chapterSafe ? ' is-past' : '')}
-                        label={`${String(i + 1).padStart(2, '0')} ${w.title} 스틸 보기`}
-                      >
-                        <span className="chap" aria-hidden="true">
-                          <span className="chap__bar" />
-                          <span className="chap__no">{String(i + 1).padStart(2, '0')}</span>
-                        </span>
-                      </ToggleButton>
-                    </Tooltip>
-                  ))}
-                </ToggleButtonGroup>
-              </div>
-            </div>
+          <div className="dash__score">
+            <p className="score__kicker">
+              <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
+              <span id="verdictScope">{verdict.scopeLabel}</span>
+              <Popover
+                label="편수 세는 방법"
+                placement="below"
+                alignment="end"
+                content={
+                  <div className="pinfo">
+                    <p className="pinfo__t">이 숫자는 이렇게 세요</p>
+                    <ul className="pinfo__list">
+                      <li>
+                        <b>볼 수 있어요</b> — 내 OTT 구독으로 바로 볼 수 있는 1위 (점 초록)
+                      </li>
+                      <li>
+                        <b>유튜브 무료</b> — 구독 없이도 유튜브에서 무료로 볼 수 있는 1위 (점 빨강)
+                      </li>
+                      <li>
+                        <b>못 봄</b> — 내 OTT에는 없는 1위. 어디에 있는지 옆에 마크로 알려 드려요 (점 회색)
+                      </li>
+                    </ul>
+                    <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
+                  </div>
+                }
+              >
+                <button type="button" className="score__info" aria-label="편수 세는 방법 보기">
+                  ?
+                </button>
+              </Popover>
+            </p>
+            <p className="score" id="liveCount" aria-live="polite" aria-atomic="true">
+              <span className="score__big tabular" id="verdictBig" key={verdict.big}>
+                {verdict.big}
+              </span>
+              <span className="score__of tabular">
+                / <span id="verdictTotal">{verdict.total}</span>
+              </span>
+              <span className="score__unit" id="verdictUnit">
+                {verdict.unit}
+              </span>
+            </p>
+            <p className="score__break tabular">
+              <span className="sb sb--on">
+                볼 수 있어요 <b key={`w-${countsTop1.watch}`} className="npop">{countsTop1.watch}</b>
+              </span>
+              <span className="sb__sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="sb sb--free">
+                유튜브 무료 <b key={`f-${countsTop1.free}`} className="npop">{countsTop1.free}</b>
+              </span>
+              <span className="sb__sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="sb sb--off">
+                못 봄 <b key={`m-${countsTop1.miss}`} className="npop">{countsTop1.miss}</b>
+              </span>
+            </p>
+            <p className="score__line swap" id="verdictLine" key={`line-${verdict.line}`}>
+              {verdict.line}
+            </p>
+            <p className="score__hint swap" id="verdictHint" key={`hint-${verdict.hint}`}>
+              {verdict.hint}
+            </p>
           </div>
         </div>
-        <p className="sr-only" id="chapterStatus" aria-live="polite">
-          {cw ? `챕터 ${String(chapterSafe + 1).padStart(2, '0')} / ${String(top1.length).padStart(2, '0')} · ${cw.title}` : ''}
-        </p>
-      </div>
+      </section>
 
-      <div className="wrap hero__lower">
-        <div className="dock-wrap">
-          <p className={'dock__hint' + (!st.otts.length && !st.none ? ' dock__hint--cta' : '')} id="dockHint">
-            {!st.otts.length && !st.none ? <span className="dock__hintdot" aria-hidden="true" /> : null}
-            {dockHint}
-          </p>
-          <div className="dock">
+      <section className="board" id="list" aria-labelledby="listScope">
+        <div className="wrap">
+          <div className="ott">
+            <p className={'ott__hint' + (!st.otts.length && !st.none ? ' ott__hint--cta' : '')} id="dockHint">
+              {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
+              {dockHint}
+            </p>
             <div className="chips" id="ottChips">
               <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
                 <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기">
                   전체
                 </ToggleButton>
                 {ix.OTT.map((k) => (
-                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 밝게 (여러 곳 함께 선택 가능)`}>
+                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)`}>
                     <span className="chip-in">
                       <OttMark k={k} size={14} className="chip__logo" />
                       <span>{ix.OTT_NAME[k]}</span>
@@ -1041,236 +947,244 @@ export default function HomeApp({ds}) {
               </ToggleButtonGroup>
             </div>
           </div>
-        </div>
 
-        <ol className="pgrid" id="topGrid" aria-label={`이번 주 AI 6곳이 꼽은 1위 ${top1.length}편 포스터`}>
-          {top1.map((w) => (
-            <Card key={w.id} w={w} i={info(w, st, ds, ix)} showRank={false} onOpen={setOpenId} />
-          ))}
-        </ol>
-      </div>
-
-      {listSegEl &&
-        createPortal(
-          <SegmentedControl label="범위" value={scope} onChange={setScope} size="sm">
-            <SegmentedControlItem value="all" label={`${ds.works.length}편 전체`} />
-            <SegmentedControlItem value="top1" label={`1위 ${top1.length}편만`} />
-          </SegmentedControl>,
-          listSegEl
-        )}
-
-      {listFiltersEl &&
-        createPortal(
-          <>
-            <div className="filters__group" role="group" aria-label="상태">
-              <SegmentedControl label="상태" value={status} onChange={setStatus} size="sm">
-                <SegmentedControlItem value="all" label={`전체 ${tabsCounts.all}`} />
-                <SegmentedControlItem value="watch" label={`볼 수 있어요 ${tabsCounts.watch}`} />
-                <SegmentedControlItem value="free" label={`유튜브 무료 ${tabsCounts.free}`} />
-                <SegmentedControlItem value="miss" label={`볼 수 없어요 ${tabsCounts.miss}`} />
+          <div className="bar">
+            <div id="quickFilter">
+              <SegmentedControl label="빠른 필터" value={status} onChange={setStatus} size="sm">
+                <SegmentedControlItem value="all" label={`전체 (${top1.length})`} />
+                <SegmentedControlItem value="watch" label={`볼 수 있음 (${countsTop1.watch})`} />
+                <SegmentedControlItem value="free" label={`무료 (${countsTop1.free})`} />
+                <SegmentedControlItem value="miss" label={`못 봄 (${countsTop1.miss})`} />
               </SegmentedControl>
             </div>
-            <div className="filters__group" role="group" aria-label="분야">
-              <SegmentedControl label="분야" value={group} onChange={setGroup} size="sm">
-                <SegmentedControlItem value="all" label="전체" />
-                {ds.groups.map((g) => (
-                  <SegmentedControlItem key={g.key} value={g.key} label={g.label} />
-                ))}
-              </SegmentedControl>
+            <div className="bar__search" id="searchBox">
+              <TextInput label="제목 또는 장르로 찾기" isLabelHidden type="search" placeholder="제목 또는 장르 검색…" value={query} onChange={setQuery} />
             </div>
-            <div className="filters__search">
-              <TextInput label="제목으로 찾기" isLabelHidden type="search" size="sm" placeholder="제목으로 찾기" value={query} onChange={setQuery} />
-            </div>
-          </>,
-          listFiltersEl
-        )}
+          </div>
 
-      {allGridEl &&
-        createPortal(
-          visible.map((w) => <Card key={w.id} w={w} i={info(w, st, ds, ix)} showRank onOpen={setOpenId} />),
-          allGridEl
-        )}
-
-      {emptySlotEl &&
-        createPortal(
-          emptyInfo ? (
-            <div className="empty" id="empty">
-              <p className="empty__kicker">{emptyInfo.kicker}</p>
-              <p className="empty__title">{emptyInfo.title}</p>
-              <p className="empty__txt">{emptyInfo.txt}</p>
-              <div className="empty__actions">
-                {emptyInfo.fb.length ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    label={`1~5위 ${emptyInfo.fb.length}편 보기`}
-                    onClick={() => {
-                      setScope('all');
-                      setStatus('watch');
-                    }}
-                  >
-                    1~5위 {emptyInfo.fb.length}편 보기
-                  </Button>
-                ) : null}
-                <Button variant="secondary" size="sm" label="조건 지우기" onClick={resetFilters}>
-                  조건 지우기
-                </Button>
-              </div>
-              {emptyInfo.fb.length ? (
-                <>
-                  <p className="empty__sub">대신 2~5위 가운데 지금 볼 수 있는 작품 — {emptyInfo.fb.length}편</p>
-                  <ul className="fallback">
-                    {emptyInfo.fb.map(({w, p, ottName}) => (
-                      <li key={w.id}>
-                        <a className="fallback__name" href={`w/${w.id}/index.html`}>
-                          {w.title}
-                        </a>
-                        <span className="fallback__meta">
-                          {p.category_label} {p.rank}위 · {ottName}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-            </div>
-          ) : null,
-          emptySlotEl
-        )}
-
-      {addOneEl &&
-        createPortal(
-          <div className="marginal__board">
-            <div className="marginal__now">
-              <span className="marginal__nowk">지금 내 OTT</span>
-              <div className="marginal__chips" id="addOneNow">
-                {st.none ? (
-                  <span className="marginal__nochip">구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만</span>
-                ) : marginal.baseKeys.length === 0 ? (
-                  <span className="marginal__nochip">아직 고른 OTT가 없어요</span>
-                ) : (
-                  marginal.baseKeys.map((k) => (
-                    <Button
-                      key={k}
-                      className="mchip"
-                      size="sm"
-                      variant="primary"
-                      label={`${ix.OTT_NAME[k]} 빼기`}
-                      icon={<OttMark k={k} size={14} className="mchip__logo" />}
-                      endContent={<span aria-hidden="true">×</span>}
-                      onClick={() => removeOtt(k)}
-                      data-rm-ott={k}
-                    >
-                      {ix.OTT_NAME[k]}
-                    </Button>
-                  ))
-                )}
-              </div>
-              <span className="marginal__count" id="addOneCount">
-                {marginal.baseNone
-                  ? `유튜브에서 무료로 볼 수 있는 1위 ${marginal.baseWatched}편`
-                  : !marginal.baseKeys.length
-                  ? '아래에서 OTT를 하나 고르거나, 둘러보고 싶은 OTT를 눌러 보세요'
-                  : `지금 1위 ${marginal.baseWatched}편 볼 수 있어요 · ${top1.length - marginal.baseWatched}편은 볼 수 없어요`}
-              </span>
-            </div>
-            {marginal.cands.length ? (
-              <ol className="mrows" id="addOneList">
-                {marginal.cands.map((c) => {
-                  const g = c.gained.length;
-                  const pct = Math.round((100 * g) / (maxg || 1));
-                  const gainedTitles = c.gained.map((w) => w.title);
-                  const newTxt = g ? gainedTitles.slice(0, 2).join(' · ') + (g > 2 ? ` 외 ${g - 2}편` : '') : '새로 볼 수 있는 작품이 없어요';
-                  return (
-                    <li className="mrow" key={c.key}>
-                      <button
-                        className={'mrow__btn' + (g ? '' : ' mrow__btn--zero')}
-                        type="button"
-                        data-add-ott={c.key}
-                        aria-pressed="false"
-                        aria-label={`${c.name} 추가하고 비교 — 1위 중 ${g}편이 새로 열려요, 1~5위는 ${c.gainedAll.length}편`}
-                        onClick={() => addOtt(c.key)}
-                      >
-                        <span className="mrow__name">
-                          <OttMark k={c.key} size={16} className="ottmark--row" />
-                          <span>{c.name}</span>
-                        </span>
-                        <span className="mrow__gain">
-                          <span className="mrow__delta">
-                            <b>+{g}</b>편 열려요
-                          </span>
-                          <small>1~5위는 +{c.gainedAll.length}편</small>
-                        </span>
-                        <span className="mrow__new">
-                          {c.gained.some((w) => w.poster) ? (
-                            <span className="mrow__thumbs" aria-hidden="true">
-                              {c.gained
-                                .filter((w) => w.poster)
-                                .slice(0, 3)
-                                .map((w) => (
-                                  <img key={w.id} className="mrow__thumb" src={w.poster} alt="" width="36" height="54" loading="lazy" decoding="async" />
-                                ))}
-                            </span>
-                          ) : null}
-                          <span className="mrow__newtxt">{newTxt}</span>
-                        </span>
-                        <span className="mrow__cta" aria-hidden="true">
-                          추가하고 비교
-                        </span>
-                      </button>
-                      <div className="mrow__bar">
-                        <ProgressBar value={pct} max={100} label={`${c.name}: 새로 열리는 1위 ${g}편`} isLabelHidden variant="accent" />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+          <div className="rowshead">
+            <h2 className="rowshead__t">
+              <span id="listScope">{listScope}</span> <span className="rowshead__n" id="listCount">{listRows.length}편</span>
+            </h2>
+            {searching ? (
+              <button type="button" className="linkbtn" onClick={() => setQuery('')}>
+                검색 지우기 ×
+              </button>
             ) : (
-              <p className="marginal__empty" id="addOneEmpty">
-                OTT 7곳을 모두 골랐어요 — 이번 주 1위 {top1.length}편 가운데 {marginal.baseWatched}편을 볼 수 있어요.
-              </p>
+              <span className="rowshead__tip">작품을 누르면 자세히 · 바로보기로 OTT 열기</span>
             )}
-          </div>,
-          addOneEl
-        )}
-
-      {shareAppEl &&
-        createPortal(
-          <div className="share__in">
-            <div className="share__prev">
-              <canvas className="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 OTT 결과를 담은 공유 카드 미리보기" />
-            </div>
-            <div className="share__body">
-              <p className="eyebrow">결과 저장</p>
-              <h2 className="sec__title" id="shareTitle">
-                이 결과를 한 장으로 저장해요
-              </h2>
-              <p className="share__line" id="shareLine">
-                <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데{' '}
-                <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
-                {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
-                {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''} — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.
-              </p>
-              <div className="share__acts">
-                <Button id="shareSave" variant="primary" label="카드 저장하기 PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
-                  카드 저장하기 <span>PNG 1080×1350</span>
-                </Button>
-                <Button id="shareCopy" variant="secondary" label="결과 복사" onClick={copyCard}>
-                  결과 복사
-                </Button>
-                {nativeOk ? (
-                  <Button id="shareNative" variant="secondary" label="공유하기" onClick={nativeShare}>
-                    공유하기
+          </div>
+          <ol className="rows" id="topGrid" aria-label={searching ? '검색 결과' : '이번 주 1위 작품 목록'}>
+            {listRows.map((w, idx) => (
+              <Row key={w.id} w={w} rank={searching ? primaryApp(w).rank : listRanks[w.id] || idx + 1} st={st} ix={ix} onOpen={setOpenId} eager={idx === 0} />
+            ))}
+          </ol>
+          <div id="emptySlot">
+            {emptyInfo ? (
+              <div className="empty" id="empty">
+                <p className="empty__title">{emptyInfo.title}</p>
+                <p className="empty__txt">{emptyInfo.txt}</p>
+                <div className="empty__actions">
+                  <Button variant="secondary" size="sm" label="조건 지우기" onClick={resetFilters}>
+                    조건 지우기
                   </Button>
-                ) : null}
+                </div>
               </div>
-              <p className="share__status" id="shareStatus" role="status" aria-live="polite">
-                {shareMsg}
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle">
+        <div className="wrap">
+          <div className="allhead">
+            <div>
+              <p className="eyebrow">
+                <span className="eyebrow__no">01</span>전체 목록
               </p>
+              <h2 className="sec__title" id="allTitle">
+                9개 분야 1~5위, {ds.works.length}편
+              </h2>
+              <p className="sec__lede">위 9편 말고도 {ds.works.length - top1.length}편이 더 있어요. 펼치면 분야별로 찾고 바로 볼 수 있어요.</p>
             </div>
-          </div>,
-          shareAppEl
-        )}
+            <Button id="allToggle" variant="secondary" size="md" label={allOpen ? '전체 44편 접기' : '전체 44편 보기'} aria-expanded={allOpen} aria-controls="allPanel" onClick={() => setAllOpen((o) => !o)}>
+              {allOpen ? `전체 ${ds.works.length}편 접기 ↑` : `전체 ${ds.works.length}편 보기 ↓`}
+            </Button>
+          </div>
+          {allOpen ? (
+            <div id="allPanel">
+              <div className="allbar">
+                <div id="allGroups">
+                  <SegmentedControl label="분야" value={group} onChange={setGroup} size="sm">
+                    <SegmentedControlItem value="all" label={`전체 ${ds.works.length}`} />
+                    {ds.groups.map((g) => (
+                      <SegmentedControlItem key={g.key} value={g.key} label={g.label} />
+                    ))}
+                  </SegmentedControl>
+                </div>
+                <span className="allbar__count tabular" id="allCount">
+                  {allRows.length}편
+                </span>
+              </div>
+              <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>
+                {allRows.map((w) => (
+                  <Row key={w.id} w={w} rank={primaryApp(w).rank} st={st} ix={ix} onOpen={setOpenId} />
+                ))}
+              </ol>
+              {allRows.length === 0 ? <p className="note">이 분야·조건에 맞는 작품이 없어요.</p> : null}
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="sec sec--rule addone" id="addone" aria-labelledby="addOneTitle">
+        <div className="wrap">
+          <p className="eyebrow">
+            <span className="eyebrow__no">02</span>하나만 더 고른다면?
+          </p>
+          <h2 className="sec__title" id="addOneTitle">
+            OTT 하나만 더하면, 몇 편이 더 열릴까요?
+          </h2>
+          <div id="addOneApp">
+            <div className="marginal__board">
+              <div className="marginal__now">
+                <span className="marginal__nowk">지금 내 OTT</span>
+                <div className="marginal__chips" id="addOneNow">
+                  {st.none ? (
+                    <span className="marginal__nochip">구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만</span>
+                  ) : marginal.baseKeys.length === 0 ? (
+                    <span className="marginal__nochip">아직 고른 OTT가 없어요</span>
+                  ) : (
+                    marginal.baseKeys.map((k) => (
+                      <Button
+                        key={k}
+                        className="mchip"
+                        size="sm"
+                        variant="primary"
+                        label={`${ix.OTT_NAME[k]} 빼기`}
+                        icon={<OttMark k={k} size={14} className="mchip__logo" />}
+                        endContent={<span aria-hidden="true">×</span>}
+                        onClick={() => removeOtt(k)}
+                        data-rm-ott={k}
+                      >
+                        {ix.OTT_NAME[k]}
+                      </Button>
+                    ))
+                  )}
+                </div>
+                <span className="marginal__count" id="addOneCount">
+                  {marginal.baseNone
+                    ? `유튜브에서 무료로 볼 수 있는 1위 ${marginal.baseWatched}편`
+                    : !marginal.baseKeys.length
+                    ? '아래에서 OTT를 하나 고르거나, 둘러보고 싶은 OTT를 눌러 보세요'
+                    : `지금 1위 ${marginal.baseWatched}편 볼 수 있어요 · ${top1.length - marginal.baseWatched}편은 볼 수 없어요`}
+                </span>
+              </div>
+              {marginal.cands.length ? (
+                <ol className="mrows" id="addOneList">
+                  {marginal.cands.map((c) => {
+                    const g = c.gained.length;
+                    const pct = Math.round((100 * g) / (maxg || 1));
+                    const gainedTitles = c.gained.map((w) => w.title);
+                    const newTxt = g ? gainedTitles.slice(0, 2).join(' · ') + (g > 2 ? ` 외 ${g - 2}편` : '') : '새로 볼 수 있는 작품이 없어요';
+                    return (
+                      <li className="mrow" key={c.key}>
+                        <button
+                          className={'mrow__btn' + (g ? '' : ' mrow__btn--zero')}
+                          type="button"
+                          data-add-ott={c.key}
+                          aria-pressed="false"
+                          aria-label={`${c.name} 추가하고 비교 — 1위 중 ${g}편이 새로 열려요, 1~5위는 ${c.gainedAll.length}편`}
+                          onClick={() => addOtt(c.key)}
+                        >
+                          <span className="mrow__name">
+                            <OttMark k={c.key} size={16} className="ottmark--row" />
+                            <span>{c.name}</span>
+                          </span>
+                          <span className="mrow__gain">
+                            <span className="mrow__delta">
+                              <b>+{g}</b>편 열려요
+                            </span>
+                            <small>1~5위는 +{c.gainedAll.length}편</small>
+                          </span>
+                          <span className="mrow__new">
+                            {c.gained.some((w) => w.poster) ? (
+                              <span className="mrow__thumbs" aria-hidden="true">
+                                {c.gained
+                                  .filter((w) => w.poster)
+                                  .slice(0, 3)
+                                  .map((w) => (
+                                    <img key={w.id} className="mrow__thumb" src={w.poster} alt="" width="36" height="54" loading="lazy" decoding="async" />
+                                  ))}
+                              </span>
+                            ) : null}
+                            <span className="mrow__newtxt">{newTxt}</span>
+                          </span>
+                          <span className="mrow__cta" aria-hidden="true">
+                            추가하고 비교
+                          </span>
+                        </button>
+                        <div className="mrow__bar">
+                          <ProgressBar value={pct} max={100} label={`${c.name}: 새로 열리는 1위 ${g}편`} isLabelHidden variant="accent" />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className="marginal__empty" id="addOneEmpty">
+                  OTT 7곳을 모두 골랐어요 — 이번 주 1위 {top1.length}편 가운데 {marginal.baseWatched}편을 볼 수 있어요.
+                </p>
+              )}
+            </div>
+          </div>
+          <p className="marginal__cover">
+            <b>전부 보려면 최소 {cover.length}곳</b> — OTT에 있는 1위 {ottTop1}편을 모두 보려면 {coverNames}.{' '}
+            {noOtt.length ? `나머지 ${noOtt.length}편은 국내 OTT에서는 볼 수 없어요.` : ytFree.length ? `나머지 ${ytFree.length}편(${ytFree.map((w) => `「${w.title}」`).join(' · ')})은 유튜브에서 무료로 볼 수 있어요.` : ''}
+          </p>
+        </div>
+      </section>
+
+      <section className="sec sec--rule share" id="sharecard" aria-labelledby="shareTitle" data-site-url={SITE_URL}>
+        <div className="wrap">
+          <div id="shareApp">
+            <div className="share__in">
+              <div className="share__prev">
+                <canvas className="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 OTT 결과를 담은 공유 카드 미리보기" />
+              </div>
+              <div className="share__body">
+                <p className="eyebrow">
+                  <span className="eyebrow__no">03</span>결과 저장
+                </p>
+                <h2 className="sec__title" id="shareTitle">
+                  이 결과를 한 장으로 저장해요
+                </h2>
+                <p className="share__line" id="shareLine">
+                  <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데 <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
+                  {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
+                  {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''} — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.
+                </p>
+                <div className="share__acts">
+                  <Button id="shareSave" variant="primary" label="카드 저장하기 PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
+                    카드 저장하기 <span>PNG 1080×1350</span>
+                  </Button>
+                  <Button id="shareCopy" variant="secondary" label="결과 복사" onClick={copyCard}>
+                    결과 복사
+                  </Button>
+                  {nativeOk ? (
+                    <Button id="shareNative" variant="secondary" label="공유하기" onClick={nativeShare}>
+                      공유하기
+                    </Button>
+                  ) : null}
+                </div>
+                <p className="share__status" id="shareStatus" role="status" aria-live="polite">
+                  {shareMsg}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {isMobile ? (
         <BottomSheet

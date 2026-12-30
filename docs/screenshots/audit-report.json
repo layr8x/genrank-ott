@@ -5,84 +5,91 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 10114
+   "bodyH": 5700
   },
   {
    "name": "home-1440-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 10028
+   "bodyH": 5639
   },
   {
    "name": "home-1280",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 9876
+   "bodyH": 5603
   },
   {
    "name": "work-1280",
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 2800
+   "bodyH": 2401
   },
   {
    "name": "category-1280",
    "url": "/c/content-tv-anime/",
    "overflow_px": 0,
    "title": "애니메이션 시리즈 1위는 「강철의 연금술사: BROTHERHOOD」 — AI 6곳이 1위로 뽑은 애니메이션 시리즈 (2026-53주)",
-   "bodyH": 1420
+   "bodyH": 1244
   },
   {
    "name": "ott-1280",
    "url": "/ott/netflix/",
    "overflow_px": 0,
    "title": "넷플릭스에서 볼 수 있는 AI 1위 7편 — GenRank.com 2026-53주",
-   "bodyH": 4222
+   "bodyH": 3274
   },
   {
    "name": "404-1280",
    "url": "/404.html",
    "overflow_px": 0,
    "title": "찾으시는 화면이 없어요 (404) — 1위인데, 못 봅니다",
-   "bodyH": 1897
+   "bodyH": 3141
   },
   {
    "name": "questions-list-1280",
    "url": "/q/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 질문 8개 — 질문마다 1위가 달라요 (GenRank.com 2026-53주)",
-   "bodyH": 1304
+   "bodyH": 1279
   },
   {
    "name": "question-1280",
    "url": "/q/content-tv-kdramas-3/",
    "overflow_px": 0,
    "title": "재밌는 사극 드라마 추천해 줘 — AI 6곳 1위는 「철인왕후」 (GenRank.com 2026-53주)",
-   "bodyH": 1041
+   "bodyH": 1015
   },
   {
    "name": "home-390",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16788
+   "bodyH": 7473
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 16633
+   "bodyH": 7299
   },
   {
    "name": "category-390",
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3975
+   "bodyH": 3240
+  },
+  {
+   "name": "work-390",
+   "url": "/w/hometown-cha-cha-cha/",
+   "overflow_px": 0,
+   "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
+   "bodyH": 2778
   }
  ],
  "errors": [],
@@ -105,7 +112,7 @@
   },
   {
    "ok": true,
-   "msg": "Astryx genrank-cinema v4 tokens applied: {'bg': '#08090B', 'bodyBg': 'rgb(8, 9, 11)', 'text': '#F5F5F4', 'border': '#26292E', 'spacing4': '1rem', 'radiusElement': '8px', 'radiusContainer': '12px', 'radiusDataKey': '2px', 'sizeElemMd': '32px', 'focusW': '2px', 'focusOff': '3px', 'wrap': '1180px', 'fontBase': '0.875rem', 'h1': '1.5rem', 'navH': '56px', 'heroSize': 'clamp(2.25rem, 4.25vw, 4.1rem)', 'hairline': 'rgba(255, 255, 255, 0.08)'}"
+   "msg": "Astryx genrank-cinema tokens applied: {'bg': '#08090B', 'bodyBg': 'rgb(8, 9, 11)', 'text': '#F5F5F4', 'border': '#26292E', 'spacing4': '1rem', 'radiusElement': '8px', 'radiusContainer': '12px', 'radiusDataKey': '2px', 'sizeElemMd': '32px', 'focusW': '2px', 'focusOff': '3px', 'wrap': '1180px', 'fontBase': '0.875rem', 'h1': '1.5rem', 'navH': '56px', 'heroSize': 'clamp(2.25rem, 4.25vw, 4.1rem)', 'hairline': 'rgba(255, 255, 255, 0.08)'}"
   },
   {
    "ok": true,
@@ -113,7 +120,7 @@
   },
   {
    "ok": true,
-   "msg": "wordmark optical lockup: “1위인데,” + “못 봅니다” (num span True, comma tuck True)"
+   "msg": "wordmark optical lockup: “1위인데,” + “못 봅니다”"
   },
   {
    "ok": true,
@@ -129,67 +136,55 @@
   },
   {
    "ok": true,
-   "msg": "full-bleed cinema hero: 9 TMDB backdrop stills mounted (natural widths [1280, 1280, 1280]…)"
+   "msg": "nav links to the v6 layers: ['1위 9편 → index.html#list', '전체 44편 → index.html#allworks', 'AI 6곳의 선택 → index.html#taste', '데이터 출처 → index.html#data']"
   },
   {
    "ok": true,
-   "msg": "hero stage is full viewport width: 1440px × 648px = 72% of 900px viewport (72vh target)"
+   "msg": "v5 full-bleed hero & poster wall removed from home: hero leftovers 0 · pgrid/card 0 · wide backdrops 0"
   },
   {
    "ok": true,
-   "msg": "first still active + multi-layer gradient scrim: on #0 · opacity [1, 0, 0] · veil “radial-gradient(56% 52% at 94% 88%…”"
+   "msg": "compact masthead: “2026년 53주차 AI 6곳의 1위 12월 27일 기준” / “AI 6곳이 1위로 꼽은 9편” / 1-line subtitle (1 line) “AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 내 OTT를 누르면 볼 …”"
   },
   {
    "ok": true,
-   "msg": "film chapter indicator: 9/9 Astryx ToggleButtons · numbers ['01', '02', '03', '04', '05', '06', '07', '08', '09'] · active #0"
+   "msg": "hero shrunk to a compact dashboard: .dash 1440×178px (+56 nav = 234px from top; v5 stage was 540–720px)"
   },
   {
    "ok": true,
-   "msg": "chapter 01 caption: “01 / 09 · K-드라마 1위” · “갯마을 차차차” · Badge “지금 볼 수 있어요” · “지금 볼 수 있어요넷플릭스 · 티빙에서 볼 수 있어요”"
+   "msg": "poster thumbnails are small: {'w': 44, 'h': 64}px (max 64px) · 9 thumbs = 1.96% of the 1,296,000px² viewport (v5 poster wall ≈ 50%)"
   },
   {
    "ok": true,
-   "msg": "masthead: “2026년 53주차\nAI 6곳의 1위\n12월 27일 기준” / “AI 6곳이 1위로 꼽은 9편”"
+   "msg": "OTT filter one line @1440: 9 chips · top 274–274 → ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
   },
   {
    "ok": true,
-   "msg": "OTT filter rail one line @1440: 9 chips, top 712–712 → ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
+   "msg": "Astryx ToggleButton ×9 · height [40]px · 7 vector marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · boxed img logos 0"
   },
   {
    "ok": true,
-   "msg": "Astryx ToggleButton rail: 9/9 · chip height 36px · 7 vector marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel']"
+   "msg": "OTT filter fits its wrap without scrolling @1440: span 130–942px · scrollW 1180 ≤ clientW 1180 · clipped labels 0"
   },
   {
    "ok": true,
-   "msg": "zero boxed logo <img> in the rail: 0 img elements"
+   "msg": "above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · 6 full rows with 6 watch buttons (grid top 420px)"
   },
   {
    "ok": true,
-   "msg": "ultra-slim floating glass rail: bg rgba(15, 17, 21, 0.66) · blur “blur(24px) saturate(1.6)…” · radius 9999px"
+   "msg": "default score: 8 / 9 편 볼 수 있어요 · “국내 OTT 전체 기준”"
   },
   {
    "ok": true,
-   "msg": "hero poster wall: 9 posters in 5 cols · frame 220×330 (ratio 0.667)"
+   "msg": "instant summary breakdown: “볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0”"
   },
   {
    "ok": true,
-   "msg": "glass rail floats under the stage and above the posters: stage bottom 704 · rail 706–754 · grid top 798"
+   "msg": "default line/hint: “1편은 유튜브에서 무료로 볼 수 있어요” / “OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요”"
   },
   {
    "ok": true,
-   "msg": "first poster row peeks inside the fold: grid top 798px → 102px of poster visible at 900px · frame bottom 1128px"
-  },
-  {
-   "ok": true,
-   "msg": "default verdict: 8 / 9 · 편 볼 수 있어요 · “국내 OTT 전체 기준”"
-  },
-  {
-   "ok": true,
-   "msg": "default verdict line/hint: “1편은 유튜브에서 무료로 볼 수 있어요” / “OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요”"
-  },
-  {
-   "ok": true,
-   "msg": "verdict legend counts: ['8', '1', '0']"
+   "msg": "quick filter chips: ['전체 (9)', '볼 수 있음 (8)', '무료 (1)', '못 봄 (0)']"
   },
   {
    "ok": true,
@@ -197,91 +192,79 @@
   },
   {
    "ok": true,
-   "msg": "default hero cards: on 8 · free 1 · off 0"
+   "msg": "9 #1 works list: 9 rows (on 8 · free 1 · off 0) · “이번 주 1위 9편”"
   },
   {
    "ok": true,
-   "msg": "v3 9-cell white strip / verdict split removed: 0 leftovers"
+   "msg": "every row: 44×64 poster thumbnail + genre link + status dot — e.g. 「갯마을 차차차」 K-드라마 → c/content-tv-kdramas/index.html · dot True · marks 2"
   },
   {
    "ok": true,
-   "msg": "all OTT marks are transparent vector SVGs: 110 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
+   "msg": "1-tap watch links on all 9 rows: 9/9 → e.g. 「갯마을 차차차」 [바로보기 ↗] → https://www.netflix.com/search?q=%EA%B0%AF%EB%A7%88%…"
   },
   {
    "ok": true,
-   "msg": "poster artwork protected: 0 logos/badges/ranks on the 9 poster frames (must be 0)"
+   "msg": "watch link labels: 볼 수 있음 = “바로보기 ↗” · 유튜브 무료 「핑계고」 = “유튜브 ↗” → https://www.youtube.com/results?search_query=%ED…"
   },
   {
    "ok": true,
-   "msg": "caption 2-line hierarchy: title first on all 9 cards · 18 vector marks in the meta row · tags e.g. “K-드라마·2021”"
+   "msg": "availability: dot + OTT names + vector marks on every row — 「언내추럴」 “넷플릭스 · 티빙 · 웨이브 · 왓챠” (4 marks)"
   },
   {
    "ok": true,
-   "msg": "핑계고 무료 mark sits in the caption (YouTube vector mark + “무료”), not on the poster"
+   "msg": "all OTT marks are transparent vector SVGs: 39 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
   },
   {
    "ok": true,
-   "msg": "poster hover hint copy: “어디서 볼까? →”"
+   "msg": "quick filter 무료 (1) → 1 row (1편, “무료로 볼 수 있는 1위”)"
   },
   {
    "ok": true,
-   "msg": "hovering a poster reveals the micro hint: opacity 1 · pill rgba(245, 245, 244, 0.95)"
+   "msg": "empty state for 못 봄 (0): “이 조건에 맞는 작품이 없어요 /  / 조건을 “전체”로 돌려 보세요. /  / 조건 지우” + Astryx reset Button True"
   },
   {
    "ok": true,
-   "msg": "free-tag HoverCard preview: 유튜브에서 무료로 볼 수 있어요 구독 없이 공식 유튜브 채널에서 전편을 볼 수 있는 예능이에요."
+   "msg": "empty-state “조건 지우기” restores all 9 rows"
   },
   {
    "ok": true,
-   "msg": "hovering chapter 02 crossfades the hero still: on #1 · opacities [0, 1, 0, 0, 0, 0, 0, 0, 0]"
+   "msg": "inline search is an Astryx TextInput: placeholder “제목 또는 장르 검색…”"
   },
   {
    "ok": true,
-   "msg": "chapter 02 caption updates: “02 / 09 · 드라마 1위” · “Breaking Bad” · “지금 볼 수 있어요넷플릭스에서 볼 수 있어요”"
+   "msg": "search “드라마” (genre) → 15 results across all 44 · “검색 결과 15편” · ['갯마을 차차차', 'Breaking Bad', '언내추럴', '오징어 게임']…"
   },
   {
    "ok": true,
-   "msg": "chapter ToggleButton Astryx Tooltip: “Breaking Bad · 드라마 1위”"
+   "msg": "search “핑계고” → 1 result (free row)"
   },
   {
    "ok": true,
-   "msg": "chapter Tooltip opens below the film switcher and never covers 「포스터로 보기」: tooltip 639–678px ≥ switch bottom 641px · button 543–571px · covers button False"
+   "msg": "“검색 지우기 ×” returns to the 9 #1 works"
   },
   {
    "ok": true,
-   "msg": "click chapter 07 → “07 / 09 · 토크쇼 1위” · “핑계고” · Badge “유튜브에서 무료”"
+   "msg": "free-row HoverCard: 유튜브에서 무료로 볼 수 있어요 구독 없이 공식 유튜브 채널에서 전편을 볼 수 있는 예능이에요."
   },
   {
    "ok": true,
-   "msg": "“포스터로 보기” Astryx Button scrolls to and highlights the matching poster: flash True · card top 293px"
+   "msg": "score Popover explains the count: “이 숫자는 이렇게 세요 볼 수 있어요 — 내 OTT 구독으로 바로 볼 수 있는 1위 (점 초록) 유튜브 무료 — 구독 없이도 유튜브에서 무료로 …”"
   },
   {
    "ok": true,
-   "msg": "legend Tooltip explains the state: “내 OTT에서 지금 바로 볼 수 있어요”"
+   "msg": "drawer opens from the row title: open True · modal True · “갯마을 차차차” · offers 2 · vector marks 2 · focus drawerClose · main inert True"
   },
   {
    "ok": true,
-   "msg": "verdict Popover explains the count: “이 숫자는 이렇게 세요 볼 수 있어요 — 내 OTT 구독으로 바로 볼 수 있는 1위 유튜브 무료 — 구독 없이도 유튜브에서 무료로 볼 수 있는 1위 볼 수 없어요…”"
+   "msg": "Astryx Badge labels the verdict: {'cls': True, 'text': '지금 볼 수 있어요', 'variant': 'success'} · “지금 볼 수 있어요 / 넷플릭스 · 티빙 구독으로 바로 볼 수 있어요”"
   },
   {
    "ok": true,
-   "msg": "전체 목록 grid: 44 cards · 44편"
+   "msg": "drawer carries the 6-place mention bar list: 6 rows · 1 zero · bar rgb(245, 245, 244)"
   },
   {
    "ok": true,
-   "msg": "hero posters are real <img>: 9/9 (typographic frames 2 in list)"
-  },
-  {
-   "ok": true,
-   "msg": "no-poster works use typographic frame “어디서 볼지 확인 중”: ['어디서 볼지 확인 중', '어디서 볼지 확인 중']"
-  },
-  {
-   "ok": true,
-   "msg": "44-card list: artwork clean (0 on frames) · caption vector marks 71 · boxed logo imgs 0"
-  },
-  {
-   "ok": true,
-   "msg": "all <img> loaded @home-1440-default: 72 images, broken 0 []"
+   "msg": "Escape closes the drawer"
   },
   {
    "ok": true,
@@ -289,51 +272,35 @@
   },
   {
    "ok": true,
-   "msg": "넷플릭스 selected → big number 7 / 9 · scope “넷플릭스 기준”"
+   "msg": "넷플릭스 → 7 / 9 · “넷플릭스 기준” · breakdown “볼 수 있어요 7 · 유튜브 무료 1 · 못 봄 1” · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
   },
   {
    "ok": true,
-   "msg": "넷플릭스 verdict line: “1편은 유튜브에서 무료, 1편은 볼 수 없어요”"
+   "msg": "넷플릭스 line/hint: “1편은 유튜브에서 무료, 1편은 볼 수 없어요” / “티빙을 더하면 1편이 더 열려요” · rail “넷플릭스 선택됨 · 다시 누르면 해제돼요”"
   },
   {
    "ok": true,
-   "msg": "넷플릭스 hint + rail state: “티빙을 더하면 1편이 더 열려요” / “넷플릭스 선택됨 · 다시 누르면 해제돼요”"
+   "msg": "selected chip = ivory pill + brand-red N mark: bg rgb(245, 245, 244) · mark rgb(229, 9, 20)"
   },
   {
    "ok": true,
-   "msg": "legend live update: ['7', '1', '1']"
+   "msg": "unavailable row: fma-brotherhood · thumb grayscale(1) brightness(0.4) · “티빙 · 쿠팡플레이 · 왓챠에 있음” · action “못 봄”"
   },
   {
    "ok": true,
-   "msg": "selected chip = ivory pill + Netflix brand accent mark: bg rgb(245, 245, 244) · mark rgb(229, 9, 20)"
+   "msg": "screen-reader announce: “넷플릭스 선택. 1위 9편 가운데 볼 수 있는 1위 7편, 유튜브 무료 1편, 볼 수 없는 1위 1편. 목록에 9편 보임.…”"
   },
   {
    "ok": true,
-   "msg": "unavailable poster dimmed: fma-brotherhood filter grayscale(1) brightness(0.28)"
+   "msg": "all visible <img> loaded @home-1440-netflix: 12/14 visible images, broken 0 []"
   },
   {
    "ok": true,
-   "msg": "single micro pill on unavailable poster: “내 OTT엔 없어요” opacity 1"
+   "msg": "디즈니+ → 0 / 9 · “1편은 유튜브에서 무료, 8편은 볼 수 없어요” · hint “넷플릭스를 더하면 7편이 더 열려요” · off rows 8"
   },
   {
    "ok": true,
-   "msg": "screen-reader announce: “넷플릭스 선택. 1위 9편 가운데 볼 수 있는 1위 7편, 유튜브 무료 1편, 볼 수 없는 1위 1편. 목록에 44편 보임.”"
-  },
-  {
-   "ok": true,
-   "msg": "all <img> loaded @home-1440-netflix: 63 images, broken 0 []"
-  },
-  {
-   "ok": true,
-   "msg": "디즈니+ selected → 0 / 9 · “1편은 유튜브에서 무료, 8편은 볼 수 없어요” · hint “넷플릭스를 더하면 7편이 더 열려요”"
-  },
-  {
-   "ok": true,
-   "msg": "디즈니+ cards: on 0 · free 1 · off 8"
-  },
-  {
-   "ok": true,
-   "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음 · 유튜브 무료만”"
+   "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음 · 유튜브 무료만” · quick filter ['전체 (9)', '볼 수 있음 (0)', '무료 (1)', '못 봄 (8)']"
   },
   {
    "ok": true,
@@ -341,55 +308,43 @@
   },
   {
    "ok": true,
-   "msg": "구독 없음 unavailable pill: “구독이 필요해요”"
+   "msg": "구독 없음 unavailable row says where it lives: “넷플릭스 · 티빙 · 구독 필요”"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @home-1440-showtimes: 72 images, broken 0 []"
+   "msg": "전체 44편 is collapsed by default behind an Astryx Button (aria-expanded false)"
   },
   {
    "ok": true,
-   "msg": "status filter 볼 수 없어요: 5 cards all card--off (5편)"
+   "msg": "전체 44편 펼침: 44 rows · 44편 · watch links 39 + 못 봄 5 = 44 · thumbs [44]px · group SegmentedControl True"
   },
   {
    "ok": true,
-   "msg": "cinema magazine section rhythm: #taste padding-top 115.2px (clamp 72→120) · hairline 1px rgba(255, 255, 255, 0.08)"
+   "msg": "no-poster works keep a typographic thumbnail frame: ['어디서 볼지 확인 중', '어디서 볼지 확인 중'] (42/44 posters)"
   },
   {
    "ok": true,
-   "msg": "Astryx Table mounts the K-drama heatmap: 10 rows × 6 AI cols · 60 cells (57 shaded)"
+   "msg": "all visible <img> loaded @all44-open: 63/65 visible images, broken 0 []"
   },
   {
    "ok": true,
-   "msg": "column click → Table column highlight + detail: “ChatGPT — 이 10편에서 합쳐 37회 이야기했어요 · 10편 모두에서 이야기했어요 · 가장 많이 부른 작품 「갯마을 차…”"
+   "msg": "분야 filter 애니 → 5 rows (5편) · ['강철의 연금술사: BROTHERHOOD', '진격의 거인 (애니메이션)']"
   },
   {
    "ok": true,
-   "msg": "selected AI column highlights all 10 cells: 10"
+   "msg": "below-the-fold thumbnails are lazy + async: {'n': 5, 'lazy': 5, 'async': 5, 'hi': 0}"
   },
   {
    "ok": true,
-   "msg": "row click → detail: “「갯마을 차차차」 — 6곳 중 5곳이 이야기했어요 · 가장 많이 부른 곳 네이버 AI 브리핑 9회 · 한 번도 안 부른 곳 네…”"
+   "msg": "all-44 collapses again (panel removed from DOM, thumbnails not loaded)"
   },
   {
    "ok": true,
-   "msg": "sort 의견이 갈린 순 → first row “비밀의 숲”"
+   "msg": "add-one calculator: 추가하고 비교 넷플릭스 → now ['넷플릭스×'] · next best 티빙 · score 7 / 9 (was “아래에서 OTT를 하나 고르거나, 둘러보고 싶은 OTT를 눌러 보세요”)"
   },
   {
    "ok": true,
-   "msg": "Astryx TabList mounts 8 question tabs: ['Q1 · 기프트Q1 · 기프트', 'Q2 · 사내맞선Q2 · 사내맞선', 'Q3 · 철인왕후Q3 · 철인왕후']…"
-  },
-  {
-   "ok": true,
-   "msg": "question tab 3 opens panel ['qp-3']: “재밌는 사극 드라마 추천해 줘”"
-  },
-  {
-   "ok": true,
-   "msg": "#data: 6 friendly Q&A cards + Astryx Collapsible (collapsed) replacing <details>: {'qa': 6, 'trigger': True, 'expanded': 'false', 'trigText': '데이터 출처·기술 상세 보기', 'oldDetails': 0}"
-  },
-  {
-   "ok": true,
-   "msg": "Collapsible opens: aria-expanded true · facts 6 · body 547px"
+   "msg": "add-one rows carry vector OTT marks, mini posters, Astryx ProgressBar: {'marks': 6, 'thumbs': 3, 'bars': 6, 'imgs': 0}"
   },
   {
    "ok": true,
@@ -405,31 +360,39 @@
   },
   {
    "ok": true,
-   "msg": "share copy: 이 결과를 한 장으로 저장해요 | 카드 저장하기 PNG 1080×1350"
+   "msg": "Astryx Table mounts the K-drama heatmap: 10×6 · 60 cells (57 shaded)"
   },
   {
    "ok": true,
-   "msg": "Astryx Drawer (modal dialog) opens from poster: open True · astryx True · modal True · title “갯마을 차차차” · offers 2 · vector marks 2 · focus drawerClose"
+   "msg": "column click → highlight 10 cells + detail: “ChatGPT — 이 10편에서 합쳐 37회 이야기했어요 · 10편 모두에서 이야기했어요 · 가장 많…”"
   },
   {
    "ok": true,
-   "msg": "Astryx Badge labels the verdict: {'cls': True, 'text': '지금 볼 수 있어요', 'variant': 'success'} · “지금 볼 수 있어요 / 넷플릭스 · 티빙 구독으로 바로 볼 수 있어요”"
+   "msg": "row click → detail: “「갯마을 차차차」 — 6곳 중 5곳이 이야기했어요 · 가장 많이 부른 곳 네이버 AI 브리핑 9회 ·…”"
   },
   {
    "ok": true,
-   "msg": "toast viewport steps aside while the drawer is open: 2 toast(s) end at 896px ≤ drawer left 920px · overlap False"
+   "msg": "sort 의견이 갈린 순 → first row “비밀의 숲”"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @home-1440-drawer: 74 images, broken 0 []"
+   "msg": "Astryx TabList mounts 8 question tabs: {'tablist': True, 'n': 8, 'sel': '1'}"
   },
   {
    "ok": true,
-   "msg": "Escape closes Astryx Drawer"
+   "msg": "question tab 3 opens panel ['qp-3']: “재밌는 사극 드라마 추천해 줘”"
   },
   {
    "ok": true,
-   "msg": "WCAG AA contrast on muted text roles (bg #08090B): worst .foot__meta 5.37:1 (≥4.5) · 22 checked · below AA: []"
+   "msg": "#data: 6 Q&A cards + Astryx Collapsible (collapsed): {'qa': 6, 'trigger': True, 'expanded': 'false', 'oldDetails': 0}"
+  },
+  {
+   "ok": true,
+   "msg": "Collapsible opens: expanded true · facts 6 · body 547px"
+  },
+  {
+   "ok": true,
+   "msg": "WCAG AA contrast on muted text roles (bg #08090B): worst .foot__meta 5.37:1 (≥4.5) · 21 checked · below AA: []"
   },
   {
    "ok": true,
@@ -437,11 +400,7 @@
   },
   {
    "ok": true,
-   "msg": "drawer carries the 6-place mention bar list (6 rows, 1 zero): bar rgb(245, 245, 244)"
-  },
-  {
-   "ok": true,
-   "msg": "all 7 vector marks share one optical height at 14px: [12.8]px (spread 0.0px) · ['ottmark--netflix', 'ottmark--netflix', 'ottmark--tving', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--watcha', 'ottmark--laftel', 'ottmark--laftel']"
+   "msg": "all 7 vector marks share one optical height at 14px: [12.8]px (spread 0.0px)"
   },
   {
    "ok": true,
@@ -453,23 +412,15 @@
   },
   {
    "ok": true,
-   "msg": "OTT filter rail one line @1280: top 640–640 px · chip height 36px"
+   "msg": "OTT filter one line @1280: top 271–271 · clipped 0"
   },
   {
    "ok": true,
-   "msg": "first poster row peeks @1280×800: grid top 726px → 74px visible (frame 220×330)"
+   "msg": "dashboard 174px @1280×800 → 4 full rows above the fold (grid top 417px)"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @home-1280: 72 images, broken 0 []"
-  },
-  {
-   "ok": true,
-   "msg": "add-one calculator: 추가하고 비교 넷플릭스 → now ['넷플릭스×'] · next best 티빙 · count “지금 1위 7편 볼 수 있어요 · 2편은 볼 수 없어요” (was “아래에서 OTT를 하나 고르거나, 둘러보고 싶은 OTT를 눌러 보세요”)"
-  },
-  {
-   "ok": true,
-   "msg": "add-one rows carry vector OTT marks, mini posters, Astryx ProgressBar: {'marks': 6, 'thumbs': 3, 'bars': 6, 'imgs': 0}"
+   "msg": "all visible <img> loaded @home-1280: 21/21 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -477,23 +428,19 @@
   },
   {
    "ok": true,
-   "msg": "work page full-bleed backdrop: 1306px wide · natural 1280px · complete True"
+   "msg": "work page backdrop + poster loaded: h1 “갯마을 차차차” · backdrop natural 1280px · poster 112px wide"
   },
   {
    "ok": true,
-   "msg": "work page poster + offers with vector marks: poster True · offers 2 · marks 2 · h1 “갯마을 차차차”"
+   "msg": "subpage hero shrunk: .bhero 262px tall (v5 76px padding + 204px poster) · poster 112px"
   },
   {
    "ok": true,
-   "msg": "sub-page cards keep poster artwork clean too: 0 on frames · 10 caption marks"
+   "msg": "work page: offers 2 (marks 2) · siblings 1~5위 as 5 compact rows with links ['바로보기 ↗', '바로보기 ↗'] · numbered sub-sections 4"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @work-1280: 7 images, broken 0 []"
-  },
-  {
-   "ok": true,
-   "msg": "work page v5 editorial rhythm: kicker “K-드라마 1위 · GenRank.com 2026년 53주차” · 4 numbered sub-sections · backdrop fetchpriority high"
+   "msg": "all visible <img> loaded @work-1280: 7/7 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -501,11 +448,15 @@
   },
   {
    "ok": true,
+   "msg": "category page uses compact rows too: 5 rows · 5 watch links · v5 poster grid 0 · bhero 224px"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @ott-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
   },
   {
    "ok": true,
-   "msg": "OTT page title carries inline vector mark: {'mark': True, 'img': False, 'h1': '넷플릭스\\n에서 지금 볼 수 있는 AI 1위 7편'}"
+   "msg": "OTT page: title vector mark · 27 row entries · “넷플릭스\n에서 지금 볼 수 있는 AI 1위 7편”"
   },
   {
    "ok": true,
@@ -513,19 +464,19 @@
   },
   {
    "ok": true,
+   "msg": "404 page lists the 9 #1 works as compact rows with watch links"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @questions-list-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
   },
   {
    "ok": true,
-   "msg": "questions list page: 8 questions · h1 “K-드라마 질문 8개, 1위는 8번 바뀌었어요…” · crumb True"
+   "msg": "questions list page: 8 questions · crumb True"
   },
   {
    "ok": true,
    "msg": "no horizontal overflow @question-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
-  },
-  {
-   "ok": true,
-   "msg": "all <img> loaded @questions-1280: 0 images, broken 0 []"
   },
   {
    "ok": true,
@@ -541,31 +492,39 @@
   },
   {
    "ok": true,
-   "msg": "mobile 390 hero grid: 2 cols · frame 171×257 · first row top 776 (fold 844)"
+   "msg": "mobile OTT filter = 3×3 grid: 9 buttons · 3 rows · each 114×44px (≥44 tap target)"
   },
   {
    "ok": true,
-   "msg": "mobile full-bleed hero stage: 390×607px"
+   "msg": "zero horizontal scroll on the 390px filter: span 18–372px within 390 · scrollW 354 ≤ clientW 354 · group 354≤354 · mask “none” · overflow-x visible"
   },
   {
    "ok": true,
-   "msg": "mobile touch targets: chip height 44px (≥44)"
+   "msg": "all 9 labels intact (쿠팡플레이 not clipped): clipped buttons 0 · ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
   },
   {
    "ok": true,
-   "msg": "mobile chip scroll fade hint: scrollW 791 > clientW 342 · mask linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, …"
+   "msg": "mobile dashboard compact: 220px (bottom at 276px; v5 mobile hero was ~800px)"
   },
   {
    "ok": true,
-   "msg": "mobile film chapter switcher = 9-segment progress bar that fits 390 with no cut: 9 toggles · segment widths [35] · height 44px · right 363 ≤ 390 · number labels hidden (0 shown) · scrollW 352 ≤ clientW 352"
+   "msg": "mobile row: thumb 40×58 · row height 77px · watch button right 368px · avail right 368px"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @home-390: 72 images, broken 0 []"
+   "msg": "quick filter fits 390: 4 items · scrollW 354 ≤ clientW 354"
   },
   {
    "ok": true,
-   "msg": "mobile hero legibility on all 9 stills: worst .hero__sub @ chapter 04 → 4.7:1 (≥4.5 vs 95th-pct scrim-composited background under the text)"
+   "msg": "above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 3 full rows with 3 watch buttons (grid top 608px)"
+  },
+  {
+   "ok": true,
+   "msg": "all visible <img> loaded @home-390: 21/21 visible images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "mobile search “언내추럴” → 1 row · scrollWidth 390"
   },
   {
    "ok": true,
@@ -573,27 +532,23 @@
   },
   {
    "ok": true,
-   "msg": "mobile 넷플릭스 verdict: 7 / 9 · “1편은 유튜브에서 무료, 1편은 볼 수 없어요” · off cards 1"
+   "msg": "mobile 넷플릭스: 7 / 9 · “1편은 유튜브에서 무료, 1편은 볼 수 없어요” · off rows 1 · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @home-390-netflix: 63 images, broken 0 []"
+   "msg": "all visible <img> loaded @home-390-netflix: 12/12 visible images, broken 0 []"
   },
   {
    "ok": true,
-   "msg": "mobile: tapping chapter 04 → “언내추럴” · badge “지금 볼 수 있어요”"
+   "msg": "mobile Astryx BottomSheet (not Drawer) opens work detail: {'open': True, 'modal': True, 'drawer': False, 'sheet': True, 'w': 390, 'bottom': 844, 'vh': 844, 'vw': 390, 'title': '갯마을 차차차'}"
   },
   {
    "ok": true,
-   "msg": "mobile hero swipe: swipe left → chapter 05 (“강철의 연금술사: BROTHERHOOD”) · swipe right → chapter 04 (“언내추럴”)"
+   "msg": "mobile 전체 44편 펼침: 44 rows · scrollWidth 390"
   },
   {
    "ok": true,
-   "msg": "mobile Astryx BottomSheet (not Drawer) opens the work detail: {'top': 0, 'bottom': 844, 'w': 390, 'vh': 844, 'vw': 390, 'open': True, 'modal': True, 'drawer': False, 'sheet': True, 'title': '갯마을 차차차', 'hasClose': False}"
-  },
-  {
-   "ok": true,
-   "msg": "all <img> loaded @home-390-bottom: 65 images, broken 0 []"
+   "msg": "all visible <img> loaded @home-390-bottom: 12/14 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -601,7 +556,11 @@
   },
   {
    "ok": true,
-   "msg": "all <img> loaded @category-390: 6 images, broken 0 []"
+   "msg": "mobile category page: 5 compact rows with watch links"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @work-390: scrollWidth 390 = clientWidth 390 (overflow 0px)"
   },
   {
    "ok": true,
@@ -609,63 +568,43 @@
   },
   {
    "ok": true,
-   "msg": "header brand crop captured at 2x → 200% (source 360×112, brand 148px wide, mark 26px)"
+   "msg": "header brand crop captured at 2x → 200% (source 360×112, mark 26px)"
   },
   {
    "ok": true,
-   "msg": "200% crop of the vector OTT rail: 7 visible inline svg marks · keys ['ottmark--netflix', 'ottmark--tving', 'ottmark--coupangplay', 'ottmark--wavve', 'ottmark--disneyplus', 'ottmark--watcha', 'ottmark--laftel'] · heights [14]px (optical 13–15) · boxed imgs 0 · source 1660×128"
+   "msg": "200% crop of the 9-button OTT filter: 7 inline vector marks · heights [14]px · source 1472×112"
   },
   {
    "ok": true,
-   "msg": "caption marks crop at 400%: 「unnatural」 marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--wavve', 'ottmark--watcha'] · source 356×116"
+   "msg": "row availability crop at 200%: 「unnatural」 marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--wavve', 'ottmark--watcha'] · source 568×60"
   },
   {
    "ok": true,
-   "msg": "Astryx runtime components mounted: {'theme': 'genrank-cinema', 'toggle': True, 'chapterToggle': 9, 'toggleGroup': 2, 'seg': True, 'input': True, 'drawer': True, 'progress': True, 'statusDot': True, 'button': 22, 'chapterButton': True, 'badge': True, 'table': True, 'tablist': True, 'collapsible': True, 'themeBgToken': '#08090B'}"
+   "msg": "Astryx runtime components mounted: {'theme': 'genrank-cinema', 'toggle': 9, 'toggleGroup': 1, 'seg': 2, 'input': True, 'drawer': True, 'progress': True, 'statusDot': True, 'button': 13, 'badge': True, 'table': True, 'tablist': True, 'collapsible': True}"
   },
   {
    "ok": true,
-   "msg": "@layer order declared: ['genrank-overrides', 'astryx-base', 'reset', 'astryx-theme']"
+   "msg": "@layer order declared (reset < astryx-base < astryx-theme < genrank-overrides): ['genrank-overrides', 'astryx-base', 'reset', 'astryx-theme']"
   },
   {
    "ok": true,
-   "msg": "interactive Astryx layers verified: {'hoverCard': True, 'popover': True, 'tooltip': True, 'toast': True, 'drawer': True, 'bottomSheet': True}"
+   "msg": "interactive Astryx components verified: {'hoverCard': True, 'popover': True, 'tooltip': True, 'toast': True, 'drawer': True, 'badge': True, 'bottomSheet': True} · tooltip “넷플릭스에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)”"
   },
   {
    "ok": true,
-   "msg": "hero keyboard navigation: ArrowRight → chapter 02 “Breaking Bad” · ArrowLeft → chapter 01 “갯마을 차차차”"
+   "msg": "tactile count feedback: breakdown npop 3 · line swap True · big 7"
   },
   {
    "ok": true,
-   "msg": "typing in the search field does not hijack Arrow keys: active stays chapter 01"
+   "msg": "thumb loading: first row eager + fetchpriority high · 8/9 lazy · 9/9 decoding async"
   },
   {
    "ok": true,
-   "msg": "hero cinema motion: Ken Burns transition 9s, 0.95s · crossfade 0.95s · transform matrix(1.00081, 0, 0, 1.0008…"
+   "msg": "prefers-reduced-motion: score pop animation none · row transition 1e-05s"
   },
   {
    "ok": true,
-   "msg": "hero backdrop loading: chapter 01 fetchpriority high eager · adjacent 02 eager · far chapters lazy 7/9"
-  },
-  {
-   "ok": true,
-   "msg": "tactile count feedback: legend ['7', '1', '1'] · big 7 · npop 3 · line swap True"
-  },
-  {
-   "ok": true,
-   "msg": "below-the-fold poster loading: 42/42 loading=lazy · 42/42 decoding=async · high-priority below fold 0"
-  },
-  {
-   "ok": true,
-   "msg": "prefers-reduced-motion: Ken Burns transform none · card fade animation none · crossfade 1e-05s"
-  },
-  {
-   "ok": true,
-   "msg": "v5 focus-visible rings wired on poster frames, add-one rows, drawer source rows and global controls"
-  },
-  {
-   "ok": true,
-   "msg": "v5 OTT marks: watcha = slanted W (skewX -14°, [69.67, 56.617, 294.42, 251.196]) · wavve = wave stroke ([-0.49, 4.48, 26.18, 15.31]) · coupangplay wing stroked 0.9"
+   "msg": "share card row 04 「언내추럴」 keeps all 4 marks: ['netflix', 'tving', 'wavve', 'watcha'] · expected mark block 135px from x=873 · ink @netflix-N 268px² · ink @watcha-W 353px²"
   },
   {
    "ok": true,
@@ -673,11 +612,19 @@
   },
   {
    "ok": true,
-   "msg": "old multiplex banner / SCREEN 01 / theme toggle removed from index.html"
+   "msg": "SSR carries the v6 dashboard + board + 9-row list + all-44 section"
   },
   {
    "ok": true,
-   "msg": "copy “다 없다” removed + home loads the React/Astryx bundle (assets/bundle/genrank.js) and enhance.js"
+   "msg": "SSR rows baked into first HTML: 53 rows (9 visible + 44 in the collapsed 전체 목록) · 53 watch actions"
+  },
+  {
+   "ok": true,
+   "msg": "v5 full-bleed hero · poster grid · film chapter switcher absent from index.html"
+  },
+  {
+   "ok": true,
+   "msg": "inline vector marks + React/Astryx bundle (assets/bundle/genrank.js) + enhance.js on home"
   },
   {
    "ok": true,
@@ -685,11 +632,7 @@
   },
   {
    "ok": true,
-   "msg": "SSR carries the v4 cinema hero (stage + backdrop still + chapter switcher + inline vector marks)"
-  },
-  {
-   "ok": true,
-   "msg": "v3 leftovers (9-cell strip · hsplit · boxed ott-logo) absent from index.html"
+   "msg": "SSR OTT filter carries all 9 buttons (전체 + 7 OTT + 구독 없음) before React mounts"
   },
   {
    "ok": true,
@@ -697,7 +640,7 @@
   },
   {
    "ok": true,
-   "msg": "!important suppressed in style.css: 5 (standard [hidden] + prefers-reduced-motion only) · Astryx skins live in cinema.theme.js components"
+   "msg": "!important ≤ 5 in style.css: 5 (standard [hidden] + prefers-reduced-motion only) · Astryx skins live in cinema.theme.js components"
   },
   {
    "ok": true,
@@ -705,7 +648,7 @@
   },
   {
    "ok": true,
-   "msg": "brand audit sheet (16 / 28 / 200% / app icon / tab) present: docs/brand/brand-audit-sheet.png"
+   "msg": "brand audit sheet present: docs/brand/brand-audit-sheet.png"
   },
   {
    "ok": true,
@@ -717,15 +660,19 @@
   },
   {
    "ok": true,
-   "msg": "v5 hero sub copy is literal about how the ranking is made (same question to 6 AIs)"
-  },
-  {
-   "ok": true,
-   "msg": "old copy gone from visible home: no “YouTube 무료” / “걸러” / “시청 정보를…” / “볼 수 없음”"
+   "msg": "masthead sub copy is literal about how the ranking is made"
   },
   {
    "ok": true,
    "msg": "SSR carries the onboarding hint “내 OTT를 눌러 보세요”"
+  },
+  {
+   "ok": true,
+   "msg": "SSR carries quick filter counts + search placeholder"
+  },
+  {
+   "ok": true,
+   "msg": "old wording gone from visible home"
   },
   {
    "ok": true,
@@ -738,29 +685,26 @@
  ],
  "screenshots": [
   "01-desktop-1440-home.png",
-  "02-desktop-1440-hover-hint.png",
-  "26-desktop-1440-hovercard.png",
-  "06-desktop-1440-chapter-02.png",
-  "03-desktop-1440-chapter-flash.png",
+  "02-desktop-1440-quick-free.png",
+  "03-desktop-1440-quick-empty.png",
+  "06-desktop-1440-search.png",
+  "07-desktop-1440-hovercard.png",
   "04-desktop-1440-popover.png",
+  "18-desktop-1440-drawer.png",
   "05-desktop-1440-netflix.png",
-  "07-desktop-1440-disney.png",
-  "08-desktop-1440-none.png",
-  "09-desktop-1440-list.png",
-  "09b-desktop-1440-addone.png",
-  "10-desktop-1440-taste.png",
-  "11-desktop-1440-taste-row.png",
-  "12-desktop-1440-questions.png",
-  "13-desktop-1440-questions-tab3.png",
-  "14-desktop-1440-data.png",
-  "15-desktop-1440-data-open.png",
+  "08-desktop-1440-disney.png",
+  "09-desktop-1440-none.png",
+  "10-desktop-1440-all44.png",
+  "11-desktop-1440-addone.png",
+  "12-desktop-1440-addone-added.png",
   "16-desktop-1440-share.png",
   "24-share-card.png",
   "17-desktop-1440-toast.png",
-  "18-desktop-1440-drawer.png",
+  "13-desktop-1440-taste.png",
+  "14-desktop-1440-questions.png",
+  "15-desktop-1440-data.png",
   "19-desktop-1280-home.png",
   "20-desktop-1280-addone.png",
-  "21-desktop-1280-addone-added.png",
   "22-desktop-1280-work-detail.png",
   "23-desktop-1280-category.png",
   "25-desktop-1280-ott-netflix.png",
@@ -768,19 +712,20 @@
   "36-desktop-1280-questions-list.png",
   "37-desktop-1280-question.png",
   "28-mobile-390-home.png",
-  "29-mobile-390-netflix.png",
-  "38-mobile-390-chapter-swipe.png",
-  "30-mobile-390-bottomsheet.png",
-  "31-mobile-390-list.png",
-  "32-mobile-390-taste.png",
-  "33-mobile-390-data.png",
-  "39-mobile-390-category.png",
-  "34-header-brand-2x.png",
-  "34-brand-200pct.png",
-  "35-ott-rail-2x.png",
-  "35-ott-rail-200pct.png",
-  "40-caption-marks-2x.png",
-  "40-caption-marks-400pct.png"
+  "29-mobile-390-search.png",
+  "30-mobile-390-netflix.png",
+  "31-mobile-390-bottomsheet.png",
+  "32-mobile-390-all44.png",
+  "33-mobile-390-taste.png",
+  "34-mobile-390-data.png",
+  "35-mobile-390-category.png",
+  "36-mobile-390-work.png",
+  "40-header-brand-2x.png",
+  "40-brand-200pct.png",
+  "41-ott-filter-2x.png",
+  "41-ott-filter-200pct.png",
+  "42-row-avail-2x.png",
+  "42-row-avail-200pct.png"
  ],
  "align": {
   "home-1440": {
@@ -793,14 +738,21 @@
      }
     ],
     [
-     ".hero .wrap",
+     ".dash .wrap",
      {
       "l": 130,
       "r": 1310
      }
     ],
     [
-     "#list .wrap",
+     ".board .wrap",
+     {
+      "l": 130,
+      "r": 1310
+     }
+    ],
+    [
+     "#allworks .wrap",
      {
       "l": 130,
       "r": 1310
@@ -849,7 +801,14 @@
      }
     ],
     [
-     "#allGrid",
+     ".rowshead",
+     {
+      "l": 130,
+      "r": 1310
+     }
+    ],
+    [
+     ".bar",
      {
       "l": 130,
       "r": 1310
@@ -864,13 +823,6 @@
     ],
     [
      ".heat",
-     {
-      "l": 130,
-      "r": 1310
-     }
-    ],
-    [
-     "#sharecard .share__in",
      {
       "l": 130,
       "r": 1310
@@ -900,14 +852,21 @@
      }
     ],
     [
-     ".hero .wrap",
+     ".dash .wrap",
      {
       "l": 50,
       "r": 1230
      }
     ],
     [
-     "#list .wrap",
+     ".board .wrap",
+     {
+      "l": 50,
+      "r": 1230
+     }
+    ],
+    [
+     "#allworks .wrap",
      {
       "l": 50,
       "r": 1230
@@ -956,7 +915,14 @@
      }
     ],
     [
-     "#allGrid",
+     ".rowshead",
+     {
+      "l": 50,
+      "r": 1230
+     }
+    ],
+    [
+     ".bar",
      {
       "l": 50,
       "r": 1230
@@ -971,13 +937,6 @@
     ],
     [
      ".heat",
-     {
-      "l": 50,
-      "r": 1230
-     }
-    ],
-    [
-     "#sharecard .share__in",
      {
       "l": 50,
       "r": 1230
@@ -1006,60 +965,47 @@
   ]
  },
  "images": {
-  "home-1440-default": {
-   "total": 72,
-   "bad": [],
-   "lazyHidden": 70
-  },
   "home-1440-netflix": {
-   "total": 63,
+   "total": 14,
+   "visible": 12,
    "bad": [],
-   "lazyHidden": 61
+   "lazyHidden": 2
   },
-  "home-1440-showtimes": {
-   "total": 72,
+  "all44-open": {
+   "total": 65,
+   "visible": 63,
    "bad": [],
-   "lazyHidden": 70
-  },
-  "home-1440-drawer": {
-   "total": 74,
-   "bad": [],
-   "lazyHidden": 70
+   "lazyHidden": 2
   },
   "home-1280": {
-   "total": 72,
+   "total": 21,
+   "visible": 21,
    "bad": [],
-   "lazyHidden": 70
+   "lazyHidden": 0
   },
   "work-1280": {
    "total": 7,
-   "bad": [],
-   "lazyHidden": 5
-  },
-  "questions-1280": {
-   "total": 0,
+   "visible": 7,
    "bad": [],
    "lazyHidden": 0
   },
   "home-390": {
-   "total": 72,
+   "total": 21,
+   "visible": 21,
    "bad": [],
-   "lazyHidden": 70
+   "lazyHidden": 0
   },
   "home-390-netflix": {
-   "total": 63,
+   "total": 12,
+   "visible": 12,
    "bad": [],
-   "lazyHidden": 61
+   "lazyHidden": 0
   },
   "home-390-bottom": {
-   "total": 65,
+   "total": 14,
+   "visible": 12,
    "bad": [],
-   "lazyHidden": 60
-  },
-  "category-390": {
-   "total": 6,
-   "bad": [],
-   "lazyHidden": 4
+   "lazyHidden": 2
   }
  },
  "tokens": {
@@ -1093,90 +1039,71 @@
   "navH": 56,
   "blur": "blur(16px) saturate(1.4)",
   "wordBreak": "keep-all",
-  "touchIcon": "http://127.0.0.1:47827/assets/apple-touch-icon.png",
+  "links": [
+   "1위 9편 → index.html#list",
+   "전체 44편 → index.html#allworks",
+   "AI 6곳의 선택 → index.html#taste",
+   "데이터 출처 → index.html#data"
+  ],
+  "touchIcon": "http://127.0.0.1:34677/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
- "backdrop": {
-  "n": 9,
-  "ok": true,
-  "natural": [
-   1280,
-   1280,
-   1280,
-   1280,
-   1280,
-   1280,
-   1280,
-   1280,
-   1280
-  ],
-  "on": [
-   true,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false,
-   false
-  ],
-  "onIdx": 0,
-  "op": [
-   1,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "stageW": 1440,
-  "stageH": 648,
-  "vw": 1440,
-  "vh": 900,
-  "veilBg": "radial-gradient(56% 52% at 94% 88%, rgba(8, 9, 11, 0.72) 0%,"
- },
- "chapter_default": {
-  "n": 9,
-  "astryx": 9,
-  "pressed": [
-   "true",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false",
-   "false"
-  ],
-  "active": 0,
-  "nos": [
-   "01",
-   "02",
-   "03",
-   "04",
-   "05",
-   "06",
-   "07",
-   "08",
-   "09"
-  ],
-  "caption": "갯마을 차차차",
-  "kicker": "01 / 09 · K-드라마 1위",
-  "verdict": "지금 볼 수 있어요넷플릭스 · 티빙에서 볼 수 있어요",
-  "badge": "지금 볼 수 있어요",
-  "btn": true
+ "dash_1440": {
+  "dash": {
+   "t": 56,
+   "b": 234,
+   "h": 178,
+   "w": 1440
+  },
+  "board": {
+   "t": 234,
+   "b": 1132,
+   "h": 899,
+   "w": 1440
+  },
+  "grid": {
+   "t": 420,
+   "b": 1132,
+   "h": 712,
+   "w": 1180
+  },
+  "heroLeft": 0,
+  "pgridLeft": 0,
+  "h1": "AI 6곳이 1위로 꼽은 9편",
+  "sub": "AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 내 OTT를 누르면 볼 수 있는 편을 바로 셉니다.",
+  "eyebrow": "2026년 53주차 AI 6곳의 1위 12월 27일 기준",
+  "subLines": 1,
+  "posterThumb": {
+   "w": 44,
+   "h": 64
+  },
+  "posterAreaPct": 1.96,
+  "maxImgH": 64,
+  "backdropImgs": 0,
+  "vh": 900
  },
  "chips_1440": {
   "n": 9,
-  "minTop": 712,
-  "maxTop": 712,
+  "astryx": 9,
+  "minTop": 274,
+  "maxTop": 274,
+  "bottom": 314,
+  "rowCount": 1,
   "oneLine": true,
-  "height": 36,
+  "heights": [
+   40
+  ],
+  "minH": 40,
+  "minW": 54,
+  "maxW": 113,
+  "left": 130,
+  "right": 942,
+  "scrollW": 1180,
+  "clientW": 1180,
+  "groupScrollW": 1180,
+  "groupClientW": 1180,
+  "mask": "none",
+  "overflowX": "visible",
   "labels": [
    "전체",
    "넷플릭스",
@@ -1188,6 +1115,7 @@
    "라프텔",
    "구독 없음"
   ],
+  "over": 0,
   "marks": [
    "ottmark--netflix",
    "ottmark--tving",
@@ -1199,229 +1127,355 @@
   ],
   "markCount": 7,
   "imgLogos": 0,
-  "astryx": 9,
-  "glass": {
-   "bg": "rgba(15, 17, 21, 0.66)",
-   "blur": "blur(24px) saturate(1.6)",
-   "radius": "9999px"
-  }
+  "pressed": [
+   "true",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false"
+  ]
  },
- "geom": {
-  "stageBottom": 704,
-  "dockTop": 706,
-  "dockBottom": 754,
-  "gridTop": 798,
-  "cols": 5,
-  "n": 9,
-  "frameW": 220,
-  "frameH": 330,
-  "ratio": 0.667,
-  "frameBottom": 1128,
-  "fold": 900
+ "fold_1440": {
+  "vh": 900,
+  "chips": 9,
+  "big": true,
+  "brk": true,
+  "quick": 4,
+  "search": true,
+  "rows": 6,
+  "watches": 6,
+  "gridTop": 420
  },
- "verdict_default": {
+ "score_default": {
   "scope": "국내 OTT 전체 기준",
   "big": "8",
   "total": "9",
   "unit": "편 볼 수 있어요",
+  "brk": "볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0",
   "line": "1편은 유튜브에서 무료로 볼 수 있어요",
   "hint": "OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요",
   "dockHint": "내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요",
   "dockCta": true,
-  "legend": [
-   "8",
-   "1",
-   "0"
+  "qf": [
+   "전체 (9)",
+   "볼 수 있음 (8)",
+   "무료 (1)",
+   "못 봄 (0)"
   ],
-  "onCards": 8,
-  "freeCards": 1,
-  "offCards": 0,
-  "sr": "OTT 선택을 비웠어요. 국내 OTT 전체 기준으로 볼 수 있는 1위 8편, 유튜브 무료 1편, 볼 수 없는 1위 0편. 목록에 44편 보임."
+  "rows": 9,
+  "onRows": 8,
+  "freeRows": 1,
+  "offRows": 0,
+  "scopeLabel": "이번 주 1위",
+  "count": "9편",
+  "sr": "OTT 선택을 비웠어요. 국내 OTT 전체 기준으로 볼 수 있는 1위 8편, 유튜브 무료 1편, 볼 수 없는 1위 0편. 목록에 9편 보임."
  },
+ "rows_default": [
+  {
+   "work": "hometown-cha-cha-cha",
+   "cls": "row--on",
+   "title": "갯마을 차차차",
+   "cat": "K-드라마",
+   "catHref": "c/content-tv-kdramas/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 2,
+   "where": "넷플릭스 · 티빙",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=%EA%B0%AF%EB%A7%88%EC%9D%84%20%EC%B0%A8%EC%B0%A8%EC%B0%A8",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "breaking-bad",
+   "cls": "row--on",
+   "title": "Breaking Bad",
+   "cat": "드라마 시리즈",
+   "catHref": "c/content-tv-drama/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 1,
+   "where": "넷플릭스",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=Breaking%20Bad",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "friends",
+   "cls": "row--on",
+   "title": "프렌즈",
+   "cat": "코미디 시리즈",
+   "catHref": "c/content-tv-comedy/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 1,
+   "where": "넷플릭스",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=%ED%94%84%EB%A0%8C%EC%A6%88",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "unnatural",
+   "cls": "row--on",
+   "title": "언내추럴",
+   "cat": "일본 드라마",
+   "catHref": "c/content-tv-jdramas/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 4,
+   "where": "넷플릭스 · 티빙 · 웨이브 · 왓챠",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "fma-brotherhood",
+   "cls": "row--on",
+   "title": "강철의 연금술사: BROTHERHOOD",
+   "cat": "애니메이션 시리즈",
+   "catHref": "c/content-tv-anime/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 3,
+   "where": "티빙 · 쿠팡플레이 · 왓챠",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.tving.com/search?keyword=%EA%B0%95%EC%B2%A0%EC%9D%98%20%EC%97%B0%EA%B8%88%EC%88%A0%EC%82%AC%3A%20BROTHERHOOD",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "i-am-solo",
+   "cls": "row--on",
+   "title": "나는 SOLO",
+   "cat": "리얼리티 TV",
+   "catHref": "c/content-tv-reality/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 3,
+   "where": "넷플릭스 · 웨이브 · 왓챠",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=%EB%82%98%EB%8A%94%20SOLO",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "pinggyego",
+   "cls": "row--free",
+   "title": "핑계고",
+   "cat": "토크쇼",
+   "catHref": "c/content-tv-talk/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 1,
+   "where": "유튜브 무료",
+   "watch": {
+    "text": "유튜브 ↗",
+    "href": "https://www.youtube.com/results?search_query=%ED%95%91%EA%B3%84%EA%B3%A0",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "our-planet",
+   "cls": "row--on",
+   "title": "Our Planet",
+   "cat": "다큐멘터리 시리즈",
+   "catHref": "c/content-tv-docseries/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 1,
+   "where": "넷플릭스",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=Our%20Planet",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  },
+  {
+   "work": "running-man",
+   "cls": "row--on",
+   "title": "런닝맨",
+   "cat": "예능 프로그램",
+   "catHref": "c/content-tv-variety/index.html",
+   "imgW": 44,
+   "imgH": 64,
+   "dot": true,
+   "marks": 2,
+   "where": "넷플릭스 · 왓챠",
+   "watch": {
+    "text": "바로보기 ↗",
+    "href": "https://www.netflix.com/search?q=%EB%9F%B0%EB%8B%9D%EB%A7%A8",
+    "target": "_blank"
+   },
+   "off": null,
+   "rowH": 79
+  }
+ ],
  "humps": {
-  "strip": 0,
   "imgLogos": 0,
   "rectSvgLogos": 0,
   "boxShadows": 0,
-  "svgMarks": 110
+  "svgMarks": 39
  },
- "art": {
-  "frames": 9,
-  "onArt": 0,
-  "capMarks": 18,
-  "rows": 9,
-  "titleFirst": true,
-  "free": "무료",
-  "freeYt": true,
-  "freeInFrame": false,
-  "tags0": "K-드라마·2021",
-  "hint": "어디서 볼까? →"
- },
- "chapter_hover": {
-  "chapter": {
-   "n": 9,
-   "astryx": 9,
-   "pressed": [
-    "false",
-    "true",
-    "false",
-    "false",
-    "false",
-    "false",
-    "false",
-    "false",
-    "false"
-   ],
-   "active": 1,
-   "nos": [
-    "01",
-    "02",
-    "03",
-    "04",
-    "05",
-    "06",
-    "07",
-    "08",
-    "09"
-   ],
-   "caption": "Breaking Bad",
-   "kicker": "02 / 09 · 드라마 1위",
-   "verdict": "지금 볼 수 있어요넷플릭스에서 볼 수 있어요",
-   "badge": "지금 볼 수 있어요",
-   "btn": true
-  },
-  "backdrop": {
-   "n": 9,
-   "ok": true,
-   "natural": [
-    1280,
-    1280,
-    1280,
-    1280,
-    1280,
-    1280,
-    1280,
-    1280,
-    1280
-   ],
-   "on": [
-    false,
-    true,
-    false,
-    false,
-    false,
-    false,
-    false,
-    false,
-    false
-   ],
-   "onIdx": 1,
-   "op": [
-    0,
-    1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ],
-   "stageW": 1440,
-   "stageH": 648,
-   "vw": 1440,
-   "vh": 900,
-   "veilBg": "radial-gradient(56% 52% at 94% 88%, rgba(8, 9, 11, 0.72) 0%,"
-  },
-  "tooltip": {
-   "text": "Breaking Bad · 드라마 1위",
-   "cls": true,
-   "top": 639,
-   "bottom": 678,
-   "swBottom": 641,
-   "btnTop": 543,
-   "btnBottom": 571,
-   "coversBtn": false
-  }
- },
- "initial": {
-  "allCards": 44,
-  "listScope": "이번 주 1~5위",
-  "listCount": "44편",
-  "img": 9,
-  "typeText": [
-   "어디서 볼지 확인 중",
-   "어디서 볼지 확인 중"
+ "drawer": {
+  "open": true,
+  "astryx": true,
+  "modal": true,
+  "title": "갯마을 차차차",
+  "hasBackdrop": true,
+  "hasPoster": true,
+  "offers": 2,
+  "offerMarks": 2,
+  "offerImgs": 0,
+  "play": [
+   "넷플릭스에서 보기 → https://www.netflix.com/search?q=%EA",
+   "티빙에서 보기 → https://www.tving.com/search?keyword"
   ],
-  "allOnArt": 0,
-  "allMarks": 71,
-  "allImgLogos": 0
+  "badge": {
+   "cls": true,
+   "text": "지금 볼 수 있어요",
+   "variant": "success"
+  },
+  "verdict": "지금 볼 수 있어요\n넷플릭스 · 티빙 구독으로 바로 볼 수 있어요",
+  "focus": "drawerClose",
+  "inert": true,
+  "bars": 6,
+  "zeros": 1,
+  "barBg": "rgb(245, 245, 244)"
  },
- "verdict_netflix": {
+ "score_netflix": {
   "scope": "넷플릭스 기준",
   "big": "7",
   "total": "9",
   "unit": "편 볼 수 있어요",
+  "brk": "볼 수 있어요 7 · 유튜브 무료 1 · 못 봄 1",
   "line": "1편은 유튜브에서 무료, 1편은 볼 수 없어요",
   "hint": "티빙을 더하면 1편이 더 열려요",
   "dockHint": "넷플릭스 선택됨 · 다시 누르면 해제돼요",
   "dockCta": false,
-  "legend": [
-   "7",
-   "1",
-   "1"
+  "qf": [
+   "전체 (9)",
+   "볼 수 있음 (7)",
+   "무료 (1)",
+   "못 봄 (1)"
   ],
-  "onCards": 7,
-  "freeCards": 1,
-  "offCards": 1,
-  "sr": "넷플릭스 선택. 1위 9편 가운데 볼 수 있는 1위 7편, 유튜브 무료 1편, 볼 수 없는 1위 1편. 목록에 44편 보임."
+  "rows": 9,
+  "onRows": 7,
+  "freeRows": 1,
+  "offRows": 1,
+  "scopeLabel": "이번 주 1위",
+  "count": "9편",
+  "sr": "넷플릭스 선택. 1위 9편 가운데 볼 수 있는 1위 7편, 유튜브 무료 1편, 볼 수 없는 1위 1편. 목록에 9편 보임."
  },
  "netflix": {
-  "offTitle": "fma-brotherhood",
-  "filter": "grayscale(1) brightness(0.28)",
-  "veil": "내 OTT엔 없어요",
-  "veilOpacity": "1",
+  "offWork": "fma-brotherhood",
+  "filter": "grayscale(1) brightness(0.4)",
+  "where": "티빙 · 쿠팡플레이 · 왓챠에 있음",
+  "offLabel": "못 봄",
   "pressed": "true",
   "bg": "rgb(245, 245, 244)",
-  "markColor": "rgb(229, 9, 20)"
+  "markColor": "rgb(229, 9, 20)",
+  "freeRow": "유튜브 ↗"
  },
- "verdict_disney": {
+ "score_disney": {
   "scope": "디즈니+ 기준",
   "big": "0",
   "total": "9",
   "unit": "편 볼 수 있어요",
+  "brk": "볼 수 있어요 0 · 유튜브 무료 1 · 못 봄 8",
   "line": "1편은 유튜브에서 무료, 8편은 볼 수 없어요",
   "hint": "넷플릭스를 더하면 7편이 더 열려요",
   "dockHint": "디즈니+ 선택됨 · 다시 누르면 해제돼요",
   "dockCta": false,
-  "legend": [
-   "0",
-   "1",
-   "8"
+  "qf": [
+   "전체 (9)",
+   "볼 수 있음 (0)",
+   "무료 (1)",
+   "못 봄 (8)"
   ],
-  "onCards": 0,
-  "freeCards": 1,
-  "offCards": 8,
-  "sr": "디즈니+ 선택. 1위 9편 가운데 볼 수 있는 1위 0편, 유튜브 무료 1편, 볼 수 없는 1위 8편. 목록에 44편 보임."
+  "rows": 9,
+  "onRows": 0,
+  "freeRows": 1,
+  "offRows": 8,
+  "scopeLabel": "이번 주 1위",
+  "count": "9편",
+  "sr": "디즈니+ 선택. 1위 9편 가운데 볼 수 있는 1위 0편, 유튜브 무료 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
  },
- "verdict_none": {
+ "score_none": {
   "scope": "구독 없음 · 유튜브 무료만",
   "big": "1",
   "total": "9",
   "unit": "편 무료로 볼 수 있어요",
+  "brk": "볼 수 있어요 0 · 유튜브 무료 1 · 못 봄 8",
   "line": "유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요",
   "hint": "넷플릭스를 고르면 7편을 더 볼 수 있어요",
   "dockHint": "구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만 보여 드려요",
   "dockCta": false,
-  "legend": [
-   "0",
-   "1",
-   "8"
+  "qf": [
+   "전체 (9)",
+   "볼 수 있음 (0)",
+   "무료 (1)",
+   "못 봄 (8)"
   ],
-  "onCards": 0,
-  "freeCards": 1,
-  "offCards": 8,
-  "sr": "구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 1편, 볼 수 없는 1위 8편. 목록에 44편 보임."
+  "rows": 9,
+  "onRows": 0,
+  "freeRows": 1,
+  "offRows": 8,
+  "scopeLabel": "이번 주 1위",
+  "count": "9편",
+  "sr": "구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
+ },
+ "all44": {
+  "n": 44,
+  "cnt": "44편",
+  "exp": "true",
+  "links": 39,
+  "offs": 5,
+  "imgs": 42,
+  "thumbs": [
+   44
+  ],
+  "types": [
+   "어디서 볼지 확인 중",
+   "어디서 볼지 확인 중"
+  ],
+  "seg": true
  },
  "share_png": {
   "name": "1위인데-못봅니다-all.png",
@@ -1431,84 +1485,78 @@
   ],
   "saved": "24-share-card.png"
  },
- "drawer_toast": {
-  "n": 2,
-  "overlap": false,
-  "toastRight": 896,
-  "drawerLeft": 920
- },
  "contrast": [
   {
-   "sel": ".hero__eyebrow",
+   "sel": ".dash__eyebrow",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
+   "size": "12px"
+  },
+  {
+   "sel": ".dash__sub",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
+   "size": "14px"
+  },
+  {
+   "sel": ".score__kicker",
    "color": "rgb(195, 200, 206)",
    "ratio": 11.83,
-   "size": "12.5px"
+   "size": "12px"
   },
   {
-   "sel": ".hero__sub",
-   "color": "rgb(195, 200, 206)",
-   "ratio": 11.83,
-   "size": "16.128px"
-  },
-  {
-   "sel": ".verdict__kicker",
-   "color": "rgb(195, 200, 206)",
-   "ratio": 11.83,
-   "size": "12.5px"
-  },
-  {
-   "sel": ".verdict__hint",
-   "color": "rgb(176, 181, 188)",
-   "ratio": 9.66,
-   "size": "13px"
-  },
-  {
-   "sel": ".verdict__line",
-   "color": "rgb(245, 245, 244)",
-   "ratio": 18.26,
-   "size": "21.12px"
-  },
-  {
-   "sel": ".verdict__legend",
+   "sel": ".score__break",
    "color": "rgb(176, 181, 188)",
    "ratio": 9.66,
    "size": "12px"
   },
   {
-   "sel": ".chapter__kicker",
-   "color": "rgb(201, 205, 211)",
-   "ratio": 12.48,
+   "sel": ".score__line",
+   "color": "rgb(245, 245, 244)",
+   "ratio": 18.26,
+   "size": "14px"
+  },
+  {
+   "sel": ".score__hint",
+   "color": "rgb(176, 181, 188)",
+   "ratio": 9.66,
+   "size": "12.5px"
+  },
+  {
+   "sel": ".score__of",
+   "color": "rgb(142, 148, 157)",
+   "ratio": 6.52,
+   "size": "21.6px"
+  },
+  {
+   "sel": ".ott__hint",
+   "color": "rgb(245, 245, 244)",
+   "ratio": 18.26,
+   "size": "12.5px"
+  },
+  {
+   "sel": ".rowshead__tip",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
    "size": "12px"
   },
   {
-   "sel": ".chapter__verdict",
-   "color": "rgb(221, 224, 228)",
-   "ratio": 15.04,
-   "size": "13px"
-  },
-  {
-   "sel": ".dock__hint",
-   "color": "rgb(245, 245, 244)",
-   "ratio": 18.26,
-   "size": "13px"
-  },
-  {
-   "sel": ".card__tags",
+   "sel": ".row__meta",
    "color": "rgb(163, 169, 177)",
    "ratio": 8.41,
-   "size": "11.5px"
+   "size": "12px"
   },
   {
-   "sel": ".card__yr",
-   "color": "rgb(154, 160, 168)",
-   "ratio": 7.56,
-   "size": "11.5px"
+   "sel": ".row__rank",
+   "color": "rgb(142, 148, 157)",
+   "ratio": 6.52,
+   "size": "15px"
   },
   {
-   "sel": ".card__where",
-   "color": "rgb(163, 169, 177)",
-   "ratio": 8.41,
-   "size": "11.5px"
+   "sel": ".row__where",
+   "color": "rgb(195, 200, 206)",
+   "ratio": 11.83,
+   "size": "12.5px"
   },
   {
    "sel": ".note",
@@ -1520,7 +1568,7 @@
    "sel": ".sec__lede",
    "color": "rgb(163, 169, 177)",
    "ratio": 8.41,
-   "size": "16.5px"
+   "size": "15px"
   },
   {
    "sel": ".foot__meta",
@@ -1562,13 +1610,7 @@
    "sel": ".share__line",
    "color": "rgb(163, 169, 177)",
    "ratio": 8.41,
-   "size": "17px"
-  },
-  {
-   "sel": ".card__alt-meta",
-   "color": "rgb(128, 133, 142)",
-   "ratio": 5.37,
-   "size": "8px"
+   "size": "20px"
   }
  ],
  "heat_contrast": [
@@ -1597,13 +1639,6 @@
    "ratio": 10.87
   }
  ],
- "drawer_bars": {
-  "bar": "rgb(245, 245, 244)",
-  "name": "rgb(232, 241, 246)",
-  "num": "rgb(232, 241, 246)",
-  "rows": 6,
-  "zeros": 1
- },
  "mark_glyphs": [
   {
    "k": "ottmark--netflix",
@@ -1662,148 +1697,97 @@
    "glyphPx": 12.8
   }
  ],
+ "fold_1280": {
+  "rows": 4,
+  "dashH": 174,
+  "gridTop": 417,
+  "vh": 800
+ },
  "work_page": {
   "bg": true,
-  "bgW": 1306,
   "bgNW": 1280,
   "bgComplete": true,
   "poster": true,
   "posterNW": 500,
+  "posterW": 112,
+  "bheroH": 262,
   "h1": "갯마을 차차차",
   "offers": 2,
-  "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
   "offerMarks": 2,
-  "onArt": 0,
-  "marks": 10
- },
- "work_v5": {
-  "kicker": "K-드라마 1위 · GenRank.com 2026년 53주차",
-  "nos": [
-   "counter(subsec, decimal-leading-zero)|subsec 1",
-   "counter(subsec, decimal-leading-zero)|subsec 1",
-   "counter(subsec, decimal-leading-zero)|subsec 1",
-   "counter(subsec, decimal-leading-zero)|subsec 1"
+  "rows": 5,
+  "rowThumb": 79,
+  "titleLink": true,
+  "watch": [
+   "바로보기 ↗",
+   "바로보기 ↗"
   ],
-  "bgPrio": "high"
+  "kicker": "K-드라마 1위 · GenRank.com 2026년 53주차",
+  "subsecs": [
+   "counter(subsec, decimal-leading-zero)",
+   "counter(subsec, decimal-leading-zero)",
+   "counter(subsec, decimal-leading-zero)",
+   "counter(subsec, decimal-leading-zero)"
+  ],
+  "backdropPrio": "high"
  },
  "mobile": {
-  "cols": 2,
-  "frameW": 171,
-  "frameH": 257,
-  "firstTop": 776,
-  "firstBottom": 1083,
-  "vh": 844,
+  "dashH": 220,
+  "dashB": 276,
+  "gridTop": 608,
+  "rows": 9,
+  "vis": 3,
+  "watches": 3,
   "chipH": 44,
-  "scrollW": 791,
-  "clientW": 342,
-  "mask": "linear-gradient(90deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) calc(100% - 30px), rgba(0, 0, 0, 0) 100%)",
-  "chapters": 9,
-  "chapScrollW": 352,
-  "chapClientW": 352,
-  "chapMask": "none",
-  "chapSegs": [
-   35,
-   35,
-   35,
-   35,
-   35,
-   35,
-   35,
-   35,
-   35
-  ],
-  "chapH": 44,
-  "chapRight": 363,
-  "chapNoShown": 0,
-  "vw": 390,
-  "stageH": 607,
-  "stageW": 390
- },
- "mobile_hero_contrast": {
-  "worst": {
-   "ch": 3,
-   "sel": ".hero__sub",
-   "ratio": 4.7,
-   "bgL": 0.083,
-   "color": "rgb(195, 200, 206)"
+  "imgW": 40,
+  "imgH": 58,
+  "rowH": 77,
+  "qfScroll": 354,
+  "qfClient": 354,
+  "qfItems": 4,
+  "chipsVisibleInFold": 9,
+  "vh": 844,
+  "rowAvail": {
+   "availTop": 659,
+   "mainBottom": 657,
+   "availRight": 368
   },
-  "per_chapter": [
-   {
-    "ch": 0,
-    "sel": ".hero__sub",
-    "ratio": 5.24,
-    "bgL": 0.069,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 1,
-    "sel": ".verdict__legend",
-    "ratio": 7.15,
-    "bgL": 0.021,
-    "color": "rgb(176, 181, 188)"
-   },
-   {
-    "ch": 2,
-    "sel": ".hero__sub",
-    "ratio": 6.84,
-    "bgL": 0.041,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 3,
-    "sel": ".hero__sub",
-    "ratio": 4.7,
-    "bgL": 0.083,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 4,
-    "sel": ".hero__sub",
-    "ratio": 7.99,
-    "bgL": 0.028,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 5,
-    "sel": ".verdict__kicker",
-    "ratio": 5.43,
-    "bgL": 0.065,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 6,
-    "sel": ".verdict__kicker",
-    "ratio": 8.31,
-    "bgL": 0.025,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 7,
-    "sel": ".hero__sub",
-    "ratio": 7.15,
-    "bgL": 0.037,
-    "color": "rgb(195, 200, 206)"
-   },
-   {
-    "ch": 8,
-    "sel": ".hero__sub",
-    "ratio": 4.72,
-    "bgL": 0.082,
-    "color": "rgb(195, 200, 206)"
-   }
-  ]
+  "watchRight": 368
  },
- "mobile_swipe": {
-  "after_left": 4,
-  "after_right": 3
- },
- "rail_crop": {
-  "x": 312.953125,
-  "y": 705.5,
-  "w": 814.078125,
-  "h": 48,
-  "marks": 7,
-  "keys": [
+ "chips_390": {
+  "n": 9,
+  "astryx": 9,
+  "minTop": 315,
+  "maxTop": 415,
+  "bottom": 459,
+  "rowCount": 3,
+  "oneLine": false,
+  "heights": [
+   44
+  ],
+  "minH": 44,
+  "minW": 114,
+  "maxW": 114,
+  "left": 18,
+  "right": 372,
+  "scrollW": 354,
+  "clientW": 354,
+  "groupScrollW": 354,
+  "groupClientW": 354,
+  "mask": "none",
+  "overflowX": "visible",
+  "labels": [
+   "전체",
+   "넷플릭스",
+   "티빙",
+   "쿠팡플레이",
+   "웨이브",
+   "디즈니+",
+   "왓챠",
+   "라프텔",
+   "구독 없음"
+  ],
+  "over": 0,
+  "marks": [
    "ottmark--netflix",
    "ottmark--tving",
    "ottmark--coupangplay",
@@ -1812,17 +1796,35 @@
    "ottmark--watcha",
    "ottmark--laftel"
   ],
+  "markCount": 7,
   "imgLogos": 0,
+  "pressed": [
+   "true",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false",
+   "false"
+  ]
+ },
+ "rail_crop": {
+  "x": 130,
+  "y": 274.484375,
+  "w": 720,
+  "h": 40,
+  "marks": 7,
   "heights": [
    14
-  ],
-  "bg": "rgba(15, 17, 21, 0.66)"
+  ]
  },
- "caption_marks": {
-  "x": 996.34375,
-  "y": 1167.125,
-  "w": 73.65625,
-  "h": 13,
+ "row_marks_crop": {
+  "x": 900,
+  "y": 688.109375,
+  "w": 272,
+  "h": 18.75,
   "work": "unnatural",
   "marks": [
    "ottmark--netflix",
@@ -1833,16 +1835,14 @@
  },
  "astryx": {
   "theme": "genrank-cinema",
-  "toggle": true,
-  "chapterToggle": 9,
-  "toggleGroup": 2,
-  "seg": true,
+  "toggle": 9,
+  "toggleGroup": 1,
+  "seg": 2,
   "input": true,
   "drawer": true,
   "progress": true,
   "statusDot": true,
-  "button": 22,
-  "chapterButton": true,
+  "button": 13,
   "badge": true,
   "table": true,
   "tablist": true,
@@ -1852,8 +1852,7 @@
    "astryx-base",
    "reset",
    "astryx-theme"
-  ],
-  "themeBgToken": "#08090B"
+  ]
  },
  "astryx_interactive": {
   "hoverCard": true,
@@ -1861,77 +1860,31 @@
   "tooltip": true,
   "toast": true,
   "drawer": true,
+  "badge": true,
   "bottomSheet": true
  },
- "keyboard_nav": {
-  "right": 1,
-  "left": 0,
-  "caption": "Breaking Bad"
- },
- "cinema_motion": {
-  "transform": "matrix(1.00081, 0, 0, 1.00081, 0.107475, 0.0161212)",
-  "imgDur": "9s, 0.95s",
-  "fadeDur": "0.95s",
-  "imgs": [
-   {
-    "loading": "eager",
-    "prio": "high",
-    "decoding": "async"
-   },
-   {
-    "loading": "eager",
-    "prio": "auto",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   },
-   {
-    "loading": "lazy",
-    "prio": "low",
-    "decoding": "async"
-   }
-  ],
-  "activeNo": "0"
- },
  "reduced_motion": {
-  "transform": "none",
-  "anim": "none",
-  "back": "1e-05s"
+  "big": "none",
+  "row": "1e-05s"
+ },
+ "share_row04": {
+  "ott": [
+   "netflix",
+   "tving",
+   "wavve",
+   "watcha"
+  ],
+  "lw": 135.5,
+  "start": 872.5,
+  "firstInk": 268,
+  "lastInk": 353
  },
  "important_count": 5,
  "summary": {
-  "checks": 162,
-  "passed": 162,
+  "checks": 147,
+  "passed": 147,
   "failed": 0,
-  "screenshots": 44,
+  "screenshots": 42,
   "errors": []
  }
 }

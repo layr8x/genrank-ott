@@ -346,8 +346,8 @@ def topbar(rel: str) -> str:
         f'<a class="brand" href="{rel}index.html" aria-label="{esc(SITE["name"])} 홈">'
         f'{SVG_MARK}<span class="brand__word">{BRAND_WORD}</span></a>'
         '<nav class="nav__links" aria-label="주요">'
-        f'<a href="{rel}index.html#list">전체 목록</a>'
-        f'<a href="{rel}index.html#addone">하나 더 고르면</a>'
+        f'<a href="{rel}index.html#list">1위 {len(TOP1)}편</a>'
+        f'<a href="{rel}index.html#allworks">전체 {len(WORKS)}편</a>'
         f'<a href="{rel}index.html#taste">AI 6곳의 선택</a>'
         f'<a href="{rel}index.html#data">데이터 출처</a>'
         "</nav>"
@@ -423,61 +423,87 @@ def crumb(rel: str, items: list[tuple[str, str | None]]) -> str:
 
 
 # ─────────────────────────────────────────────────────────────
-# 포스터 카드
+# v6 컴팩트 행 — 44×64 포스터 썸네일 · 제목 · 상태 점 + OTT 마크 · 1탭 바로보기
 # ─────────────────────────────────────────────────────────────
 
-def card_html(w, rel: str, rank: int | None = None, eager: bool = False, cls: str = "", show_rank: bool = True) -> str:
-    """2:3 실제 포스터 카드 (SSR). HomeApp.jsx 의 Card() 와 같은 구조.
-    포스터 아트웍 위에는 아무 것도 얹지 않고(로고·배지 0건), OTT 로고와 연도는 포스터 아래 캡션 행에 놓는다."""
+YT_SEARCH = next((p["search"] for p in PROVIDERS if p["key"] == "youtube"), "https://www.youtube.com/results?search_query={q}")
+
+
+def _watch_default(w):
+    """v6 한 줄 행 기본 상태(OTT 미선택)의 시청 판정 — web/src/logic.js watchInfo() 와 같은 규칙."""
+    oo = ott_offers(w)
+    fr = free_offers(w)
+    if oo:
+        marks = []
+        for o in oo:
+            if o["ott"] != "youtube" and o["ott"] not in marks:
+                marks.append(o["ott"])
+        return {"cls": "on", "where": " · ".join(offer_names(oo)), "marks": marks, "href": oo[0]["url"], "act": "바로보기", "kind": "on"}
+    if fr:
+        marks = []
+        for o in fr:
+            if o["ott"] not in marks:
+                marks.append(o["ott"])
+        nm = OTT_NAME.get(fr[0]["ott"], fr[0]["ott"])
+        return {"cls": "free", "where": " · ".join(offer_names(fr)) + "에서 무료", "marks": marks, "href": fr[0]["url"], "act": "유튜브" if nm == "유튜브" else nm, "kind": "free"}
+    if yt_free(w):
+        href = YT_SEARCH.replace("{q}", qs(w["title"]))
+        return {"cls": "free", "where": "유튜브 무료", "marks": ["youtube"], "href": href, "act": "유튜브", "kind": "free"}
+    where = "어디서 볼지 확인 중" if w.get("availability_checked") is False else "국내 OTT엔 없음"
+    return {"cls": "off", "where": where, "marks": [], "href": "", "act": "못 봄", "kind": "off"}
+
+
+def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, interactive: str = "button", eager: bool = False) -> str:
+    """v6 한 줄 행 (SSR). HomeApp.jsx 의 Row() 와 같은 구조.
+    포스터는 44×64 썸네일 하나뿐 — 화면의 주인공은 제목과 1탭 시청 버튼이다."""
     p = w["appearances"][0]
-    a = default_avail(w)
+    wi = _watch_default(w)
     cat_label = p["category_label"]
     title = w["title"]
+    rnum = rank if rank is not None else p["rank"]
     thumb = w.get("poster")
-    is_type = not thumb
-    wrap_cls = f"card card--{a['cls']}" + (" card--type" if is_type else "") + (" card--ranked" if rank is not None and show_rank else "") + (f" {cls}" if cls else "")
     loading = "eager" if eager else "lazy"
     fetchprio = ' fetchpriority="high"' if eager else ""
-    img = (
-        f'<img class="card__img" src="{esc(thumb)}" alt="「{esc(title)}」 포스터" width="500" height="750" loading="{loading}" decoding="async"{fetchprio}>'
-        if thumb else ""
-    )
-    kicker = alt_kicker(w)
-    alt = (
-        '<span class="card__alt" aria-hidden="true">'
-        f'<span class="card__alt-kicker">{esc(kicker)}</span>'
-        f'<span class="card__alt-title">{esc(title)}</span>'
-        f'<span class="card__alt-meta">{esc(cat_label)} {p["rank"]}위</span>'
-        "</span>"
-    )
-    veil = veil_text(w, a)
-    veil_html = f'<span class="card__veil" aria-hidden="true"><span class="card__veilpill">{esc(veil)}</span></span>' if veil else ""
-    hint_txt = "왜 못 볼까?" if a["cls"] == "off" else "어디서 볼까?"
-    hint_html = f'<span class="card__hint" aria-hidden="true"><span>{hint_txt} <i>→</i></span></span>'
-    marks = card_marks(w, a)
-    marks_html = "".join(logo_svg(k, 13, "mark") for k in marks)
-    if a["cls"] == "free":
-        marks_html += '<span class="card__free">' + logo_svg("youtube", 13, "mark card__free-yt") + '<span>무료</span></span>'
-    tags = []
-    if rank is not None and show_rank:
-        tags.append(f'<b class="card__rk">{p["rank"]}위</b>')
-    tags.append(f'<a href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_label)}</a>')
+    if thumb:
+        inner = (
+            f'<img class="row__img" src="{esc(thumb)}" alt="「{esc(title)}」 포스터" width="88" height="128" '
+            f'loading="{loading}" decoding="async"{fetchprio}>'
+        )
+    else:
+        inner = f'<span class="row__imgalt" aria-hidden="true">{esc(alt_kicker(w))}</span>'
+    aria = f"{title} — {cat_label} {p['rank']}위 · {wi['where']} · 자세히 보기"
+    href = f"{rel}w/{esc(w['id'])}/index.html"
+    if interactive == "button":
+        open_attrs = f'data-open="{esc(w["id"])}" data-href="{href}" aria-haspopup="dialog" aria-controls="drawer"'
+        poster = f'<button class="row__poster" type="button" {open_attrs} aria-label="{esc(aria)}">{inner}</button>'
+        title_el = f'<button class="row__title" type="button" {open_attrs}>{esc(title)}</button>'
+    else:
+        poster = f'<a class="row__poster" href="{href}" aria-label="{esc(aria)}">{inner}</a>'
+        title_el = f'<a class="row__title" href="{href}">{esc(title)}</a>'
+    marks = "".join(logo_svg(k, 13, "mark") for k in wi["marks"])
+    meta = f'<a class="row__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_label)}</a>'
     if w.get("year"):
-        tags.append(f'<span class="card__yr">{esc(w["year"])}</span>')
-    tags_html = '<i class="card__sep" aria-hidden="true">·</i>'.join(tags)
-    where = where_text(w, a)
-    where_html = f'<p class="card__where">{esc(where)}</p>' if where else ""
-    aria = f"{title} — {cat_label} {p['rank']}위 · {a['k']} · {a['v']} · 자세히 보기"
+        meta += f'<i class="row__sep" aria-hidden="true">·</i><span>{esc(w["year"])}</span>'
+    if w.get("note"):
+        meta += f'<i class="row__sep" aria-hidden="true">·</i><span class="row__note">{esc(w["note"])}</span>'
+    if wi["kind"] == "off":
+        act = f'<span class="watchbtn watchbtn--off" aria-label="{esc(title)} — 지금은 볼 수 없어요">못 봄</span>'
+    else:
+        cls = "watchbtn watchbtn--free" if wi["kind"] == "free" else "watchbtn"
+        al = f"{title} — " + ("유튜브에서 무료로 보기" if wi["kind"] == "free" else wi["where"] + "에서 바로보기")
+        act = (
+            f'<a class="{cls}" href="{esc(wi["href"])}" target="_blank" rel="noopener" aria-label="{esc(al)}">'
+            f'{esc(wi["act"])} <span aria-hidden="true">↗</span></a>'
+        )
+    rank_html = f'<span class="row__rank tabular" aria-hidden="true">{rnum:02d}</span>' if show_rank else ""
     return (
-        f'<li class="{wrap_cls}" data-work="{esc(w["id"])}" data-rank="{p["rank"]}" data-group="{esc(p["group"])}" data-cat="{esc(p["category"])}">'
-        f'<button class="card__frame" type="button" data-open="{esc(w["id"])}" aria-haspopup="dialog" aria-controls="drawer" aria-label="{esc(aria)}">'
-        f"{img}{alt}{veil_html}{hint_html}"
-        "</button>"
-        '<div class="card__meta">'
-        f'<h3 class="card__title"><a href="{rel}w/{esc(w["id"])}/index.html">{esc(title)}</a></h3>'
-        f'<p class="card__meta-row"><span class="card__tags">{tags_html}</span><span class="card__marks" aria-hidden="true">{marks_html}</span></p>'
-        f"{where_html}"
-        "</div></li>"
+        f'<li class="row row--{wi["cls"]}" data-work="{esc(w["id"])}" data-rank="{p["rank"]}" data-group="{esc(p["group"])}" data-cat="{esc(p["category"])}">'
+        f"{rank_html}{poster}"
+        f'<div class="row__main">{title_el}<p class="row__meta">{meta}</p></div>'
+        f'<span class="row__avail"><span class="row__dot row__dot--{wi["cls"]}" aria-hidden="true"></span>'
+        f'<span class="row__where">{esc(wi["where"])}</span><span class="row__marks" aria-hidden="true">{marks}</span></span>'
+        f'<div class="row__act">{act}</div>'
+        f"</li>"
     )
 
 
@@ -833,14 +859,16 @@ def build_home():
     yt_n = len(STATS.get("top1_yt_free") or [])
     title = f"{SITE['name']} — AI 6곳이 1위로 꼽은 {len(TOP1)}편, 내 OTT에 있나?"
     desc = (
-        f"AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편을 포스터로 모았어요. "
-        f"내가 쓰는 OTT를 고르면 지금 볼 수 있는 {watch}편과 유튜브에서 무료로 볼 수 있는 {yt_n}편을 가려 주고, 볼 수 있으면 바로 보기로 이어요."
+        f"AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편을 한 화면에 모았어요. "
+        f"내가 쓰는 OTT를 고르면 지금 볼 수 있는 {watch}편과 유튜브에서 무료로 볼 수 있는 {yt_n}편을 바로 세어 주고, 볼 수 있으면 한 번에 보기로 이어요."
     )
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": f"AI 6곳이 1위로 뽑은 작품 {len(TOP1)}편 ({WEEK})",
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": w["title"], "url": f"{PUBLIC_ORIGIN}/w/{w['id']}/"} for i, w in enumerate(TOP1)],
     }
+
+    # SSR OTT 칩 (React 아일랜드가 Astryx ToggleButtonGroup 으로 같은 구조를 다시 그린다)
     chips = '<button class="chip" type="button" data-ott="all" aria-pressed="true">전체</button>'
     chips += "".join(
         f'<button class="chip chip--ott" type="button" data-ott="{esc(o["key"])}" aria-pressed="false">'
@@ -848,135 +876,90 @@ def build_home():
     )
     chips += '<button class="chip chip--none" type="button" data-ott="none" aria-pressed="false">구독 없음</button>'
 
-    # 풀블리드 시네마 히어로 — 1위 9편의 TMDB 백드롭 스택(SSR 은 첫 장만 src, 나머지는 React 가 채운다)
-    backs = []
-    for i, w in enumerate(TOP1):
-        bd = w.get("backdrop")
-        if not bd:
-            continue
-        if i == 0:
-            backs.append(
-                f'<figure class="hero__back is-on" data-chapter="{i}"><img src="{esc(bd)}" alt="" width="1280" height="720" '
-                'loading="eager" decoding="async" fetchpriority="high"></figure>'
-            )
-        else:
-            backs.append(
-                f'<figure class="hero__back" data-chapter="{i}"><img data-src="{esc(bd)}" alt="" width="1280" height="720" '
-                'loading="lazy" decoding="async"></figure>'
-            )
-    backs_html = "".join(backs)
-
-    top_cards = "".join(card_html(w, "", rank=None, eager=(i < 5), show_rank=False) for i, w in enumerate(TOP1))
-    all_sorted = sorted(WORKS, key=lambda w: (w["appearances"][0]["rank"], [c["key"] for c in CATS].index(w["appearances"][0]["category"])))
-    all_cards = "".join(card_html(w, "", rank=w["appearances"][0]["rank"], eager=False) for w in all_sorted)
-
-    # 히어로 챕터 캡션(01) + 번호 인디케이터 — React 아일랜드가 같은 구조로 다시 그린다
-    w0 = TOP1[0]
-    p0 = w0["appearances"][0]
-    a0 = default_avail(w0)
-    c0_tag = CAT_TAG.get(p0["category"], p0["category_label"])
-    if a0["cls"] == "on":
-        c0_badge, c0_where = "지금 볼 수 있어요", f"{a0['v']}에서 볼 수 있어요"
-    elif a0["cls"] == "free":
-        c0_badge, c0_where = "유튜브에서 무료", "유튜브에서 무료로 볼 수 있어요"
-    else:
-        c0_badge, c0_where = "볼 수 없어요", a0["v"]
-    chap_ssr = "".join(
-        f'<span class="chap-s{" is-on" if i == 0 else ""}"><span class="chap__bar"></span><span class="chap__no">{i + 1:02d}</span></span>'
-        for i in range(len(TOP1))
-    )
     if miss == 0:
         vline = f"{free}편은 유튜브에서 무료로 볼 수 있어요" if free else f"{len(TOP1)}편 모두 볼 수 있어요"
     else:
         vline = (f"{free}편은 유튜브에서 무료, " if free else "") + f"{miss}편은 볼 수 없어요"
 
-    tabs_counts = {"all": len(WORKS), "watch": 0, "miss": 0, "free": 0}
-    for w in WORKS:
-        c = default_avail(w)["cls"]
-        if c == "on":
-            tabs_counts["watch"] += 1
-        elif c == "free":
-            tabs_counts["free"] += 1
-        else:
-            tabs_counts["miss"] += 1
-
-    tabs = (
-        '<div class="filters__group" role="group" aria-label="상태">'
-        f'<button class="tab" type="button" data-status="all" aria-pressed="true">전체 <span>{tabs_counts["all"]}</span></button>'
-        f'<button class="tab" type="button" data-status="watch" aria-pressed="false">볼 수 있어요 <span>{tabs_counts["watch"]}</span></button>'
-        f'<button class="tab" type="button" data-status="free" aria-pressed="false">유튜브 무료 <span>{tabs_counts["free"]}</span></button>'
-        f'<button class="tab" type="button" data-status="miss" aria-pressed="false">볼 수 없어요 <span>{tabs_counts["miss"]}</span></button>'
-        "</div>"
+    top_rows = "".join(row_html(w, "", rank=i + 1, interactive="button", eager=(i == 0)) for i, w in enumerate(TOP1))
+    all_sorted = sorted(WORKS, key=lambda w: (w["appearances"][0]["rank"], [c["key"] for c in CATS].index(w["appearances"][0]["category"])))
+    all_rows = "".join(row_html(w, "", rank=w["appearances"][0]["rank"], interactive="button") for w in all_sorted)
+    groups_ssr = f'<button class="seg" type="button" data-group="all" aria-pressed="true">전체 {len(WORKS)}</button>' + "".join(
+        f'<button class="seg" type="button" data-group="{esc(g["key"])}" aria-pressed="false">{esc(g["label"])}</button>' for g in GROUPS
     )
-    pills = '<div class="filters__group" role="group" aria-label="분야">' \
-        '<button class="pill" type="button" data-group="all" aria-pressed="true">전체</button>' + "".join(
-            f'<button class="pill" type="button" data-group="{esc(g["key"])}" aria-pressed="false">{esc(g["label"])}</button>' for g in GROUPS
-        ) + "</div>"
-    seg = (
-        '<div class="filters__group" role="group" aria-label="범위" id="listSeg">'
-        '<button class="seg seg--square" type="button" data-scope="all" aria-pressed="true">44편 전체</button>'
-        '<button class="seg seg--square" type="button" data-scope="top1" aria-pressed="false">1위 9편만</button>'
-        "</div>"
+
+    dash = (
+        '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in">'
+        '<div class="dash__mast">'
+        f'<p class="dash__eyebrow"><span><b>{esc(week_human())}</b></span><span>AI 6곳의 1위</span><span>{esc(edition_md())} 기준</span></p>'
+        f'<h1 class="dash__h1" id="h1">AI 6곳이 1위로 꼽은 {len(TOP1)}편</h1>'
+        '<p class="dash__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내 OTT</b>를 누르면 볼 수 있는 편을 바로 셉니다.</p>'
+        '</div>'
+        '<div class="dash__score">'
+        '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">국내 OTT 전체 기준</span>'
+        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button></p>'
+        f'<p class="score" id="liveCount" aria-live="polite" aria-atomic="true"><span class="score__big tabular" id="verdictBig">{watch}</span>'
+        f'<span class="score__of tabular">/ <span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit" id="verdictUnit">편 볼 수 있어요</span></p>'
+        f'<p class="score__break tabular"><span class="sb sb--on">볼 수 있어요 <b>{watch}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
+        f'<span class="sb sb--free">유튜브 무료 <b>{free}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
+        f'<span class="sb sb--off">못 봄 <b>{miss}</b></span></p>'
+        f'<p class="score__line" id="verdictLine">{esc(vline)}</p>'
+        '<p class="score__hint" id="verdictHint">OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요</p>'
+        '</div></div></section>\n'
+    )
+
+    board = (
+        '<section class="board" id="list" aria-labelledby="listScope"><div class="wrap">'
+        '<div class="ott">'
+        '<p class="ott__hint ott__hint--cta" id="dockHint"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요</p>'
+        f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
+        '</div>'
+        '<div class="bar">'
+        '<div id="quickFilter" role="group" aria-label="빠른 필터">'
+        f'<button class="seg" type="button" data-status="all" aria-pressed="true">전체 ({len(TOP1)})</button>'
+        f'<button class="seg" type="button" data-status="watch" aria-pressed="false">볼 수 있음 ({watch})</button>'
+        f'<button class="seg" type="button" data-status="free" aria-pressed="false">무료 ({free})</button>'
+        f'<button class="seg" type="button" data-status="miss" aria-pressed="false">못 봄 ({miss})</button>'
+        '</div>'
+        '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"></div>'
+        '</div>'
+        '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2>'
+        '<span class="rowshead__tip">작품을 누르면 자세히 · 바로보기로 OTT 열기</span></div>'
+        f'<ol class="rows" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_rows}</ol>'
+        '<div id="emptySlot"></div>'
+        '</div></section>\n'
+    )
+
+    allsec = (
+        '<section class="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle"><div class="wrap">'
+        '<div class="allhead"><div>'
+        '<p class="eyebrow"><span class="eyebrow__no">01</span>전체 목록</p>'
+        f'<h2 class="sec__title" id="allTitle">9개 분야 1~5위, {len(WORKS)}편</h2>'
+        f'<p class="sec__lede">위 {len(TOP1)}편 말고도 {len(WORKS) - len(TOP1)}편이 더 있어요. 펼치면 분야별로 찾고 바로 볼 수 있어요.</p>'
+        '</div>'
+        f'<button class="btn" id="allToggle" type="button" aria-expanded="false" aria-controls="allPanel">전체 {len(WORKS)}편 보기 ↓</button>'
+        '</div>'
+        '<div id="allPanel" hidden>'
+        f'<div class="allbar"><div id="allGroups" role="group" aria-label="분야">{groups_ssr}</div><span class="allbar__count tabular" id="allCount">{len(WORKS)}편</span></div>'
+        f'<ol class="rows rows--all" id="allGrid" aria-label="전체 {len(WORKS)}편 목록">{all_rows}</ol>'
+        '</div>'
+        '</div></section>\n'
     )
 
     body = (
-        '<a class="skip" href="#list">이번 주 목록으로 건너뛰기</a>\n'
+        '<a class="skip" href="#list">이번 주 1위 목록으로 건너뛰기</a>\n'
         + topbar("")
         + "<main>\n"
-        '<section class="hero" id="top"><div id="heroApp" class="hero__app">'
-        '<div class="hero__stage">'
-        f'<div class="hero__backs" aria-hidden="true">{backs_html}</div>'
-        '<div class="hero__veil" aria-hidden="true"></div>'
-        '<div class="wrap hero__in">'
-        '<div class="hero__mast">'
-        f'<p class="hero__eyebrow"><span><b>{esc(week_human())}</b></span><span>AI 6곳의 1위</span><span>{esc(edition_md())} 기준</span></p>'
-        f'<h1 class="hero__h1" id="h1">AI 6곳이 1위로 꼽은 {len(TOP1)}편</h1>'
-        '<p class="hero__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내가 구독하는 OTT</b>로 몇 편이나 볼 수 있을까요?</p>'
-        '</div>'
-        '<div class="hero__foot">'
-        '<div class="verdict">'
-        '<p class="verdict__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">국내 OTT 전체 기준</span></p>'
-        f'<p class="verdict__num" id="liveCount" aria-live="polite" aria-atomic="true"><span class="verdict__big tabular" id="verdictBig">{watch}</span>'
-        f'<span class="verdict__of tabular">/ <span id="verdictTotal">{len(TOP1)}</span></span><span class="verdict__unit" id="verdictUnit">편 볼 수 있어요</span></p>'
-        f'<p class="verdict__line" id="verdictLine">{esc(vline)}</p>'
-        '<p class="verdict__hint" id="verdictHint">OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요</p>'
-        f'<p class="verdict__legend"><span class="lg lg--on"><i></i>볼 수 있어요 <b>{watch}</b></span><span class="lg lg--free"><i></i>유튜브 무료 <b>{free}</b></span><span class="lg lg--off"><i></i>볼 수 없어요 <b>{miss}</b></span></p>'
-        '</div>'
-        '<div class="chapter">'
-        '<div class="chapter__cap">'
-        f'<p class="chapter__kicker"><span class="chapter__pos"><span class="chapter__no">01</span> / {len(TOP1):02d}</span> <span aria-hidden="true">·</span> {esc(c0_tag)} 1위</p>'
-        f'<p class="chapter__title">{esc(w0["title"])}</p>'
-        f'<p class="chapter__verdict"><span class="chapter__badge">{esc(c0_badge)}</span><span>{esc(c0_where)}</span></p>'
-        '</div>'
-        f'<div class="chapter__switch" id="chapterSwitch" role="group" aria-label="1위 {len(TOP1)}편 히어로 스틸 바꾸기">{chap_ssr}</div>'
-        '</div>'
-        '</div></div></div>'
-        '<div class="wrap hero__lower">'
-        '<div class="dock-wrap">'
-        '<p class="dock__hint dock__hint--cta" id="dockHint"><span class="dock__hintdot" aria-hidden="true"></span>내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요</p>'
-        f'<div class="dock"><div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div></div>'
-        '</div>'
-        f'<ol class="pgrid" id="topGrid" aria-label="이번 주 AI 6곳이 꼽은 1위 {len(TOP1)}편 포스터">{top_cards}</ol>'
-        '</div>'
-        '</div></section>\n'
-        '<section class="sec sec--rule" id="list" aria-labelledby="listTitle"><div class="wrap">'
-        '<div class="sec__head">'
-        '<div><p class="eyebrow"><span class="eyebrow__no">01</span>전체 목록</p>'
-        f'<h2 class="sec__title" id="listTitle"><span id="listScope">이번 주 1~5위</span> <span class="sec__count" id="listCount">{len(WORKS)}편</span></h2></div>'
-        f"{seg}"
-        "</div>"
-        '<p class="sec__lede">9개 분야 1~5위, 44편을 모았어요. 포스터를 누르면 어디서 볼 수 있는지 바로 알려 드려요.</p>'
-        f'<div class="filters" id="listFilters">{tabs}{pills}</div>'
-        f'<ol class="pgrid pgrid--all" id="allGrid">{all_cards}</ol>'
-        '<div id="emptySlot"><div class="empty" id="empty" hidden><p class="empty__kicker" id="emptyKicker"></p><p class="empty__title" id="emptyTitle"></p><p class="empty__txt" id="emptyTxt"></p>'
-        '<div class="empty__actions" id="emptyActions"></div><p class="empty__sub" id="fallbackTitle" hidden></p><ul class="fallback" id="fallback"></ul></div></div>'
-        '<p class="note" style="margin-top:24px">AI마다 누구를 골랐는지 궁금하면 <a href="#taste">AI 6곳의 선택</a>으로 오세요. 포스터와 시청 정보는 매주 확인해요.</p>'
-        "</div></section>\n"
-        '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>'
+        + '<div id="heroApp" class="app">'
+        + dash
+        + board
+        + allsec
         + marginal_html()
         + sharecard_html()
+        + "</div>\n"
         + taste_section("")
         + data_section()
+        + '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>' + "\n"
         + "</main>\n"
         + footer("")
         + '<noscript><div class="wrap"><p class="note">OTT 고르기와 필터는 JavaScript가 켜져 있을 때 동작해요. '
@@ -985,7 +968,6 @@ def build_home():
     )
     doc = head(title, desc, "", "index.html", "home", jsonld=ld, extra_head='<link rel="stylesheet" href="assets/bundle/genrank.css">\n') + '<body class="page page--home" data-page="home">\n' + body + "</body>\n</html>\n"
     write(ROOT / "index.html", doc)
-
 
 def _backdrop_of(w):
     if not w:
@@ -1012,7 +994,7 @@ def build_category(cat):
     }
     bd = _backdrop_of(t1)
     bg = f'<div class="bhero__bg"><img src="{esc(bd)}" alt="" aria-hidden="true" width="1280" height="720" loading="eager" decoding="async" fetchpriority="high"></div>' if bd else '<div class="bhero__bg" aria-hidden="true"></div>'
-    cards = "".join(card_html(w, rel, rank=w["appearances"][0]["rank"], eager=(i == 0)) for i, w in enumerate(top))
+    cards = "".join(row_html(w, rel, rank=w["appearances"][0]["rank"], interactive="link") for w in top)
     qblock = ""
     if has_q:
         qblock = (
@@ -1047,7 +1029,7 @@ def build_category(cat):
         f"아래 1~5위 시청 정보는 <span class=\"nw\">{esc(META.get('availability_verified_at') or '')}</span> 기준이에요.</p>"
         "</div></section>\n"
         '<main><div class="wrap sub">'
-        f'<section><h2 class="subsec__title" style="margin-top:0">1~5위 포스터</h2><ol class="pgrid" style="margin-top:16px">{cards}</ol></section>'
+        f'<section><h2 class="subsec__title" style="margin-top:0">1~5위</h2><ol class="rows" style="margin-top:10px">{cards}</ol></section>'
         + qblock + mblock +
         '<section class="subsec"><p class="note">출처: GenRank.com · '
         f'<a href="{esc(cat["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 「{esc(cat["label"])}」 순위 보기 ({esc(week_human())}) ↗</a></p>'
@@ -1148,7 +1130,7 @@ def build_work(w):
                 f'<p class="note" style="margin-top:10px">6곳 중 {mentioned}곳이 답변에서 이 작품을 언급했어요. '
                 f'<a href="{rel}c/{esc(cat["key"])}/index.html#taste">{esc(cat["label"])} 6곳의 선택 전체 보기 →</a></p></section>'
             )
-    sib_cards = "".join(card_html(WORK[t["work"]], rel, rank=t["rank"]) for t in cat["top"])
+    sib_cards = "".join(row_html(WORK[t["work"]], rel, rank=t["rank"], interactive="link") for t in cat["top"])
     apps = ""
     if len(w["appearances"]) > 1:
         app_rows = "".join(
@@ -1218,7 +1200,7 @@ def build_work(w):
         '<main><div class="wrap sub">'
         f'<div class="verdictbox {vb_cls}"><p class="verdictbox__state">{esc(state)}</p><p class="verdictbox__sub">{esc(sub)}</p>{sample_note}{offers_html}</div>'
         + share_row + why + vote + apps +
-        f'<section class="subsec"><h2 class="subsec__title">{esc(p["category_label"])} 1~5위</h2><ol class="pgrid" style="margin-top:16px">{sib_cards}</ol></section>'
+        f'<section class="subsec"><h2 class="subsec__title">{esc(p["category_label"])} 1~5위</h2><ol class="rows" style="margin-top:10px">{sib_cards}</ol></section>'
         '<section class="subsec"><h2 class="subsec__title">출처</h2><div class="dw__src">'
         f'<a href="{esc(w["genrank_url"])}" target="_blank" rel="noopener">GenRank.com에서 「{esc(w["title"])}」 보기 ({esc(week_human())})<small>이 작품이 언급된 질문·답변·순위 기록</small></a>'
         f'<a href="{esc(p["genrank_url"])}" target="_blank" rel="noopener">GenRank.com 「{esc(p["category_label"])}」 순위 전체 보기<small>질문 {esc(cat.get("question_count") or "")}개 합쳐서 · 1~50위</small></a>'
@@ -1247,7 +1229,7 @@ def build_ott(ott):
         f"볼 수 없는 {len(miss)}편. 2~5위까지 넓히면 {len(rest)}편. 출처: GenRank.com"
     )
     if watch:
-        wgrid = f'<ol class="pgrid" style="margin-top:16px">{"".join(card_html(w, rel, eager=(i == 0)) for i, w in enumerate(watch))}</ol>'
+        wgrid = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, rank=i + 1, interactive="link") for i, w in enumerate(watch))}</ol>'
     else:
         wgrid = (
             '<div class="empty"><p class="empty__kicker">' + esc(name) + ' · 이번 주 1위 0편</p>'
@@ -1255,9 +1237,9 @@ def build_ott(ott):
             f'<p class="empty__txt">아래 “볼 수 없어요” 목록에서 어디에 있는지 확인하거나, 2~5위까지 넓히면 {len(rest)}편이 있어요.</p>'
             f'<div class="empty__actions"><a class="btn btn--primary" href="#rest">2~5위 {len(rest)}편 보기</a><a class="btn" href="#other">다른 OTT 보기</a></div></div>'
         )
-    mgrid = f'<ol class="pgrid pgrid--4" style="margin-top:16px">{"".join(card_html(w, rel) for w in miss)}</ol>' if miss else '<p class="note" style="margin-top:12px">볼 수 없는 1위는 없어요.</p>'
-    ytg = f'<ol class="pgrid pgrid--4" style="margin-top:16px">{"".join(card_html(w, rel) for w in yt)}</ol>' if yt else ""
-    rgrid = f'<ol class="pgrid pgrid--all" style="margin-top:16px">{"".join(card_html(w, rel, rank=w["appearances"][0]["rank"]) for w in rest)}</ol>' if rest else '<p class="note" style="margin-top:12px">2~5위 가운데 이 OTT에서 볼 수 있는 작품이 없어요.</p>'
+    mgrid = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, interactive="link") for w in miss)}</ol>' if miss else '<p class="note" style="margin-top:12px">볼 수 없는 1위는 없어요.</p>'
+    ytg = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, interactive="link") for w in yt)}</ol>' if yt else ""
+    rgrid = f'<ol class="rows rows--all" style="margin-top:10px">{"".join(row_html(w, rel, rank=w["appearances"][0]["rank"], interactive="link") for w in rest)}</ol>' if rest else '<p class="note" style="margin-top:12px">2~5위 가운데 이 OTT에서 볼 수 있는 작품이 없어요.</p>'
     others = "".join(
         f'<a class="btn{" btn--primary" if o["key"] == k else ""}" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {len([w for w in TOP1 if o["key"] in w["ott_keys"]])}편</a>' for o in OTTS
     )
@@ -1677,7 +1659,7 @@ def build_404():
     rel = f"{PUBLIC_ORIGIN}/"
     title = "찾으시는 화면이 없어요 (404) — 1위인데, 못 봅니다"
     desc = "찾으시는 주소가 없어요. 홈에서 내 OTT로 AI 6곳 1위를 골라 보거나, 이번 주 1위 목록과 OTT별 페이지로 이어서 보세요."
-    cards = "".join(card_html(w, rel, show_rank=False) for w in TOP1)
+    cards = "".join(row_html(w, rel, rank=i + 1, interactive="link") for i, w in enumerate(TOP1))
     ott_links = "".join(f'<a class="btn" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {STATS["top1_by_ott"].get(o["key"], 0)}편</a>' for o in OTTS)
     body = (
         '<a class="skip" href="#top">본문으로 건너뛰기</a>\n' + topbar(rel) +
@@ -1687,7 +1669,7 @@ def build_404():
         '<p class="sub__lede">주소가 바뀌었거나, 이번 주 목록에서 빠졌거나, 오타일 수 있어요. 대신 아래에서 이어서 볼 수 있어요.</p>'
         f'<div class="links"><a class="btn btn--primary" href="{rel}index.html">{SVG_PLAY}홈에서 내 OTT로 골라 보기</a>'
         f'<a class="btn" href="{rel}index.html#taste">AI 6곳의 선택 보기</a></div>'
-        f'<section class="subsec"><h2 class="subsec__title">이번 주 1위 {len(TOP1)}편</h2><ol class="pgrid" style="margin-top:16px">{cards}</ol></section>'
+        f'<section class="subsec"><h2 class="subsec__title">이번 주 1위 {len(TOP1)}편</h2><ol class="rows" style="margin-top:10px">{cards}</ol></section>'
         f'<section class="subsec"><h2 class="subsec__title">OTT별로 보기</h2><div class="links">{ott_links}</div>'
         f'<p class="note" style="margin-top:20px">출처: GenRank.com {esc(week_human())} ({esc(EDITION)} 판) · 시청 정보는 '
         f'{"샘플(가상)" if SAMPLE else "TMDB/JustWatch"} · {esc(META.get("availability_verified_at") or "")} 확인.</p></section>'

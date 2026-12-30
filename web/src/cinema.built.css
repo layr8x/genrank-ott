@@ -934,8 +934,8 @@
   .astryx-toggle-button-group {
     display: flex;
     align-items: center;
-    gap: 4px;
-    flex-wrap: nowrap;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .astryx-toggle-button {

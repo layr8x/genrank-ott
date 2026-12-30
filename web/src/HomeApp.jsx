@@ -186,7 +186,7 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
             className={'watchbtn' + (wi.actKind === 'free' ? ' watchbtn--free' : '')}
             href={wi.href}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             title={linkTitle}
             aria-label={`${w.title} — ${linkAria}`}
           >
@@ -206,7 +206,6 @@ function privateVote(w, cat, ds, ix) {
   if (!row) return null;
   const services = {};
   ds.meta.panel.forEach((p) => (services[p.key] = p));
-  const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 개요', naver_tab: '네이버 AI탭'};
   const max = Math.max(...row.counts);
   const mentioned = row.counts.filter((c) => c > 0).length;
   const zeros = mm.order.filter((k, i) => row.counts[i] === 0).map((k) => (services[k] ? services[k].service : k));
@@ -215,7 +214,7 @@ function privateVote(w, cat, ds, ix) {
   return (
     <div className="dw__sec">
       <h3 className="dw__h">
-        AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit}
+        AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit.replace(' 중 언급한 답변 수', '')}
       </h3>
       {gap ? (
         <p className="dw__gap" data-gap={gap.spread} data-gap-hi={gap.hiKey} data-gap-lo={gap.loKey}>
@@ -232,7 +231,7 @@ function privateVote(w, cat, ds, ix) {
             return (
               <li key={k} className={'dw__vrow' + (c === 0 ? ' is-zero' : '') + (c === max && c > 0 ? ' is-top' : '')}>
                 <span className="dw__vname">
-                  {SHORT[k] || (svc ? svc.service : k)}
+                  {(svc && svc.service) || k}
                   <em>{svc ? svc.model : ''}</em>
                 </span>
                 <span className="dw__vbar" aria-hidden="true">
@@ -355,7 +354,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                     className={'play' + (isFree ? ' play--free' : '')}
                     href={o.url}
                     target="_blank"
-                    rel="noopener"
+                    rel="noopener noreferrer"
                     title={isSearchUrl(o.url) ? `${ix.OTT_NAME[o.ott] || o.ott} 검색 결과 페이지로 이동` : undefined}
                   >
                     {SVG_PLAY}
@@ -384,7 +383,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                 className="play play--free"
                 href={ix.SEARCH.youtube.replace('{q}', encodeURIComponent(w.title))}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 title="유튜브 검색 결과 페이지로 이동"
               >
                 {SVG_PLAY}
@@ -401,15 +400,15 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
             출처 · {ds.meta.week_label} ({ds.meta.edition_date} 판)
           </h3>
           <div className="dw__src">
-            <a href={w.genrank_url} target="_blank" rel="noopener">
+            <a href={w.genrank_url} target="_blank" rel="noopener noreferrer">
               GenRank.com에서 「{w.title}」 보기<small>이 작품이 언급된 질문·답변·순위 기록</small>
             </a>
-            <a href={p.genrank_url} target="_blank" rel="noopener">
+            <a href={p.genrank_url} target="_blank" rel="noopener noreferrer">
               GenRank.com 「{p.category_label}」 순위 전체 보기<small>질문 {cat && cat.question_count ? cat.question_count : ''}개 합쳐서 · 이번 주 전체 순위</small>
             </a>
-            <a href={w.genrank_url} target="_blank" rel="noopener">
+            <span className="dw__srcnote">
               포스터·배경 이미지: TMDB<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small>
-            </a>
+            </span>
             {cat && cat.questions ? <a href={`q/${cat.key}/index.html`}>이 분야 질문 {cat.questions.length}개 — 질문마다 1위가 달라진 기록</a> : null}
           </div>
         </div>
@@ -761,14 +760,14 @@ export default function HomeApp({ds}) {
     const cv = document.getElementById('shareCanvas');
     if (shareBusy || !cv) return;
     setShareBusy(true);
-    setShareMsg('카드를 만드는 중이에요…');
+    setShareMsg('이미지 카드를 만드는 중이에요…');
     ensureFonts().then(() => {
       drawShareCard(cv, shareModel, imgsRef.current);
       cv.toBlob((blob) => {
         setShareBusy(false);
         if (!blob) {
-          setShareMsg('카드 저장에 실패했어요. 다시 한 번 눌러 주세요.');
-          toast({body: '카드 저장에 실패했어요. 다시 한 번 눌러 주세요.', type: 'error'});
+          setShareMsg('이미지 저장에 실패했어요. 다시 한 번 눌러 주세요.');
+          toast({body: '이미지 저장에 실패했어요. 다시 한 번 눌러 주세요.', type: 'error'});
           return;
         }
         const m = shareModel;
@@ -780,8 +779,8 @@ export default function HomeApp({ds}) {
         a.href = url;
         document.body.appendChild(a);
         a.click();
-        setShareMsg(`카드를 저장했어요 (${fname}).`);
-        toast({body: `카드를 저장했어요 · ${fname}`});
+        setShareMsg(`결과 이미지를 저장했어요 (${fname}).`);
+        toast({body: `결과 이미지를 저장했어요 · ${fname}`});
         setTimeout(() => {
           URL.revokeObjectURL(url);
           if (a.parentNode) a.parentNode.removeChild(a);
@@ -793,8 +792,8 @@ export default function HomeApp({ds}) {
   const copyCard = () => {
     const text = cardCopyText(shareModel);
     const done = (ok) => {
-      setShareMsg(ok ? '결과를 복사했어요. 붙여넣어 공유해 보세요.' : '복사가 막혔어요. 카드 저장하기를 눌러 주세요.');
-      toast({body: ok ? '결과를 복사했어요' : '복사가 막혔어요 — 카드로 저장해 주세요', type: ok ? 'info' : 'error'});
+      setShareMsg(ok ? '결과를 복사했어요. 붙여넣어 공유해 보세요.' : '복사가 막혔어요. 결과 이미지 저장을 눌러 주세요.');
+      toast({body: ok ? '결과를 복사했어요' : '복사가 막혔어요 — 결과 이미지로 저장해 주세요', type: ok ? 'info' : 'error'});
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
@@ -1230,21 +1229,25 @@ export default function HomeApp({ds}) {
                 <p className="eyebrow">
                   <span className="eyebrow__no">03</span>결과 저장
                 </p>
-                <h2 className="sec__title" id="shareTitle">
-                  이 결과를 한 장으로 저장해요
-                </h2>
-                <p className="share__line" id="shareLine">
-                  <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데 <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
-                  {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
-                  {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''} — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.
-                </p>
-                <div className="share__acts">
-                  <Button id="shareSave" variant="primary" label="카드 저장하기 PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
-                    카드 저장하기 <span>PNG 1080×1350</span>
-                  </Button>
-                  <Button id="shareCopy" variant="secondary" label="결과 복사" onClick={copyCard}>
-                    결과 복사
-                  </Button>
+        <h2 className="sec__title" id="shareTitle">
+          지금 고른 OTT 결과를 이미지 카드로 저장해요
+        </h2>
+        <p className="share__line" id="shareLine">
+          <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데 <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
+          {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
+          {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''}
+          {hasSelection(st) ? ' — 필터를 바꾸면 카드도 바로 바뀌어요.' : ' — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.'}
+        </p>
+        <p className="share__help" id="shareHelp">
+          SNS에 올리는 인증 카드예요. 지금 고른 OTT 기준으로 “몇 편 볼 수 있나”와 1위 9편 목록이 이미지 한 장에 그대로 담겨요.
+        </p>
+        <div className="share__acts">
+          <Button id="shareSave" variant="primary" label="결과 이미지 저장 (SNS 공유용) · PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
+            결과 이미지 저장 <span>SNS 공유용 · PNG 1080×1350</span>
+          </Button>
+          <Button id="shareCopy" variant="secondary" label="결과 글 복사" onClick={copyCard}>
+            결과 글 복사
+          </Button>
                   {nativeOk ? (
                     <Button id="shareNative" variant="secondary" label="공유하기" onClick={nativeShare}>
                       공유하기

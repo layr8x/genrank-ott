@@ -3,7 +3,8 @@ import {Table, proportional, pixel} from '@astryxdesign/core/Table';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 
-const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 개요', naver_tab: '네이버 AI탭'};
+// v6.2 — AI 6곳 이름은 데이터(panel.service · panel.model)를 그대로 쓴다. 범례·열 헤더·드로어가 모두 같은 표기.
+const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 AI 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 AI 개요', naver_tab: '네이버 AI탭'};
 const TINY = {chatgpt: '챗GPT', naver_briefing: '네이버', claude: '클로드', gemini: 'Gemini', google_aio: '구글', naver_tab: 'AI탭'};
 const MODEL_SHORT = {gemini: 'Gemini', claude: 'Claude', chatgpt: 'ChatGPT'};
 
@@ -140,7 +141,7 @@ function Heat({cat, panel}) {
             <span className="heat__long">{p.service}</span>
             <span className="heat__short">{SHORT[k] || p.service}</span>
             <span className="heat__tiny">{TINY[k] || SHORT[k] || p.service}</span>
-            <small>{p.model.replace('Naver AI ', '').replace('Google AI ', '')}</small>
+            <small>{p.model}</small>
           </button>
         ),
         width: proportional(1, {minWidth: 58}),

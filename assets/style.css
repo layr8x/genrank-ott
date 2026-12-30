@@ -603,6 +603,7 @@ table { border-collapse: collapse; }
 .share__save span { font-size: var(--font-size-xs); opacity: 0.6; font-weight: var(--font-weight-normal); }
 .share__line { margin-top: var(--spacing-4); color: var(--color-text-secondary); font-size: var(--font-size-lg); line-height: 1.65; max-width: 52ch; }
 .share__line strong { color: var(--color-text-primary); }
+.share__help { margin-top: var(--spacing-3); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.6; max-width: 58ch; }
 .share__scope { display: inline-block; padding: 1px 8px; border: var(--border-width) solid var(--color-border-emphasized); border-radius: var(--radius-full); font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .share__status { margin-top: var(--spacing-3); min-height: 1.4em; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 @media (max-width: 860px) { .share__in { grid-template-columns: 1fr; } .share__prev { max-width: 340px; } }
@@ -666,6 +667,38 @@ table { border-collapse: collapse; }
 .heat__detail.is-new { animation: detailFlash var(--duration-medium) var(--ease-standard); }
 @keyframes detailFlash { from { background: var(--color-background-surface); } to { background: var(--color-background-popover); } }
 .heat__hint { color: #C3C8CE; }
+/* v6.2 — 서브페이지(/c/) SSR 히트맵 표 (table.matrix--heat · enhance.js initHeat)가 #tasteApp 밖에서도
+   홈 히트맵과 같은 모양으로 그려지게 한다. (전에는 스타일이 #tasteApp 에만 걸려 네이티브 표로 깨졌다) */
+.heat table.matrix--heat { width: 100%; min-width: 760px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.heat table.matrix--heat caption { padding: 2px 18px 12px; text-align: left; }
+.heat table.matrix--heat thead th { padding: 0; vertical-align: bottom; border-bottom: var(--border-width) solid var(--hairline); }
+.heat table.matrix--heat thead th.heat__corner { padding: 14px 0 12px 18px; text-align: left; font-size: 11.5px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.02em; white-space: nowrap; }
+.heat table.matrix--heat thead th.heat__agreeh { padding: 14px 18px 12px 4px; text-align: right; font-size: 11.5px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.02em; white-space: nowrap; }
+.heat table.matrix--heat .heat__col { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 12px 2px 10px; border: 0; background: transparent; color: var(--color-text-secondary); font-family: var(--font-family-body); font-size: 11.5px; font-weight: 500; line-height: 1.2; cursor: pointer; white-space: nowrap; transition: color 0.16s; }
+.heat table.matrix--heat .heat__col:hover { color: var(--color-text-primary); }
+.heat table.matrix--heat .heat__col[aria-pressed="true"] { color: var(--color-text-primary); font-weight: 700; box-shadow: inset 0 -2px 0 var(--color-text-primary); }
+.heat table.matrix--heat .heat__col small { display: block; width: 100%; font-size: 9.5px; font-weight: 400; color: var(--color-text-disabled); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heat table.matrix--heat .heat__long, .heat table.matrix--heat .heat__tiny { display: none; }
+.heat table.matrix--heat .heat__short { display: inline; }
+.heat table.matrix--heat tbody th { padding: 0; text-align: left; font-weight: 500; border-bottom: var(--border-width) solid var(--hairline); }
+.heat table.matrix--heat tbody td { border-bottom: var(--border-width) solid var(--hairline); }
+.heat table.matrix--heat tbody tr:last-child th, .heat table.matrix--heat tbody tr:last-child td { border-bottom: 0; }
+.heat table.matrix--heat .heat__row { display: block; width: 100%; padding: 12px 16px 12px 18px; border: 0; background: transparent; color: var(--color-text-primary); font-family: var(--font-family-body); font-size: 14px; font-weight: 500; letter-spacing: -0.01em; text-align: left; white-space: nowrap; cursor: pointer; }
+.heat table.matrix--heat .heat__row:hover { background: rgba(245, 245, 244, 0.05); }
+.heat table.matrix--heat .heat__row[aria-pressed="true"] { font-weight: 700; background: rgba(245, 245, 244, 0.05); box-shadow: inset 2px 0 0 var(--color-text-primary); }
+.heat table.matrix--heat td[data-c] { min-width: 58px; height: 44px; padding: 8px 4px; text-align: center; font-size: 14px; font-weight: 600; color: var(--color-text-primary); transition: box-shadow 0.16s; }
+.heat table.matrix--heat td[data-c] b { font-weight: inherit; }
+.heat table.matrix--heat td[data-c].zero, .heat table.matrix--heat td[data-c].h0 { color: var(--color-text-secondary); font-weight: 400; background: transparent; }
+.heat table.matrix--heat td[data-c].h1 { background: rgba(245, 245, 244, 0.10); }
+.heat table.matrix--heat td[data-c].h2 { background: rgba(245, 245, 244, 0.24); }
+.heat table.matrix--heat td[data-c].h3 { background: rgba(245, 245, 244, 0.50); color: var(--color-on-accent); }
+.heat table.matrix--heat td[data-c].h4 { background: rgba(245, 245, 244, 0.78); color: var(--color-on-accent); font-weight: 700; }
+.heat table.matrix--heat td.col-hi { box-shadow: inset 0 0 0 2px var(--color-text-primary); }
+.heat table.matrix--heat tr.row-hi th, .heat table.matrix--heat tr.row-hi td { box-shadow: inset 0 1px 0 rgba(245, 245, 244, 0.45), inset 0 -1px 0 rgba(245, 245, 244, 0.45); }
+.heat table.matrix--heat tr.row-hi td.col-hi { box-shadow: inset 0 0 0 2px var(--color-text-primary); }
+.heat table.matrix--heat td.hagree { width: 92px; padding: 8px 18px 8px 4px; text-align: right; font-size: 12px; color: var(--color-text-secondary); white-space: nowrap; }
+.heat table.matrix--heat td.hagree .agree__m b { color: var(--color-text-primary); font-size: 13px; font-weight: 700; }
+.heat table.matrix--heat td.hagree .agree__z { display: block; font-size: 10.5px; color: var(--color-text-disabled); }
 
 /* 질문 보드 — Astryx TabList */
 .taste-q { margin-top: clamp(52px, 6vw, 84px); padding-top: clamp(30px, 3.4vw, 44px); border-top: var(--border-width) solid var(--hairline); }
@@ -809,6 +842,8 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
 .dw__src a:hover { background: rgba(245, 245, 244, 0.04); padding-left: 12px; text-decoration: none; }
 .dw__src a:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
 .dw__src a small { display: block; margin-top: 2px; font-size: var(--font-size-xs); font-weight: var(--font-weight-normal); color: var(--color-text-secondary); }
+.dw__src .dw__srcnote { display: block; padding: var(--spacing-3) 6px; margin-inline: -6px; border-bottom: var(--border-width) solid var(--hairline); font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.dw__src .dw__srcnote small { display: block; margin-top: 2px; font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .dw__more { display: flex; flex-wrap: wrap; gap: var(--spacing-2); padding: var(--spacing-6) 0 0; }
 .dw__foot { display: flex; justify-content: space-between; gap: var(--spacing-3); flex-wrap: wrap; padding: var(--spacing-5) 0 0; font-size: var(--font-size-xs); color: var(--color-text-disabled); }
 .dw__foot b { color: var(--color-text-secondary); }
@@ -883,7 +918,7 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
 .bhero .sub__h1 { margin-top: var(--spacing-2); }
 .h1-ott { display: inline-flex; align-items: center; gap: 0.28em; vertical-align: -0.04em; }
 .h1-ott__logo { height: 0.8em; width: auto; color: #F5F5F4; }
-@media (max-width: 640px) { .bhero--work .bhero__grid { grid-template-columns: 72px minmax(0, 1fr); } .verdictbox { border-radius: 16px; } .bhero__poster--type span:last-child { font-size: var(--font-size-base); } }
+@media (max-width: 640px) { .bhero--work .bhero__grid { grid-template-columns: 72px minmax(0, 1fr); } .verdictbox { border-radius: 16px; } .bhero__poster--type span:last-child { font-size: var(--font-size-base); } .bhero__kicker span[aria-hidden] { display: none; } }
 
 /* 404 · 질문 페이지 — 같은 시네마 매거진 리듬 */
 .page--404 .sub { padding-top: clamp(48px, 7vw, 92px); }
@@ -949,15 +984,21 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   .bar { margin-top: 12px; padding-top: 10px; gap: 8px; }
   #quickFilter { display: block; width: 100%; flex: 1 1 100%; }
   #quickFilter .astryx-segmented-control { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; width: 100%; }
-  #quickFilter .astryx-segmented-control-item { width: 100%; height: 40px; padding-inline: 2px; font-size: 12px; letter-spacing: -0.03em; }
+  #quickFilter .astryx-segmented-control-item { width: 100%; height: 44px; padding-inline: 2px; font-size: 12px; letter-spacing: -0.03em; }
+  /* v6.2 — 모바일 390 터치 타깃 44px 통일 (빠른 필터 · 검색 · 바로보기 · 서브페이지 버튼 · 탭 · 히트맵 행 · 공유 버튼) */
   .bar__search { flex: 1 1 100%; margin-left: 0; }
-  .bar__search .astryx-text-input, .searchbox { height: 40px; }
+  .bar__search .astryx-text-input, .searchbox { height: 44px; }
+  .btn, .btn--sm { min-height: 44px; height: auto; padding-block: 10px; }
+  .seg, .seg--sm, .tab, .pill { min-height: 44px; }
+  .astryx-tab { min-height: 44px; }
+  .heat__row { min-height: 44px; }
+  .share__acts .astryx-button, .share__acts .btn { min-height: 44px; height: 44px; }
   .rowshead { margin-top: 14px; }
   .rowshead__tip { display: none; }
   .row {
     grid-template-columns: 20px 40px minmax(0, 1fr) auto;
     grid-template-areas: "rank poster main act" "rank poster avail avail";
-    gap: 2px 10px; padding: 8px 4px;
+    gap: 2px 10px; padding: 6px 4px;
   }
   .row__rank { grid-area: rank; align-self: start; padding-top: 2px; font-size: 12.5px; }
   .row__poster { grid-area: poster; width: 40px; height: 58px; }
@@ -965,7 +1006,7 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   .row__title { font-size: 15px; }
   .row__avail { grid-area: avail; font-size: 12px; }
   .row__act { grid-area: act; }
-  .watchbtn { min-width: 0; height: 40px; padding: 0 10px; font-size: 12.5px; }
+  .watchbtn { min-width: 0; height: 44px; padding: 0 10px; font-size: 12.5px; }
   .allhead .astryx-button, .allhead .btn { min-height: 44px; }
   .allbar__count { margin-left: 0; }
   .sec__lede { font-size: 14px; }

@@ -663,6 +663,10 @@ def main():
         report["score_disney"] = vd
         ok(vd["big"] == "0" and vd["line"] == "1편은 유튜브에서 무료, 8편은 볼 수 없어요" and vd["hint"] == "넷플릭스를 더하면 7편이 더 열려요" and vd["offRows"] == 8 and vd["freeRows"] == 1,
            f"디즈니+ → 0 / 9 · “{vd['line']}” · hint “{vd['hint']}” · off rows {vd['offRows']}")
+        sd = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText, help:(document.getElementById('shareHelp')||{}).textContent||'', btn:(document.getElementById('shareSave')||{}).innerText||''}; }")
+        report["share_single_disney"] = {"rows": sd["n"], "minGap": sd["minGap"], "line": sd["line"][:80]}
+        ok(sd["n"] == 9 and sd["minGap"] >= 28 and sd["line"].startswith("내 OTT: 디즈니+") and "SNS" in sd["help"],
+           f"v6.2 share card works in single-OTT state (디즈니+): {sd['n']} rows · min gap {sd['minGap']}px · line “{sd['line'][:44]}…”")
         shot(page, "08-desktop-1440-disney.png")
 
         # ── 구독 없음 ──
@@ -676,6 +680,10 @@ def main():
            f"구독 없음 → 1 / 9 · {vno['unit']} · “{vno['scope']}” · quick filter {vno['qf']}")
         ok(vno["line"].startswith("유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요") and vno["hint"] == "넷플릭스를 고르면 7편을 더 볼 수 있어요",
            f"구독 없음 line/hint: “{vno['line']}” / “{vno['hint']}”")
+        sdn = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText}; }")
+        report["share_single_none"] = {"rows": sdn["n"], "minGap": sdn["minGap"], "line": sdn["line"][:80]}
+        ok(sdn["n"] == 9 and sdn["minGap"] >= 28 and sdn["line"].startswith("구독 없음 · 유튜브 무료만"),
+           f"v6.2 share card works in 구독 없음 state: {sdn['n']} rows · min gap {sdn['minGap']}px · line “{sdn['line'][:40]}…”")
         noneWhere = page.evaluate("() => (document.querySelector('#topGrid .row--off .row__where') || {}).textContent || ''")
         ok(noneWhere.endswith("구독 필요"), f"구독 없음 unavailable row says where it lives: “{noneWhere}”")
         shot(page, "09-desktop-1440-none.png")
@@ -777,6 +785,10 @@ def main():
         page.wait_for_timeout(400)
         toast_txt2 = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
         ok("복사" in toast_txt2, f"Astryx Toast confirms copy: “{toast_txt2[:56]}”")
+        # v6.2 — 다음 섹션 스크린샷 전에 토스트를 닫아, 토스트가 지도·숫자를 가린 화면이 남지 않게 한다.
+        page.evaluate("() => document.querySelectorAll('.astryx-toast button').forEach(b => b.click())")
+        page.wait_for_timeout(400)
+        ok(page.evaluate("() => document.querySelectorAll('.astryx-toast').length") == 0, "v6.2 toasts dismissed before the AI 6곳 / data screenshots (no stray toast over numbers)")
 
         # ── 04 AI 6곳의 선택 (Astryx Table + TabList) ──
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -958,6 +970,21 @@ def main():
         catm = p2.evaluate("() => ({rows: document.querySelectorAll('.rows .row').length, pg: document.querySelectorAll('.pgrid, .card__frame').length, h: Math.round(document.querySelector('.bhero').getBoundingClientRect().height), watch: document.querySelectorAll('.rows a.watchbtn').length})")
         ok(catm["rows"] == 5 and catm["pg"] == 0 and catm["h"] <= 300 and catm["watch"] == 5, f"category page uses compact rows too: {catm['rows']} rows · {catm['watch']} watch links · v5 poster grid {catm['pg']} · bhero {catm['h']}px")
         shot(p2, "23-desktop-1280-category.png")
+        # v6.2 — /c/ 서브페이지 SSR 히트맵 표가 스타일을 받는지 (전에는 #tasteApp 밖이라 네이티브 표로 깨졌다)
+        p2.goto(base + "/c/content-tv-kdramas/", wait_until="networkidle")
+        p2.wait_for_timeout(500)
+        check_page(p2, "category-kdramas-1280")
+        ch = p2.evaluate("""() => { const t = document.querySelector('.heat table.matrix--heat'); if (!t) return null;
+            const row = document.querySelector('.heat .heat__row'); const hc = document.querySelector('.heat td.h3, .heat td.h4');
+            const long = document.querySelector('.heat .heat__long'); const tiny = document.querySelector('.heat .heat__tiny'); const short = document.querySelector('.heat .heat__short');
+            const cs = (e) => e ? getComputedStyle(e) : null;
+            return {rowH: Math.round(row.getBoundingClientRect().height), longD: long ? cs(long).display : null, tinyD: tiny ? cs(tiny).display : null, shortD: short ? cs(short).display : null, hcBg: hc ? cs(hc).backgroundColor : null, sw: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }""")
+        report["category_heat"] = ch
+        ok(ch and ch["rowH"] >= 44 and ch["longD"] == "none" and ch["tinyD"] == "none" and ch["shortD"] not in (None, "none") and ch["hcBg"] not in (None, "rgba(0, 0, 0, 0)") and ch["sw"] <= 0,
+           f"v6.2 /c/ SSR heatmap table is styled like the home heatmap: row {ch and ch['rowH']}px · label spans long/tiny {ch and ch['longD']}/{ch and ch['tinyD']} · short {ch and ch['shortD']} · heat cell bg {ch and ch['hcBg']} · overflow {ch and ch['sw']}px")
+        p2.evaluate("document.querySelector('#taste').scrollIntoView({block:'start'})")
+        p2.wait_for_timeout(250)
+        shot(p2, "26-desktop-1280-category-heat.png")
         p2.goto(base + "/ott/netflix/", wait_until="networkidle")
         p2.wait_for_timeout(500)
         check_page(p2, "ott-1280")
@@ -1092,6 +1119,8 @@ def main():
         p3.wait_for_timeout(500)
         check_page(p3, "category-390")
         ok(p3.evaluate("() => document.querySelectorAll('.rows .row').length === 5 && document.querySelectorAll('.rows a.watchbtn').length === 5"), "mobile category page: 5 compact rows with watch links")
+        mheat = p3.evaluate("""() => { const t = document.querySelector('.heat .tablewrap'); const row = document.querySelector('.heat .heat__row'); if (!t) return null; return {tw: t.scrollWidth, tc: t.clientWidth, rowH: Math.round(row.getBoundingClientRect().height), sw: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }""")
+        ok(mheat and mheat["rowH"] >= 44 and mheat["sw"] <= 0, f"v6.2 mobile /c/ heatmap: rows {mheat and mheat['rowH']}px (≥44 tap) · table scrolls inside its frame {mheat and mheat['tw']}/{mheat and mheat['tc']}px · page overflow {mheat and mheat['sw']}px")
         shot(p3, "35-mobile-390-category.png")
         p3.goto(base + "/w/hometown-cha-cha-cha/", wait_until="networkidle")
         p3.wait_for_timeout(500)
@@ -1331,6 +1360,55 @@ def main():
         ok(home_html.count("검색 결과 페이지로 이동") >= 44, f"v6.1 SSR [바로보기] links carry the search-link hint: {home_html.count('검색 결과 페이지로 이동')} mentions")
         _missing = [ref for ref in re.findall(r'(?:href|src)="(?!https?:|#|mailto:)([^"]+)"', home_html) if ref and not (ROOT / ref.split("#")[0]).exists()]
         ok(len(_missing) == 0, f"all local href/src in index.html resolve ({len(_missing)} missing {_missing[:3]})")
+        # v6.2 — 전 71쪽 내부 링크·외부 링크 rel·메타·구조 완비 + 공식 로고 출처 + 공유 카피 + AI 6곳 표기 통일
+        import html as _html, urllib.parse as _up
+        _missing_all = []; _ext_bad = []; _meta_bad = []; _dup = []; _h1bad = []; _noalt = []
+        for f in html_files:
+            _s = f.read_text(encoding="utf-8")
+            _relp = f.relative_to(ROOT).as_posix()
+            for _m in re.finditer(r'\b(?:href|src)="([^"]+)"', _s):
+                _u = _html.unescape(_m.group(1)).strip()
+                if not _u or _u.startswith(("#", "data:", "mailto:", "tel:", "javascript:", "http://", "https://", "//")):
+                    continue
+                _p = _up.unquote(_u.split("#")[0].split("?")[0])
+                _tgt = (ROOT / _p.lstrip("/")) if _p.startswith("/") else (f.parent / _p).resolve()
+                if not _tgt.exists():
+                    _missing_all.append((_relp, _u))
+            for _m in re.finditer(r'<a\b([^>]*)>', _s):
+                _a = _m.group(1)
+                _hm = re.search(r'href="([^"]+)"', _a)
+                if not _hm:
+                    continue
+                _h = _html.unescape(_hm.group(1))
+                if _h.startswith(("http://", "https://")) and "layr8x.github.io/genrank-ott" not in _h:
+                    if 'target="_blank"' not in _a or "noopener" not in _a or "noreferrer" not in _a:
+                        _ext_bad.append((_relp, _h[:70]))
+            for _need, _pat in [("title", r"<title>[^<]+</title>"), ("desc", r'<meta name="description" content="[^"]+"'), ("canonical", r'<link rel="canonical" href="[^"]+"'), ("og:title", r'<meta property="og:title" content="[^"]+"'), ("og:image", r'<meta property="og:image" content="[^"]+"'), ("og:url", r'<meta property="og:url" content="[^"]+"'), ("favicon", r'rel="icon"'), ("apple-touch", r'rel="apple-touch-icon"')]:
+                if not re.search(_pat, _s):
+                    _meta_bad.append((_relp, _need))
+            _ids = re.findall(r'\sid="([^"]+)"', _s)
+            if len(_ids) != len(set(_ids)):
+                _dup.append(_relp)
+            if len(re.findall(r"<h1\b", _s)) != 1:
+                _h1bad.append(_relp)
+            if any("alt=" not in _im.group(0) for _im in re.finditer(r"<img\b[^>]*>", _s)):
+                _noalt.append(_relp)
+        ok(len(html_files) == 71 and not _missing_all, f"v6.2 all {len(html_files)} pages: local href/src resolve ({len(_missing_all)} missing {_missing_all[:2]})")
+        ok(not _ext_bad, f"v6.2 all external links carry target=_blank + rel=noopener noreferrer ({len(_ext_bad)} missing {_ext_bad[:2]})")
+        ok(not _meta_bad, f"v6.2 every page has title · description · canonical · og:title/image/url · favicon · apple-touch-icon ({len(_meta_bad)} missing {_meta_bad[:2]})")
+        ok(not _dup and not _h1bad and not _noalt, f"v6.2 all pages: unique ids · exactly one <h1> · every <img> has alt (dup {len(_dup)} · h1 {len(_h1bad)} · alt {len(_noalt)})")
+        _lj = json.loads((ROOT / "web/src/logos.json").read_text(encoding="utf-8"))
+        _src = _lj.get("_sources", {})
+        _mk = _lj["marks"]
+        _mkj = json.dumps({k: v.get("body", "") for k, v in _mk.items()}, ensure_ascii=False)
+        ok(all(k in _src and _src[k].startswith("http") for k in _mk) and len(_mk) == 8 and "skewX" not in _mkj and "stroke-width" not in _mkj,
+           f"v6.2 OTT marks are untouched official vectors with source URLs in _sources: {len(_src)}/8 · skew/stroke hacks 0")
+        ok("shareHelp" in home_html and "결과 이미지 저장" in home_html and "SNS 공유용" in home_html and "결과 글 복사" in home_html,
+           "v6.2 share section says what the image is for: “결과 이미지 저장 · SNS 공유용 · PNG 1080×1350” + 1-line helper")
+        _panel_services = [p["service"] for p in dsj_pre["meta"]["panel"]]
+        _panel_models = [p["model"] for p in dsj_pre["meta"]["panel"]]
+        ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and "네이버 브리핑" not in home_html and "구글 개요" not in home_html,
+           f"v6.2 AI 6곳 naming is identical in legend and heatmap headers: {_panel_services}")
         og_home = png_size(ROOT / "og/home.png")
         og_files = list((ROOT / "og").glob("*.png"))
         ok(og_home == (1200, 630) and len(og_files) == 70, f"OG images: {len(og_files)} PNG · home {og_home}")

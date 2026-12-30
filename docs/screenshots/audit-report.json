@@ -36,6 +36,13 @@
    "bodyH": 1244
   },
   {
+   "name": "category-kdramas-1280",
+   "url": "/c/content-tv-kdramas/",
+   "overflow_px": 0,
+   "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
+   "bodyH": 2821
+  },
+  {
    "name": "ott-1280",
    "url": "/ott/netflix/",
    "overflow_px": 0,
@@ -68,28 +75,28 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7493
+   "bodyH": 7662
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7319
+   "bodyH": 7488
   },
   {
    "name": "category-390",
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3240
+   "bodyH": 3321
   },
   {
    "name": "work-390",
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
-   "bodyH": 2778
+   "bodyH": 2810
   }
  ],
  "errors": [],
@@ -364,11 +371,19 @@
   },
   {
    "ok": true,
+   "msg": "v6.2 share card works in single-OTT state (디즈니+): 9 rows · min gap 194.3px · line “내 OTT: 디즈니+ 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 …”"
+  },
+  {
+   "ok": true,
    "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음 · 유튜브 무료만” · quick filter ['전체 (9)', '볼 수 있음 (0)', '무료 (1)', '못 봄 (8)']"
   },
   {
    "ok": true,
    "msg": "구독 없음 line/hint: “유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요” / “넷플릭스를 고르면 7편을 더 볼 수 있어요”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 share card works in 구독 없음 state: 9 rows · min gap 205.1px · line “구독 없음 · 유튜브 무료만 9편 가운데 0편은 지금 볼 수 있고, 1편…”"
   },
   {
    "ok": true,
@@ -436,11 +451,15 @@
   },
   {
    "ok": true,
-   "msg": "Astryx Toast confirms the save: “카드를 저장했어요 · 1위인데-못봅니다-all.png”"
+   "msg": "Astryx Toast confirms the save: “결과 이미지를 저장했어요 · 1위인데-못봅니다-all.png”"
   },
   {
    "ok": true,
-   "msg": "Astryx Toast confirms copy: “카드를 저장했어요 · 1위인데-못봅니다-all.png | 결과를 복사했어요”"
+   "msg": "Astryx Toast confirms copy: “결과 이미지를 저장했어요 · 1위인데-못봅니다-all.png | 결과를 복사했어요”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 toasts dismissed before the AI 6곳 / data screenshots (no stray toast over numbers)"
   },
   {
    "ok": true,
@@ -536,6 +555,14 @@
   },
   {
    "ok": true,
+   "msg": "no horizontal overflow @category-kdramas-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 /c/ SSR heatmap table is styled like the home heatmap: row 44px · label spans long/tiny none/none · short block · heat cell bg rgba(245, 245, 244, 0.5) · overflow 0px"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @ott-1280: scrollWidth 1280 = clientWidth 1280 (overflow 0px)"
   },
   {
@@ -604,7 +631,7 @@
   },
   {
    "ok": true,
-   "msg": "above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 2 full rows with 3 watch buttons (grid top 628px)"
+   "msg": "above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 2 full rows with 3 watch buttons (grid top 636px)"
   },
   {
    "ok": true,
@@ -645,6 +672,10 @@
   {
    "ok": true,
    "msg": "mobile category page: 5 compact rows with watch links"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 mobile /c/ heatmap: rows 44px (≥44 tap) · table scrolls inside its frame 760/352px · page overflow 0px"
   },
   {
    "ok": true,
@@ -788,6 +819,34 @@
   },
   {
    "ok": true,
+   "msg": "v6.2 all 71 pages: local href/src resolve (0 missing [])"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 all external links carry target=_blank + rel=noopener noreferrer (0 missing [])"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 every page has title · description · canonical · og:title/image/url · favicon · apple-touch-icon (0 missing [])"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 all pages: unique ids · exactly one <h1> · every <img> has alt (dup 0 · h1 0 · alt 0)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 OTT marks are untouched official vectors with source URLs in _sources: 8/8 · skew/stroke hacks 0"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 share section says what the image is for: “결과 이미지 저장 · SNS 공유용 · PNG 1080×1350” + 1-line helper"
+  },
+  {
+   "ok": true,
+   "msg": "v6.2 AI 6곳 naming is identical in legend and heatmap headers: ['ChatGPT', '네이버 AI 브리핑', 'Claude', 'Gemini', '구글 AI 개요', '네이버 AI탭']"
+  },
+  {
+   "ok": true,
    "msg": "OG images: 70 PNG · home (1200, 630)"
   }
  ],
@@ -815,6 +874,7 @@
   "20-desktop-1280-addone.png",
   "22-desktop-1280-work-detail.png",
   "23-desktop-1280-category.png",
+  "26-desktop-1280-category-heat.png",
   "25-desktop-1280-ott-netflix.png",
   "27-desktop-1280-404.png",
   "36-desktop-1280-questions-list.png",
@@ -1170,7 +1230,7 @@
    "AI 6곳의 선택 → index.html#taste",
    "데이터 출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:58869/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:59303/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -1682,6 +1742,11 @@
   "count": "9편",
   "sr": "디즈니+ 선택. 1위 9편 가운데 볼 수 있는 1위 0편, 유튜브 무료 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
  },
+ "share_single_disney": {
+  "rows": 9,
+  "minGap": 194.3,
+  "line": "내 OTT: 디즈니+ 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 무료 · 8편은 볼 수 없어요 — 필터를 바꾸면 카드도 바로 바뀌"
+ },
  "score_none": {
   "scope": "구독 없음 · 유튜브 무료만",
   "big": "1",
@@ -1705,6 +1770,11 @@
   "scopeLabel": "이번 주 1위",
   "count": "9편",
   "sr": "구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
+ },
+ "share_single_none": {
+  "rows": 9,
+  "minGap": 205.1,
+  "line": "구독 없음 · 유튜브 무료만 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 무료 · 8편은 볼 수 없어요 — 필터를 바꾸면 카드도 바"
  },
  "all44": {
   "n": 44,
@@ -2117,10 +2187,18 @@
   ],
   "backdropPrio": "high"
  },
+ "category_heat": {
+  "rowH": 44,
+  "longD": "none",
+  "tinyD": "none",
+  "shortD": "block",
+  "hcBg": "rgba(245, 245, 244, 0.5)",
+  "sw": 0
+ },
  "mobile": {
   "dashH": 240,
   "dashB": 296,
-  "gridTop": 628,
+  "gridTop": 636,
   "rows": 9,
   "vis": 2,
   "watches": 3,
@@ -2140,8 +2218,8 @@
   },
   "pill": "평균 12.4년 된 작품",
   "rowAvail": {
-   "availTop": 679,
-   "mainBottom": 677,
+   "availTop": 689,
+   "mainBottom": 685,
    "availRight": 368
   },
   "watchRight": 368
@@ -2283,10 +2361,10 @@
  },
  "important_count": 5,
  "summary": {
-  "checks": 174,
-  "passed": 174,
+  "checks": 187,
+  "passed": 187,
   "failed": 0,
-  "screenshots": 42,
+  "screenshots": 43,
   "errors": []
  }
 }

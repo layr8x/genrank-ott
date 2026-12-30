@@ -4,7 +4,7 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — 데스크톱 1440×900 홈(기본·넷플릭스 선택) · 1280×800 홈 · 하나 더 고르면 · AI 6곳의 선택 · 출처·안내 · 공유 이미지 · 작품 드로어 · 작품 상세(풀블리드 배경) · 카테고리 · OTT별 · 404 · 모바일 390×844 홈·넷플릭스·드로어 등 23장 + 내려받은 공유 PNG + `audit-report.json`
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — 라이브 캡처(`25-live-desktop-1440.png` · `26-live-mobile-390.png`) · 데스크톱 1440×900 홈(기본·넷플릭스 선택) · 1280×800 홈 · 하나 더 고르면 · AI 6곳의 선택 · 출처·안내 · 공유 이미지 · 작품 드로어 · 작품 상세(풀블리드 배경) · 카테고리 · OTT별 · 404 · 모바일 390×844 홈·넷플릭스·드로어 등 23장 + 내려받은 공유 PNG + `audit-report.json`
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
@@ -215,3 +215,4 @@ genrank-ott/
 - `scripts/test_fetch.py` — 목 GenRank/TMDB 서버로 수집→빌드 파이프라인 **전부 통과**.
 - `scripts/screenshot_audit.py` — 1440×900(홈·넷플릭스·전체 목록·AI 6곳의 선택·출처와 안내·기술 상세·공유·드로어) · 1280×800(홈·하나 더 고르면·추가 후·AI 6곳의 선택·작품 상세·카테고리·OTT별·404) · 390×844(홈·넷플릭스·드로어·전체 목록·하나 더 고르면·AI 6곳의 선택·출처와 안내)에서 **JS 오류 0 · 가로 넘침 0px**, 자동 검증 **63건 전부 통과**: 컨테이너 정렬(좌우 오차 0px, 폭 1180px) · Pretendard 한 서체만 로드 · Astryx 토큰 값 · OTT 필터 한 줄(1440·1280) · 5열×2행 2:3 포스터 그리드(첫 줄 바닥 720px ≤ 900) · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` · 넷플릭스 `9편 중 7편 볼 수 있어요 … 1편은 볼 수 없어요` · 흑백 필터 `grayscale(1) brightness(0.32)` + `내 OTT에 없음` · 핑계고 `YouTube 무료 공개` 뱃지 · 타이포 프레임 `시청 정보 없음` 2편 · 모든 `<img>` `complete && naturalWidth > 0`(51~53장, 깨진 이미지 0) · 히트맵 열/행/의견이 갈린 순 · 질문 보드 Q02 · `#data` Q&A 6개 + 접이식 기술 상세 · 공유 PNG 1080×1350 · 드로어(포커스·inert·Esc) · 하나 더 고르면 계산기 · 작품 상세 풀블리드 배경 1306px · 모바일 하단 시트 · 1차 화면 개발 용어 0 · TMDB 고지 71쪽 전부 · 로컬 링크 전부 해석 · OG 70장(홈 1200×630).
 - `python3 scripts/build_site.py` — 70쪽 + og 70장 + sitemap 70 + robots + favicon + 404 exit 0 · `posters 42/44`.
+- 라이브(https://layr8x.github.io/genrank-ott/, 커밋 `d88e451`) — HTTP 200 · Playwright로 재확인: 1440×900 / 390×844에서 JS 오류 0 · 이미지 51장 전부 로드 · 가로 넘침 0px · Pretendard 로드 · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` → 넷플릭스 `9편 중 7편 볼 수 있어요 · 1편 YouTube 무료 · 1편은 볼 수 없어요` · 캡처 `25-live-desktop-1440.png` · `26-live-mobile-390.png`.

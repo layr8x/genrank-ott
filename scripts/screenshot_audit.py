@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v6 audit & screenshots — 《1위인데, 못 봅니다》 Utility-first editorial calm.
+"""v7 audit & screenshots — 《1위인데, 못 봅니다》 Dark cinema · 0.1s 3×3 poster cards.
 
 Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright Chromium
 (1440×900 · 1280×800 · 390×844), checks:
@@ -32,6 +32,12 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
     plain-Korean hero copy · age badge split off the hook · short nav (AI 비교 · 출처) · soft row
     watch buttons (15:1 default, white on hover) · NYT-style heat matrix (3px gaps · 5px radius ·
     zero = dim dash + 「0회」) · drawer platform-named buttons (넷플릭스 ↗ · 티빙 ↗) · plain verdict.
+  · v7: three-tier dark surfaces (canvas #06070A < section #101218 < card/button #181B24, hover #212531) ·
+    home #1 works become a 3×3 poster card grid (16:10 crop · rank 01..09 · title·genre·year·OTT line ·
+    full-colour available · red 「무료」 badge · grayscale opacity .28 「못 봄」 cards) · 디즈니+ → 8 dimmed
+    못 봄 cards · 7 OTT brand colour dots (6px) · quick filter + search inside a raised #181B24 bar ·
+    classic #1 reason line in the count Popover and #data · amber/ivory heat ramp (5 steps, AA) ·
+    ≥6 cards visible above the fold @1440×900 · search results & 전체 44편 stay compact 01..15/01..44 rows.
 Saves screenshots into docs/screenshots/ + docs/screenshots/audit-report.json.
 """
 import functools
@@ -61,7 +67,7 @@ WRAP_JS = """() => {
   const sels = [
     ['.nav .wrap'], ['.dash .wrap'], ['.board .wrap'], ['#allworks .wrap'], ['#addone .wrap'],
     ['#sharecard .wrap'], ['#taste .wrap'], ['#data .wrap'], ['.foot .wrap'],
-    ['#topGrid'], ['.rowshead'], ['.bar'], ['.marginal__board'], ['.heat'], ['.qa']
+    ['#topGrid'], ['.rowshead'], ['.ott'], ['.marginal__board'], ['.heat'], ['.qa']
   ];
   const items = [];
   sels.forEach(([s]) => {
@@ -110,6 +116,9 @@ CHIPS_JS = """() => {
     labels: chips.map(c => (c.getAttribute('aria-label') || c.textContent).trim()),
     over: chips.map(c => c.scrollWidth - c.clientWidth).filter(x => x > 1).length,
     marks: [...new Set(marks)], markCount: marks.length,
+    dots: chips.map(c => c.querySelector('.chip__dot')).filter(Boolean).map(d => { const cs = getComputedStyle(d); const r = d.getBoundingClientRect();
+      return {k: [...d.classList].find(c => c.startsWith('chip__dot--')), bg: cs.backgroundColor, w: Math.round(r.width), h: Math.round(r.height),
+              first: !!(d.parentElement && d.parentElement.firstElementChild === d), inFirst: !!(d.closest('button') && d.closest('button') === chips[0])}; }),
     imgLogos: root.querySelectorAll('img').length,
     pressed: chips.map(c => c.getAttribute('aria-pressed')),
   };
@@ -118,10 +127,10 @@ CHIPS_JS = """() => {
 CONTRAST_JS = """() => {
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const parse = (s) => { const m = s.match('rgba?[(]([^)]+)[)]'); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
-  const bg = [8, 9, 11];
+  const bg = [6, 7, 10];
   const ratio = (fg, b) => { const a = lum(fg), c = lum(b); const hi = Math.max(a, c), lo = Math.min(a, c); return (hi + 0.05) / (lo + 0.05); };
   const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__break', '.score__hint', '.score__of',
-    '.ott__hint', '.row__meta', '.row__rank', '.row__where', '.row__note', '.row__cat', '.note', '.sec__lede',
+    '.ott__hint', '.pcard__meta', '.pcard__avail', '.pcard__where', '.pcard__cat', '.pcard__note', '.note', '.sec__lede',
     '.foot__meta', '.foot__fine', '.foot__tmdb', '.heat__lead', '.heat__detail', '.heat__cap small', '.heat__agreeh',
     '.qa__a', '.share__line'];
   const out = [];
@@ -241,6 +250,18 @@ def main():
     _row_ment = sum(1 for c in _mrow["counts"] if c > 0)
     exp_verdict_text = (f"AI {len(_mrow['counts'])}곳 모두 추천" if not _row_zeros else f"AI {len(_mrow['counts'])}곳 중 {_row_ment}곳 추천 · {' · '.join(_row_zeros)}만 0회")
     exp_gauge_colors = {"on": "rgb(74, 222, 128)", "free": "rgb(255, 69, 58)", "off": "rgba(245, 245, 244, 0.08)"}
+    # v7 — 「왜 1위가 다 고전일까?」 dataset.json 의 K-드라마 질문에서 센다.
+    _kdq = _kd.get("questions") or []
+    _nowq = sum(1 for _q in _kdq if re.search(r"요즘|방영|최신|신작|이번 주|최근", _q.get("text") or ""))
+    _genq = len(_kdq) - _nowq
+    exp_classic = f"AI에 던진 K-드라마 질문 {len(_kdq)}개 중 {_genq}개가 '역대·일반 추천' 질문이라 학습 데이터에 많이 쌓인 고전 명작이 계속 1위에 올라요."
+    # v7 — 6px 브랜드 도트 7색 (브리프 지정)
+    exp_dots = {"netflix": "rgb(229, 9, 20)", "tving": "rgb(255, 21, 60)", "coupangplay": "rgb(0, 167, 246)", "wavve": "rgb(19, 81, 249)",
+                "disneyplus": "rgb(42, 107, 255)", "watcha": "rgb(255, 5, 88)", "laftel": "rgb(129, 107, 255)"}
+    # v7 — 히트 램프 4단(0회 제외) + 잉크
+    exp_heat_ramp = {"h1": ("rgb(37, 40, 50)", "rgb(245, 245, 244)"), "h2": ("rgb(74, 63, 51)", "rgb(245, 245, 244)"),
+                     "h3": ("rgb(185, 138, 78)", "rgb(26, 20, 8)"), "h4": ("rgb(240, 220, 180)", "rgb(26, 20, 8)")}
+    report["v7_expected"] = {"classic": exp_classic, "dots": exp_dots, "heatRamp": exp_heat_ramp}
     report["v64_expected"] = {"hook": exp_hook, "pill": exp_pill, "perOtt": exp_perott, "gap": exp_gap, "verdict": exp_verdict_text, "summary": exp_summary, "heatLead": exp_heat_lead, "heatLegend": exp_heat_legend, "states": exp_states_default, "byOtt": by_ott_pre, "avgAge": avg_age_pre, "refYear": ref_year_pre}
 
     def ok(cond, msg):
@@ -306,10 +327,12 @@ def main():
             dockHint: (document.querySelector('#dockHint') || {}).textContent.replace(/\\s+/g, ' ').trim(),
             dockCta: !!document.querySelector('#dockHint.ott__hint--cta'),
             qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim()),
-            rows: document.querySelectorAll('#topGrid .row').length,
-            onRows: document.querySelectorAll('#topGrid .row--on').length,
-            freeRows: document.querySelectorAll('#topGrid .row--free').length,
-            offRows: document.querySelectorAll('#topGrid .row--off').length,
+            rows: document.querySelectorAll('#topGrid .pcard, #topGrid .row').length,
+            onRows: document.querySelectorAll('#topGrid .pcard--on, #topGrid .row--on').length,
+            freeRows: document.querySelectorAll('#topGrid .pcard--free, #topGrid .row--free').length,
+            offRows: document.querySelectorAll('#topGrid .pcard--off, #topGrid .row--off').length,
+            cards: document.querySelectorAll('#topGrid .pcard').length,
+            listRows: document.querySelectorAll('#topGrid .row').length,
             scopeLabel: (document.querySelector('#listScope') || {}).textContent || '',
             count: (document.querySelector('#listCount') || {}).textContent || '',
             sr: (document.querySelector('#srStatus') || {}).textContent || '',
@@ -330,6 +353,37 @@ def main():
                     rank: ((r.querySelector('.row__rank') || {}).textContent || '').trim(),
                     off: off ? off.textContent.trim() : null,
                     rowH: Math.round(r.getBoundingClientRect().height)};
+        })""")
+
+    def cards_state(page):
+        return page.evaluate("""() => [...document.querySelectorAll('#topGrid .pcard')].map(c => {
+            const img = c.querySelector('.pcard__img');
+            const media = c.querySelector('.pcard__media').getBoundingClientRect();
+            const ir = img ? img.getBoundingClientRect() : null;
+            const ics = img ? getComputedStyle(img) : null;
+            const go = c.querySelector('a.pcard__go');
+            const badge = c.querySelector('.pcard__badge');
+            const cat = c.querySelector('.pcard__cat');
+            const cr = c.getBoundingClientRect();
+            const ccs = getComputedStyle(c);
+            const gcs = go ? getComputedStyle(go) : null;
+            const bcs = badge ? getComputedStyle(badge) : null;
+            return {work: c.getAttribute('data-work'), cls: [...c.classList].find(x => x.startsWith('pcard--')),
+                    title: (c.querySelector('.pcard__title') || {}).textContent || '',
+                    cat: (cat || {}).textContent || '', catHref: cat ? cat.getAttribute('href') : null,
+                    mediaW: Math.round(media.width), mediaH: Math.round(media.height), ratio: +(media.width / media.height).toFixed(3),
+                    imgW: ir ? Math.round(ir.width) : 0, imgH: ir ? Math.round(ir.height) : 0,
+                    opacity: ics ? ics.opacity : '', filter: ics ? ics.filter : '',
+                    dot: !!c.querySelector('.pcard__dot'), dotCls: (c.querySelector('.pcard__dot') || {}).className || '',
+                    where: (c.querySelector('.pcard__where') || {}).textContent || '',
+                    badge: badge ? {text: badge.textContent.trim(), bg: bcs.backgroundColor, color: bcs.color, cls: badge.className} : null,
+                    go: go ? {text: go.textContent.replace(/\\s+/g, ' ').trim(), href: go.getAttribute('href'), target: go.getAttribute('target'),
+                              rel: go.getAttribute('rel'), title: go.getAttribute('title'), aria: go.getAttribute('aria-label'),
+                              h: Math.round(go.getBoundingClientRect().height), w: Math.round(go.getBoundingClientRect().width),
+                              bg: gcs.backgroundColor, color: gcs.color, border: gcs.borderTopColor, radius: gcs.borderRadius} : null,
+                    rank: ((c.querySelector('.pcard__rank') || {}).textContent || '').trim(),
+                    cardBg: ccs.backgroundColor, cardBorder: ccs.borderTopColor,
+                    top: Math.round(cr.top), left: Math.round(cr.left), w: Math.round(cr.width), h: Math.round(cr.height)};
         })""")
 
     with sync_playwright() as p:
@@ -360,7 +414,7 @@ def main():
         })""")
         report["fonts"] = fonts
         ok(fonts["b"] and fonts["r"] and set(fonts["faces"]) == {"Pretendard"}, f"single typeface loaded: Pretendard only ({fonts})")
-        ff = page.evaluate("""() => ['h1', '.row__title', '#ottChips .astryx-toggle-button', '.score__hint', '.sec__title', '.score__big']
+        ff = page.evaluate("""() => ['h1', '.pcard__title', '#ottChips .astryx-toggle-button', '.score__hint', '.sec__title', '.score__big']
             .map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).fontFamily : ''; })""")
         ok(all(x.startswith("Pretendard") for x in ff), f"all roles use Pretendard ({ff[0][:44]}…)")
 
@@ -381,11 +435,32 @@ def main():
             };
         }""")
         report["tokens"] = tok
-        ok(tok["bg"] == "#08090B" and tok["bodyBg"] == "rgb(8, 9, 11)" and tok["wrap"] == "1180px"
+        ok(tok["bg"] == "#06070A" and tok["bodyBg"] == "rgb(6, 7, 10)" and tok["wrap"] == "1180px"
            and tok["spacing4"] == "1rem" and tok["radiusElement"] == "8px" and tok["radiusContainer"] == "12px" and tok["radiusDataKey"] == "2px"
            and tok["sizeElemMd"] == "32px" and tok["focusW"] == "2px" and tok["focusOff"] == "3px" and tok["navH"] == "56px"
            and "clamp" in tok["heroSize"],
            f"Astryx genrank-cinema tokens applied: {tok}")
+
+        # ── v7 3단 표면 대비: 캔버스 #06070A < 섹션/컨트롤 #101218 < 카드/버튼 #181B24 ──
+        surf = page.evaluate("""() => {
+            const bg = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).backgroundColor : null; };
+            const chip = [...document.querySelectorAll('#ottChips button')].find(b => b.getAttribute('data-is-pressed') !== 'true');
+            return {body: getComputedStyle(document.body).backgroundColor, dash: bg('.dash'), board: bg('.board'), bar: bg('.bar'),
+                    card: bg('#topGrid .pcard'), chip: chip ? getComputedStyle(chip).backgroundColor : null,
+                    cardEdge: (() => { const e = document.querySelector('#topGrid .pcard'); return e ? getComputedStyle(e).borderTopColor : null; })(),
+                    barRadius: (() => { const e = document.querySelector('.bar'); return e ? getComputedStyle(e).borderTopLeftRadius : null; })()};
+        }""")
+        report["surface_v7"] = surf
+        def _lum255(rgb):
+            m = [int(x) for x in re.findall(r"\d+", rgb)[:3]]
+            v = [x / 255 for x in m]
+            v = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+            return round(0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2], 4)
+        _l_canvas, _l_section, _l_card = _lum255(surf["body"]), _lum255(surf["board"]), _lum255(surf["card"])
+        ok(surf["body"] == "rgb(6, 7, 10)" and surf["board"] == "rgb(16, 18, 24)" and surf["bar"] == "rgb(24, 27, 36)"
+           and surf["card"] == "rgb(24, 27, 36)" and surf["chip"] == "rgb(24, 27, 36)"
+           and _l_canvas < _l_section < _l_card and surf["barRadius"] == "16px",
+           f"v7 three-tier surfaces separate without reading: canvas #06070A {surf['body']} (L {_l_canvas}) < section #101218 {surf['board']} (L {_l_section}) < card/button #181B24 {surf['card']} (L {_l_card}) · control bar slab #181B24 radius {surf['barRadius']} · chips #181B24")
 
         # ── 헤더/브랜드 ──
         brand = page.evaluate("""() => {
@@ -421,8 +496,10 @@ def main():
         # ── v6 컴팩트 대시보드: 풀블리드 히어로·포스터 월 제거 실측 ──
         dash = page.evaluate("""() => {
             const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return {t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width)}; };
-            const imgs = [...document.querySelectorAll('#topGrid .row__img')].map(i => { const b = i.getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height)}; });
-            const area = imgs.reduce((a, i) => a + i.w * i.h, 0);
+            const cards = [...document.querySelectorAll('#topGrid .pcard')];
+            const media = cards.map(c => { const b = c.querySelector('.pcard__media').getBoundingClientRect(); return {w: Math.round(b.width), h: Math.round(b.height)}; });
+            const tops = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().top)))];
+            const lefts = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))];
             return {
               dash: r('.dash'), board: r('.board'), grid: r('#topGrid'),
               heroLeft: document.querySelectorAll('.hero__stage, .hero__backs, .hero__back, .hero__veil, .hero__h1, .dock, .chapter__switch').length,
@@ -431,8 +508,9 @@ def main():
               sub: (document.querySelector('.dash__sub') || {}).innerText || '',
               eyebrow: (document.querySelector('.dash__eyebrow') || {}).innerText.replace(/\\s+/g, ' ').trim(),
               subLines: Math.round((document.querySelector('.dash__sub') || {}).getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector('.dash__sub')).lineHeight)),
-              posterThumb: imgs[0] || null, posterAreaPct: +(100 * area / (innerWidth * innerHeight)).toFixed(2),
-              maxImgH: Math.max(0, ...imgs.map(i => i.h)),
+              cardCount: cards.length, cols: lefts.length, rows: tops.length, media: media[0] || null,
+              mediaRatio: media[0] ? +(media[0].w / media[0].h).toFixed(3) : 0,
+              mediaAreaPct: +(100 * media.reduce((a, i) => a + i.w * i.h, 0) / (innerWidth * innerHeight)).toFixed(1),
               backdropImgs: [...document.querySelectorAll('img')].filter(i => /image\\.tmdb\\.org\\/t\\/p\\/w(780|1280|original)/.test(i.src) && i.getBoundingClientRect().width > 0).length,
               vh: innerHeight
             };
@@ -443,8 +521,11 @@ def main():
         ok(dash["h1"] == "AI 6곳이 꼽은 1위" and "2026 53주차 · 12.27" in dash["eyebrow"] and dash["subLines"] == 1 and dash["sub"].strip() == exp_sub,
            f"v6.3 compact masthead: “{dash['eyebrow']}” / “{dash['h1']}” / 1-line subtitle ({dash['subLines']} line, {len(dash['sub'].strip())} chars) “{dash['sub']}”")
         ok(56 <= dash["dash"]["h"] <= 260, f"hero shrunk to a compact dashboard: .dash {dash['dash']['w']}×{dash['dash']['h']}px (+56 nav = {dash['dash']['b']}px from top; v5 stage was 540–720px)")
-        ok(dash["posterThumb"] and dash["posterThumb"]["w"] == 44 and dash["posterThumb"]["h"] == 64 and dash["maxImgH"] <= 64,
-           f"poster thumbnails are small: {dash['posterThumb']}px (max {dash['maxImgH']}px) · 9 thumbs = {dash['posterAreaPct']}% of the {1440 * 900:,}px² viewport (v5 poster wall ≈ 50%)")
+        ok(dash["cardCount"] == 9 and dash["cols"] == 3 and dash["rows"] == 3 and dash["media"] and dash["media"]["h"] >= 220
+           and abs(dash["mediaRatio"] - 1.6) <= 0.03,
+           f"v7 3×3 poster card grid renders: {dash['cardCount']} cards in {dash['cols']} columns × {dash['rows']} rows · 16:10 crop {dash['media']['w']}×{dash['media']['h']}px (ratio {dash['mediaRatio']}) · posters cover {dash['mediaAreaPct']}% of the 1440×900 viewport")
+        ok(dash["dash"]["h"] <= 200 and dash["grid"]["t"] <= 420,
+           f"v7 fold budget: .dash {dash['dash']['h']}px · board starts {dash['board']['t']}px · card grid starts {dash['grid']['t']}px")
 
         # ── v6.4 첫 화면: 9칸 세그먼트 게이지 + 사람 말 요약·훅 + 보조 배지(평균 연식) ──
         hero = page.evaluate("""() => {
@@ -502,21 +583,25 @@ def main():
            f"Astryx ToggleButton ×9 · height {chips1440['heights']}px · 7 vector marks {chips1440['marks']} · boxed img logos {chips1440['imgLogos']}")
         ok(chips1440["scrollW"] <= chips1440["clientW"] + 1 and chips1440["right"] <= 1310 and chips1440["left"] >= 130 and chips1440["over"] == 0,
            f"OTT filter fits its wrap without scrolling @1440: span {chips1440['left']}–{chips1440['right']}px · scrollW {chips1440['scrollW']} ≤ clientW {chips1440['clientW']} · clipped labels {chips1440['over']}")
+        dots_map = {d["k"].replace("chip__dot--", ""): d for d in chips1440["dots"] if d["k"] and d["k"] != "chip__dot"}
+        ok(len(chips1440["dots"]) == 7 and len(dots_map) == 7 and all(dots_map[k]["bg"] == exp_dots[k] and dots_map[k]["w"] == 6 and dots_map[k]["h"] == 6 and dots_map[k]["first"] for k in exp_dots),
+           f"v7 OTT chips carry 7 small brand-colour dots (6px, leftmost before the mark): " + " · ".join(f"{k} {dots_map.get(k, {}).get('bg')}" for k in exp_dots))
 
         # ── 첫 화면(폴드)에 답·필터·목록이 모두 보이는지 ──
         fold = page.evaluate("""() => {
             const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width > 0; };
-            const rows = [...document.querySelectorAll('#topGrid .row')].filter(vis).length;
-            const watches = [...document.querySelectorAll('#topGrid .watchbtn')].filter(vis).length;
+            const cards = [...document.querySelectorAll('#topGrid .pcard')].filter(vis).length;
+            const touched = [...document.querySelectorAll('#topGrid .pcard')].filter(c => { const r = c.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).length;
+            const watches = [...document.querySelectorAll('#topGrid a.pcard__go')].filter(vis).length;
             return {vh: innerHeight, chips: [...document.querySelectorAll('#ottChips button')].filter(vis).length,
                     big: vis(document.querySelector('#verdictBig')), brk: vis(document.querySelector('.score__break')),
                     quick: [...document.querySelectorAll('#quickFilter button')].filter(vis).length,
                     search: vis(document.querySelector('#searchBox input')),
-                    rows, watches, gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top)};
+                    cards, touched, watches, gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top)};
         }""")
         report["fold_1440"] = fold
-        ok(fold["chips"] == 9 and fold["big"] and fold["brk"] and fold["quick"] == 4 and fold["search"] and fold["rows"] >= 5 and fold["watches"] >= 5,
-           f"above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · {fold['rows']} full rows with {fold['watches']} watch buttons (grid top {fold['gridTop']}px)")
+        ok(fold["chips"] == 9 and fold["big"] and fold["brk"] and fold["quick"] == 4 and fold["search"] and fold["cards"] >= 6 and fold["watches"] >= 6,
+           f"v7 above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · {fold['cards']} full poster cards with {fold['watches']} [바로보기↗] buttons (≥6 required, grid top {fold['gridTop']}px)")
 
         # ── 기본 점수 · 빠른 필터 ──
         v0 = score_state(page)
@@ -528,35 +613,44 @@ def main():
         ok(v0["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"], f"quick filter chips: {v0['qf']}")
         ok(v0["dockCta"] and v0["dockHint"] == "내 OTT 선택",
            f"v6.3 onboarding hint is one short line: “{v0['dockHint']}” (CTA state {v0['dockCta']})")
-        ok(v0["rows"] == 9 and v0["onRows"] == 8 and v0["freeRows"] == 1 and v0["offRows"] == 0 and v0["count"] == "9편" and v0["scopeLabel"] == "이번 주 1위",
-           f"9 #1 works list: {v0['rows']} rows (on {v0['onRows']} · free {v0['freeRows']} · off {v0['offRows']}) · “{v0['scopeLabel']} {v0['count']}”")
+        ok(v0["rows"] == 9 and v0["cards"] == 9 and v0["onRows"] == 8 and v0["freeRows"] == 1 and v0["offRows"] == 0 and v0["count"] == "9편" and v0["scopeLabel"] == "이번 주 1위",
+           f"v7 9 #1 works render as 9 poster cards: {v0['cards']} cards (on {v0['onRows']} · free {v0['freeRows']} · off {v0['offRows']}) · “{v0['scopeLabel']} {v0['count']}”")
 
-        # ── 한 줄 행 검사 — 작은 썸네일 · 장르 링크 · 상태 점 + 마크 · 1탭 시청 링크 ──
-        rs = rows_state(page)
-        report["rows_default"] = rs
-        ok([r["rank"] for r in rs] == [f"{i:02d}" for i in range(1, 10)] and all("위" not in r["cat"] for r in rs),
-           f"v6.1 main 9-item list keeps clean 01..09 indices + category labels: {[r['rank'] for r in rs][:3]}… · {[r['cat'] for r in rs][:3]}")
-        ok(all(r["watch"] and r["watch"]["title"] and "검색 결과 페이지로 이동" in r["watch"]["title"] and r["watch"]["aria"] and "검색 결과 페이지로 이동" in r["watch"]["aria"] for r in rs),
-           f"v6.1 every [바로보기] is honest about being a search link: e.g. title “{rs[0]['watch']['title']}” · aria “{rs[0]['watch']['aria']}”")
-        ok(len(rs) == 9 and all(r["imgW"] == 44 and r["imgH"] == 64 for r in rs) and all(r["dot"] and r["catHref"] and r["cat"] for r in rs),
-           f"every row: 44×64 poster thumbnail + genre link + status dot — e.g. 「{rs[0]['title']}」 {rs[0]['cat']} → {rs[0]['catHref']} · dot {rs[0]['dot']} · marks {rs[0]['marks']}")
-        directs = [r for r in rs if r["watch"] and r["watch"]["href"].startswith("https://") and r["watch"]["target"] == "_blank"]
-        ok(len(directs) == 9, f"1-tap watch links on all 9 rows: {len(directs)}/9 → e.g. 「{rs[0]['title']}」 [{rs[0]['watch']['text']}] → {rs[0]['watch']['href'][:52]}…")
-        ok(rs[0]["watch"]["text"].startswith("바로보기") and rs[6]["title"] == "핑계고" and rs[6]["watch"] and rs[6]["watch"]["text"].startswith("유튜브") and "youtube.com" in rs[6]["watch"]["href"] and rs[6]["cls"] == "row--free",
-           f"watch link labels: 볼 수 있음 = “{rs[0]['watch']['text']}” · 유튜브 무료 「{rs[6]['title']}」 = “{rs[6]['watch']['text']}” → {rs[6]['watch']['href'][:48]}…")
-        ok(all(r["marks"] == 0 for r in rs) and "넷플릭스 · 티빙" in rs[0]["where"] and "왓챠" in rs[3]["where"],
-           f"v6.3 availability is ONE clean text line per row (marks removed, no double listing): 「{rs[3]['title']}」 “{rs[3]['where']}” · row marks {rs[3]['marks']} (was 4)")
+        # ── v7 포스터 카드 검사 — 좌상단 순위 · 16:10 포스터 · 장르·연도 · OTT 한 줄 · 1탭 [바로보기 ↗] ──
+        cs = cards_state(page)
+        report["cards_default"] = cs
+        ok([c["rank"] for c in cs] == [f"{i:02d}" for i in range(1, 10)] and all("위" not in c["cat"] for c in cs),
+           f"v7 poster cards keep clean 01..09 rank badges + genre labels: {[c['rank'] for c in cs][:4]}… · {[c['cat'] for c in cs][:3]}")
+        ok(all(c["go"] and c["go"]["title"] and "검색 결과 페이지로 이동" in c["go"]["title"] and c["go"]["aria"] and "검색 결과 페이지로 이동" in c["go"]["aria"]
+               and "noopener" in (c["go"]["rel"] or "") and "noreferrer" in (c["go"]["rel"] or "") for c in cs),
+           f"v7 every [바로보기 ↗] is honest about being a search link: e.g. title “{cs[0]['go']['title']}” · aria “{cs[0]['go']['aria']}”")
+        ok(all(c["ratio"] and abs(c["ratio"] - 1.6) <= 0.03 and c["imgW"] == c["mediaW"] and c["dot"] and c["catHref"] and c["cat"] for c in cs)
+           and len({c["top"] for c in cs}) == 3 and len({c["left"] for c in cs}) == 3,
+           f"v7 every card: 16:10 crop poster {cs[0]['mediaW']}×{cs[0]['mediaH']} · genre link 「{cs[0]['title']}」 {cs[0]['cat']} → {cs[0]['catHref']} · status dot {cs[0]['dotCls']} · 3 columns × 3 rows")
+        directs = [c for c in cs if c["go"] and c["go"]["href"].startswith("https://") and c["go"]["target"] == "_blank"]
+        ok(len(directs) == 9, f"v7 1-tap watch links on all 9 cards: {len(directs)}/9 → e.g. 「{cs[0]['title']}」 [{cs[0]['go']['text']}] → {cs[0]['go']['href'][:52]}…")
+        ok(cs[0]["go"]["text"].startswith("바로보기") and cs[6]["title"] == "핑계고" and cs[6]["cls"] == "pcard--free"
+           and cs[6]["badge"] and cs[6]["badge"]["text"] == "무료" and cs[6]["badge"]["bg"] == "rgb(229, 9, 20)" and cs[6]["badge"]["color"] == "rgb(255, 255, 255)"
+           and cs[6]["go"] and "youtube.com" in cs[6]["go"]["href"] and float(cs[6]["opacity"]) == 1 and cs[6]["filter"] in ("none", ""),
+           f"v7 free card 「{cs[6]['title']}」: full-colour poster (opacity {cs[6]['opacity']}, filter {cs[6]['filter'] or 'none'}) + red 「{cs[6]['badge']['text']}」 badge {cs[6]['badge']['bg']} / {cs[6]['badge']['color']} → {cs[6]['go']['href'][:46]}…")
+        ok("넷플릭스 · 티빙" in cs[0]["where"] and "왓챠" in cs[3]["where"] and all(c["dot"] for c in cs)
+           and page.evaluate("() => document.querySelectorAll('#topGrid .pcard svg.ottmark').length") == 0,
+           f"v7 availability is ONE clean line inside each card (no marks double-listing): 「{cs[3]['title']}」 “{cs[3]['where']}” · svg marks inside cards 0")
+        ok(all(c["cardBg"] == "rgb(24, 27, 36)" and c["cardBorder"] == "rgba(255, 255, 255, 0.09)" for c in cs),
+           f"v7 card face #181B24 with a soft top-edge hairline: bg {cs[0]['cardBg']} · border {cs[0]['cardBorder']}")
 
-        # ── v6.4 행 버튼 위계: 소프트 고스트 기본 → 호버 때만 선명한 화이트 · 대비 AA ──
+        # ── v7 카드 [바로보기 ↗] 위계 · 호버 표면 승격(#212531) · 대비 AA ──
         wb = page.evaluate("""() => {
-            const a = document.querySelector('#topGrid .row .watchbtn');
+            const a = document.querySelector('#topGrid .pcard .pcard__go');
             const cs = getComputedStyle(a);
-            const free = document.querySelector('#topGrid .row--free .watchbtn');
+            const free = document.querySelector('#topGrid .pcard--free .pcard__go');
             const fcs = free ? getComputedStyle(free) : null;
             const r = a.getBoundingClientRect();
-            return {bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderRadius, weight: cs.fontWeight, h: Math.round(r.height),
+            const card = document.querySelector('#topGrid .pcard');
+            return {bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderRadius, weight: cs.fontWeight,
+                    h: Math.round(r.height), w: Math.round(r.width),
                     freeBg: fcs ? fcs.backgroundColor : '', freeColor: fcs ? fcs.color : '', freeBorder: fcs ? fcs.borderTopColor : '',
-                    text: a.textContent.replace(/\\s+/g, ' ').trim()};
+                    text: a.textContent.replace(/\\s+/g, ' ').trim(), cardBg: getComputedStyle(card).backgroundColor};
         }""")
         def _lum(c):
             v = [x / 255 for x in c]
@@ -567,23 +661,29 @@ def main():
             return n[:3], (n[3] if len(n) > 3 else 1.0)
         _fg, _ = _rgba(wb["color"])
         _bgc, _bga = _rgba(wb["bg"])
-        _mixed = [round(_bgc[i] * _bga + [8, 9, 11][i] * (1 - _bga)) for i in range(3)]
+        _mixed = [round(_bgc[i] * _bga + [6, 7, 10][i] * (1 - _bga)) for i in range(3)]
         _wb_ratio = round((max(_lum(_fg), _lum(_mixed)) + 0.05) / (min(_lum(_fg), _lum(_mixed)) + 0.05), 2)
         wb["ratio"] = _wb_ratio
-        wb["rowH"] = rs[0]["rowH"]
-        report["watchbtn"] = wb
-        ok(wb["bg"] != "rgb(245, 245, 244)" and "rgba(245, 245, 244" in wb["bg"] and wb["h" ] == 36 and wb["radius"] == "8px" and wb["text"].startswith("바로보기"),
-           f"v6.4 row action is a quiet soft button, not a white slab: background {wb['bg']} · border {wb['border']} · text {wb['color']} · {wb['h']}px · radius {wb['radius']} (was solid rgb(245, 245, 244))")
-        ok(_wb_ratio >= 4.5 and wb["freeBg"] in ("rgba(0, 0, 0, 0)", "transparent"),
-           f"v6.4 row button contrast stays WCAG AA: text {wb['color']} on blended {_mixed} = {_wb_ratio}:1 (≥4.5) · free row keeps a ghost button ({wb['freeBorder']})")
-        page.hover('#topGrid .row .watchbtn')
+        wb["cardH"] = cs[0]["h"]
+        report["pcard_go"] = wb
+        ok(wb["bg"] == "rgba(245, 245, 244, 0.1)" and wb["h"] == 28 and wb["radius"] == "999px" and wb["text"].startswith("바로보기") and wb["w"] >= 72,
+           f"v7 card action is a quiet ghost pill: background {wb['bg']} · border {wb['border']} · text {wb['color']} · {wb['h']}px · radius {wb['radius']} · 「{wb['text']}」")
+        ok(_wb_ratio >= 4.5,
+           f"v7 card action contrast stays WCAG AA: text {wb['color']} on blended {_mixed} = {_wb_ratio}:1 (≥4.5) · free card keeps a ghost pill ({wb['freeBorder']})")
+        page.hover('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__go')
         page.wait_for_timeout(400)
-        wbh = page.evaluate("() => { const cs = getComputedStyle(document.querySelector('#topGrid .row .watchbtn')); return {bg: cs.backgroundColor, color: cs.color}; }")
+        wbh = page.evaluate("() => { const cs = getComputedStyle(document.querySelector('#topGrid .pcard[data-work=\"hometown-cha-cha-cha\"] .pcard__go')); return {bg: cs.backgroundColor, color: cs.color}; }")
+        page.hover('#topGrid .pcard[data-work="breaking-bad"] .pcard__open')
+        page.wait_for_timeout(400)
+        chv = page.evaluate("() => { const c = document.querySelector('#topGrid .pcard[data-work=\"breaking-bad\"]'); const cs = getComputedStyle(c); return {bg: cs.backgroundColor, border: cs.borderTopColor}; }")
         page.mouse.move(1430, 10)
         page.wait_for_timeout(200)
-        report["watchbtn_hover"] = wbh
+        report["pcard_go_hover"] = wbh
+        report["pcard_hover_v7"] = chv
         ok(wbh["bg"] == "rgb(245, 245, 244)" and wbh["color"] == "rgb(11, 12, 14)",
-           f"v6.4 row action sharpens to solid white on hover: bg {wbh['bg']} · text {wbh['color']}")
+           f"v7 card action sharpens to solid white on hover: bg {wbh['bg']} · text {wbh['color']}")
+        ok(chv["bg"] == "rgb(33, 37, 49)" and chv["border"] == "rgba(255, 255, 255, 0.16)",
+           f"v7 card surface lifts to #212531 on hover with a brighter hairline: bg {chv['bg']} · border {chv['border']}")
 
         # v3 흉물 0건: 네모 박스 로고 · 평범 배경
         humps = page.evaluate("""() => ({
@@ -594,7 +694,7 @@ def main():
         })""")
         report["humps"] = humps
         ok(humps["svgMarks"] >= 7 and humps["imgLogos"] == 0 and humps["rectSvgLogos"] == 0 and humps["boxShadows"] == 0,
-           f"all remaining OTT marks are transparent vector SVGs (chips + add-one; row marks folded into text): {humps['svgMarks']} svg.ottmark · boxed imgs {humps['imgLogos']} · tinted boxes {humps['rectSvgLogos']} · shadow boxes {humps['boxShadows']}")
+           f"all OTT marks are transparent vector SVGs (chips + add-one; cards use brand colour dots): {humps['svgMarks']} svg.ottmark · boxed imgs {humps['imgLogos']} · tinted boxes {humps['rectSvgLogos']} · shadow boxes {humps['boxShadows']}")
 
         # ── 빠른 필터 동작: 무료 → 핑계고 1편 ──
         page.click('#quickFilter button:has-text("무료")')
@@ -610,7 +710,7 @@ def main():
         shot(page, "03-desktop-1440-quick-empty.png")
         page.click('#empty .astryx-button')
         page.wait_for_timeout(300)
-        ok(score_state(page)["rows"] == 9, "empty-state “조건 지우기” restores all 9 rows")
+        ok(score_state(page)["cards"] == 9, "empty-state “조건 지우기” restores all 9 poster cards")
 
         # ── 빠른 검색: 44편 전체에서 제목·장르로 찾기 ──
         ts = page.evaluate("() => ({astryx: !!document.querySelector('#searchBox .astryx-text-input'), ph: (document.querySelector('#searchBox input') || {}).placeholder})")
@@ -662,13 +762,13 @@ def main():
            f"“검색 지우기 ×” restores the 9 #1 works and their 1st-place counts immediately: {s3['qf']}")
 
         # ── 무료 행 HoverCard ──
-        page.evaluate("document.querySelector('#topGrid .row--free').scrollIntoView({block:'center'})")
+        page.evaluate("document.querySelector('#topGrid .pcard--free').scrollIntoView({block:'center'})")
         page.wait_for_timeout(200)
-        page.hover('#topGrid .row--free .row__avail')
+        page.hover('#topGrid .pcard--free .pcard__availin')
         page.wait_for_timeout(700)
         hc = page.evaluate("""() => { const d = [...document.querySelectorAll('[role=dialog]')].find(e => (e.getAttribute('aria-label') || '').includes('무료로 보기')); return d ? {label: d.getAttribute('aria-label'), text: d.innerText.replace(/\\s+/g, ' ').slice(0, 120), cls: d.className.includes('astryx-hover-card')} : null; }""")
         hc_ok = bool(hc and hc["cls"] and "유튜브에서 무료로 볼 수 있어요" in hc["text"])
-        ok(hc_ok, f"free-row HoverCard: {hc and hc['text'][:96]}")
+        ok(hc_ok, f"v7 free-card HoverCard (hover the 무료 card's availability line): {hc and hc['text'][:96]}")
         shot(page, "07-desktop-1440-hovercard.png")
         page.mouse.move(1430, 10)
         page.wait_for_timeout(250)
@@ -682,12 +782,14 @@ def main():
         ok(pop and pop["label"] == "편수 세는 방법" and "이 숫자는 이렇게 세요" in pop["text"] and "못 봄" in pop["text"], f"score Popover explains the count: “{pop and pop['text'][:80]}…”")
         ok(pop and exp_perott in pop["text"] and f"구독 없이 볼 수 있는 1위는 {sum(1 for _w in t1_pre if not (_w.get('ott_keys') or []) and _w.get('yt_free'))}편" in pop["text"] and exp_pill in pop["text"],
            f"v6.1 Popover exposes the real per-OTT counts + age from dataset.json: “{exp_perott} … {exp_pill}”")
+        ok(pop and exp_classic in pop["text"] and page.evaluate("() => !!document.querySelector('#classicWhy')"),
+           f"v7 Popover explains why old classics keep #1 (dataset counts, K-드라마 questions): “{exp_classic}”")
         shot(page, "04-desktop-1440-popover.png")
         page.keyboard.press("Escape")
         page.wait_for_timeout(250)
 
         # ── 행 제목 클릭 → Astryx Drawer (작품 상세) ──
-        page.click('#topGrid .row[data-work="hometown-cha-cha-cha"] .row__title')
+        page.click('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__open')
         page.wait_for_timeout(500)
         dw = page.evaluate("""() => {
             const d = document.querySelector('dialog.astryx-drawer');
@@ -734,7 +836,7 @@ def main():
         page.wait_for_timeout(200)
 
         # v6.1 — model_mentions 가 없는 작품에는 격차 인사이트를 지어내지 않는다
-        page.click('#topGrid .row[data-work="fma-brotherhood"] .row__title')
+        page.click('#topGrid .pcard[data-work="fma-brotherhood"] .pcard__open')
         page.wait_for_timeout(500)
         nm = page.evaluate("() => ({title: (document.querySelector('#drawerTitle') || {}).textContent, gap: !!document.querySelector('.dw__gap'), bars: document.querySelectorAll('.dw__vrow').length, invented: document.body.innerText.includes('가장 큰 격차')})")
         ok(nm["title"] == "강철의 연금술사: BROTHERHOOD" and not nm["gap"] and nm["bars"] == 0 and not nm["invented"],
@@ -745,7 +847,7 @@ def main():
         except Exception:
             pass
         page.wait_for_timeout(200)
-        page.evaluate("document.querySelector('#topGrid .row[data-work=\"hometown-cha-cha-cha\"]').scrollIntoView({block:'center'})")
+        page.evaluate("document.querySelector('#topGrid .pcard[data-work=\"hometown-cha-cha-cha\"]').scrollIntoView({block:'center'})")
         page.wait_for_timeout(150)
 
         # ── 넷플릭스 ──
@@ -757,15 +859,21 @@ def main():
         vn = score_state(page)
         report["score_netflix"] = vn
         nx = page.evaluate("""() => {
-            const off = document.querySelector('#topGrid .row--off');
-            const img = off ? off.querySelector('.row__img') : null;
+            const off = document.querySelector('#topGrid .pcard--off');
+            const img = off ? off.querySelector('.pcard__img') : null;
+            const badge = off ? off.querySelector('.pcard__badge--off') : null;
             const pressed = document.querySelector('#ottChips button[aria-label="넷플릭스"]');
             const mark = pressed.querySelector('svg.ottmark');
+            const free = document.querySelector('#topGrid .pcard--free');
             return {offWork: off ? off.getAttribute('data-work') : null, filter: img ? getComputedStyle(img).filter : null,
-                    where: off ? off.querySelector('.row__where').textContent : null, offLabel: off ? off.querySelector('.watchbtn--off').textContent.trim() : null,
+                    opacity: img ? getComputedStyle(img).opacity : null, badge: badge ? badge.textContent.trim() : null,
+                    badgeBg: badge ? getComputedStyle(badge).backgroundColor : null, badgeColor: badge ? getComputedStyle(badge).color : null,
+                    where: off ? off.querySelector('.pcard__where').textContent : null,
+                    offGo: off ? !!off.querySelector('.pcard__go') : null,
                     pressed: pressed.getAttribute('aria-pressed'), bg: getComputedStyle(pressed).backgroundColor,
                     markColor: mark ? getComputedStyle(mark).color : null,
-                    freeRow: (() => { const f = document.querySelector('#topGrid .row--free'); return f ? f.querySelector('.watchbtn').textContent.replace(/\\s+/g, ' ').trim() : null; })()};
+                    freeBadge: free && free.querySelector('.pcard__badge--free') ? free.querySelector('.pcard__badge--free').textContent.trim() : null,
+                    freeOpacity: free && free.querySelector('.pcard__img') ? getComputedStyle(free.querySelector('.pcard__img')).opacity : null};
         }""")
         report["netflix"] = nx
         ok(vn["big"] == "7" and vn["scope"] == "넷플릭스 기준" and vn["brk"] == exp_summary_netflix and vn["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
@@ -776,8 +884,12 @@ def main():
            f"v6.4 넷플릭스 gauge follows the list: {' '.join(vn['gauge'])} ({vn['gauge'].count('on')} on / {vn['gauge'].count('free')} free / {vn['gauge'].count('off')} off)")
         ok(nx["pressed"] == "true" and nx["bg"] == "rgb(245, 245, 244)" and nx["markColor"] == "rgb(229, 9, 20)",
            f"selected chip = ivory pill + brand-red N mark: bg {nx['bg']} · mark {nx['markColor']}")
-        ok(nx["offWork"] == "fma-brotherhood" and nx["filter"] and "grayscale(1)" in nx["filter"] and nx["where"] == "티빙 · 쿠팡플레이 · 왓챠에 있음" and nx["offLabel"] == "못 봄",
-           f"unavailable row: {nx['offWork']} · thumb {nx['filter']} · “{nx['where']}” · action “{nx['offLabel']}”")
+        ok(nx["offWork"] == "fma-brotherhood" and nx["filter"] and "grayscale(1)" in nx["filter"] and 0.25 <= float(nx["opacity"]) <= 0.32
+           and nx["badge"] == "못 봄" and nx["badgeBg"] == "rgb(245, 245, 244)" and nx["badgeColor"] == "rgb(11, 12, 14)"
+           and nx["where"] == "티빙 · 쿠팡플레이 · 왓챠에 있음" and nx["offGo"] is False,
+           f"v7 unavailable card 「{nx['offWork']}」: poster grayscale + opacity {nx['opacity']} · 「{nx['badge']}」 badge {nx['badgeBg']}/{nx['badgeColor']} · “{nx['where']}” · watch link {nx['offGo']}")
+        ok(nx["freeBadge"] == "무료" and float(nx["freeOpacity"]) == 1,
+           f"v7 free card stays full colour next to the dimmed ones: 「{nx['freeBadge']}」 badge · poster opacity {nx['freeOpacity']}")
         ok(vn["sr"].startswith("넷플릭스 선택.") and "볼 수 있는 1위 7편" in vn["sr"], f"screen-reader announce: “{vn['sr'][:70]}…”")
         shot(page, "05-desktop-1440-netflix.png")
         check_images(page, "home-1440-netflix")
@@ -797,6 +909,15 @@ def main():
         report["gauge_disney"] = dg
         ok(vd["gauge"].count("on") == 0 and vd["gauge"].count("free") == 1 and vd["gauge"].count("off") == 8 and dg["darkCount"] == 8,
            f"v6.4 디즈니+ gauge shows the 0/9 shock at a glance: 9 slots = {dg['darkCount']} dark + 1 red (free) + 0 green — dark slot {dg['colors'][0]}")
+        dd = page.evaluate("""() => [...document.querySelectorAll('#topGrid .pcard')].map(c => {
+            const img = c.querySelector('.pcard__img'); const cs = getComputedStyle(img); const b = c.querySelector('.pcard__badge');
+            return {cls: [...c.classList].find(x => x.startsWith('pcard--')), opacity: parseFloat(cs.opacity), filter: cs.filter, badge: b ? b.textContent.trim() : null};
+        })""")
+        report["disney_cards_v7"] = dd
+        _dim = [d for d in dd if d["cls"] == "pcard--off" and 0.25 <= d["opacity"] <= 0.32 and "grayscale(1)" in d["filter"] and d["badge"] == "못 봄"]
+        _freec = [d for d in dd if d["cls"] == "pcard--free" and d["opacity"] == 1 and d["badge"] == "무료"]
+        ok(len(dd) == 9 and len(_dim) == 8 and len(_freec) == 1,
+           f"v7 디즈니+ immediately switches 8 of 9 posters off without reading: {len(_dim)} grayscale posters at opacity {sorted(set(d['opacity'] for d in _dim))} + 「못 봄」 badge · 1 full-colour 「무료」 card left (opacity {_freec[0]['opacity'] if _freec else None})")
         sd = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText, help:(document.getElementById('shareHelp')||{}).textContent||'', btn:(document.getElementById('shareSave')||{}).innerText||''}; }")
         report["share_single_disney"] = {"rows": sd["n"], "minGap": sd["minGap"], "line": sd["line"][:80]}
         ok(sd["n"] == 9 and sd["minGap"] >= 28 and sd["line"].startswith("내 OTT: 디즈니+") and "SNS" in sd["help"],
@@ -820,8 +941,8 @@ def main():
         report["share_single_none"] = {"rows": sdn["n"], "minGap": sdn["minGap"], "line": sdn["line"][:80]}
         ok(sdn["n"] == 9 and sdn["minGap"] >= 28 and sdn["line"].startswith("구독 없음 · 유튜브 무료만"),
            f"v6.2 share card works in 구독 없음 state: {sdn['n']} rows · min gap {sdn['minGap']}px · line “{sdn['line'][:40]}…”")
-        noneWhere = page.evaluate("() => (document.querySelector('#topGrid .row--off .row__where') || {}).textContent || ''")
-        ok(noneWhere.endswith("구독 필요"), f"구독 없음 unavailable row says where it lives: “{noneWhere}”")
+        noneWhere = page.evaluate("() => (document.querySelector('#topGrid .pcard--off .pcard__where') || {}).textContent || ''")
+        ok(noneWhere.endswith("구독 필요"), f"구독 없음 unavailable card says where it lives: “{noneWhere}”")
         shot(page, "09-desktop-1440-none.png")
         page.click('#ottChips button[aria-label="구독 없음"]')
         page.wait_for_timeout(350)
@@ -974,8 +1095,18 @@ def main():
         ok(len(heat63["cap"].replace(" ", "")) <= 40, f"v6.3 heatmap caption trimmed to title + data window: “{heat63['cap']}” ({len(heat63['cap'].replace(' ', ''))} chars without spaces, was 157)")
         ok(heat63["collapse"] == "separate" and heat63["cellGap"] == 3 and heat63["cellGap"] is not None and 4 <= float(heat63["cellRadius"].replace("px", "")) <= 6 and heat63["cellH"] >= 40,
            f"v6.4 NYT-style data matrix: border-collapse {heat63['collapse']} · {heat63['cellGap']}px gap between cells · {heat63['cellRadius']} radius · cell {heat63['cellH']}px")
-        ok(heat63["zeros"] == 3 and heat63["zeroDash"] == "—" and heat63["zeroSr"] == "0회" and heat63["zeroBg"] == "rgba(0, 0, 0, 0)" and heat63["zeroColor"] == "rgb(128, 133, 142)" and heat63["h4Bg"] == "rgb(237, 237, 236)",
-           f"v6.4 zero cells look almost empty (— , a11y label 「{heat63['zeroSr']}」, muted {heat63['zeroColor']}, transparent bg) × {heat63['zeros']} · top step crisp {heat63['h4Bg']}")
+        ok(heat63["zeros"] == 3 and heat63["zeroDash"] == "—" and heat63["zeroSr"] == "0회" and heat63["zeroBg"] == "rgba(0, 0, 0, 0)" and heat63["zeroColor"] == "rgb(128, 133, 142)" and heat63["h4Bg"] == "rgb(240, 220, 180)",
+           f"v7 zero cells look almost empty (— , a11y label 「{heat63['zeroSr']}」, muted {heat63['zeroColor']}, transparent bg) × {heat63['zeros']} · top step warm ivory {heat63['h4Bg']}")
+        ramp = page.evaluate("""() => {
+            const out = {};
+            for (const lv of ['h1', 'h2', 'h3', 'h4']) { const e = document.querySelector('#tasteApp .heat__cell.' + lv); if (e) { const cs = getComputedStyle(e); out[lv] = [cs.backgroundColor, cs.color]; } }
+            const lg = [...document.querySelectorAll('.heat__legend .heat__lg i')].slice(1).map(i => getComputedStyle(i).backgroundColor);
+            return {out, lg};
+        }""")
+        report["heat_ramp_v7"] = ramp
+        ok(all(ramp["out"].get(lv) == list(exp_heat_ramp[lv]) for lv in ["h1", "h2", "h3", "h4"])
+           and ramp["lg"] == [exp_heat_ramp["h1"][0], exp_heat_ramp["h2"][0], exp_heat_ramp["h3"][0], exp_heat_ramp["h4"][0]],
+           "v7 heatmap ramp carries cinematic amber/ivory temperature on the high steps: " + " · ".join(f"{lv} {ramp['out'].get(lv, ['?'])[0]}" for lv in ["h1", "h2", "h3", "h4"]) + " · legend swatches match")
         page.click('#tasteApp .heat__col[data-heat-col="0"]')
         page.wait_for_timeout(250)
         heat1 = page.inner_text("#heatDetail")
@@ -1045,7 +1176,7 @@ def main():
                 const parts = parse(cs.backgroundColor);
                 const bg = parts.slice(0, 3);
                 const a = parts.length > 3 ? parts[3] : 1;
-                const base = [8, 9, 11];
+                const base = [16, 18, 24];
                 const mixed = bg.map((v, i) => Math.round(v * a + base[i] * (1 - a)));
                 const l1 = lum(fg), l2 = lum(mixed);
                 out.push({lv, bg: cs.backgroundColor, color: cs.color, ratio: Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100});
@@ -1054,7 +1185,7 @@ def main():
         }""")
         report["heat_contrast"] = heat_con
         hlow = [h for h in heat_con if h["ratio"] < 4.5]
-        ok(len(heat_con) == 4 and not hlow, "heatmap cell text stays WCAG AA on every ramp step: " + " · ".join(f"{h['lv']} {h['color']} on {h['bg']} = {h['ratio']}:1" for h in heat_con))
+        ok(len(heat_con) == 4 and not hlow, "v7 heatmap cell text stays WCAG AA on every amber/ivory ramp step (on #101218): " + " · ".join(f"{h['lv']} {h['color']} on {h['bg']} = {h['ratio']}:1" for h in heat_con))
 
         # OTT 마크 광학 높이: 14px 그리드에서 글리프 실제 높이가 모두 같아야 한다
         marks_glyph = page.evaluate("""() => [...document.querySelectorAll('#ottChips svg.ottmark')].filter(s => s.getBoundingClientRect().width > 0).map(s => {
@@ -1092,12 +1223,14 @@ def main():
         check_page(p2, "home-1280")
         check_wrap(p2, "home-1280")
         c1280 = p2.evaluate(CHIPS_JS)
-        f1280 = p2.evaluate("""() => { const rows = [...document.querySelectorAll('#topGrid .row')].filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+        f1280 = p2.evaluate("""() => { const cards = [...document.querySelectorAll('#topGrid .pcard')];
+            const full = cards.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const touched = cards.filter(r => { const b = r.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }).length;
             const d = document.querySelector('.dash').getBoundingClientRect();
-            return {rows, dashH: Math.round(d.height), gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top), vh: innerHeight}; }""")
+            return {cards: cards.length, full, touched, dashH: Math.round(d.height), gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top), vh: innerHeight}; }""")
         report["fold_1280"] = f1280
         ok(c1280["oneLine"] and c1280["n"] == 9 and c1280["over"] == 0 and c1280["scrollW"] <= c1280["clientW"] + 1, f"OTT filter one line @1280: top {c1280['minTop']}–{c1280['maxTop']} · clipped {c1280['over']}")
-        ok(f1280["dashH"] <= 260 and f1280["rows"] >= 4, f"dashboard {f1280['dashH']}px @1280×800 → {f1280['rows']} full rows above the fold (grid top {f1280['gridTop']}px)")
+        ok(f1280["dashH"] <= 200 and f1280["full"] >= 3 and f1280["touched"] >= 6, f"v7 @1280×800: dashboard {f1280['dashH']}px → {f1280['full']} full poster cards + {f1280['touched'] - f1280['full']} partial above the fold (grid top {f1280['gridTop']}px)")
         shot(p2, "19-desktop-1280-home.png")
         check_images(p2, "home-1280")
 
@@ -1178,6 +1311,9 @@ def main():
            f"v6.4 /c/ heatmap is the same spaced NYT matrix: border-collapse {c63['collapse']} · {c63['cellGap']}px gap · {c63['cellRadius']} radius · no «=» in legend")
         ok(c63["zeros"] == 3 and c63["zeroDash"] == "—" and c63["zeroSr"] == "0회" and c63["zeroColor"] == "rgb(128, 133, 142)",
            f"v6.4 /c/ zero cells show a dim dash with a11y label: “{c63['zeroDash']}” + sr “{c63['zeroSr']}” × {c63['zeros']} · color {c63['zeroColor']}")
+        cramp = p2.evaluate("""() => { const out = {}; for (const lv of ['h1', 'h2', 'h3', 'h4']) { const e = document.querySelector('#taste td[data-c].' + lv); if (e) out[lv] = getComputedStyle(e).backgroundColor; } return out; }""")
+        ok(all(cramp.get(lv) == exp_heat_ramp[lv][0] for lv in ["h1", "h2", "h3", "h4"]),
+           f"v7 /c/ SSR heatmap uses the same amber/ivory ramp: {cramp}")
         p2.evaluate("document.querySelector('#taste').scrollIntoView({block:'start'})")
         p2.wait_for_timeout(250)
         shot(p2, "26-desktop-1280-category-heat.png")
@@ -1220,27 +1356,28 @@ def main():
         mc = p3.evaluate(CHIPS_JS)
         mfold = p3.evaluate("""() => {
             const d = document.querySelector('.dash').getBoundingClientRect();
-            const rows = [...document.querySelectorAll('#topGrid .row')];
-            const vis = rows.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
-            const watches = [...document.querySelectorAll('#topGrid .watchbtn')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
-            const img = document.querySelector('#topGrid .row__img').getBoundingClientRect();
-            const r0 = rows[0].getBoundingClientRect();
+            const cards = [...document.querySelectorAll('#topGrid .pcard')];
+            const vis = cards.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const watches = [...document.querySelectorAll('#topGrid a.pcard__go')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const img = document.querySelector('#topGrid .pcard__img').getBoundingClientRect();
+            const r0 = cards[0].getBoundingClientRect();
+            const go = document.querySelector('#topGrid a.pcard__go').getBoundingClientRect();
             const qf = document.querySelector('#quickFilter .astryx-segmented-control');
             const chips = [...document.querySelectorAll('#ottChips button')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const lefts = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))].length;
             return {dashH: Math.round(d.height), dashB: Math.round(d.bottom), gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top),
-                    rows: rows.length, vis, watches, chipH: Math.round(document.querySelector('#ottChips button').getBoundingClientRect().height),
-                    imgW: Math.round(img.width), imgH: Math.round(img.height), rowH: Math.round(r0.height),
+                    cards: cards.length, cols: lefts, vis, watches, chipH: Math.round(document.querySelector('#ottChips button').getBoundingClientRect().height),
+                    cardW: Math.round(r0.width), cardH: Math.round(r0.height), imgW: Math.round(img.width), imgH: Math.round(img.height),
+                    goH: Math.round(go.height), goW: Math.round(go.width), goRight: Math.round(go.right), cardRight: Math.round(r0.right), sw: document.documentElement.scrollWidth,
                     qfScroll: qf.scrollWidth, qfClient: qf.clientWidth, qfItems: qf.querySelectorAll('button').length,
                     chipsVisibleInFold: chips, vh: innerHeight,
                     hint: (() => { const e = document.querySelector('#verdictHint'); if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return {text: e.textContent.trim(), shown: r.width > 0 && r.height > 0, lines: Math.round(r.height / parseFloat(cs.lineHeight))}; })(),
                     summary: ((document.querySelector('#verdictBreak') || {}).textContent || '').trim(),
                     scope: ((document.querySelector('#verdictScope') || {}).textContent || '').trim(),
-                    rowAvail: (() => { const a = rows[0].querySelector('.row__avail').getBoundingClientRect(); const m = rows[0].querySelector('.row__main').getBoundingClientRect(); return {availTop: Math.round(a.top), mainBottom: Math.round(m.bottom), availRight: Math.round(a.right)}; })(),
                     gaugeW: Math.round(document.querySelector('#verdictGauge').getBoundingClientRect().width),
                     gaugeRight: Math.round(document.querySelector('#verdictGauge').getBoundingClientRect().right),
                     gaugeN: document.querySelectorAll('#verdictGauge .score__seg').length,
-                    age: (() => { const e = document.querySelector('#heroAge'); if (!e) return null; const r = e.getBoundingClientRect(); return {right: Math.round(r.right), shown: r.width > 0 && r.top < innerHeight}; })(),
-                    watchRight: Math.round(document.querySelector('#topGrid .watchbtn').getBoundingClientRect().right)};
+                    age: (() => { const e = document.querySelector('#heroAge'); if (!e) return null; const r = e.getBoundingClientRect(); return {right: Math.round(r.right), shown: r.width > 0 && r.top < innerHeight}; })()};
         }""")
         report["mobile"] = mfold
         report["chips_390"] = mc
@@ -1250,16 +1387,19 @@ def main():
            f"zero horizontal scroll on the 390px filter: span {mc['left']}–{mc['right']}px within 390 · scrollW {mc['scrollW']} ≤ clientW {mc['clientW']} · group {mc['groupScrollW']}≤{mc['groupClientW']} · mask “{mc['mask']}” · overflow-x {mc['overflowX']}")
         ok(mc["labels"] == ["전체", "넷플릭스", "티빙", "쿠팡플레이", "웨이브", "디즈니+", "왓챠", "라프텔", "구독 없음"] and mc["over"] == 0,
            f"all 9 labels intact (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
+        ok(len(mc["dots"]) == 7 and all(d["bg"] == exp_dots[d["k"].replace("chip__dot--", "")] for d in mc["dots"] if d["k"]),
+           f"v7 mobile chips keep the 7 brand-colour dots: {len(mc['dots'])} dots")
         ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
         ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
            f"v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
         ok(mfold["gaugeN"] == 9 and 150 <= mfold["gaugeW"] <= 354 and mfold["gaugeRight"] <= 390 and mfold["age"] and mfold["age"]["shown"] and mfold["age"]["right"] <= 390,
            f"v6.4 mobile 9-segment gauge fits 390: {mfold['gaugeN']} slots · {mfold['gaugeW']}px wide · right edge {mfold['gaugeRight']}px · age badge right {mfold['age'] and mfold['age']['right']}px")
-        ok(mfold["chipH"] >= 44 and mfold["imgW"] == 40 and mfold["imgH"] == 58 and mfold["rowH"] <= 80 and mfold["watchRight"] <= 390 and mfold["rowAvail"]["availRight"] <= 390,
-           f"mobile row: thumb {mfold['imgW']}×{mfold['imgH']} · row height {mfold['rowH']}px · watch button right {mfold['watchRight']}px · avail right {mfold['rowAvail']['availRight']}px")
+        ok(mfold["chipH"] >= 44 and mfold["cards"] == 9 and mfold["cols"] == 2 and 160 <= mfold["cardW"] <= 180 and 100 <= mfold["cardH"] <= 116
+           and mfold["goH"] >= 44 and mfold["goW"] >= 44 and mfold["goRight"] <= 390 and mfold["cardRight"] <= 390 and mfold["sw"] <= 390,
+           f"v7 mobile poster cards: 2 columns of {mfold['cardW']}×{mfold['cardH']}px (16:10 image {mfold['imgW']}×{mfold['imgH']}) · [↗] target {mfold['goW']}×{mfold['goH']}px (≥44) · right edge {mfold['cardRight']}px · scrollWidth {mfold['sw']} (no horizontal overflow)")
         ok(mfold["qfItems"] == 4 and mfold["qfScroll"] <= mfold["qfClient"] + 1, f"quick filter fits 390: 4 items · scrollW {mfold['qfScroll']} ≤ clientW {mfold['qfClient']}")
-        ok(mfold["gridTop"] < mfold["vh"] - 150 and mfold["vis"] >= 2 and mfold["watches"] >= 2 and mfold["chipsVisibleInFold"] == 9,
-           f"above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · {mfold['vis']} full rows with {mfold['watches']} watch buttons (grid top {mfold['gridTop']}px)")
+        ok(mfold["gridTop"] < mfold["vh"] - 200 and mfold["vis"] >= 4 and mfold["watches"] >= 4 and mfold["chipsVisibleInFold"] == 9,
+           f"v7 above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · {mfold['vis']} full poster cards with {mfold['watches']} [↗] targets (grid top {mfold['gridTop']}px)")
         shot(p3, "28-mobile-390-home.png")
         check_images(p3, "home-390")
 
@@ -1284,7 +1424,7 @@ def main():
         check_images(p3, "home-390-netflix")
 
         # 모바일 BottomSheet (640 이하)
-        p3.tap('#topGrid .row[data-work="hometown-cha-cha-cha"] .row__title')
+        p3.tap('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__open')
         p3.wait_for_timeout(700)
         dbox = p3.evaluate("""() => { const d = document.querySelector('dialog[open]'); const dw = document.querySelector('.dw');
             if (!d) return null; const r = d.getBoundingClientRect();
@@ -1349,6 +1489,7 @@ def main():
         db = pb.evaluate("""() => { const root = document.querySelector('#ottChips'); const r = root.getBoundingClientRect();
             const marks = [...root.querySelectorAll('svg.ottmark')].filter(m => m.getBoundingClientRect().width > 0 && !(m.parentElement && m.parentElement.closest('[aria-hidden="true"]')));
             return {x: r.x, y: r.y, w: Math.min(r.width, 720), h: r.height, marks: marks.length,
+                    dots: new Set([...root.querySelectorAll('.chip__dot')].map(d => [...d.classList].find(c => c.startsWith('chip__dot--')))).size,
                     heights: [...new Set(marks.map(m => Math.round(m.getBoundingClientRect().height * 10) / 10))]}; }""")
         report["rail_crop"] = db
         rclip = {"x": max(0, db["x"] - 8), "y": max(0, db["y"] - 8), "width": db["w"] + 16, "height": db["h"] + 16}
@@ -1356,16 +1497,16 @@ def main():
         _r = _PILImage.open(SHOTS / "41-ott-filter-2x.png")
         _r.resize((_r.width * 2, _r.height * 2), _PILImage.LANCZOS).save(SHOTS / "41-ott-filter-200pct.png")
         report["screenshots"] += ["41-ott-filter-2x.png", "41-ott-filter-200pct.png"]
-        ok(db["marks"] == 7 and db["heights"] == [14] and rclip["width"] >= 600, f"200% crop of the 9-button OTT filter: {db['marks']} inline vector marks · heights {db['heights']}px · source {_r.width}×{_r.height}")
+        ok(db["marks"] == 7 and db["heights"] == [14] and db["dots"] == 7 and rclip["width"] >= 600, f"200% crop of the 9-button OTT filter: {db['marks']} inline vector marks · {db['dots']} brand-colour dots · heights {db['heights']}px · source {_r.width}×{_r.height}")
 
         # v6.3 행 우측 가용성 200% 크롭 — 마크 없이 상태 점 + 텍스트 한 줄만 남았는지 육안 검수
         cap = pb.evaluate("""() => {
-            const rows = [...document.querySelectorAll('#topGrid .row')];
-            const r = rows.find(el => { const t = (el.querySelector('.row__where') || {}).textContent || ''; return t.includes('왓챠') && t.includes('웨이브'); });
+            const cards = [...document.querySelectorAll('#topGrid .pcard')];
+            const r = cards.find(el => { const t = (el.querySelector('.pcard__where') || {}).textContent || ''; return t.includes('왓챠') && t.includes('웨이브'); });
             if (!r) return null;
-            const a = r.querySelector('.row__avail').getBoundingClientRect();
-            return {x: a.x, y: a.y, w: a.width, h: a.height, work: r.getAttribute('data-work'), where: r.querySelector('.row__where').textContent,
-                    marks: r.querySelectorAll('.row__marks svg, .row__marks').length, rowMarksAll: document.querySelectorAll('#topGrid .row__marks').length};
+            const a = r.querySelector('.pcard__avail').getBoundingClientRect();
+            return {x: a.x, y: a.y, w: a.width, h: a.height, work: r.getAttribute('data-work'), where: r.querySelector('.pcard__where').textContent,
+                    marks: r.querySelectorAll('svg.ottmark').length, rowMarksAll: document.querySelectorAll('#topGrid .pcard svg.ottmark').length};
         }""")
         report["row_marks_crop"] = cap
         if cap:
@@ -1375,7 +1516,7 @@ def main():
             _c.resize((_c.width * 2, _c.height * 2), _PILImage.LANCZOS).save(SHOTS / "42-row-avail-200pct.png")
             report["screenshots"] += ["42-row-avail-2x.png", "42-row-avail-200pct.png"]
             ok(_c.width >= 300 and cap["marks"] == 0 and cap["rowMarksAll"] == 0 and "왓챠" in cap["where"],
-               f"v6.3 row availability crop at 200% is text only: 「{cap['work']}」 “{cap['where']}” · row marks {cap['rowMarksAll']} · source {_c.width}×{_c.height}")
+               f"v7 card availability line crop at 200% is text only (dot + names + [바로보기 ↗]): 「{cap['work']}」 “{cap['where']}” · card marks {cap['rowMarksAll']} · source {_c.width}×{_c.height}")
         else:
             ok(False, "row availability crop: no row with wavve+watcha text found")
         ctxb.close()
@@ -1425,14 +1566,14 @@ def main():
         ok(popm["swap"] and popm["swap2"] and popm["big"] == "7" and popm["brk"] == exp_summary_netflix, f"v6.3 tactile count feedback: summary swap {popm['swap']} · hook swap {popm['swap2']} · big {popm['big']} · “{popm['brk']}”")
         page.click('#ottChips button[aria-label="넷플릭스"]')
         page.wait_for_timeout(250)
-        topimg = page.evaluate("() => { const imgs = [...document.querySelectorAll('#topGrid img.row__img')]; return {n: imgs.length, first: {loading: imgs[0].loading, prio: imgs[0].getAttribute('fetchpriority'), decoding: imgs[0].decoding}, lazy: imgs.filter(i => i.loading === 'lazy').length, async: imgs.filter(i => i.decoding === 'async').length}; }")
+        topimg = page.evaluate("() => { const imgs = [...document.querySelectorAll('#topGrid img.pcard__img')]; return {n: imgs.length, first: {loading: imgs[0].loading, prio: imgs[0].getAttribute('fetchpriority'), decoding: imgs[0].decoding}, lazy: imgs.filter(i => i.loading === 'lazy').length, async: imgs.filter(i => i.decoding === 'async').length}; }")
         ok(topimg["n"] == 9 and topimg["first"]["loading"] == "eager" and topimg["first"]["prio"] == "high" and topimg["lazy"] == 8 and topimg["async"] == 9,
-           f"thumb loading: first row eager + fetchpriority high · {topimg['lazy']}/9 lazy · {topimg['async']}/9 decoding async")
+           f"v7 16:10 poster loading: first card eager + fetchpriority high · {topimg['lazy']}/9 lazy · {topimg['async']}/9 decoding async")
         ctxr = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
         pr = ctxr.new_page()
         pr.goto(base + "/index.html", wait_until="networkidle")
         pr.wait_for_timeout(500)
-        rm = pr.evaluate("() => ({big: getComputedStyle(document.querySelector('.score__big')).animationName, row: getComputedStyle(document.querySelector('.row')).transitionDuration})")
+        rm = pr.evaluate("() => ({big: getComputedStyle(document.querySelector('.score__big')).animationName, row: getComputedStyle(document.querySelector('.pcard')).transitionDuration})")
         report["reduced_motion"] = rm
         ok(rm["big"] == "none", f"prefers-reduced-motion: score pop animation {rm['big']} · row transition {rm['row']}")
         ctxr.close()
@@ -1520,9 +1661,15 @@ def main():
         ok(len(missing_attr) == 0, f"TMDB attribution present on all {len(html_files)} HTML pages (missing {missing_attr[:3]})")
         home_html = (ROOT / "index.html").read_text(encoding="utf-8")
         ok('class="dash"' in home_html and 'id="heroApp"' in home_html and 'class="board" id="list"' in home_html and 'id="topGrid"' in home_html and 'id="allworks"' in home_html,
-           "SSR carries the v6 dashboard + board + 9-row list + all-44 section")
-        ok(home_html.count('class="row row--') == 53 and home_html.count('class="watchbtn') >= 44,
-           f"SSR rows baked into first HTML: {home_html.count('class=\"row row--')} rows (9 visible + 44 in the collapsed 전체 목록) · {home_html.count('class=\"watchbtn')} watch actions")
+           "SSR carries the v7 dashboard + surface board + #topGrid poster card grid + all-44 section")
+        ok(home_html.count('class="pcard pcard--') == 9 and home_html.count('class="row row--') == 44 and home_html.count('class="watchbtn') >= 44,
+           f"SSR bakes 9 poster cards (#topGrid) + 44 compact rows (collapsed 전체 목록): {home_html.count('class=\"pcard pcard--')} cards · {home_html.count('class=\"row row--')} rows · {home_html.count('class=\"watchbtn')} watch actions")
+        _pc_ul = re.search(r'<ul class="cards" id="topGrid"[^>]*>(.*?)</ul>', home_html, re.S)
+        _pc_ranks = re.findall(r'class="pcard__rank tabular" aria-hidden="true">(\d+)<', _pc_ul.group(1)) if _pc_ul else []
+        ok(_pc_ranks == [f"{i:02d}" for i in range(1, 10)] and home_html.count('class="pcard__img"') == 9 and home_html.count('<a class="pcard__go') == 9
+           and home_html.count('class="pcard__badge pcard__badge--free"') == 1 and home_html.count('class="pcard__open"') == 9,
+           f"v7 SSR poster cards: ranks {_pc_ranks[:3]}…{_pc_ranks[-1:]} · 9 16:10 <img> · 1 red 「무료」 badge · 9 [바로보기] links · 9 drawer openers")
+        ok(home_html.count('class="chip__dot chip__dot--') == 7, f"v7 SSR OTT chips carry the 7 brand-colour dots: {home_html.count('class=\"chip__dot chip__dot--')}")
         ok("hero__stage" not in home_html and "hero__back" not in home_html and "pgrid" not in home_html and "card__frame" not in home_html and "chapter__switch" not in home_html,
            "v5 full-bleed hero · poster grid · film chapter switcher absent from index.html")
         ok('<svg class="ottmark' in home_html and "다 없다" not in home_html and "assets/app.js" not in home_html and "assets/bundle/genrank.js" in home_html and "assets/enhance.js" in home_html,
@@ -1557,6 +1704,10 @@ def main():
         # v6.1 — SSR 첫 화면도 React 와 같은 데이터 훅·연식 필(pill)·부제를 담고, 전체 44편 순번은 01..44
         ok(exp_hook in home_html and exp_pill in home_html and exp_summary in home_html and "2026 53주차 · 12.27" in home_html,
            f"v6.4 SSR hero carries dataset summary + hook: “{exp_summary}” · “{exp_hook}”")
+        import html as _htmlmod
+        _home_text = _htmlmod.unescape(home_html)
+        ok(exp_classic in _home_text and 'class="qa__why"' in home_html,
+           f"v7 #data carries the real-count reason old classics stay #1: “{exp_classic}”")
         ok('id="verdictLine"' not in home_html and 'id="heroAgePill"' not in home_html and 'class="row__marks"' not in home_html and "score__line" not in home_html,
            "v6.3 SSR removed the extra verdict line, age pill and row marks (single clean representation)")
         ok(exp_heat_lead in home_html and exp_heat_legend in home_html,

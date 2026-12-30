@@ -15,7 +15,7 @@ import {Popover} from '@astryxdesign/core/Popover';
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
   stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle, topicParticle, roParticle,
-  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl,
+  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl, classicReason,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
 import {OttMark} from './Logos.jsx';
@@ -61,6 +61,135 @@ function minCover(works, OTT) {
     if (need.every((w) => w.ott_keys.some((k) => keys.indexOf(k) >= 0))) best = keys;
   }
   return best || [];
+}
+
+/* ── v7 포스터 카드 — 16:10 크롭 포스터 위에 순위·상태 배지와 제목·OTT 한 줄 ── */
+/* 포스터(2:3)를 16:10 창에 자를 때 제목·인물이 살아남는 위치(실제 포스터를 보고 고른 값). */
+const POSTER_POS = {
+  'hometown-cha-cha-cha': '50% 22%',
+  'breaking-bad': '50% 25%',
+  friends: '50% 5%',
+  unnatural: '50% 20%',
+  'fma-brotherhood': '50% 22%',
+  'i-am-solo': '50% 46%',
+  pinggyego: '50% 54%',
+  'our-planet': '50% 3%',
+  'running-man': '50% 24%',
+};
+const posterPos = (w) => POSTER_POS[w.id] || '50% 25%';
+
+function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
+  const p = primaryApp(w);
+  const wi = watchInfo(w, st, ix);
+  const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where} · 자세히 보기`;
+  const searchLink = isSearchUrl(wi.href);
+  const goName = wi.actName || wi.short;
+  const linkTitle = searchLink ? `${goName} 검색 결과 페이지로 이동` : `${goName}에서 작품 페이지 열기`;
+  const linkAria = (wi.actKind === 'free' ? '유튜브에서 무료로 보기' : goName + '에서 바로보기') + (searchLink ? ' · OTT 검색 결과 페이지로 이동' : '');
+  const availInner = (
+    <>
+      <span className={`pcard__dot pcard__dot--${wi.cls}`} aria-hidden="true" />
+      <span className="pcard__where">{wi.where}</span>
+    </>
+  );
+  return (
+    <li className={`pcard pcard--${wi.cls}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
+      <div className="pcard__media">
+        {w.poster ? (
+          <img
+            className="pcard__img"
+            src={w.poster}
+            alt={`「${w.title}」 포스터`}
+            width="500"
+            height="750"
+            style={{objectPosition: posterPos(w)}}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={eager ? 'high' : undefined}
+          />
+        ) : (
+          <span className="pcard__imgalt" aria-hidden="true">
+            {altKicker(w)}
+          </span>
+        )}
+        <span className="pcard__rank tabular" aria-hidden="true">
+          {String(rank).padStart(2, '0')}
+        </span>
+        {wi.cls === 'free' ? <span className="pcard__badge pcard__badge--free">무료</span> : null}
+        {wi.cls === 'off' ? <span className="pcard__badge pcard__badge--off">못 봄</span> : null}
+        <span className="pcard__scrim" aria-hidden="true" />
+        <button
+          className="pcard__open"
+          type="button"
+          data-open={w.id}
+          data-href={`w/${w.id}/index.html`}
+          aria-haspopup="dialog"
+          aria-controls="drawer"
+          aria-label={aria}
+          onClick={() => onOpen(w.id)}
+        />
+        <div className="pcard__info">
+          <p className="pcard__title">{w.title}</p>
+          <p className="pcard__meta">
+            <a className="pcard__cat" href={`c/${p.category}/index.html`}>
+              {p.category_label}
+            </a>
+            {w.year ? (
+              <>
+                <i className="pcard__sep" aria-hidden="true">
+                  ·
+                </i>
+                <span>{w.year}</span>
+              </>
+            ) : null}
+            {w.note ? (
+              <>
+                <i className="pcard__sep" aria-hidden="true">
+                  ·
+                </i>
+                <span className="pcard__note">{w.note}</span>
+              </>
+            ) : null}
+          </p>
+          <p className="pcard__avail">
+            {wi.cls === 'free' ? (
+              <HoverCard
+                placement="above"
+                alignment="start"
+                delay={240}
+                hideDelay={70}
+                label={`${w.title} 무료로 보기`}
+                content={
+                  <div className="hfree">
+                    <p className="hfree__t">유튜브에서 무료로 볼 수 있어요</p>
+                    <p className="hfree__d">구독 없이 공식 유튜브 채널에서 전편을 볼 수 있는 예능이에요.</p>
+                  </div>
+                }
+              >
+                <span className="pcard__availin" tabIndex={0}>
+                  {availInner}
+                </span>
+              </HoverCard>
+            ) : (
+              <span className="pcard__availin">{availInner}</span>
+            )}
+            {wi.actKind !== 'off' ? (
+              <a
+                className={'pcard__go' + (wi.actKind === 'free' ? ' pcard__go--free' : '')}
+                href={wi.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={linkTitle}
+                aria-label={`${w.title} — ${linkAria}`}
+              >
+                <span className="pcard__gotext">바로보기</span> <span aria-hidden="true">↗</span>
+              </a>
+            ) : null}
+          </p>
+        </div>
+      </div>
+    </li>
+  );
 }
 
 /* ── v6 컴팩트 행 — 44×64 포스터 썸네일 · 제목 · 상태 점 + OTT 마크 · 1탭 바로보기 ── */
@@ -431,6 +560,8 @@ export default function HomeApp({ds}) {
 
   /* v6.3 — 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산) */
   const heroStats = useMemo(() => top1Stats(ds, ix), [ds, ix]);
+  /* v7 — 「왜 1위가 다 고전일까?」 실측 한 줄 */
+  const classicLine = useMemo(() => classicReason(ds), [ds]);
   const avgAgeLabel = heroStats.years ? `평균 ${heroStats.avgAge.toFixed(1).replace(/\.0$/, '')}년 된 작품` : '';
   const perOttLine = useMemo(
     () =>
@@ -841,6 +972,7 @@ export default function HomeApp({ds}) {
                       {heroStats.singleOtt ? ` · 한 OTT에만 있는 1위 ${heroStats.singleOtt}편` : ''}
                       {avgAgeLabel ? ` · ${avgAgeLabel}` : ''}.
                     </p>
+                    {classicLine ? <p className="pinfo__why" id="classicWhy">{classicLine}</p> : null}
                     <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
                   </div>
                 }
@@ -902,6 +1034,7 @@ export default function HomeApp({ds}) {
                 {ix.OTT.map((k) => (
                   <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]}에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)`}>
                     <span className="chip-in">
+                      <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
                       <OttMark k={k} size={14} className="chip__logo" />
                       <span>{ix.OTT_NAME[k]}</span>
                     </span>
@@ -938,20 +1071,20 @@ export default function HomeApp({ds}) {
               </button>
             ) : null}
           </div>
-          <ol className="rows" id="topGrid" aria-label={searching ? '검색 결과' : '이번 주 1위 작품 목록'}>
-            {listRows.map((w, idx) => (
-              <Row
-                key={w.id}
-                w={w}
-                rank={searching ? idx + 1 : listRanks[w.id] || idx + 1}
-                showCatRank={searching}
-                st={st}
-                ix={ix}
-                onOpen={setOpenId}
-                eager={idx === 0}
-              />
-            ))}
-          </ol>
+          {searching ? (
+            <ol className="rows" id="topGrid" aria-label="검색 결과">
+              {listRows.map((w, idx) => (
+                <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} eager={idx === 0} />
+              ))}
+            </ol>
+          ) : (
+            <ul className="cards" id="topGrid" aria-label="이번 주 1위 작품 목록">
+              {listRows.map((w) => {
+                const rk = listRanks[w.id] || 1;
+                return <PosterCard key={w.id} w={w} rank={rk} st={st} ix={ix} onOpen={setOpenId} eager={rk === 1} />;
+              })}
+            </ul>
+          )}
           <div id="emptySlot">
             {emptyInfo ? (
               <div className="empty" id="empty">

@@ -329,7 +329,7 @@ def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict 
         f"<title>{esc(page_title)}</title>\n"
         f'<meta name="description" content="{esc(desc)}">\n'
         f'<link rel="canonical" href="{esc(canonical)}">\n'
-        '<meta name="theme-color" content="#0D0E10">\n'
+        '<meta name="theme-color" content="#06070A">\n'
         '<meta name="color-scheme" content="dark">\n'
         '<meta property="og:type" content="website">\n'
         f'<meta property="og:site_name" content="{esc(SITE["name"])}">\n'
@@ -541,6 +541,88 @@ def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, 
         f'<span class="row__where">{esc(wi["where"])}</span></span>'
         f'<div class="row__act">{act}</div>'
         f"</li>"
+    )
+
+
+# v7 — 포스터(2:3)를 16:10 카드 창에 자를 때 제목·인물이 살아남는 위치 (HomeApp.jsx POSTER_POS 와 같은 값)
+PCARD_POS = {
+    "hometown-cha-cha-cha": "50% 22%",
+    "breaking-bad": "50% 25%",
+    "friends": "50% 5%",
+    "unnatural": "50% 20%",
+    "fma-brotherhood": "50% 22%",
+    "i-am-solo": "50% 46%",
+    "pinggyego": "50% 54%",
+    "our-planet": "50% 3%",
+    "running-man": "50% 24%",
+}
+
+
+def pcard_html(w, rel: str = "", rank: int | None = None, eager: bool = False) -> str:
+    """v7 포스터 카드 (SSR). HomeApp.jsx 의 PosterCard() 와 같은 구조.
+    16:10 크롭 포스터 + 좌상단 순위 01..09 + 상태 배지(무료 / 못 봄) + 하단 제목·장르·연도·OTT 한 줄.
+    못 봄이면 포스터가 회색으로 꺼지고(opacity .28) 「못 봄」 배지가 선다."""
+    p = w["appearances"][0]
+    wi = _watch_default(w)
+    cat_label = p["category_label"]
+    title = w["title"]
+    rnum = rank if rank is not None else p["rank"]
+    poster = w.get("poster")
+    loading = "eager" if eager else "lazy"
+    fetchprio = ' fetchpriority="high"' if eager else ""
+    pos = PCARD_POS.get(w["id"], "50% 25%")
+    if poster:
+        media_img = (
+            f'<img class="pcard__img" src="{esc(poster)}" alt="「{esc(title)}」 포스터" width="500" height="750" '
+            f'style="object-position:{pos}" loading="{loading}" decoding="async"{fetchprio}>'
+        )
+    else:
+        media_img = f'<span class="pcard__imgalt" aria-hidden="true">{esc(alt_kicker(w))}</span>'
+    badge = ""
+    if wi["cls"] == "free":
+        badge = '<span class="pcard__badge pcard__badge--free">무료</span>'
+    elif wi["cls"] == "off":
+        badge = '<span class="pcard__badge pcard__badge--off">못 봄</span>'
+    aria = f"{title} — {cat_label} {p['rank']}위 · {wi['where']} · 자세히 보기"
+    meta = f'<a class="pcard__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_label)}</a>'
+    if w.get("year"):
+        meta += f'<i class="pcard__sep" aria-hidden="true">·</i><span>{esc(w["year"])}</span>'
+    if w.get("note"):
+        meta += f'<i class="pcard__sep" aria-hidden="true">·</i><span class="pcard__note">{esc(w["note"])}</span>'
+    go = ""
+    if wi["kind"] != "off":
+        oo = ott_offers(w)
+        fr = free_offers(w)
+        if wi["kind"] == "on" and oo:
+            go_name = OTT_NAME.get(oo[0]["ott"], oo[0]["ott"])
+        elif fr:
+            go_name = OTT_NAME.get(fr[0]["ott"], fr[0]["ott"])
+        else:
+            go_name = "유튜브"
+        is_search_href = bool(re.search(r"/search|[?&](q|query|keyword|searchWord|search_query)=|/results\?", wi["href"] or ""))
+        go_title = f"{go_name} 검색 결과 페이지로 이동" if is_search_href else f"{go_name}에서 작품 페이지 열기"
+        go_aria = ("유튜브에서 무료로 보기" if wi["kind"] == "free" else f"{go_name}에서 바로보기") + (" · OTT 검색 결과 페이지로 이동" if is_search_href else "")
+        go_cls = "pcard__go pcard__go--free" if wi["kind"] == "free" else "pcard__go"
+        go = (
+            f'<a class="{go_cls}" href="{esc(wi["href"])}" target="_blank" rel="noopener noreferrer" '
+            f'title="{esc(go_title)}" aria-label="{esc(title)} — {esc(go_aria)}">'
+            f'<span class="pcard__gotext">바로보기</span> <span aria-hidden="true">↗</span></a>'
+        )
+    return (
+        f'<li class="pcard pcard--{wi["cls"]}" data-work="{esc(w["id"])}" data-rank="{p["rank"]}" data-group="{esc(p["group"])}" data-cat="{esc(p["category"])}">'
+        '<div class="pcard__media">'
+        + media_img
+        + f'<span class="pcard__rank tabular" aria-hidden="true">{rnum:02d}</span>'
+        + badge
+        + '<span class="pcard__scrim" aria-hidden="true"></span>'
+        + f'<button class="pcard__open" type="button" data-open="{esc(w["id"])}" data-href="{rel}w/{esc(w["id"])}/index.html" aria-haspopup="dialog" aria-controls="drawer" aria-label="{esc(aria)}"></button>'
+        + '<div class="pcard__info">'
+        + f'<p class="pcard__title">{esc(title)}</p>'
+        + f'<p class="pcard__meta">{meta}</p>'
+        + '<p class="pcard__avail"><span class="pcard__availin">'
+        + f'<span class="pcard__dot pcard__dot--{wi["cls"]}" aria-hidden="true"></span>'
+        + f'<span class="pcard__where">{esc(wi["where"])}</span></span>{go}</p>'
+        + '</div></div></li>'
     )
 
 
@@ -858,6 +940,20 @@ def marginal_html() -> str:
     )
 
 
+def classic_reason() -> str:
+    """v7 — 「왜 1위가 다 고전일까?」 1줄 인사이트. dataset.json 의 K-드라마 질문에서 센다.
+    web/src/logic.js classicReason() 과 같은 규칙·같은 문장."""
+    kd = next((c for c in CATS if c["key"] == "content-tv-kdramas"), None)
+    qs = (kd or {}).get("questions") or []
+    if not qs:
+        return ""
+    now = sum(1 for q in qs if re.search(r"요즘|방영|최신|신작|이번 주|최근", q.get("text") or ""))
+    general = len(qs) - now
+    if not general:
+        return ""
+    return f"AI에 던진 K-드라마 질문 {len(qs)}개 중 {general}개가 '역대·일반 추천' 질문이라 학습 데이터에 많이 쌓인 고전 명작이 계속 1위에 올라요."
+
+
 def data_section() -> str:
     oo = STATS["top1_by_ott"]
     by_ott = " · ".join(f"{OTT_NAME[k]} {v}편" for k, v in oo.items())
@@ -876,7 +972,8 @@ def data_section() -> str:
         ("언제 다시 바뀌나요?",
          "매주 일요일에 새 주차가 시작되고, 이 사이트는 <b>월요일 오전 6시</b>에 새 순위를 받아 다시 만들어요."),
         ("AI가 뽑은 1위, 어떻게 읽으면 좋을까요?",
-         "‘1위’는 6곳 가운데 많은 곳이 같은 질문에서 그 작품을 가장 자주·앞에서 이야기했다는 뜻이에요. 품질이나 판매 순위가 아니고, 같은 분야·같은 주 안에서만 비교할 수 있어요."),
+         "‘1위’는 6곳 가운데 많은 곳이 같은 질문에서 그 작품을 가장 자주·앞에서 이야기했다는 뜻이에요. 품질이나 판매 순위가 아니고, 같은 분야·같은 주 안에서만 비교할 수 있어요."
+         + (f'<br><span class="qa__why">{esc(classic_reason())}</span>' if classic_reason() else "")),
     ]
     qa_html = "".join(f'<section class="qa__item"><h3 class="qa__q">{q}</h3><p class="qa__a">{a}</p></section>' for q, a in qa)
     genrank_src = "공개 페이지에서 2026-12-30 확인" if META["genrank_source"] == "public-pages" else "GenRank.com API v2 스냅샷(api-snapshot)"
@@ -981,6 +1078,7 @@ def build_home():
     chips = '<button class="chip" type="button" data-ott="all" aria-pressed="true">전체</button>'
     chips += "".join(
         f'<button class="chip chip--ott" type="button" data-ott="{esc(o["key"])}" aria-pressed="false">'
+        f'<i class="chip__dot chip__dot--{esc(o["key"])}" aria-hidden="true"></i>'
         f'{logo_svg(o["key"], 14, "chip__logo")}<span>{esc(o["name"])}</span></button>' for o in OTTS
     )
     chips += '<button class="chip chip--none" type="button" data-ott="none" aria-pressed="false">구독 없음</button>'
@@ -990,7 +1088,7 @@ def build_home():
     else:
         vline = (f"{free}편은 유튜브에서 무료, " if free else "") + f"{miss}편은 볼 수 없어요"
 
-    top_rows = "".join(row_html(w, "", rank=i + 1, interactive="button", eager=(i == 0)) for i, w in enumerate(TOP1))
+    top_cards = "".join(pcard_html(w, "", rank=i + 1, eager=(i == 0)) for i, w in enumerate(TOP1))
     all_sorted = sorted(WORKS, key=lambda w: (w["appearances"][0]["rank"], [c["key"] for c in CATS].index(w["appearances"][0]["category"])))
     # v6.1 — 전체 44편은 좌측 번호를 01..44 순번으로 두고, 분야별 순위는 부제에 적는다.
     all_rows = "".join(row_html(w, "", rank=i + 1, interactive="button", show_cat_rank=True) for i, w in enumerate(all_sorted))
@@ -1034,7 +1132,7 @@ def build_home():
         '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"></div>'
         '</div>'
         '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2></div>'
-        f'<ol class="rows" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_rows}</ol>'
+        f'<ul class="cards" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_cards}</ul>'
         '<div id="emptySlot"></div>'
         '</div></section>\n'
     )

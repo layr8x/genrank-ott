@@ -2,7 +2,8 @@
 // 정적 CSS(@layer astryx-theme)와 빌드 모듈(genrank-cinema.js)을 만든다. (프로덕션 권장 경로)
 //
 // Art Direction v4 — "시네마 매거진" (Apple TV+ · MUBI · A24 에디토리얼)
-//   · 본문은 옵시디언 #08090B. 화면의 색은 전부 포스터·백드롭이 담당하고 UI 는 무채색(아이보리/화이트)만 쓴다.
+//   · v7 — 3단 표면 대비: 캔버스 #06070A < 섹션/컨트롤 #101218 < 카드/버튼 면 #181B24 (호버 #212531).
+//     화면의 주인공은 포스터 카드이고 UI 면은 밝기 차이만으로 덩어리가 0.1초에 분리된다.
 //   · Bootstrap(assets/style.css :root) 과 같은 값을 유지해 하이드레이션 전후가 같다.
 //   · 컴포넌트 스킨은 여기 `components` 에서 Astryx 네이티브 방식으로 조율한다(별도 !important 덮어쓰기 최소화).
 import {defineTheme} from '@astryxdesign/core/theme';
@@ -12,12 +13,12 @@ export const cinema = defineTheme({
   name: 'genrank-cinema',
   extends: gothicTheme,
   tokens: {
-    /* surfaces — 옵시디언 캔버스 위에 한 단계씩 올라가는 무채색 */
-    '--color-background-body': '#08090B',
-    '--color-background-surface': '#0F1013',
-    '--color-background-card': '#0F1013',
-    '--color-background-muted': '#15171C',
-    '--color-background-popover': '#13151A',
+    /* surfaces — v7 3단 표면 대비: 캔버스 #06070A · 섹션/컨트롤 #101218 · 카드/버튼 면 #181B24 */
+    '--color-background-body': '#06070A',
+    '--color-background-surface': '#101218',
+    '--color-background-card': '#181B24',
+    '--color-background-muted': '#101218',
+    '--color-background-popover': '#1A1E28',
     /* ink */
     '--color-text-primary': '#F5F5F4',
     '--color-text-secondary': '#A3A9B1',
@@ -28,9 +29,9 @@ export const cinema = defineTheme({
     '--color-accent-muted': '#F5F5F41a',
     '--color-neutral': '#F5F5F414',
     /* hairlines */
-    '--color-border': '#26292E',
-    '--color-border-emphasized': '#3A3E45',
-    '--color-border-control': '#4A4F58',
+    '--color-border': '#242832',
+    '--color-border-emphasized': '#343A47',
+    '--color-border-control': '#4A5160',
     /* status */
     '--color-text-success': '#4ADE80',
     '--color-success': '#4ADE80',
@@ -143,7 +144,7 @@ export const cinema = defineTheme({
     /* 시네마 매거진 다크 서페이스 — 떠 있는 레이어는 전부 같은 유리·헤어라인 규칙 */
     'popover': {
       base: {
-        backgroundColor: '#101216',
+        backgroundColor: '#1A1E28',
         border: '1px solid var(--color-border-emphasized)',
         borderRadius: '14px',
         boxShadow: 'var(--shadow-high)',
@@ -152,7 +153,7 @@ export const cinema = defineTheme({
     },
     'tooltip': {
       base: {
-        backgroundColor: '#22252B',
+        backgroundColor: '#262B36',
         color: '#F5F5F4',
         border: '1px solid rgba(255,255,255,0.12)',
         borderRadius: '8px',
@@ -167,7 +168,7 @@ export const cinema = defineTheme({
     },
     'hover-card': {
       base: {
-        backgroundColor: '#101216',
+        backgroundColor: '#1A1E28',
         border: '1px solid var(--color-border-emphasized)',
         borderRadius: '14px',
         boxShadow: 'var(--shadow-high)',
@@ -176,9 +177,9 @@ export const cinema = defineTheme({
     },
     'toast': {
       base: {
-        backgroundColor: '#15171C',
+        backgroundColor: '#181B24',
         color: '#F5F5F4',
-        border: '1px solid #3A3E45',
+        border: '1px solid #343A47',
         borderRadius: '10px',
         boxShadow: '0 20px 48px -18px rgba(0,0,0,.9)',
         fontFamily: 'var(--font-family-body)',
@@ -186,7 +187,7 @@ export const cinema = defineTheme({
     },
     'drawer': {
       base: {
-        backgroundColor: '#0A0B0D',
+        backgroundColor: '#0A0C10',
         color: 'var(--color-text-primary)',
         borderLeft: '1px solid var(--color-border)',
       },

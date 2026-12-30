@@ -220,6 +220,18 @@ export function mentionVerdict(cat, title, ds) {
   return {text, mentioned, total, zeros};
 }
 
+/* v7 — 「왜 1위가 다 고전일까?」 1줄 인사이트: K-드라마 질문 N개 중 M개가 역대·일반 추천 질문.
+   dataset.json 의 질문 문장만으로 센다(하드코딩 금지). build_site.py 의 classic_reason() 과 같은 규칙·같은 문장. */
+export function classicReason(ds) {
+  const kd = (ds.categories || []).find((c) => c.key === 'content-tv-kdramas');
+  const qs = (kd && kd.questions) || [];
+  if (!qs.length) return '';
+  const now = qs.filter((q) => /요즘|방영|최신|신작|이번 주|최근/.test(q.text || '')).length;
+  const general = qs.length - now;
+  if (!general) return '';
+  return `AI에 던진 K-드라마 질문 ${qs.length}개 중 ${general}개가 '역대·일반 추천' 질문이라 학습 데이터에 많이 쌓인 고전 명작이 계속 1위에 올라요.`;
+}
+
 /* v6.3 — 받침에 맞춘 주제 조사(은/는). 디즈니+처럼 '+'로 끝나면 '는'. */
 export function topicParticle(name) {
   const s = String(name || '');

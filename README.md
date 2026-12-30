@@ -4,7 +4,7 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — 라이브 캡처(`25-live-desktop-1440.png` · `26-live-mobile-390.png`) · 데스크톱 1440×900 홈(기본·넷플릭스 선택) · 1280×800 홈 · 하나 더 고르면 · AI 6곳의 선택 · 출처·안내 · 공유 이미지 · 작품 드로어 · 작품 상세(풀블리드 배경) · 카테고리 · OTT별 · 404 · 모바일 390×844 홈·넷플릭스·드로어 등 23장 + 내려받은 공유 PNG + `audit-report.json`
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — 라이브 캡처(`28-live-desktop-1440.png` · `29-live-desktop-1440-netflix.png` · `30-live-mobile-390.png` · `32-live-mobile-390-list.png` · `31-live-share-netflix.png`) · 데스크톱 1440×900 홈(기본·넷플릭스 선택·토스트) · 1280×800 홈 · 하나 더 고르면 · AI 6곳의 선택 · 출처·안내 · 공유 이미지 · 작품 드로어 · 작품 상세(풀블리드 배경) · 카테고리 · OTT별 · 404 · 모바일 390×844 홈·넷플릭스·드로어·목록 등 27장 + 내려받은 공유 PNG + **헤더 로고 200% 크롭(`27-brand-200pct.png`)** + `audit-report.json`
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)

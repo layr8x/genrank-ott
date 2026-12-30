@@ -4,11 +4,19 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v6.3 라이브 캡처**(`v63-live-desktop.png` · `v63-live-disney.png` · `v63-live-category-heat.png` · `v63-live-drawer.png` · `v63-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 1440·390 가로 넘침 0) · **v6.2 라이브 캡처**(`v62-live-desktop.png` · `v62-live-disney.png` · `v62-live-taste.png` · `v62-live-category-heat.png` · `v62-live-share-card.png` · `v62-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 390 가로 넘침 0) · **v6 라이브 캡처**(`v6-live-desktop.png` · `v6-live-netflix.png` · `v6-live-search.png` · `v6-live-all44.png` · `v6-live-mobile.png` · `v6-live-mobile-netflix.png` · `v6-live-drawer.png` · `v6-live-work.png` · `v6-live-share-card.png`) · **v6 감사 캡처 42장**(1440×900 홈·빠른 필터 무료/빈 상태·검색·HoverCard·Popover·드로어·넷플릭스·디즈니+·구독 없음·전체 44편·하나 더 고르면·공유·Toast·AI 6곳의 선택·질문·데이터 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404·질문 2종 / 390×844 홈·검색·넷플릭스·BottomSheet·전체 44편·표심·데이터·카테고리·작품) + 내려받은 공유 PNG + 200% 크롭(`40-brand-200pct.png` · `41-ott-filter-200pct.png` · `42-row-avail-200pct.png`) + `audit-report.json` · v5/v4 라이브 캡처(v5-live-*.png · v4-live-*.png) 보존
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v6.4 라이브 캡처**(`v64-live-desktop.png` · `v64-live-disney.png` · `v64-live-category-heat.png` · `v64-live-drawer.png` · `v64-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 1440·390 가로 넘침 0) · **v6.3 라이브 캡처**(`v63-live-desktop.png` · `v63-live-disney.png` · `v63-live-category-heat.png` · `v63-live-drawer.png` · `v63-live-mobile.png`) · **v6.2 라이브 캡처**(`v62-live-desktop.png` · `v62-live-disney.png` · `v62-live-taste.png` · `v62-live-category-heat.png` · `v62-live-share-card.png` · `v62-live-mobile.png`) · **v6 라이브 캡처**(`v6-live-desktop.png` · `v6-live-netflix.png` · `v6-live-search.png` · `v6-live-all44.png` · `v6-live-mobile.png` · `v6-live-mobile-netflix.png` · `v6-live-drawer.png` · `v6-live-work.png` · `v6-live-share-card.png`) · **v6 감사 캡처 42장**(1440×900 홈·빠른 필터 무료/빈 상태·검색·HoverCard·Popover·드로어·넷플릭스·디즈니+·구독 없음·전체 44편·하나 더 고르면·공유·Toast·AI 6곳의 선택·질문·데이터 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404·질문 2종 / 390×844 홈·검색·넷플릭스·BottomSheet·전체 44편·표심·데이터·카테고리·작품) + 내려받은 공유 PNG + 200% 크롭(`40-brand-200pct.png` · `41-ott-filter-200pct.png` · `42-row-avail-200pct.png`) + `audit-report.json` · v5/v4 라이브 캡처(v5-live-*.png · v4-live-*.png) 보존
 - 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
+
+## v6.4 — 직관 UX 라이팅 · 시각 완성도 (2026-12-31)
+
+> 줄어든 뼈대 위에서 말은 사람 말로, 숫자는 한눈에. 감사 **216항목 전부 통과** · `data/`·`.github/` 0변경 · 공식 OTT SVG 8종·Astryx 19종·`!important` 5 유지.
+
+- **UX 라이팅**: 내비 `1위 9편 · 전체 44편 · AI 비교 · 출처` · 히어로 `볼 수 있음 8 · 무료 1 · 못 봄 0` / `구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)` / 선택 시 `디즈니+로 0편 · 무료 1 · 못 봄 8` · `넷플릭스를 더하면 7편을 더 볼 수 있어요` · 히트맵 결론 `Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요` · 범례 `답변 32개 중 언급 횟수 · 칸을 누르면 자세히` · 드로어 `AI 6곳 중 5곳 추천 · 네이버 AI탭만 0회` + 플랫폼명 버튼 `넷플릭스 ↗`·`티빙 ↗`. 평균 연식은 문장에서 빼 보조 배지(`평균 12.4년 된 작품`)로 분리.
+- **디자인**: `8/9` 아래 9칸 세그먼트 게이지(볼 수 있음 초록 · 유튜브 무료 빨강 · 못 봄 어두운 칸 — 디즈니+를 고르면 8칸이 즉시 꺼짐), 행 `바로보기`는 소프트 고스트(호버 시 화이트, 대비 15:1), 히트맵은 NYT식 데이터 매트릭스(3px 격자 · 5px 라운드 · 0회는 옅은 `—` + 접근성 `0회`), 드로어 판정·막대·버튼 여백 리듬 정돈(0회 줄 muted · 플랫폼 마크).
+- **검증**: `scripts/screenshot_audit.py` **216항목 전부 통과**(v6.4 신규 21항목: 게이지 9칸·상태색·디즈니+ 0/9 전환, 히어로 문구·연식 배지 분리, 행 버튼 대비·호버, 히트맵 `=` 없음·3px 간격·라운드·0회 대시, 드로어 플랫폼명 버튼, SSR 게이지·내비) · 1440/1280/390 가로 넘침 0 · JS 오류 0.
 
 ## v6.3 — 핵심 3곳 정보 다이어트: 홈 · 히트맵 · 드로어 (2026-12-31)
 

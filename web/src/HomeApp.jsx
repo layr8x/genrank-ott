@@ -14,7 +14,7 @@ import {Popover} from '@astryxdesign/core/Popover';
 
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
-  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle, topicParticle,
+  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle, topicParticle, roParticle,
   watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
@@ -220,8 +220,9 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
 
   const offers = w.offers.slice().sort((x, y) => (st.otts.indexOf(x.ott) >= 0 ? 0 : 1) - (st.otts.indexOf(y.ott) >= 0 ? 0 : 1));
   const searchLink = isSearchUrl(wi.href);
-  const linkTitle = searchLink ? `${wi.short} 검색 결과 페이지로 이동` : `${wi.short}에서 작품 페이지 열기`;
-  const goLabel = wi.actKind === 'free' ? '유튜브 보기' : '바로보기';
+  const linkTitle = searchLink ? `${wi.actName || wi.short} 검색 결과 페이지로 이동` : `${wi.actName || wi.short}에서 작품 페이지 열기`;
+  /* v6.4 — 드로어 버튼은 「바로보기」 같은 일반 말 대신 실제로 열리는 플랫폼 이름을 그대로 쓴다: 넷플릭스 ↗ · 티빙 ↗ */
+  const goLabel = wi.actName || (wi.actKind === 'free' ? '유튜브' : '바로보기');
   const others = wi.actKind === 'off' ? offers : offers.filter((o) => o.url !== wi.href);
 
   let voteRows = [];
@@ -246,7 +247,9 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
         target="_blank"
         rel="noopener noreferrer"
         title={isSearchUrl(o.url) ? `${nm} 검색 결과 페이지로 이동` : `${nm}에서 작품 페이지 열기`}
+        aria-label={`${nm}에서 열기${isSearchUrl(o.url) ? ' · 검색 결과 페이지로 이동' : ''}`}
       >
+        <OttMark k={o.ott} size={13} className="dw__alsomark" />
         {nm} <span aria-hidden="true">↗</span>
       </a>
     );
@@ -294,7 +297,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={linkTitle}
-                aria-label={`${w.title} — ${goLabel}${searchLink ? ' · OTT 검색 결과 페이지로 이동' : ''}`}
+                aria-label={`${w.title} — ${goLabel}에서 보기${searchLink ? ' · OTT 검색 결과 페이지로 이동' : ''}`}
               >
                 {goLabel} <span aria-hidden="true">↗</span>
               </a>
@@ -426,7 +429,7 @@ export default function HomeApp({ds}) {
     return {watch, free, miss};
   }, [st, top1, ix]);
 
-  /* v6.1 — 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산) */
+  /* v6.3 — 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산) */
   const heroStats = useMemo(() => top1Stats(ds, ix), [ds, ix]);
   const avgAgeLabel = heroStats.years ? `평균 ${heroStats.avgAge.toFixed(1).replace(/\.0$/, '')}년 된 작품` : '';
   const perOttLine = useMemo(
@@ -539,7 +542,18 @@ export default function HomeApp({ds}) {
 
   const maxg = Math.max(1, ...marginal.cands.map((c) => c.gained.length));
 
-  /* ── v6.3 판정: 큰 숫자 1개 + 상태 요약 1줄 + 핵심 훅 1줄 ── */
+  /* v6.4 — 9칸 세그먼트 게이지: 1위 9편을 순서대로 한 칸씩. 볼 수 있음 / 유튜브 무료 / 못 봄 */
+  const gauge = useMemo(
+    () =>
+      top1.map((w, i) => {
+        const c = stateOf(w, st, ix.OTT);
+        return {id: w.id, rank: i + 1, title: w.title, state: c === 'on' ? 'on' : c === 'free' ? 'free' : 'off'};
+      }),
+    [top1, st, ix]
+  );
+  const gaugeLabel = `1위 ${top1.length}편 중 볼 수 있음 ${countsTop1.watch}편, 유튜브 무료 ${countsTop1.free}편, 못 봄 ${countsTop1.miss}편`;
+
+  /* ── v6.4 판정: 큰 숫자 1개 + 9칸 게이지 + 자연어 요약 1줄 + 핵심 훅 1줄 ── */
   const verdict = useMemo(() => {
     const n = countsTop1;
     const total = top1.length;
@@ -551,28 +565,28 @@ export default function HomeApp({ds}) {
       : '전체 OTT';
     const unit = st.none ? '편 무료로 볼 수 있어요' : '편 볼 수 있어요';
     const selNames = st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
+    /* v6.4 — 「유료 8 · 무료 1 · 못 봄 0」 → 「볼 수 있음 8 · 무료 1 · 못 봄 0」, OTT 선택 시 「디즈니+로 0편 · 무료 1 · 못 봄 8」 */
     const summary = st.none
-      ? `구독 없음 · 무료 ${n.free} · 못 봄 ${n.miss}`
+      ? `무료 ${n.free}편 · 못 봄 ${n.miss}`
       : st.otts.length
-      ? `${selNames} · 유료 ${n.watch} · 무료 ${n.free} · 못 봄 ${n.miss}`
-      : `유료 ${n.watch} · 무료 ${n.free} · 못 봄 ${n.miss}`;
-    const ageTail = avgAgeLabel ? ` · ${avgAgeLabel}` : '';
+      ? `${selNames}${roParticle(selNames)} ${n.watch}편 · 무료 ${n.free} · 못 봄 ${n.miss}`
+      : `볼 수 있음 ${n.watch} · 무료 ${n.free} · 못 봄 ${n.miss}`;
+    /* v6.4 — 핵심 훅 1줄을 사람 말로. 연식은 보조 배지로 분리해 한 문장에 두 사실을 섞지 않는다. */
     let dynamic = '';
     if (st.none) {
       const best = marginal.cands[0];
-      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편이 더 열려요` : `구독 없이 볼 수 있는 1위 ${n.free}편`;
+      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편을 더 볼 수 있어요` : `구독 없이 볼 수 있는 1위는 ${n.free}편이에요`;
     } else if (!st.otts.length) {
       const zero = ix.OTT.filter((k) => heroStats.byOtt[k] === 0)[0];
-      dynamic = zero ? `${ix.OTT_NAME[zero]}${topicParticle(ix.OTT_NAME[zero])} 0/${total}` : `OTT를 고르면 볼 수 있는 편수를 세어 드려요`;
+      dynamic = zero ? `구독 하나면 빈칸이 생겨요 (${ix.OTT_NAME[zero]} 0/${total})` : `OTT를 고르면 볼 수 있는 편수를 세어 드려요`;
     } else if (n.miss === 0) {
-      dynamic = `${selNames}로 모두 볼 수 있어요`;
+      dynamic = `${selNames}${roParticle(selNames)} 모두 볼 수 있어요`;
     } else {
       const best = marginal.cands[0];
-      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편 열려요` : '';
+      dynamic = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편을 더 볼 수 있어요` : `${selNames}${roParticle(selNames)} ${n.watch}편 볼 수 있어요`;
     }
-    const hint = dynamic + ageTail;
-    return {big, total, scopeLabel, unit, summary, hint};
-  }, [countsTop1, st, top1, marginal, ix, heroStats, avgAgeLabel]);
+    return {big, total, scopeLabel, unit, summary, hint: dynamic};
+  }, [countsTop1, st, top1, marginal, ix, heroStats]);
 
   const dockHint = st.none
     ? '구독 없음 선택 중'
@@ -835,6 +849,11 @@ export default function HomeApp({ds}) {
                   ?
                 </button>
               </Popover>
+              {avgAgeLabel ? (
+                <span className="score__age" id="heroAge" title="1위 9편의 방영 연도를 평균 낸 나이예요">
+                  {avgAgeLabel}
+                </span>
+              ) : null}
             </p>
             <p className="score" id="liveCount" aria-live="polite" aria-atomic="true">
               <span className="score__big tabular" id="verdictBig" key={verdict.big}>
@@ -847,6 +866,17 @@ export default function HomeApp({ds}) {
                 {verdict.unit}
               </span>
             </p>
+            <div className="score__gauge" id="verdictGauge" role="img" aria-label={gaugeLabel}>
+              {gauge.map((g) => (
+                <i
+                  key={g.id}
+                  className="score__seg"
+                  data-state={g.state}
+                  data-work={g.id}
+                  title={`${g.rank}위 「${g.title}」 — ${g.state === 'on' ? '볼 수 있어요' : g.state === 'free' ? '유튜브에서 무료' : '못 봄'}`}
+                />
+              ))}
+            </div>
             <p className="score__break tabular swap" id="verdictBreak" key={`sum-${verdict.summary}`}>
               {verdict.summary}
             </p>

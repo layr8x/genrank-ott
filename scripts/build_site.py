@@ -265,6 +265,16 @@ def particle_eun(title: str) -> str:
     return "은"
 
 
+def particle_i_ga(name: str) -> str:
+    """v6.4 — 받침에 맞춘 주어 조사(이/가). 영문으로 끝나면 '가'."""
+    if not name:
+        return "가"
+    o = ord(name[-1])
+    if 0xAC00 <= o <= 0xD7A3:
+        return "이" if (o - 0xAC00) % 28 else "가"
+    return "가"
+
+
 def particle_ieyo(title: str) -> str:
     if not title:
         return "예요"
@@ -360,8 +370,8 @@ def topbar(rel: str) -> str:
         '<nav class="nav__links" aria-label="주요">'
         f'<a href="{rel}index.html#list">1위 {len(TOP1)}편</a>'
         f'<a href="{rel}index.html#allworks">전체 {len(WORKS)}편</a>'
-        f'<a href="{rel}index.html#taste">AI 6곳의 선택</a>'
-        f'<a href="{rel}index.html#data">데이터 출처</a>'
+        f'<a href="{rel}index.html#taste">AI 비교</a>'
+        f'<a href="{rel}index.html#data">출처</a>'
         "</nav>"
         '<a class="nav__gn" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com <span aria-hidden="true">↗</span></a>'
         "</div></header>\n"
@@ -560,7 +570,8 @@ def matrix_example(mm, short: bool = False) -> str:
 
 
 def heat_lead(mm) -> str:
-    """v6.3 — 히트맵 표 바로 위 1줄 결론: 가장 많이·적게 언급한 AI (dataset 수치로만 계산).
+    """v6.4 — 히트맵 표 바로 위 1줄 결론: 로봇 말투("최다 … · 최저 …") 대신 사람이 읽는 문장.
+    예) 「Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요」
     web/src/logic.js heatLead() 와 같은 규칙·같은 문장."""
     if not mm or not mm.get("rows"):
         return ""
@@ -576,8 +587,13 @@ def heat_lead(mm) -> str:
         if t < totals[lo]:
             lo = i
     nm = lambda k: panel.get(k, {}).get("service", k)
-    lo_part = f"{nm(order[lo])} {zeros[lo]}편 0회" if zeros[lo] else f"{nm(order[lo])} {totals[lo]}회"
-    return f"최다 {nm(order[hi])} {totals[hi]}회 · 최저 {lo_part}"
+    hi_name, lo_name = nm(order[hi]), nm(order[lo])
+    if hi == lo:
+        if zeros[lo]:
+            return f"{lo_name}{particle_neun(lo_name)} {zeros[lo]}편을 빼놓았어요"
+        return f"{hi_name}{particle_i_ga(hi_name)} {totals[hi]}회로 가장 많이 언급됐어요"
+    tail = f"{lo_name}{particle_neun(lo_name)} {zeros[lo]}편을 빼놓았어요" if zeros[lo] else f"{lo_name}{particle_neun(lo_name)} {totals[lo]}회로 가장 적어요"
+    return f"{hi_name}{particle_i_ga(hi_name)} 가장 많이 꼽고({totals[hi]}회), {tail}"
 
 
 def matrix_html(cat) -> str:
@@ -617,7 +633,7 @@ def matrix_html(cat) -> str:
         tds = []
         for ci, c in enumerate(counts):
             if c == 0:
-                tds.append(f'<td class="zero" data-c="{ci}">0</td>')
+                tds.append(f'<td class="zero" data-c="{ci}"><span aria-hidden="true">—</span><span class="sr-only">0회</span></td>')
             else:
                 tds.append(f'<td class="h{lvl(c)}" data-c="{ci}"><b>{c}</b></td>')
         rows.append(
@@ -628,7 +644,7 @@ def matrix_html(cat) -> str:
         )
     m_unit = re.search(r"답변\s*(\d+)개", str(mm.get("unit") or ""))
     ans_n = m_unit.group(1) if m_unit else ""
-    legend_line = f"숫자=언급 답변 수{('(' + ans_n + '개 중)') if ans_n else ''} · 칸 클릭 시 자세히"
+    legend_line = f"답변 {ans_n}개 중 언급 횟수 · 칸을 누르면 자세히" if ans_n else "언급 횟수 · 칸을 누르면 자세히"
     cap_small = f'{cat["label"]} 상위 {len(mm["rows"])}편' + (f" · 답변 {ans_n}개" if ans_n else "")
     legend = (
         '<div class="heat__legend" aria-label="색 범례">'
@@ -904,8 +920,9 @@ def write(path: Path, text: str):
 
 
 def hero_hook():
-    """v6.1 — 첫 화면 데이터 훅: dataset.json 만으로 OTT별 편수와 평균 연식을 계산한다.
-    HomeApp.jsx 의 top1Stats()/hookText 와 같은 규칙·같은 숫자."""
+    """v6.4 — 첫 화면 데이터 훅: dataset.json 만으로 계산. 기본 상태는 사람이 읽는 한 문장.
+    「구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)」 · 평균 연식은 보조 배지(heroAge)로 분리.
+    HomeApp.jsx 의 top1Stats()/verdict 와 같은 규칙·같은 숫자."""
     total = len(TOP1)
     by_ott = {o["key"]: 0 for o in OTTS}
     for w in TOP1:
@@ -919,17 +936,30 @@ def hero_hook():
     age_label = (f"평균 {avg_age:.1f}".rstrip("0").rstrip(".") + "년 된 작품") if years else ""
     zero = next((o for o in OTTS if by_ott.get(o["key"], 0) == 0), None)
     top = sorted(OTTS, key=lambda o: by_ott.get(o["key"], 0), reverse=True)[0] if OTTS else None
-    # v6.3 — 핵심 훅 1줄: 「디즈니+는 0/9 · 평균 12.4년 된 작품」
     if zero and top and by_ott[top["key"]] < total:
-        hook = f"{zero['name']}{particle_neun(zero['name'])} 0/{total}" + (f" · {age_label}" if age_label else "")
+        hook = f"구독 하나면 빈칸이 생겨요 ({zero['name']} 0/{total})"
     else:
-        hook = "OTT를 고르면 볼 수 있는 편수를 세어 드려요" + (f" · {age_label}" if age_label else "")
+        hook = "OTT를 고르면 볼 수 있는 편수를 세어 드려요"
     return {
         "by_ott": by_ott, "ref_year": ref_year, "avg_year": round(avg_year, 1), "avg_age": avg_age,
         "age_label": age_label, "hook": hook,
         "single": sum(1 for w in TOP1 if len(w.get("ott_keys") or []) == 1),
         "free_only": sum(1 for w in TOP1 if not (w.get("ott_keys") or []) and w.get("yt_free")),
     }
+
+
+def hero_gauge() -> str:
+    """v6.4 — 9칸 세그먼트 게이지(SSR). 1위 9편을 순서대로 한 칸씩: 볼 수 있음 / 유튜브 무료 / 못 봄."""
+    out = []
+    for i, w in enumerate(TOP1):
+        c = default_avail(w)["cls"]
+        st = "on" if c == "on" else "free" if c == "free" else "off"
+        lb = "볼 수 있어요" if st == "on" else "유튜브에서 무료" if st == "free" else "못 봄"
+        out.append(
+            f'<i class="score__seg" data-state="{st}" data-work="{esc(w["id"])}" '
+            f'title="{i + 1}위 「{esc(w["title"])}」 — {lb}"></i>'
+        )
+    return "".join(out)
 
 
 def build_home():
@@ -977,10 +1007,13 @@ def build_home():
         '</div>'
         '<div class="dash__score">'
         '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">전체 OTT</span>'
-        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button></p>'
+        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button>'
+        + (f'<span class="score__age" id="heroAge" title="1위 {len(TOP1)}편의 방영 연도를 평균 낸 나이예요">{esc(hh["age_label"])}</span>' if hh["age_label"] else "")
+        + '</p>'
         f'<p class="score" id="liveCount" aria-live="polite" aria-atomic="true"><span class="score__big tabular" id="verdictBig">{watch}</span>'
         f'<span class="score__of tabular">/<span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit sr-only" id="verdictUnit">편 볼 수 있어요</span></p>'
-        f'<p class="score__break tabular swap" id="verdictBreak">유료 {watch} · 무료 {free} · 못 봄 {miss}</p>'
+        f'<div class="score__gauge" id="verdictGauge" role="img" aria-label="1위 {len(TOP1)}편 중 볼 수 있음 {watch}편, 유튜브 무료 {free}편, 못 봄 {miss}편">{hero_gauge()}</div>'
+        f'<p class="score__break tabular swap" id="verdictBreak">볼 수 있음 {watch} · 무료 {free} · 못 봄 {miss}</p>'
         f'<p class="score__hint" id="verdictHint">{esc(hh["hook"])}</p>'
         '</div></div></section>\n'
     )

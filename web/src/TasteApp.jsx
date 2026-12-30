@@ -30,7 +30,7 @@ function Heat({cat, panel}) {
     const m = String(mm.unit || '').match(/답변\s*(\d+)개/);
     return m ? m[1] : '';
   }, [mm.unit]);
-  const legendLine = `숫자=언급 답변 수${ansN ? `(${ansN}개 중)` : ''} · 칸 클릭 시 자세히`;
+  const legendLine = ansN ? `답변 ${ansN}개 중 언급 횟수 · 칸을 누르면 자세히` : `언급 횟수 · 칸을 누르면 자세히`;
   const capSmall = `${cat.label} 상위 ${mm.rows.length}편${ansN ? ` · 답변 ${ansN}개` : ''}`;
 
   const rows = useMemo(() => {
@@ -146,8 +146,18 @@ function Heat({cat, panel}) {
           const lv = lvl(v);
           const cls =
             'heat__cell h' + lv +
+            (v === 0 ? ' is-zero' : '') +
             (sel && sel.type === 'col' && sel.idx === i ? ' col-hi' : '') +
             (sel && sel.type === 'row' && sel.idx === r.id ? ' row-hi' : '');
+          /* v6.4 — 0회 칸은 숫자 대신 옅은 줄표만 두고, 접근성 라벨은 「0회」 */
+          if (v === 0) {
+            return (
+              <span className={cls}>
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">0회</span>
+              </span>
+            );
+          }
           return <span className={cls}>{v}</span>;
         },
       });

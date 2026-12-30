@@ -40,17 +40,20 @@ export function watchInfo(w, st, ix) {
     matched.forEach((o) => {
       if (o.ott !== 'youtube' && marks.indexOf(o.ott) < 0) marks.push(o.ott);
     });
-    return {cls, where: nm, marks, href: matched[0] ? matched[0].url : '', actLabel: '바로보기', actKind: 'on', short: nm};
+    /* v6.4 — actName: 버튼이 실제로 열리는 플랫폼 이름(href 의 주인). 드로어 버튼은 이 이름을 그대로 쓴다. */
+    const first = matched[0];
+    const actName = first ? ix.OTT_NAME[first.ott] || first.ott : '';
+    return {cls, where: nm, marks, href: first ? first.url : '', actLabel: '바로보기', actKind: 'on', short: nm, actName};
   }
   if (cls === 'free') {
     if (free.length) {
       const fn = ottNames(free, ix.OTT_NAME).join(' · ');
       const first = free[0];
       const nm = ix.OTT_NAME[first.ott] || first.ott;
-      return {cls, where: fn + '에서 무료', marks: free.map((o) => o.ott).filter((k, i, a) => a.indexOf(k) === i), href: first.url, actLabel: nm === '유튜브' ? '유튜브' : nm, actKind: 'free', short: nm};
+      return {cls, where: fn + '에서 무료', marks: free.map((o) => o.ott).filter((k, i, a) => a.indexOf(k) === i), href: first.url, actLabel: nm === '유튜브' ? '유튜브' : nm, actKind: 'free', short: nm, actName: nm};
     }
     const yt = (ix.SEARCH && ix.SEARCH.youtube ? ix.SEARCH.youtube : 'https://www.youtube.com/results?search_query={q}').replace('{q}', encodeURIComponent(w.title));
-    return {cls, where: '유튜브 무료', marks: ['youtube'], href: yt, actLabel: '유튜브', actKind: 'free', short: '유튜브'};
+    return {cls, where: '유튜브 무료', marks: ['youtube'], href: yt, actLabel: '유튜브', actKind: 'free', short: '유튜브', actName: '유튜브'};
   }
   const checked = w.availability_checked !== false;
   let where;
@@ -69,7 +72,7 @@ export function watchInfo(w, st, ix) {
   offers.forEach((o) => {
     if (o.ott !== 'youtube' && marks.indexOf(o.ott) < 0) marks.push(o.ott);
   });
-  return {cls: 'off', where, marks, href: '', actLabel: '못 봄', actKind: 'off', short: ''};
+  return {cls: 'off', where, marks, href: '', actLabel: '못 봄', actKind: 'off', short: '', actName: ''};
 }
 
 /* v6 — 검색어가 제목·원제·분야(장르) 어디에든 걸리면 찾는다 */
@@ -171,7 +174,8 @@ export function mentionGap(cat, title, ds) {
   };
 }
 
-/* v6.3 — 히트맵 표 바로 위 1줄 결론: 가장 많이·적게 언급한 AI를 dataset.json 수치로만 계산한다. */
+/* v6.4 — 히트맵 표 바로 위 1줄 결론: 로봇 말투("최다 … · 최저 …") 대신 사람이 읽는 문장.
+   예) 「Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요」 */
 export function heatLead(cat, panel) {
   const mm = cat && cat.model_mentions;
   if (!mm || !mm.rows || !mm.rows.length) return '';
@@ -185,11 +189,21 @@ export function heatLead(cat, panel) {
     if (t < totals[lo]) lo = i;
   });
   const nm = (k) => (panel[k] && panel[k].service) || k;
-  const loPart = zeros[lo] ? `${nm(order[lo])} ${zeros[lo]}편 0회` : `${nm(order[lo])} ${totals[lo]}회`;
-  return `최다 ${nm(order[hi])} ${totals[hi]}회 · 최저 ${loPart}`;
+  const hiName = nm(order[hi]);
+  const loName = nm(order[lo]);
+  if (hi === lo) {
+    return zeros[lo]
+      ? `${loName}${topicParticle(loName)} ${zeros[lo]}편을 빼놓았어요`
+      : `${hiName}${iGaParticle(hiName)} ${totals[hi]}회로 가장 많이 언급됐어요`;
+  }
+  const tail = zeros[lo]
+    ? `${loName}${topicParticle(loName)} ${zeros[lo]}편을 빼놓았어요`
+    : `${loName}${topicParticle(loName)} ${totals[lo]}회로 가장 적어요`;
+  return `${hiName}${iGaParticle(hiName)} 가장 많이 꼽고(${totals[hi]}회), ${tail}`;
 }
 
-/* v6.3 — 드로어 AI 한 줄 판정: 「5/6곳 추천 · 네이버 AI탭 0회」. 데이터가 없으면 null. */
+/* v6.4 — 드로어 AI 한 줄 판정: 「AI 6곳 중 5곳 추천 · 네이버 AI탭만 0회」.
+   0회인 곳이 없으면 「AI 6곳 모두 추천」, 여러 곳이면 이름을 이어 붙인다. 데이터가 없으면 null. */
 export function mentionVerdict(cat, title, ds) {
   const mm = cat && cat.model_mentions;
   if (!mm || !mm.rows) return null;
@@ -200,15 +214,10 @@ export function mentionVerdict(cat, title, ds) {
   const total = row.counts.length;
   const mentioned = row.counts.filter((c) => c > 0).length;
   const zeros = mm.order.filter((k, i) => row.counts[i] === 0).map((k) => (panel[k] && panel[k].service) || k);
-  const max = Math.max(...row.counts);
-  const maxNames = mm.order.filter((k, i) => row.counts[i] === max).map((k) => (panel[k] && panel[k].service) || k);
-  const head = `${mentioned}/${total}곳 추천`;
-  const tail = zeros.length
-    ? zeros.length > 1
-      ? `${zeros[0]} 외 ${zeros.length - 1}곳 0회`
-      : `${zeros[0]} 0회`
-    : `최다 ${maxNames.join(' · ')} ${max}회`;
-  return {text: `${head} · ${tail}`, mentioned, total, zeros};
+  const text = zeros.length === 0
+    ? `AI ${total}곳 모두 추천`
+    : `AI ${total}곳 중 ${mentioned}곳 추천 · ${zeros.join(' · ')}만 0회`;
+  return {text, mentioned, total, zeros};
 }
 
 /* v6.3 — 받침에 맞춘 주제 조사(은/는). 디즈니+처럼 '+'로 끝나면 '는'. */
@@ -218,6 +227,27 @@ export function topicParticle(name) {
   const c = s.charCodeAt(s.length - 1);
   if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? '은' : '는';
   return '는';
+}
+
+/* v6.4 — 받침에 맞춘 조사: 로/으로 (디즈니+·넷플릭스 → 로, 티빙 → 으로). */
+export function roParticle(name) {
+  const s = String(name || '');
+  if (!s) return '로';
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) {
+    const jong = (c - 0xac00) % 28;
+    return jong && jong !== 8 ? '으로' : '로';
+  }
+  return '로';
+}
+
+/* v6.4 — 받침에 맞춘 주어 조사: 이/가 (네이버 AI탭 → 이, Gemini → 가). */
+export function iGaParticle(name) {
+  const s = String(name || '');
+  if (!s) return '가';
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? '이' : '가';
+  return '가';
 }
 
 /* v6.1 — OTT 링크가 작품 딥링크가 아니라 검색 결과 페이지인지 판별(링크가 정직한지 안내에 쓴다). */

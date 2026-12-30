@@ -5,21 +5,21 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5702
+   "bodyH": 5672
   },
   {
    "name": "home-1440-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5641
+   "bodyH": 5611
   },
   {
    "name": "home-1280",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5605
+   "bodyH": 5575
   },
   {
    "name": "work-1280",
@@ -40,7 +40,7 @@
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 2821
+   "bodyH": 2748
   },
   {
    "name": "ott-1280",
@@ -75,21 +75,21 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7662
+   "bodyH": 7487
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7488
+   "bodyH": 7313
   },
   {
    "name": "category-390",
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3321
+   "bodyH": 3176
   },
   {
    "name": "work-390",
@@ -143,7 +143,7 @@
   },
   {
    "ok": true,
-   "msg": "nav links to the v6 layers: ['1위 9편 → index.html#list', '전체 44편 → index.html#allworks', 'AI 6곳의 선택 → index.html#taste', '데이터 출처 → index.html#data']"
+   "msg": "v6.4 nav links are short and repeat no «AI 6곳»: ['1위 9편 → index.html#list', '전체 44편 → index.html#allworks', 'AI 비교 → index.html#taste', '출처 → index.html#data']"
   },
   {
    "ok": true,
@@ -151,11 +151,11 @@
   },
   {
    "ok": true,
-   "msg": "compact masthead: “2026년 53주차 AI 6곳의 1위 12월 27일 기준” / “AI 6곳이 1위로 꼽은 9편” / 1-line subtitle (1 line) “AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 구독 하나만 고르면 빈칸…”"
+   "msg": "v6.3 compact masthead: “2026 53주차 · 12.27” / “AI 6곳이 꼽은 1위” / 1-line subtitle (1 line, 27 chars) “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
   },
   {
    "ok": true,
-   "msg": "hero shrunk to a compact dashboard: .dash 1440×180px (+56 nav = 236px from top; v5 stage was 540–720px)"
+   "msg": "hero shrunk to a compact dashboard: .dash 1440×172px (+56 nav = 228px from top; v5 stage was 540–720px)"
   },
   {
    "ok": true,
@@ -163,23 +163,39 @@
   },
   {
    "ok": true,
-   "msg": "v6.1 hero hook: default hint proves “못 봅니다” with real numbers — “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9” (1 line, visible above the fold)"
+   "msg": "v6.4 9-segment KPI gauge under 8/9 maps all 9 #1 works in rank order: ●●●●●●○●● · 8 on / 1 free / 0 off"
   },
   {
    "ok": true,
-   "msg": "v6.1 age data pill computed from dataset.json: “평균 12.4년 된 작품” (avg year 2013.6 → age 12.4, 2026 baseline · title “1위 9편 평균 발표 연도 2013.6년 · 2026년 기준”)"
+   "msg": "v6.4 gauge sits directly under the 8/9 number: 168×8px · 9px below score · 3px between segments · aria “1위 9편 중 볼 수 있음 8편, 유튜브 무료 1편, 못 봄 0편”"
   },
   {
    "ok": true,
-   "msg": "v6.1 masthead subtext sets up the paradox: “AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 구독 하나만 고르면 빈칸이 바로 생깁니다.”"
+   "msg": "v6.4 gauge encodes the states by color: 볼 수 있음 rgb(74, 222, 128) · 유튜브 무료 rgb(255, 69, 58) · 못 봄 8 dark slots when 디즈니+ is picked"
   },
   {
    "ok": true,
-   "msg": "v6.1 hook numbers equal dataset.json: 디즈니+ 0/9 · 넷플릭스 7/9 · per OTT {'netflix': 7, 'tving': 3, 'coupangplay': 1, 'wavve': 2, 'disneyplus': 0, 'watcha': 4, 'laftel': 0}"
+   "msg": "v6.4 hero hook is plain Korean: “구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)” (visible above the fold, 1 line)"
   },
   {
    "ok": true,
-   "msg": "OTT filter one line @1440: 9 chips · top 276–276 → ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
+   "msg": "v6.4 hero status line: 8/9 · scope “전체 OTT” · “볼 수 있음 8 · 무료 1 · 못 봄 0” (was “유료 8 · 무료 1 · 못 봄 0”)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.3 masthead: one short line (20 chars without spaces) “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 age moved out of the sentence into its own badge: 「평균 12.4년 된 작품」 (20px pill) · hint mixes no two facts"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 hero numbers equal dataset.json: “디즈니+ 0/9” in hook · .dash innerText 146 chars (v6.3 was 128)"
+  },
+  {
+   "ok": true,
+   "msg": "OTT filter one line @1440: 9 chips · top 268–268 → ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
   },
   {
    "ok": true,
@@ -191,19 +207,19 @@
   },
   {
    "ok": true,
-   "msg": "above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · 6 full rows with 6 watch buttons (grid top 422px)"
+   "msg": "above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · 6 full rows with 6 watch buttons (grid top 414px)"
   },
   {
    "ok": true,
-   "msg": "default score: 8 / 9 편 볼 수 있어요 · “국내 OTT 전체 기준”"
+   "msg": "default score: 8 / 9 편 볼 수 있어요 · “전체 OTT”"
   },
   {
    "ok": true,
-   "msg": "instant summary breakdown: “볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0”"
+   "msg": "v6.4 instant summary line: “볼 수 있음 8 · 무료 1 · 못 봄 0” (was “유료 8 · 무료 1 · 못 봄 0”)"
   },
   {
    "ok": true,
-   "msg": "default line/hint: “1편은 유튜브에서 무료로 볼 수 있어요” / “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9”"
+   "msg": "v6.4 default hook/badge/gauge: “구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)” · 「평균 12.4년 된 작품」 · ['on', 'on', 'on', 'on', 'on', 'on', 'free', 'on', 'on']"
   },
   {
    "ok": true,
@@ -211,7 +227,7 @@
   },
   {
    "ok": true,
-   "msg": "0.5s onboarding hint: “내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요” (CTA state True)"
+   "msg": "v6.3 onboarding hint is one short line: “내 OTT 선택” (CTA state True)"
   },
   {
    "ok": true,
@@ -227,7 +243,7 @@
   },
   {
    "ok": true,
-   "msg": "every row: 44×64 poster thumbnail + genre link + status dot — e.g. 「갯마을 차차차」 K-드라마 → c/content-tv-kdramas/index.html · dot True · marks 2"
+   "msg": "every row: 44×64 poster thumbnail + genre link + status dot — e.g. 「갯마을 차차차」 K-드라마 → c/content-tv-kdramas/index.html · dot True · marks 0"
   },
   {
    "ok": true,
@@ -239,11 +255,23 @@
   },
   {
    "ok": true,
-   "msg": "availability: dot + OTT names + vector marks on every row — 「언내추럴」 “넷플릭스 · 티빙 · 웨이브 · 왓챠” (4 marks)"
+   "msg": "v6.3 availability is ONE clean text line per row (marks removed, no double listing): 「언내추럴」 “넷플릭스 · 티빙 · 웨이브 · 왓챠” · row marks 0 (was 4)"
   },
   {
    "ok": true,
-   "msg": "all OTT marks are transparent vector SVGs: 39 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
+   "msg": "v6.4 row action is a quiet soft button, not a white slab: background rgba(245, 245, 244, 0.07) · border rgba(255, 255, 255, 0.12) · text rgb(237, 238, 240) · 36px · radius 8px (was solid rgb(245, 245, 244))"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 row button contrast stays WCAG AA: text rgb(237, 238, 240) on blended [25, 26, 27] = 15.01:1 (≥4.5) · free row keeps a ghost button (rgb(58, 62, 69))"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 row action sharpens to solid white on hover: bg rgb(245, 245, 244) · text rgb(11, 12, 14)"
+  },
+  {
+   "ok": true,
+   "msg": "all remaining OTT marks are transparent vector SVGs (chips + add-one; row marks folded into text): 21 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
   },
   {
    "ok": true,
@@ -315,19 +343,31 @@
   },
   {
    "ok": true,
-   "msg": "drawer opens from the row title: open True · modal True · “갯마을 차차차” · offers 2 · vector marks 2 · focus drawerClose · main inert True"
+   "msg": "v6.3 drawer block 1: open True · modal True · “갯마을 차차차” · poster True · backdrop hero removed True · [바로보기] “넷플릭스 ↗” → https://www.netflix.com/search?q=%EA%B0%… · other ['티빙 ↗'] · focus drawerClose · main inert True"
   },
   {
    "ok": true,
-   "msg": "Astryx Badge labels the verdict: {'cls': True, 'text': '지금 볼 수 있어요', 'variant': 'success'} · “지금 볼 수 있어요 / 넷플릭스 · 티빙 구독으로 바로 볼 수 있어요”"
+   "msg": "v6.3 block 1 verdict: Astryx Badge {'cls': True, 'text': '지금 볼 수 있어요', 'variant': 'success'} · “지금 볼 수 있어요 / 넷플릭스 · 티빙”"
   },
   {
    "ok": true,
-   "msg": "drawer carries the 6-place mention bar list: 6 rows · 1 zero · bar rgb(245, 245, 244)"
+   "msg": "v6.3 block 3: 6 mention bars · 1 zero · bar rgb(245, 245, 244)"
   },
   {
    "ok": true,
-   "msg": "v6.1 drawer 1-line AI gap insight computed from model_mentions: “가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회” (spread 9 · expected “가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회”)"
+   "msg": "v6.4 block 2 one-line AI verdict from model_mentions: “AI 6곳 중 5곳 추천 · 네이버 AI탭만 0회” (tooltip gap “가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회” · spread 9)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 drawer actions name their platform instead of a generic 「바로보기」: primary “넷플릭스 ↗” → netflix.com · other ['티빙 ↗'] with 1 vector mark"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 drawer mention bars: 1st-place bar emphasised, 1 zero row muted (is-zero)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.3 drawer diet: long methodology/source/buttons removed (heading False · src links False · more False) · .dw innerText 177 chars (v6.2 was 877)"
   },
   {
    "ok": true,
@@ -343,11 +383,15 @@
   },
   {
    "ok": true,
-   "msg": "넷플릭스 → 7 / 9 · “넷플릭스 기준” · breakdown “볼 수 있어요 7 · 유튜브 무료 1 · 못 봄 1” · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
+   "msg": "넷플릭스 → 7 / 9 · “넷플릭스 기준” · summary “넷플릭스로 7편 · 무료 1 · 못 봄 1” · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
   },
   {
    "ok": true,
-   "msg": "넷플릭스 line/hint: “1편은 유튜브에서 무료, 1편은 볼 수 없어요” / “티빙을 더하면 1편이 더 열려요” · rail “넷플릭스 선택됨 · 다시 누르면 해제돼요”"
+   "msg": "v6.4 넷플릭스 hook: “티빙을 더하면 1편을 더 볼 수 있어요” · rail “넷플릭스 선택 중”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 넷플릭스 gauge follows the list: on on on on off on free on on (7 on / 1 free / 1 off)"
   },
   {
    "ok": true,
@@ -363,11 +407,15 @@
   },
   {
    "ok": true,
-   "msg": "all visible <img> loaded @home-1440-netflix: 12/14 visible images, broken 0 []"
+   "msg": "all visible <img> loaded @home-1440-netflix: 12/13 visible images, broken 0 []"
   },
   {
    "ok": true,
-   "msg": "디즈니+ → 0 / 9 · “1편은 유튜브에서 무료, 8편은 볼 수 없어요” · hint “넷플릭스를 더하면 7편이 더 열려요” · off rows 8"
+   "msg": "v6.4 디즈니+ → 0 / 9 · summary “디즈니+로 0편 · 무료 1 · 못 봄 8” · hook “넷플릭스를 더하면 7편을 더 볼 수 있어요” · off rows 8"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 디즈니+ gauge shows the 0/9 shock at a glance: 9 slots = 8 dark + 1 red (free) + 0 green — dark slot rgba(245, 245, 244, 0.08)"
   },
   {
    "ok": true,
@@ -375,11 +423,15 @@
   },
   {
    "ok": true,
-   "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음 · 유튜브 무료만” · quick filter ['전체 (9)', '볼 수 있음 (0)', '무료 (1)', '못 봄 (8)']"
+   "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음” · quick filter ['전체 (9)', '볼 수 있음 (0)', '무료 (1)', '못 봄 (8)']"
   },
   {
    "ok": true,
-   "msg": "구독 없음 line/hint: “유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요” / “넷플릭스를 고르면 7편을 더 볼 수 있어요”"
+   "msg": "v6.4 구독 없음 summary/hook: “무료 1편 · 못 봄 8” / “넷플릭스를 고르면 7편을 더 볼 수 있어요”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 구독 없음 gauge: 1 free red slot · 8 dark slots"
   },
   {
    "ok": true,
@@ -411,7 +463,7 @@
   },
   {
    "ok": true,
-   "msg": "all visible <img> loaded @all44-open: 63/65 visible images, broken 0 []"
+   "msg": "all visible <img> loaded @all44-open: 63/64 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -467,11 +519,39 @@
   },
   {
    "ok": true,
-   "msg": "column click → highlight 10 cells + detail: “ChatGPT — 이 10편에서 합쳐 37회 이야기했어요 · 10편 모두에서 이야기했어요 · 가장 많…”"
+   "msg": "v6.4 heatmap conclusion reads like a person: “Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요” (above table True)"
   },
   {
    "ok": true,
-   "msg": "row click → detail: “「갯마을 차차차」 — 6곳 중 5곳이 이야기했어요 · 가장 많이 부른 곳 네이버 AI 브리핑 9회 ·…”"
+   "msg": "v6.3 heatmap headers are short Korean 1-liners with full name/model in title+aria only: ['ChatGPT', '네이버 브리핑', 'Claude', 'Gemini', '구글 개요', '네이버 AI탭'] · title “네이버 AI 브리핑 · Naver AI Briefing” · aria “네이버 AI 브리핑 (Naver AI Briefing)”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 right column is one big 5/6 + bottom 1-line legend without math signs: head “언급” · cell “5/6” · legend “답변 32개 중 언급 횟수 · 칸을 누르면 자세히” (37px box) · caption “AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 heatmap legend has no «=» formula sign: “답변 32개 중 언급 횟수 · 칸을 누르면 자세히”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.3 heatmap caption trimmed to title + data window: “AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개” (31 chars without spaces, was 157)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 NYT-style data matrix: border-collapse separate · 3px gap between cells · 5px radius · cell 44px"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 zero cells look almost empty (— , a11y label 「0회」, muted rgb(128, 133, 142), transparent bg) × 3 · top step crisp rgb(237, 237, 236)"
+  },
+  {
+   "ok": true,
+   "msg": "column click → highlight 10 cells + detail: “ChatGPT — 합쳐 37회 · 10편 모두 언급 · 최다 「갯마을 차차차」 8회…”"
+  },
+  {
+   "ok": true,
+   "msg": "row click → detail: “「갯마을 차차차」 — 6곳 중 5곳 언급 · 최다 네이버 AI 브리핑 9회 · 0회 네이버 AI탭 0…”"
   },
   {
    "ok": true,
@@ -499,7 +579,7 @@
   },
   {
    "ok": true,
-   "msg": "heatmap cell text stays WCAG AA on every ramp step: h1 rgb(245, 245, 244) on rgba(245, 245, 244, 0.1) = 14.78:1 · h2 rgb(245, 245, 244) on rgba(245, 245, 244, 0.24) = 9.23:1 · h3 rgb(11, 12, 14) on rgba(245, 245, 244, 0.5) = 4.89:1 · h4 rgb(11, 12, 14) on rgba(245, 245, 244, 0.78) = 10.87:1"
+   "msg": "heatmap cell text stays WCAG AA on every ramp step: h1 rgb(245, 245, 244) on rgba(245, 245, 244, 0.09) = 15.29:1 · h2 rgb(245, 245, 244) on rgba(245, 245, 244, 0.2) = 10.76:1 · h3 rgb(11, 12, 14) on rgba(245, 245, 244, 0.58) = 6.27:1 · h4 rgb(11, 12, 14) on rgb(237, 237, 236) = 16.7:1"
   },
   {
    "ok": true,
@@ -515,11 +595,11 @@
   },
   {
    "ok": true,
-   "msg": "OTT filter one line @1280: top 273–273 · clipped 0"
+   "msg": "OTT filter one line @1280: top 265–265 · clipped 0"
   },
   {
    "ok": true,
-   "msg": "dashboard 176px @1280×800 → 4 full rows above the fold (grid top 419px)"
+   "msg": "dashboard 168px @1280×800 → 4 full rows above the fold (grid top 410px)"
   },
   {
    "ok": true,
@@ -559,7 +639,19 @@
   },
   {
    "ok": true,
-   "msg": "v6.2 /c/ SSR heatmap table is styled like the home heatmap: row 44px · label spans long/tiny none/none · short block · heat cell bg rgba(245, 245, 244, 0.5) · overflow 0px"
+   "msg": "v6.3 /c/ SSR heatmap table styled like home: row 44px · hidden long/tiny None/None (absent ok) · short block · heat cell bg rgba(245, 245, 244, 0.58) · overflow 0px"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 /c/ heatmap copy: lead “Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요” · legend “답변 32개 중 언급 횟수 · 칸을 누르면 자세히” · heads ['ChatGPT', '네이버 브리핑', 'Claude', 'Gemini', '구글 개요', '네이버 AI탭'] · agree “언급” · 0회 부제 0 · lgu False · duplicate note 0"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 /c/ heatmap is the same spaced NYT matrix: border-collapse separate · 3px gap · 5px radius · no «=» in legend"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 /c/ zero cells show a dim dash with a11y label: “—” + sr “0회” × 3 · color rgb(128, 133, 142)"
   },
   {
    "ok": true,
@@ -615,11 +707,15 @@
   },
   {
    "ok": true,
-   "msg": "mobile dashboard compact: 240px (bottom at 296px; v5 mobile hero was ~800px)"
+   "msg": "mobile dashboard compact: 213px (bottom at 269px; v5 mobile hero was ~800px)"
   },
   {
    "ok": true,
-   "msg": "v6.1 mobile hero keeps the hook + age pill above the fold: hint “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9” (1 line) · pill “평균 12.4년 된 작품”"
+   "msg": "v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “볼 수 있음 8 · 무료 1 · 못 봄 0” · “구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)” (1 line)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 mobile 9-segment gauge fits 390: 9 slots · 232px wide · right edge 250px · age badge right 226px"
   },
   {
    "ok": true,
@@ -631,7 +727,7 @@
   },
   {
    "ok": true,
-   "msg": "above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 2 full rows with 3 watch buttons (grid top 636px)"
+   "msg": "above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 3 full rows with 3 watch buttons (grid top 609px)"
   },
   {
    "ok": true,
@@ -647,7 +743,7 @@
   },
   {
    "ok": true,
-   "msg": "mobile 넷플릭스: 7 / 9 · “1편은 유튜브에서 무료, 1편은 볼 수 없어요” · off rows 1 · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
+   "msg": "v6.4 mobile 넷플릭스: 7 / 9 · “넷플릭스로 7편 · 무료 1 · 못 봄 1” · hook “티빙을 더하면 1편을 더 볼 수 있어요” · off rows 1 · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
   },
   {
    "ok": true,
@@ -663,7 +759,7 @@
   },
   {
    "ok": true,
-   "msg": "all visible <img> loaded @home-390-bottom: 12/14 visible images, broken 0 []"
+   "msg": "all visible <img> loaded @home-390-bottom: 12/13 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -675,7 +771,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.2 mobile /c/ heatmap: rows 44px (≥44 tap) · table scrolls inside its frame 760/352px · page overflow 0px"
+   "msg": "v6.2 mobile /c/ heatmap: rows 44px (≥44 tap) · table scrolls inside its frame 772/352px · page overflow 0px"
   },
   {
    "ok": true,
@@ -695,7 +791,7 @@
   },
   {
    "ok": true,
-   "msg": "row availability crop at 200%: 「unnatural」 marks ['ottmark--netflix', 'ottmark--tving', 'ottmark--wavve', 'ottmark--watcha'] · source 568×60"
+   "msg": "v6.3 row availability crop at 200% is text only: 「unnatural」 “넷플릭스 · 티빙 · 웨이브 · 왓챠” · row marks 0 · source 568×60"
   },
   {
    "ok": true,
@@ -711,7 +807,7 @@
   },
   {
    "ok": true,
-   "msg": "tactile count feedback: breakdown npop 3 · line swap True · big 7"
+   "msg": "v6.3 tactile count feedback: summary swap True · hook swap True · big 7 · “넷플릭스로 7편 · 무료 1 · 못 봄 1”"
   },
   {
    "ok": true,
@@ -783,11 +879,11 @@
   },
   {
    "ok": true,
-   "msg": "masthead sub copy is literal about how the ranking is made"
+   "msg": "v6.3 SSR masthead: title “AI 6곳이 꼽은 1위” + one short line “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
   },
   {
    "ok": true,
-   "msg": "SSR carries the onboarding hint “내 OTT를 눌러 보세요”"
+   "msg": "v6.3 SSR onboarding hint is one line “내 OTT 선택” · rowshead tip removed"
   },
   {
    "ok": true,
@@ -799,7 +895,27 @@
   },
   {
    "ok": true,
-   "msg": "v6.1 SSR hero carries the dataset hook + age pill + paradox subtitle: “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9” · “평균 12.4년 된 작품”"
+   "msg": "v6.4 SSR hero carries dataset summary + hook: “볼 수 있음 8 · 무료 1 · 못 봄 0” · “구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.3 SSR removed the extra verdict line, age pill and row marks (single clean representation)"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 SSR heatmap carries the plain-Korean conclusion + 1-line legend: “Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요” · “답변 32개 중 언급 횟수 · 칸을 누르면 자세히”"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 SSR hero bakes the 9-segment gauge (8 on · 1 free) + separate age badge #heroAge: 「평균 12.4년 된 작품」"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 SSR heatmap: 3 zero cells as dim dash + 「0회」, no robot «최다 … · 최저 …» line and no «숫자=» legend"
+  },
+  {
+   "ok": true,
+   "msg": "v6.4 SSR nav: 1위 9편 · 전체 44편 · AI 비교 · 출처 (no repeated 「AI 6곳」)"
   },
   {
    "ok": true,
@@ -843,7 +959,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.2 AI 6곳 naming is identical in legend and heatmap headers: ['ChatGPT', '네이버 AI 브리핑', 'Claude', 'Gemini', '구글 AI 개요', '네이버 AI탭']"
+   "msg": "v6.3 AI 6곳: full service/model in weights + tooltip title, short Korean headers in the heatmap: ['ChatGPT', '네이버 브리핑', 'Claude', 'Gemini', '구글 개요', '네이버 AI탭']"
   },
   {
    "ok": true,
@@ -1134,16 +1250,16 @@
  },
  "images": {
   "home-1440-netflix": {
-   "total": 14,
+   "total": 13,
    "visible": 12,
    "bad": [],
-   "lazyHidden": 2
+   "lazyHidden": 1
   },
   "all44-open": {
-   "total": 65,
+   "total": 64,
    "visible": 63,
    "bad": [],
-   "lazyHidden": 2
+   "lazyHidden": 1
   },
   "home-1280": {
    "total": 21,
@@ -1170,17 +1286,32 @@
    "lazyHidden": 0
   },
   "home-390-bottom": {
-   "total": 14,
+   "total": 13,
    "visible": 12,
    "bad": [],
-   "lazyHidden": 2
+   "lazyHidden": 1
   }
  },
- "v61_expected": {
-  "hook": "구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9",
+ "v64_expected": {
+  "hook": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
   "pill": "평균 12.4년 된 작품",
   "perOtt": "넷플릭스 7/9 · 왓챠 4/9 · 티빙 3/9 · 웨이브 2/9 · 쿠팡플레이 1/9 · 디즈니+ 0/9 · 라프텔 0/9",
   "gap": "가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회",
+  "verdict": "AI 6곳 중 5곳 추천 · 네이버 AI탭만 0회",
+  "summary": "볼 수 있음 8 · 무료 1 · 못 봄 0",
+  "heatLead": "Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요",
+  "heatLegend": "답변 32개 중 언급 횟수 · 칸을 누르면 자세히",
+  "states": [
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "free",
+   "on",
+   "on"
+  ],
   "byOtt": {
    "netflix": 7,
    "tving": 3,
@@ -1227,36 +1358,36 @@
   "links": [
    "1위 9편 → index.html#list",
    "전체 44편 → index.html#allworks",
-   "AI 6곳의 선택 → index.html#taste",
-   "데이터 출처 → index.html#data"
+   "AI 비교 → index.html#taste",
+   "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:59303/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:48203/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
   "dash": {
    "t": 56,
-   "b": 236,
-   "h": 180,
+   "b": 228,
+   "h": 172,
    "w": 1440
   },
   "board": {
-   "t": 236,
-   "b": 1134,
-   "h": 899,
+   "t": 228,
+   "b": 1126,
+   "h": 898,
    "w": 1440
   },
   "grid": {
-   "t": 422,
-   "b": 1134,
+   "t": 414,
+   "b": 1126,
    "h": 712,
    "w": 1180
   },
   "heroLeft": 0,
   "pgridLeft": 0,
-  "h1": "AI 6곳이 1위로 꼽은 9편",
-  "sub": "AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 구독 하나만 고르면 빈칸이 바로 생깁니다.",
-  "eyebrow": "2026년 53주차 AI 6곳의 1위 12월 27일 기준",
+  "h1": "AI 6곳이 꼽은 1위",
+  "sub": "내 OTT를 고르면 못 보는 작품이 바로 보여요.",
+  "eyebrow": "2026 53주차 · 12.27",
   "subLines": 1,
   "posterThumb": {
    "w": 44,
@@ -1267,21 +1398,58 @@
   "backdropImgs": 0,
   "vh": 900
  },
- "hero_v61": {
-  "sub": "AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. 구독 하나만 고르면 빈칸이 바로 생깁니다.",
-  "hint": "구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9",
-  "pill": "평균 12.4년 된 작품",
-  "pillTitle": "1위 9편 평균 발표 연도 2013.6년 · 2026년 기준",
-  "pillShown": true,
+ "hero_v64": {
+  "sub": "내 OTT를 고르면 못 보는 작품이 바로 보여요.",
+  "hint": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
+  "summary": "볼 수 있음 8 · 무료 1 · 못 봄 0",
+  "scope": "전체 OTT",
+  "big": "8",
+  "of": "9",
+  "age": "평균 12.4년 된 작품",
+  "ageH": 20,
   "hintShown": true,
-  "hintLines": 1
+  "hintLines": 1,
+  "popHover": 0,
+  "dashChars": 146,
+  "gauge": true,
+  "n": 9,
+  "states": [
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "free",
+   "on",
+   "on"
+  ],
+  "works": [
+   "hometown-cha-cha-cha",
+   "breaking-bad",
+   "friends",
+   "unnatural",
+   "fma-brotherhood",
+   "i-am-solo",
+   "pinggyego",
+   "our-planet",
+   "running-man"
+  ],
+  "role": "img",
+  "label": "1위 9편 중 볼 수 있음 8편, 유튜브 무료 1편, 못 봄 0편",
+  "gw": 168,
+  "gh": 8,
+  "gapToScore": 9,
+  "gapPx": 3,
+  "rgbOn": "rgb(74, 222, 128)",
+  "rgbFree": "rgb(255, 69, 58)"
  },
  "chips_1440": {
   "n": 9,
   "astryx": 9,
-  "minTop": 276,
-  "maxTop": 276,
-  "bottom": 316,
+  "minTop": 268,
+  "maxTop": 268,
+  "bottom": 308,
   "rowCount": 1,
   "oneLine": true,
   "heights": [
@@ -1342,17 +1510,29 @@
   "search": true,
   "rows": 6,
   "watches": 6,
-  "gridTop": 422
+  "gridTop": 414
  },
  "score_default": {
-  "scope": "국내 OTT 전체 기준",
+  "scope": "전체 OTT",
   "big": "8",
   "total": "9",
   "unit": "편 볼 수 있어요",
-  "brk": "볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0",
-  "line": "1편은 유튜브에서 무료로 볼 수 있어요",
-  "hint": "구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9",
-  "dockHint": "내 OTT를 눌러 보세요 — 여러 곳을 함께 골라도 돼요",
+  "brk": "볼 수 있음 8 · 무료 1 · 못 봄 0",
+  "hint": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
+  "age": "평균 12.4년 된 작품",
+  "gauge": [
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "on",
+   "free",
+   "on",
+   "on"
+  ],
+  "scopeLabel0": "전체 OTT",
+  "dockHint": "내 OTT 선택",
   "dockCta": true,
   "qf": [
    "전체 (9)",
@@ -1378,7 +1558,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 2,
+   "marks": 0,
    "where": "넷플릭스 · 티빙",
    "watch": {
     "text": "바로보기 ↗",
@@ -1400,7 +1580,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 1,
+   "marks": 0,
    "where": "넷플릭스",
    "watch": {
     "text": "바로보기 ↗",
@@ -1422,7 +1602,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 1,
+   "marks": 0,
    "where": "넷플릭스",
    "watch": {
     "text": "바로보기 ↗",
@@ -1444,7 +1624,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 4,
+   "marks": 0,
    "where": "넷플릭스 · 티빙 · 웨이브 · 왓챠",
    "watch": {
     "text": "바로보기 ↗",
@@ -1466,7 +1646,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 3,
+   "marks": 0,
    "where": "티빙 · 쿠팡플레이 · 왓챠",
    "watch": {
     "text": "바로보기 ↗",
@@ -1488,7 +1668,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 3,
+   "marks": 0,
    "where": "넷플릭스 · 웨이브 · 왓챠",
    "watch": {
     "text": "바로보기 ↗",
@@ -1510,7 +1690,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 1,
+   "marks": 0,
    "where": "유튜브 무료",
    "watch": {
     "text": "유튜브 ↗",
@@ -1532,7 +1712,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 1,
+   "marks": 0,
    "where": "넷플릭스",
    "watch": {
     "text": "바로보기 ↗",
@@ -1554,7 +1734,7 @@
    "imgW": 44,
    "imgH": 64,
    "dot": true,
-   "marks": 2,
+   "marks": 0,
    "where": "넷플릭스 · 왓챠",
    "watch": {
     "text": "바로보기 ↗",
@@ -1568,11 +1748,29 @@
    "rowH": 79
   }
  ],
+ "watchbtn": {
+  "bg": "rgba(245, 245, 244, 0.07)",
+  "color": "rgb(237, 238, 240)",
+  "border": "rgba(255, 255, 255, 0.12)",
+  "radius": "8px",
+  "weight": "600",
+  "h": 36,
+  "freeBg": "rgba(0, 0, 0, 0)",
+  "freeColor": "rgb(245, 245, 244)",
+  "freeBorder": "rgb(58, 62, 69)",
+  "text": "바로보기 ↗",
+  "ratio": 15.01,
+  "rowH": 79
+ },
+ "watchbtn_hover": {
+  "bg": "rgb(245, 245, 244)",
+  "color": "rgb(11, 12, 14)"
+ },
  "humps": {
   "imgLogos": 0,
   "rectSvgLogos": 0,
   "boxShadows": 0,
-  "svgMarks": 39
+  "svgMarks": 21
  },
  "search_drama_rows": [
   {
@@ -1656,43 +1854,64 @@
   "astryx": true,
   "modal": true,
   "title": "갯마을 차차차",
-  "hasBackdrop": true,
+  "hasHero": false,
   "hasPoster": true,
-  "offers": 2,
-  "offerMarks": 2,
-  "offerImgs": 0,
-  "play": [
-   "넷플릭스에서 보기 → https://www.netflix.com/search?q=%EA",
-   "티빙에서 보기 → https://www.tving.com/search?keyword"
+  "go": {
+   "href": "https://www.netflix.com/search?q=%EA%B0%AF%EB%A7%88%EC%9D%84%20%EC%B0%A8%EC%B0%A8%EC%B0%A8",
+   "target": "_blank",
+   "rel": "noopener noreferrer",
+   "text": "넷플릭스 ↗"
+  },
+  "also": [
+   "티빙 ↗"
   ],
+  "alsoMarks": 1,
+  "offerImgs": 0,
   "badge": {
    "cls": true,
    "text": "지금 볼 수 있어요",
    "variant": "success"
   },
-  "verdict": "지금 볼 수 있어요\n넷플릭스 · 티빙 구독으로 바로 볼 수 있어요",
+  "verdict": "지금 볼 수 있어요\n넷플릭스 · 티빙",
   "focus": "drawerClose",
   "inert": true,
   "bars": 6,
   "zeros": 1,
   "gap": {
-   "text": "가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회",
+   "text": "AI 6곳 중 5곳 추천 · 네이버 AI탭만 0회",
+   "title": "가장 큰 격차: 네이버 AI 브리핑 9회 vs 네이버 AI탭 0회",
    "spread": "9",
    "hi": "naver_briefing",
    "lo": "naver_tab",
-   "h": 34
+   "h": 42
   },
-  "barBg": "rgb(245, 245, 244)"
+  "barBg": "rgb(245, 245, 244)",
+  "hasVoteHeading": false,
+  "hasSrcLinks": false,
+  "hasMore": false,
+  "chars": 177
  },
  "score_netflix": {
   "scope": "넷플릭스 기준",
   "big": "7",
   "total": "9",
   "unit": "편 볼 수 있어요",
-  "brk": "볼 수 있어요 7 · 유튜브 무료 1 · 못 봄 1",
-  "line": "1편은 유튜브에서 무료, 1편은 볼 수 없어요",
-  "hint": "티빙을 더하면 1편이 더 열려요",
-  "dockHint": "넷플릭스 선택됨 · 다시 누르면 해제돼요",
+  "brk": "넷플릭스로 7편 · 무료 1 · 못 봄 1",
+  "hint": "티빙을 더하면 1편을 더 볼 수 있어요",
+  "age": "평균 12.4년 된 작품",
+  "gauge": [
+   "on",
+   "on",
+   "on",
+   "on",
+   "off",
+   "on",
+   "free",
+   "on",
+   "on"
+  ],
+  "scopeLabel0": "넷플릭스 기준",
+  "dockHint": "넷플릭스 선택 중",
   "dockCta": false,
   "qf": [
    "전체 (9)",
@@ -1723,10 +1942,22 @@
   "big": "0",
   "total": "9",
   "unit": "편 볼 수 있어요",
-  "brk": "볼 수 있어요 0 · 유튜브 무료 1 · 못 봄 8",
-  "line": "1편은 유튜브에서 무료, 8편은 볼 수 없어요",
-  "hint": "넷플릭스를 더하면 7편이 더 열려요",
-  "dockHint": "디즈니+ 선택됨 · 다시 누르면 해제돼요",
+  "brk": "디즈니+로 0편 · 무료 1 · 못 봄 8",
+  "hint": "넷플릭스를 더하면 7편을 더 볼 수 있어요",
+  "age": "평균 12.4년 된 작품",
+  "gauge": [
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "free",
+   "off",
+   "off"
+  ],
+  "scopeLabel0": "디즈니+ 기준",
+  "dockHint": "디즈니+ 선택 중",
   "dockCta": false,
   "qf": [
    "전체 (9)",
@@ -1742,20 +1973,57 @@
   "count": "9편",
   "sr": "디즈니+ 선택. 1위 9편 가운데 볼 수 있는 1위 0편, 유튜브 무료 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
  },
+ "gauge_disney": {
+  "states": [
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "free",
+   "off",
+   "off"
+  ],
+  "colors": [
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgb(255, 69, 58)",
+   "rgba(245, 245, 244, 0.08)",
+   "rgba(245, 245, 244, 0.08)"
+  ],
+  "darkCount": 8
+ },
  "share_single_disney": {
   "rows": 9,
   "minGap": 194.3,
   "line": "내 OTT: 디즈니+ 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 무료 · 8편은 볼 수 없어요 — 필터를 바꾸면 카드도 바로 바뀌"
  },
  "score_none": {
-  "scope": "구독 없음 · 유튜브 무료만",
+  "scope": "구독 없음",
   "big": "1",
   "total": "9",
   "unit": "편 무료로 볼 수 있어요",
-  "brk": "볼 수 있어요 0 · 유튜브 무료 1 · 못 봄 8",
-  "line": "유튜브에서 무료로 볼 수 있는 1편 말고는 8편 모두 구독이 필요해요",
+  "brk": "무료 1편 · 못 봄 8",
   "hint": "넷플릭스를 고르면 7편을 더 볼 수 있어요",
-  "dockHint": "구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만 보여 드려요",
+  "age": "평균 12.4년 된 작품",
+  "gauge": [
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "off",
+   "free",
+   "off",
+   "off"
+  ],
+  "scopeLabel0": "구독 없음",
+  "dockHint": "구독 없음 선택 중",
   "dockCta": false,
   "qf": [
    "전체 (9)",
@@ -1936,6 +2204,71 @@
   ],
   "minGap": 39.4
  },
+ "heat_v64": {
+  "lead": "Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요",
+  "heads": [
+   {
+    "t": "ChatGPT",
+    "title": "ChatGPT · GPT-6 Luna",
+    "aria": "ChatGPT (GPT-6 Luna)",
+    "small": false,
+    "long": false
+   },
+   {
+    "t": "네이버 브리핑",
+    "title": "네이버 AI 브리핑 · Naver AI Briefing",
+    "aria": "네이버 AI 브리핑 (Naver AI Briefing)",
+    "small": false,
+    "long": false
+   },
+   {
+    "t": "Claude",
+    "title": "Claude · Claude Haiku 5.5",
+    "aria": "Claude (Claude Haiku 5.5)",
+    "small": false,
+    "long": false
+   },
+   {
+    "t": "Gemini",
+    "title": "Gemini · Gemini 3.5 Flash-Lite",
+    "aria": "Gemini (Gemini 3.5 Flash-Lite)",
+    "small": false,
+    "long": false
+   },
+   {
+    "t": "구글 개요",
+    "title": "구글 AI 개요 · Google AI Overviews",
+    "aria": "구글 AI 개요 (Google AI Overviews)",
+    "small": false,
+    "long": false
+   },
+   {
+    "t": "네이버 AI탭",
+    "title": "네이버 AI탭 · Naver AI Tab",
+    "aria": "네이버 AI탭 (Naver AI Tab)",
+    "small": false,
+    "long": false
+   }
+  ],
+  "agreeHead": "언급",
+  "agreeCell": "5/6",
+  "agreeZ": 0,
+  "legend": "답변 32개 중 언급 횟수 · 칸을 누르면 자세히",
+  "lgu": false,
+  "leadAboveTable": true,
+  "detailH": 37,
+  "cap": "AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개",
+  "cellRadius": "5px",
+  "cellH": 44,
+  "collapse": "separate",
+  "cellGap": 3,
+  "zeros": 3,
+  "zeroDash": "—",
+  "zeroSr": "0회",
+  "zeroColor": "rgb(128, 133, 142)",
+  "zeroBg": "rgba(0, 0, 0, 0)",
+  "h4Bg": "rgb(237, 237, 236)"
+ },
  "contrast": [
   {
    "sel": ".dash__eyebrow",
@@ -1956,22 +2289,10 @@
    "size": "12px"
   },
   {
-   "sel": ".score__pill",
-   "color": "rgb(176, 181, 188)",
-   "ratio": 9.66,
-   "size": "11px"
-  },
-  {
    "sel": ".score__break",
-   "color": "rgb(176, 181, 188)",
-   "ratio": 9.66,
-   "size": "12px"
-  },
-  {
-   "sel": ".score__line",
-   "color": "rgb(245, 245, 244)",
-   "ratio": 18.26,
-   "size": "14px"
+   "color": "rgb(195, 200, 206)",
+   "ratio": 11.83,
+   "size": "13px"
   },
   {
    "sel": ".score__hint",
@@ -1983,19 +2304,13 @@
    "sel": ".score__of",
    "color": "rgb(142, 148, 157)",
    "ratio": 6.52,
-   "size": "21.6px"
+   "size": "52.8px"
   },
   {
    "sel": ".ott__hint",
    "color": "rgb(245, 245, 244)",
    "ratio": 18.26,
    "size": "12.5px"
-  },
-  {
-   "sel": ".rowshead__tip",
-   "color": "rgb(163, 169, 177)",
-   "ratio": 8.41,
-   "size": "12px"
   },
   {
    "sel": ".row__meta",
@@ -2014,6 +2329,12 @@
    "color": "rgb(195, 200, 206)",
    "ratio": 11.83,
    "size": "12.5px"
+  },
+  {
+   "sel": ".row__cat",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
+   "size": "12px"
   },
   {
    "sel": ".note",
@@ -2046,15 +2367,27 @@
    "size": "10px"
   },
   {
-   "sel": ".heat__col small",
-   "color": "rgb(128, 133, 142)",
-   "ratio": 5.37,
-   "size": "9.5px"
+   "sel": ".heat__lead",
+   "color": "rgb(245, 245, 244)",
+   "ratio": 18.26,
+   "size": "13.5px"
   },
   {
-   "sel": ".heat__lgu",
-   "color": "rgb(128, 133, 142)",
-   "ratio": 5.37,
+   "sel": ".heat__detail",
+   "color": "rgb(195, 200, 206)",
+   "ratio": 11.83,
+   "size": "12.5px"
+  },
+  {
+   "sel": ".heat__cap small",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
+   "size": "13px"
+  },
+  {
+   "sel": ".heat__agreeh",
+   "color": "rgb(163, 169, 177)",
+   "ratio": 8.41,
    "size": "11.5px"
   },
   {
@@ -2073,27 +2406,27 @@
  "heat_contrast": [
   {
    "lv": "h1",
-   "bg": "rgba(245, 245, 244, 0.1)",
+   "bg": "rgba(245, 245, 244, 0.09)",
    "color": "rgb(245, 245, 244)",
-   "ratio": 14.78
+   "ratio": 15.29
   },
   {
    "lv": "h2",
-   "bg": "rgba(245, 245, 244, 0.24)",
+   "bg": "rgba(245, 245, 244, 0.2)",
    "color": "rgb(245, 245, 244)",
-   "ratio": 9.23
+   "ratio": 10.76
   },
   {
    "lv": "h3",
-   "bg": "rgba(245, 245, 244, 0.5)",
+   "bg": "rgba(245, 245, 244, 0.58)",
    "color": "rgb(11, 12, 14)",
-   "ratio": 4.89
+   "ratio": 6.27
   },
   {
    "lv": "h4",
-   "bg": "rgba(245, 245, 244, 0.78)",
+   "bg": "rgb(237, 237, 236)",
    "color": "rgb(11, 12, 14)",
-   "ratio": 10.87
+   "ratio": 16.7
   }
  ],
  "mark_glyphs": [
@@ -2156,8 +2489,8 @@
  ],
  "fold_1280": {
   "rows": 4,
-  "dashH": 176,
-  "gridTop": 419,
+  "dashH": 168,
+  "gridTop": 410,
   "vh": 800
  },
  "work_page": {
@@ -2189,18 +2522,41 @@
  },
  "category_heat": {
   "rowH": 44,
-  "longD": "none",
-  "tinyD": "none",
+  "longD": null,
+  "tinyD": null,
   "shortD": "block",
-  "hcBg": "rgba(245, 245, 244, 0.5)",
+  "hcBg": "rgba(245, 245, 244, 0.58)",
   "sw": 0
  },
+ "cat_heat_v64": {
+  "lead": "Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요",
+  "legend": "답변 32개 중 언급 횟수 · 칸을 누르면 자세히",
+  "heads": [
+   "ChatGPT",
+   "네이버 브리핑",
+   "Claude",
+   "Gemini",
+   "구글 개요",
+   "네이버 AI탭"
+  ],
+  "agreeHead": "언급",
+  "agreeZ": 0,
+  "lgu": false,
+  "noteInSec": 0,
+  "collapse": "separate",
+  "cellRadius": "5px",
+  "cellGap": 3,
+  "zeros": 3,
+  "zeroDash": "—",
+  "zeroSr": "0회",
+  "zeroColor": "rgb(128, 133, 142)"
+ },
  "mobile": {
-  "dashH": 240,
-  "dashB": 296,
-  "gridTop": 636,
+  "dashH": 213,
+  "dashB": 269,
+  "gridTop": 609,
   "rows": 9,
-  "vis": 2,
+  "vis": 3,
   "watches": 3,
   "chipH": 44,
   "imgW": 40,
@@ -2212,24 +2568,32 @@
   "chipsVisibleInFold": 9,
   "vh": 844,
   "hint": {
-   "text": "구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9",
+   "text": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
    "shown": true,
    "lines": 1
   },
-  "pill": "평균 12.4년 된 작품",
+  "summary": "볼 수 있음 8 · 무료 1 · 못 봄 0",
+  "scope": "전체 OTT",
   "rowAvail": {
-   "availTop": 689,
-   "mainBottom": 685,
+   "availTop": 662,
+   "mainBottom": 658,
    "availRight": 368
+  },
+  "gaugeW": 232,
+  "gaugeRight": 250,
+  "gaugeN": 9,
+  "age": {
+   "right": 226,
+   "shown": true
   },
   "watchRight": 368
  },
  "chips_390": {
   "n": 9,
   "astryx": 9,
-  "minTop": 335,
-  "maxTop": 435,
-  "bottom": 479,
+  "minTop": 308,
+  "maxTop": 408,
+  "bottom": 452,
   "rowCount": 3,
   "oneLine": false,
   "heights": [
@@ -2283,7 +2647,7 @@
  },
  "rail_crop": {
   "x": 130,
-  "y": 276.484375,
+  "y": 268.390625,
   "w": 720,
   "h": 40,
   "marks": 7,
@@ -2293,16 +2657,13 @@
  },
  "row_marks_crop": {
   "x": 900,
-  "y": 690.109375,
+  "y": 681.3125,
   "w": 272,
   "h": 18.75,
   "work": "unnatural",
-  "marks": [
-   "ottmark--netflix",
-   "ottmark--tving",
-   "ottmark--wavve",
-   "ottmark--watcha"
-  ]
+  "where": "넷플릭스 · 티빙 · 웨이브 · 왓챠",
+  "marks": 0,
+  "rowMarksAll": 0
  },
  "astryx": {
   "theme": "genrank-cinema",
@@ -2361,8 +2722,8 @@
  },
  "important_count": 5,
  "summary": {
-  "checks": 187,
-  "passed": 187,
+  "checks": 216,
+  "passed": 216,
   "failed": 0,
   "screenshots": 43,
   "errors": []

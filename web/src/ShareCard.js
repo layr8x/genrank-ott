@@ -194,7 +194,10 @@ export function drawShareCard(canvas, m, imgs) {
     const cw = 140;
     ctx.fillText(r.cat, M + 44, mid);
 
-    const logos = (r.logos || []).slice(0, 3);
+    // v5.1 — 활성 OTT 를 3개로 자르지 않고 전부 그린다(04 언내추럴 = 넷플릭스·티빙·웨이브·왓챠 4개).
+    // 마크 폭은 각 심볼의 실제 가로세로 비율(markWidth) 그대로 두고, 늘어난 마크 폭만큼은
+    // 작품 제목(fitText)과 오른쪽 “볼 수 있어요” 문구가 양보해 겹치지 않는다.
+    const logos = r.logos || [];
     const LS = 26, LGAP = 8;
     const widths = logos.map((k) => markWidth(k, LS));
     const lw = widths.reduce((a, b) => a + b, 0) + Math.max(0, logos.length - 1) * LGAP;

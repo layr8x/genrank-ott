@@ -23,6 +23,11 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
   · sub pages (/w/, /c/, /ott/, /q/, 404) compact hero + row lists, consistent wrap 1180
   · static HTML audit: TMDB attribution on all pages, SSR carries dashboard + 9 rows + watch links,
     !important ≤ 6, no v5 hero/poster-wall leftovers, friendly copy, local links resolve, OG 70
+  · v6.1: quick-filter pills recount inside the search result set (검색 '드라마' → 전체 (15) = 15 rows);
+    전체 44편 & search rows use a sequential 01..N index with category rank in the subtitle; share card
+    keeps ≥ 28px between each title and the availability block (layout + pixel probe, row 05); hero hook
+    “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9” + “평균 12.4년 된 작품” pill
+    computed from dataset.json; drawer 1-line AI gap insight from model_mentions; watch links title-hinted.
 Saves screenshots into docs/screenshots/ + docs/screenshots/audit-report.json.
 """
 import functools
@@ -111,7 +116,7 @@ CONTRAST_JS = """() => {
   const parse = (s) => { const m = s.match('rgba?[(]([^)]+)[)]'); if (!m) return null; const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const bg = [8, 9, 11];
   const ratio = (fg, b) => { const a = lum(fg), c = lum(b); const hi = Math.max(a, c), lo = Math.min(a, c); return (hi + 0.05) / (lo + 0.05); };
-  const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__break', '.score__line', '.score__hint', '.score__of',
+  const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__pill', '.score__break', '.score__line', '.score__hint', '.score__of',
     '.ott__hint', '.rowshead__tip', '.row__meta', '.row__rank', '.row__where', '.row__note', '.note', '.sec__lede',
     '.foot__meta', '.foot__fine', '.foot__tmdb', '.heat__col small', '.heat__lgu', '.qa__a', '.share__line', '.linkbtn'];
   const out = [];
@@ -157,6 +162,34 @@ def main():
     httpd, port = serve()
     base = f"http://127.0.0.1:{port}"
     report = {"pages": [], "errors": [], "checks": [], "screenshots": [], "align": {}, "fonts": {}, "images": {}}
+
+    # v6.1 — 기대값은 data/dataset.json 에서만 계산한다(하드코딩 금지).
+    dsj_pre = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+    wmap_pre = {w["id"]: w for w in dsj_pre["works"]}
+    t1_pre = [wmap_pre[i] for i in dsj_pre["top1_ids"]]
+    ott_keys_pre = [o["key"] for o in dsj_pre["otts"]]
+    pnames_pre = {p["key"]: p["name"] for p in dsj_pre["providers"]}
+    by_ott_pre = {k: 0 for k in ott_keys_pre}
+    for _w in t1_pre:
+        for _k in _w.get("ott_keys") or []:
+            if _k in by_ott_pre:
+                by_ott_pre[_k] += 1
+    ref_year_pre = int(str(dsj_pre["meta"].get("week_start") or dsj_pre["meta"].get("edition_date"))[:4])
+    years_pre = [w["year"] for w in t1_pre if isinstance(w.get("year"), int)]
+    avg_age_pre = round(ref_year_pre - sum(years_pre) / len(years_pre), 1)
+    zero_k_pre = next(k for k in ott_keys_pre if by_ott_pre[k] == 0)
+    top_k_pre = max(ott_keys_pre, key=lambda k: by_ott_pre[k])
+    exp_hook = f"구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: {pnames_pre[zero_k_pre]} 0/{len(t1_pre)}, {pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/{len(t1_pre)}"
+    exp_pill = f"평균 {avg_age_pre:.1f}".rstrip("0").rstrip(".") + "년 된 작품"
+    exp_perott = " · ".join(f"{pnames_pre[k]} {by_ott_pre[k]}/{len(t1_pre)}" for k in sorted(ott_keys_pre, key=lambda k: (-by_ott_pre[k], ott_keys_pre.index(k))))
+    _kd = next(c for c in dsj_pre["categories"] if c["key"] == "content-tv-kdramas")
+    _mm = _kd["model_mentions"]
+    _mrow = next(r for r in _mm["rows"] if r["name"] == "갯마을 차차차")
+    _hi_i = max(range(len(_mrow["counts"])), key=lambda i: _mrow["counts"][i])
+    _lo_i = min(range(len(_mrow["counts"])), key=lambda i: _mrow["counts"][i])
+    _panel = {p["key"]: p["service"] for p in dsj_pre["meta"]["panel"]}
+    exp_gap = f"가장 큰 격차: {_panel[_mm['order'][_hi_i]]} {_mrow['counts'][_hi_i]}회 vs {_panel[_mm['order'][_lo_i]]} {_mrow['counts'][_lo_i]}회"
+    report["v61_expected"] = {"hook": exp_hook, "pill": exp_pill, "perOtt": exp_perott, "gap": exp_gap, "byOtt": by_ott_pre, "avgAge": avg_age_pre, "refYear": ref_year_pre}
 
     def ok(cond, msg):
         report["checks"].append({"ok": bool(cond), "msg": msg})
@@ -239,7 +272,8 @@ def main():
                     imgW: ir ? Math.round(ir.width) : 0, imgH: ir ? Math.round(ir.height) : 0,
                     dot: !!r.querySelector('.row__dot'), marks: r.querySelectorAll('.row__marks svg.ottmark').length,
                     where: (r.querySelector('.row__where') || {}).textContent || '',
-                    watch: a ? {text: a.textContent.replace(/\\s+/g, ' ').trim(), href: a.getAttribute('href'), target: a.getAttribute('target')} : null,
+                    watch: a ? {text: a.textContent.replace(/\\s+/g, ' ').trim(), href: a.getAttribute('href'), target: a.getAttribute('target'), title: a.getAttribute('title'), aria: a.getAttribute('aria-label')} : null,
+                    rank: ((r.querySelector('.row__rank') || {}).textContent || '').trim(),
                     off: off ? off.textContent.trim() : null,
                     rowH: Math.round(r.getBoundingClientRect().height)};
         })""")
@@ -357,6 +391,28 @@ def main():
         ok(dash["posterThumb"] and dash["posterThumb"]["w"] == 44 and dash["posterThumb"]["h"] == 64 and dash["maxImgH"] <= 64,
            f"poster thumbnails are small: {dash['posterThumb']}px (max {dash['maxImgH']}px) · 9 thumbs = {dash['posterAreaPct']}% of the {1440 * 900:,}px² viewport (v5 poster wall ≈ 50%)")
 
+        # ── v6.1 첫 화면 인사이트 훅: “1위인데, 못 봅니다” 와 “8/9 · 못 봄 0” 의 충돌 해소 ──
+        hero = page.evaluate("""() => {
+            const txt = (s) => (document.querySelector(s) || {}).textContent || '';
+            const vis = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < innerHeight; };
+            const pill = document.querySelector('#heroAgePill');
+            return {
+              sub: (document.querySelector('.dash__sub') || {}).innerText || '',
+              hint: txt('#verdictHint').trim(), pill: txt('#heroAgePill').trim(),
+              pillTitle: pill ? pill.title : '', pillShown: vis('#heroAgePill'), hintShown: vis('#verdictHint'),
+              hintLines: (() => { const e = document.querySelector('#verdictHint'); if (!e) return 0; const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight)); })(),
+            };
+        }""")
+        report["hero_v61"] = hero
+        ok(hero["hint"] == exp_hook and hero["hintShown"] and hero["hintLines"] == 1,
+           f"v6.1 hero hook: default hint proves “못 봅니다” with real numbers — “{hero['hint']}” (1 line, visible above the fold)")
+        ok(hero["pill"] == exp_pill and hero["pillShown"] and str(ref_year_pre) in hero["pillTitle"] and str(round(sum(years_pre) / len(years_pre), 1)) in hero["pillTitle"],
+           f"v6.1 age data pill computed from dataset.json: “{hero['pill']}” (avg year {round(sum(years_pre) / len(years_pre), 1)} → age {avg_age_pre}, {ref_year_pre} baseline · title “{hero['pillTitle']}”)")
+        ok("구독 하나만" in hero["sub"] and "빈칸" in hero["sub"] and "AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요" in hero["sub"],
+           f"v6.1 masthead subtext sets up the paradox: “{hero['sub']}”")
+        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and f"{pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/{len(t1_pre)}" in hero["hint"] and len(t1_pre) == 9 and by_ott_pre[top_k_pre] == 7 and by_ott_pre[zero_k_pre] == 0,
+           f"v6.1 hook numbers equal dataset.json: {pnames_pre[zero_k_pre]} 0/9 · {pnames_pre[top_k_pre]} {by_ott_pre[top_k_pre]}/9 · per OTT {by_ott_pre}")
+
         # ── OTT 필터: 1440 한 줄 · Astryx ToggleButton ×9 ──
         chips1440 = page.evaluate(CHIPS_JS)
         report["chips_1440"] = chips1440
@@ -388,7 +444,7 @@ def main():
         ok(v0["big"] == "8" and v0["total"] == "9" and v0["unit"] == "편 볼 수 있어요" and v0["scope"] == "국내 OTT 전체 기준",
            f"default score: {v0['big']} / {v0['total']} {v0['unit']} · “{v0['scope']}”")
         ok(v0["brk"] == "볼 수 있어요 8 · 유튜브 무료 1 · 못 봄 0", f"instant summary breakdown: “{v0['brk']}”")
-        ok(v0["line"] == "1편은 유튜브에서 무료로 볼 수 있어요" and v0["hint"].startswith("OTT를 고르면"),
+        ok(v0["line"] == "1편은 유튜브에서 무료로 볼 수 있어요" and v0["hint"] == exp_hook,
            f"default line/hint: “{v0['line']}” / “{v0['hint']}”")
         ok(v0["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"], f"quick filter chips: {v0['qf']}")
         ok(v0["dockCta"] and "내 OTT를 눌러 보세요" in v0["dockHint"] and "여러 곳을 함께" in v0["dockHint"],
@@ -399,6 +455,10 @@ def main():
         # ── 한 줄 행 검사 — 작은 썸네일 · 장르 링크 · 상태 점 + 마크 · 1탭 시청 링크 ──
         rs = rows_state(page)
         report["rows_default"] = rs
+        ok([r["rank"] for r in rs] == [f"{i:02d}" for i in range(1, 10)] and all("위" not in r["cat"] for r in rs),
+           f"v6.1 main 9-item list keeps clean 01..09 indices + category labels: {[r['rank'] for r in rs][:3]}… · {[r['cat'] for r in rs][:3]}")
+        ok(all(r["watch"] and r["watch"]["title"] and "검색 결과 페이지로 이동" in r["watch"]["title"] and r["watch"]["aria"] and "검색 결과 페이지로 이동" in r["watch"]["aria"] for r in rs),
+           f"v6.1 every [바로보기] is honest about being a search link: e.g. title “{rs[0]['watch']['title']}” · aria “{rs[0]['watch']['aria']}”")
         ok(len(rs) == 9 and all(r["imgW"] == 44 and r["imgH"] == 64 for r in rs) and all(r["dot"] and r["catHref"] and r["cat"] for r in rs),
            f"every row: 44×64 poster thumbnail + genre link + status dot — e.g. 「{rs[0]['title']}」 {rs[0]['cat']} → {rs[0]['catHref']} · dot {rs[0]['dot']} · marks {rs[0]['marks']}")
         directs = [r for r in rs if r["watch"] and r["watch"]["href"].startswith("https://") and r["watch"]["target"] == "_blank"]
@@ -444,14 +504,45 @@ def main():
         s1t = page.evaluate("() => [...document.querySelectorAll('#topGrid .row__title')].map(e => e.textContent)")
         ok(s1["scopeLabel"] == "검색 결과" and s1["rows"] == 15 and s1["count"] == "15편" and "Breaking Bad" in s1t and "갯마을 차차차" in s1t,
            f"search “드라마” (genre) → {s1['rows']} results across all 44 · “{s1['scopeLabel']} {s1['count']}” · {s1t[:4]}…")
+        # v6.1 — 검색 중 빠른 필터 카운트는 검색 결과 집합 기준: 전체 (15) == 화면에 보이는 15편
+        ok(s1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)"] and s1["qf"][0] == f"전체 ({s1['rows']})" and s1["count"] == f"{s1['rows']}편",
+           f"v6.1 quick filter counts follow the search result set: {s1['qf']} · displayed rows {s1['rows']} = “전체” pill")
+        s1i = page.evaluate("() => [...document.querySelectorAll('#topGrid .row')].map(r => ({rank: (r.querySelector('.row__rank') || {}).textContent.trim(), cat: (r.querySelector('.row__cat') || {}).textContent.trim(), title: (r.querySelector('.row__title') || {}).textContent.trim()}))")
+        report["search_drama_rows"] = s1i
+        ok([x["rank"] for x in s1i] == [f"{i:02d}" for i in range(1, 16)] and len({x["rank"] for x in s1i}) == 15,
+           f"v6.1 search result index column is sequential 01..15, zero duplicates: {[x['rank'] for x in s1i]}")
+        ok(all("위" in x["cat"] for x in s1i) and s1i[0]["cat"] == "K-드라마 1위" and s1i[1]["cat"] == "드라마 시리즈 1위" and s1i[3]["cat"] == "K-드라마 2위",
+           f"v6.1 search rows surface the category rank in the subtitle: “{s1i[0]['cat']}” · “{s1i[1]['cat']}” · “{s1i[3]['cat']}”")
         shot(page, "06-desktop-1440-search.png")
+        # v6.1 — 검색 결과 안에서 빠른 필터를 눌러도 그 결과 집합 안에서 걸러진다
+        page.click('#quickFilter button:has-text("볼 수 있음")')
+        page.wait_for_timeout(350)
+        sw1 = score_state(page)
+        ok(sw1["rows"] == 14 and sw1["count"] == "14편" and sw1["onRows"] == 14 and sw1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)"],
+           f"v6.1 search + 볼 수 있음 → {sw1['rows']} rows within the 15 results (pills unchanged: {sw1['qf']})")
+        page.click('#quickFilter button:has-text("못 봄")')
+        page.wait_for_timeout(350)
+        sm1 = score_state(page)
+        sm1t = page.evaluate("() => [...document.querySelectorAll('#topGrid .row__title')].map(e => e.textContent)")
+        ok(sm1["rows"] == 1 and sm1["count"] == "1편" and sm1["offRows"] == 1 and sm1t == ["The Wire"],
+           f"v6.1 search + 못 봄 → {sm1['rows']} row inside the search results: {sm1t}")
+        page.click('#quickFilter button:has-text("무료")')
+        page.wait_for_timeout(350)
+        se1 = page.evaluate("() => ({rows: document.querySelectorAll('#topGrid .row').length, empty: !!document.querySelector('#empty'), scope: (document.querySelector('#listScope') || {}).textContent})")
+        ok(se1["rows"] == 0 and se1["empty"] and se1["scope"] == "검색 결과", f"v6.1 search + 무료 → 0 rows filtered within the search results + empty state")
+        page.click('#quickFilter button:has-text("전체")')
+        page.wait_for_timeout(350)
+        ok(score_state(page)["rows"] == 15, "v6.1 search + 전체 → all 15 search results again")
         page.fill('#searchBox input', '핑계고')
         page.wait_for_timeout(400)
         s2 = score_state(page)
-        ok(s2["rows"] == 1 and s2["freeRows"] == 1 and s2["scopeLabel"] == "검색 결과", f"search “핑계고” → {s2['rows']} result (free row)")
+        ok(s2["rows"] == 1 and s2["freeRows"] == 1 and s2["scopeLabel"] == "검색 결과" and s2["qf"] == ["전체 (1)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (0)"],
+           f"search “핑계고” → {s2['rows']} result (free row) · pills {s2['qf']}")
         page.click('.linkbtn')
         page.wait_for_timeout(350)
-        ok(score_state(page)["rows"] == 9 and score_state(page)["scopeLabel"] == "이번 주 1위", "“검색 지우기 ×” returns to the 9 #1 works")
+        s3 = score_state(page)
+        ok(s3["rows"] == 9 and s3["scopeLabel"] == "이번 주 1위" and s3["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"],
+           f"“검색 지우기 ×” restores the 9 #1 works and their 1st-place counts immediately: {s3['qf']}")
 
         # ── 무료 행 HoverCard ──
         page.evaluate("document.querySelector('#topGrid .row--free').scrollIntoView({block:'center'})")
@@ -472,6 +563,8 @@ def main():
         page.wait_for_timeout(400)
         pop = page.evaluate("""() => { const d = document.querySelector('.astryx-popover'); return d ? {label: d.getAttribute('aria-label'), text: d.innerText.replace(/\\s+/g, ' ')} : null; }""")
         ok(pop and pop["label"] == "편수 세는 방법" and "이 숫자는 이렇게 세요" in pop["text"] and "못 봄" in pop["text"], f"score Popover explains the count: “{pop and pop['text'][:80]}…”")
+        ok(pop and exp_perott in pop["text"] and f"구독 없이 볼 수 있는 1위는 {sum(1 for _w in t1_pre if not (_w.get('ott_keys') or []) and _w.get('yt_free'))}편" in pop["text"] and exp_pill in pop["text"],
+           f"v6.1 Popover exposes the real per-OTT counts + age from dataset.json: “{exp_perott} … {exp_pill}”")
         shot(page, "04-desktop-1440-popover.png")
         page.keyboard.press("Escape")
         page.wait_for_timeout(250)
@@ -493,6 +586,7 @@ def main():
               verdict: (document.querySelector('.dw__verdict') || {}).innerText || '',
               focus: document.activeElement.id, inert: document.querySelector('main').inert === true,
               bars: document.querySelectorAll('.dw__vrow').length, zeros: document.querySelectorAll('.dw__vrow.is-zero').length,
+              gap: (() => { const g = document.querySelector('.dw__gap'); return g ? {text: g.textContent.trim(), spread: g.getAttribute('data-gap'), hi: g.getAttribute('data-gap-hi'), lo: g.getAttribute('data-gap-lo'), h: Math.round(g.getBoundingClientRect().height)} : null; })(),
               barBg: (document.querySelector('.dw__vbar i') || {}).parentElement ? getComputedStyle(document.querySelector('.dw__vbar i')).backgroundColor : null
             };
         }""")
@@ -502,6 +596,8 @@ def main():
         ok(dw["badge"] and dw["badge"]["cls"] and dw["badge"]["text"] == "지금 볼 수 있어요" and "바로 볼 수 있어요" in dw["verdict"],
            f"Astryx Badge labels the verdict: {dw['badge']} · “{dw['verdict'].replace(chr(10), ' / ')[:52]}”")
         ok(dw["bars"] == 6 and dw["barBg"] and dw["barBg"] != "rgba(0, 0, 0, 0)", f"drawer carries the 6-place mention bar list: {dw['bars']} rows · {dw['zeros']} zero · bar {dw['barBg']}")
+        ok(dw["gap"] and dw["gap"]["text"] == exp_gap and dw["gap"]["spread"] == str(max(_mrow["counts"]) - min(_mrow["counts"])) and dw["gap"]["hi"] == _mm["order"][_hi_i] and dw["gap"]["lo"] == _mm["order"][_lo_i],
+           f"v6.1 drawer 1-line AI gap insight computed from model_mentions: “{dw['gap'] and dw['gap']['text']}” (spread {dw['gap'] and dw['gap']['spread']} · expected “{exp_gap}”)")
         shot(page, "18-desktop-1440-drawer.png")
         page.keyboard.press("Escape")
         try:
@@ -510,6 +606,21 @@ def main():
             pass
         ok(page.evaluate("() => { const d = document.querySelector('dialog.astryx-drawer'); return !d || !d.open; }"), "Escape closes the drawer")
         page.wait_for_timeout(200)
+
+        # v6.1 — model_mentions 가 없는 작품에는 격차 인사이트를 지어내지 않는다
+        page.click('#topGrid .row[data-work="fma-brotherhood"] .row__title')
+        page.wait_for_timeout(500)
+        nm = page.evaluate("() => ({title: (document.querySelector('#drawerTitle') || {}).textContent, gap: !!document.querySelector('.dw__gap'), bars: document.querySelectorAll('.dw__vrow').length, invented: document.body.innerText.includes('가장 큰 격차')})")
+        ok(nm["title"] == "강철의 연금술사: BROTHERHOOD" and not nm["gap"] and nm["bars"] == 0 and not nm["invented"],
+           f"v6.1 drawer invents no gap insight when mention data is absent: {nm}")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => { const d = document.querySelector('dialog.astryx-drawer'); return !d || !d.open; }", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(200)
+        page.evaluate("document.querySelector('#topGrid .row[data-work=\"hometown-cha-cha-cha\"]').scrollIntoView({block:'center'})")
+        page.wait_for_timeout(150)
 
         # ── 넷플릭스 ──
         page.click('#ottChips button[aria-label="넷플릭스"]')
@@ -588,6 +699,13 @@ def main():
         ok(allm["n"] == 44 and allm["cnt"] == "44편" and allm["exp"] == "true" and allm["links"] + allm["offs"] == 44 and allm["seg"],
            f"전체 44편 펼침: {allm['n']} rows · {allm['cnt']} · watch links {allm['links']} + 못 봄 {allm['offs']} = 44 · thumbs {allm['thumbs']}px · group SegmentedControl {allm['seg']}")
         ok(allm["imgs"] == 42 and allm["types"] == ["어디서 볼지 확인 중", "어디서 볼지 확인 중"], f"no-poster works keep a typographic thumbnail frame: {allm['types']} ({allm['imgs']}/44 posters)")
+        # v6.1 — 전체 44편 좌측 번호는 순번 01..44 (중복 0), 분야별 순위는 부제에 적는다
+        all_idx = page.evaluate("() => [...document.querySelectorAll('#allGrid .row')].map(r => ({rank: (r.querySelector('.row__rank') || {}).textContent.trim(), cat: (r.querySelector('.row__cat') || {}).textContent.trim(), title: (r.querySelector('.row__title') || {}).textContent.trim()}))")
+        report["all44_rows"] = all_idx[:6]
+        ok([x["rank"] for x in all_idx] == [f"{i:02d}" for i in range(1, 45)] and len({x["rank"] for x in all_idx}) == 44,
+           f"v6.1 전체 44편 left index is sequential 01..44 with zero duplicates: first {[x['rank'] for x in all_idx[:5]]} … last {all_idx[-1]['rank']}")
+        ok(all("위" in x["cat"] for x in all_idx) and all_idx[0]["cat"] == "K-드라마 1위" and all_idx[1]["cat"] == "드라마 시리즈 1위" and all_idx[9]["cat"] == "K-드라마 2위",
+           f"v6.1 전체 44편 surfaces the category rank in the subtitle: “{all_idx[0]['cat']} · {all_idx[0]['title']}” · “{all_idx[1]['cat']} · {all_idx[1]['title']}” · “{all_idx[9]['cat']} · {all_idx[9]['title']}”")
         page.evaluate("document.querySelector('#allworks').scrollIntoView()")
         page.wait_for_timeout(400)
         page.evaluate("window.scrollBy(0, -64)")
@@ -640,6 +758,17 @@ def main():
             ok(size == (1080, 1350) and d.suggested_filename.endswith(".png"), f"share PNG downloaded: {d.suggested_filename} {size} → 24-share-card.png")
         except Exception as e:
             ok(False, f"share PNG download failed: {e}")
+        # v6.1 — 공유 카드 행별 제목–오른쪽 블록 간격: 캔버스 실측 layout 부터 확인
+        sl = page.evaluate("() => { const cv = document.getElementById('shareCanvas'); return {layout: JSON.parse(cv.dataset.shareLayout || '[]'), minGap: +(cv.dataset.shareMinGap || 0)}; }")
+        report["share_layout"] = sl
+        srows = sl["layout"]
+        r05 = srows[4] if len(srows) >= 5 else {}
+        ok(len(srows) == 9 and sl["minGap"] >= 28 and all(r["gap"] >= 28 and r["rightLeft"] > r["titleRight"] for r in srows),
+           f"v6.1 share card: every row keeps a clear horizontal gap ≥ 28px between title and availability block — min {sl['minGap']}px · gaps {[r['gap'] for r in srows]}")
+        ok(r05.get("title") == "강철의 연금술사: BROTHERHOOD" and r05.get("gap", 0) >= 28 and r05.get("truncated") is False and r05.get("size", 30) < 30,
+           f"v6.1 share card row 05 「{r05.get('title')}」 cleanly down-scaled to {r05.get('size')}px: title right {r05.get('titleRight')} → right block left {r05.get('rightLeft')} = gap {r05.get('gap')}px (≥28, not truncated)")
+        ok(srows[3]["marks"] == 4 and srows[3]["title"] == "언내추럴",
+           f"v6.1 share card row 04 「언내추럴」 still draws all 4 marks in the layout: {srows[3]['marks']} marks")
         page.wait_for_timeout(300)
         toast_txt = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
         ok("저장했어요" in toast_txt, f"Astryx Toast confirms the save: “{toast_txt[:56]}”")
@@ -880,6 +1009,8 @@ def main():
                     imgW: Math.round(img.width), imgH: Math.round(img.height), rowH: Math.round(r0.height),
                     qfScroll: qf.scrollWidth, qfClient: qf.clientWidth, qfItems: qf.querySelectorAll('button').length,
                     chipsVisibleInFold: chips, vh: innerHeight,
+                    hint: (() => { const e = document.querySelector('#verdictHint'); if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return {text: e.textContent.trim(), shown: r.width > 0 && r.height > 0, lines: Math.round(r.height / parseFloat(cs.lineHeight))}; })(),
+                    pill: (document.querySelector('#heroAgePill') || {}).textContent || '',
                     rowAvail: (() => { const a = rows[0].querySelector('.row__avail').getBoundingClientRect(); const m = rows[0].querySelector('.row__main').getBoundingClientRect(); return {availTop: Math.round(a.top), mainBottom: Math.round(m.bottom), availRight: Math.round(a.right)}; })(),
                     watchRight: Math.round(document.querySelector('#topGrid .watchbtn').getBoundingClientRect().right)};
         }""")
@@ -892,6 +1023,8 @@ def main():
         ok(mc["labels"] == ["전체", "넷플릭스", "티빙", "쿠팡플레이", "웨이브", "디즈니+", "왓챠", "라프텔", "구독 없음"] and mc["over"] == 0,
            f"all 9 labels intact (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
         ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
+        ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["pill"].strip() == exp_pill,
+           f"v6.1 mobile hero keeps the hook + age pill above the fold: hint “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line) · pill “{mfold['pill']}”")
         ok(mfold["chipH"] >= 44 and mfold["imgW"] == 40 and mfold["imgH"] == 58 and mfold["rowH"] <= 80 and mfold["watchRight"] <= 390 and mfold["rowAvail"]["availRight"] <= 390,
            f"mobile row: thumb {mfold['imgW']}×{mfold['imgH']} · row height {mfold['rowH']}px · watch button right {mfold['watchRight']}px · avail right {mfold['rowAvail']['availRight']}px")
         ok(mfold["qfItems"] == 4 and mfold["qfScroll"] <= mfold["qfClient"] + 1, f"quick filter fits 390: 4 items · scrollW {mfold['qfScroll']} ≤ clientW {mfold['qfClient']}")
@@ -1111,6 +1244,42 @@ def main():
         except Exception as e:
             ok(False, f"share row 04 pixel probe failed: {e}")
 
+        # v6.1 — 공유 카드 05번 픽셀 프로브: 제목 잉크와 오른쪽 블록(점·문구·마크) 사이 가장 긴 빈 열 간격 ≥ 28px
+        try:
+            from PIL import Image as PILImage
+
+            im5 = PILImage.open(SHOTS / "24-share-card.png").convert("RGB")
+            W, H, M = 1080, 1350, 72
+            rowH5 = min((H - 170 - 410) // 9, 88)
+            midy = 410 + 4 * rowH5 + rowH5 // 2
+            x0, x1 = 256, W - M
+            ink = []
+            for x in range(x0, x1 + 1):
+                col = False
+                for y in range(midy - 20, midy + 21):
+                    r0, g0, b0 = im5.getpixel((x, y))
+                    if max(r0, g0, b0) > 70:
+                        col = True
+                        break
+                ink.append(col)
+            first = next(i for i, v in enumerate(ink) if v)
+            last = len(ink) - 1 - next(i for i, v in enumerate(reversed(ink)) if v)
+            best = cur = 0
+            best_at = 0
+            for i in range(first, last + 1):
+                if not ink[i]:
+                    cur += 1
+                    if cur > best:
+                        best = cur
+                        best_at = x0 + i - cur + 1
+                else:
+                    cur = 0
+            report["share_row05_pixel_gap"] = {"gap": best, "at": best_at, "band": [midy - 20, midy + 21], "layoutGap": r05.get("gap")}
+            ok(best >= 28 and abs(best - (r05.get("gap") or 0)) <= 6,
+               f"v6.1 share card row 05 pixel probe: clear blank columns ≥ 28px between title ink and the dot/text/marks block — measured {best}px at x≈{best_at} (layout {r05.get('gap')}px, band y {midy - 20}–{midy + 20})")
+        except Exception as e:
+            ok(False, f"share row 05 pixel gap probe failed: {e}")
+
         # ═══ 정적 HTML 감사 (전 페이지) ═══
         html_files = [ROOT / "index.html"] + sorted((ROOT / "c").glob("*/index.html")) + sorted((ROOT / "w").glob("*/index.html")) + sorted((ROOT / "ott").glob("*/index.html")) + sorted((ROOT / "q").glob("*/index.html")) + [ROOT / "404.html"]
         missing_attr = [str(f.relative_to(ROOT)) for f in html_files if "This product uses the TMDB API but is not endorsed or certified by TMDB." not in f.read_text(encoding="utf-8")]
@@ -1151,6 +1320,15 @@ def main():
         ok("제목 또는 장르 검색…" in home_html and "전체 (9)" in home_html and "볼 수 있음 (8)" in home_html and "무료 (1)" in home_html and "못 봄 (0)" in home_html,
            "SSR carries quick filter counts + search placeholder")
         ok("죽은" not in _visible and "YouTube 무료" not in _visible and "볼 수 없음" not in _visible, "old wording gone from visible home")
+        # v6.1 — SSR 첫 화면도 React 와 같은 데이터 훅·연식 필(pill)·부제를 담고, 전체 44편 순번은 01..44
+        ok(exp_hook in home_html and exp_pill in home_html and "구독 하나만" in home_html and "빈칸이 바로 생깁니다" in home_html,
+           f"v6.1 SSR hero carries the dataset hook + age pill + paradox subtitle: “{exp_hook}” · “{exp_pill}”")
+        _all_ol = re.search(r'<ol class="rows rows--all" id="allGrid"[^>]*>(.*?)</ol>', home_html, re.S)
+        _all_ranks = re.findall(r'class="row__rank tabular" aria-hidden="true">(\d+)<', _all_ol.group(1)) if _all_ol else []
+        ok(_all_ranks == [f"{i:02d}" for i in range(1, 45)], f"v6.1 SSR 전체 44편 rows are numbered 01..44 sequentially ({len(_all_ranks)} rows, duplicates {len(_all_ranks) - len(set(_all_ranks))})")
+        _all_cats = re.findall(r'class="row__cat" href="c/[^"]+">([^<]+)<', _all_ol.group(1)) if _all_ol else []
+        ok(len(_all_cats) == 44 and all("위" in c for c in _all_cats), f"v6.1 SSR 전체 44편 subtitles carry the category rank: {_all_cats[:3]}")
+        ok(home_html.count("검색 결과 페이지로 이동") >= 44, f"v6.1 SSR [바로보기] links carry the search-link hint: {home_html.count('검색 결과 페이지로 이동')} mentions")
         _missing = [ref for ref in re.findall(r'(?:href|src)="(?!https?:|#|mailto:)([^"]+)"', home_html) if ref and not (ROOT / ref.split("#")[0]).exists()]
         ok(len(_missing) == 0, f"all local href/src in index.html resolve ({len(_missing)} missing {_missing[:3]})")
         og_home = png_size(ROOT / "og/home.png")

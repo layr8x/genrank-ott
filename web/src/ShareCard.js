@@ -175,6 +175,9 @@ export function drawShareCard(canvas, m, imgs) {
   const top = 410;
   let rowH = Math.floor((H - 170 - top) / Math.max(m.rows.length, 1));
   rowH = Math.min(rowH, 88);
+  // v6.1 — 제목과 오른쪽 “어디서 보나” 블록 사이 최소 여백(px). 행마다 실제 폭을 재서 보장한다.
+  const TITLE_GAP = 28;
+  const layout = [];
   m.rows.forEach((r, i) => {
     const y = top + i * rowH;
     ctx.strokeStyle = CARD.LINE;
@@ -195,18 +198,39 @@ export function drawShareCard(canvas, m, imgs) {
     ctx.fillText(r.cat, M + 44, mid);
 
     // v5.1 — 활성 OTT 를 3개로 자르지 않고 전부 그린다(04 언내추럴 = 넷플릭스·티빙·웨이브·왓챠 4개).
-    // 마크 폭은 각 심볼의 실제 가로세로 비율(markWidth) 그대로 두고, 늘어난 마크 폭만큼은
-    // 작품 제목(fitText)과 오른쪽 “볼 수 있어요” 문구가 양보해 겹치지 않는다.
+    // v6.1 — 오른쪽 블록(점 + 문구 + 마크)의 실제 폭을 먼저 재고, 제목은 그 왼쪽에서
+    // TITLE_GAP(≥28px)을 남기는 폭 안에서만 fitText 로 글자 크기를 줄이거나 말줄임한다.
     const logos = r.logos || [];
     const LS = 26, LGAP = 8;
     const widths = logos.map((k) => markWidth(k, LS));
     const lw = widths.reduce((a, b) => a + b, 0) + Math.max(0, logos.length - 1) * LGAP;
-    const rightReserve = lw ? lw + 14 + 190 : 230;
+
+    let wt = null;
+    let whereW = 0;
+    let rightLeft = W - M;
+    if (r.cls === 'off') {
+      const veil = r.veil || '볼 수 없어요';
+      ctx.font = fnt(500, 20);
+      whereW = ctx.measureText(veil).width;
+      rightLeft = W - M - whereW;
+    } else {
+      const whereEdge = W - M - lw - (lw ? 14 : 0);
+      wt = fitText(ctx, r.where, 500, 21, 14, 184);
+      whereW = ctx.measureText(wt.text).width;
+      // 'on' 이면 점(반지름 4.5 + 간격 12)이 문구 왼쪽에 더 붙는다.
+      rightLeft = whereEdge - whereW - (r.cls === 'on' ? 12 + 4.5 : 0);
+    }
     const titleX = M + 44 + cw;
-    const titleW = W - M - rightReserve - titleX;
+    const titleMax = Math.max(120, rightLeft - TITLE_GAP - titleX);
     ctx.fillStyle = r.cls === 'off' ? CARD.DIM : CARD.INK;
-    const ft = fitText(ctx, r.title, 600, 30, 18, Math.max(titleW, 120));
+    const ft = fitText(ctx, r.title, 600, 30, 18, titleMax);
+    const titleW = ctx.measureText(ft.text).width;
     ctx.fillText(ft.text, titleX, mid);
+    layout.push({
+      i: i + 1, title: r.title, text: ft.text, size: ft.size, truncated: ft.text !== r.title, marks: logos.length,
+      titleRight: Math.round((titleX + titleW) * 10) / 10, rightLeft: Math.round(rightLeft * 10) / 10,
+      gap: Math.round((rightLeft - (titleX + titleW)) * 10) / 10,
+    });
 
     if (r.cls === 'off') {
       ctx.textAlign = 'right';
@@ -221,13 +245,12 @@ export function drawShareCard(canvas, m, imgs) {
       });
       ctx.textAlign = 'right';
       ctx.fillStyle = r.cls === 'on' ? CARD.INK2 : CARD.REST;
-      ctx.font = fnt(500, 21);
-      const wt = fitText(ctx, r.where, 500, 21, 14, 184);
+      ctx.font = fnt(500, wt.size);
       ctx.fillText(wt.text, W - M - lw - (lw ? 14 : 0), mid);
       if (r.cls === 'on') {
         ctx.fillStyle = CARD.OK;
         ctx.beginPath();
-        ctx.arc(W - M - lw - (lw ? 14 : 0) - ctx.measureText(wt.text).width - 12, mid, 4.5, 0, Math.PI * 2);
+        ctx.arc(W - M - lw - (lw ? 14 : 0) - whereW - 12, mid, 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -251,4 +274,13 @@ export function drawShareCard(canvas, m, imgs) {
   ctx.fillStyle = CARD.MUTED;
   ctx.font = fnt(500, 18);
   ctx.fillText(m.site, W - M, H - 54);
+
+  // v6.1 — 행별 레이아웃 실측값(제목 크기·오른쪽 블록 왼쪽 끝·간격)을 캔버스에 남긴다.
+  try {
+    canvas.dataset.shareLayout = JSON.stringify(layout);
+    canvas.dataset.shareMinGap = String(layout.length ? Math.min(...layout.map((r) => r.gap)) : '');
+  } catch (e) {
+    /* ignore */
+  }
+  return layout;
 }

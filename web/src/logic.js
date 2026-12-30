@@ -107,6 +107,75 @@ export function cardLogos(w) {
   return keys.filter((k) => k !== 'youtube' || w.yt_free || freeOffers(w).some((o) => o.ott === 'youtube'));
 }
 
+/* v6.1 — 목록에 보이는 결과 집합(검색 결과 등)에서 상태별 편수를 센다. */
+export function stateCounts(works, st, ix) {
+  let watch = 0,
+    free = 0,
+    miss = 0;
+  works.forEach((w) => {
+    const c = stateOf(w, st, ix.OTT);
+    if (c === 'on') watch++;
+    else if (c === 'free') free++;
+    else miss++;
+  });
+  return {total: works.length, watch, free, miss};
+}
+
+/* v6.1 — 홈 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산). */
+export function top1Stats(ds, ix) {
+  const top1 = ix.top1;
+  const total = top1.length;
+  const byOtt = {};
+  ix.OTT.forEach((k) => (byOtt[k] = 0));
+  top1.forEach((w) =>
+    (w.ott_keys || []).forEach((k) => {
+      if (byOtt[k] != null) byOtt[k]++;
+    })
+  );
+  const years = top1.map((w) => w.year).filter((y) => typeof y === 'number');
+  const refYear = parseInt(String(ds.meta.week_start || ds.meta.edition_date || ds.meta.confirmed_at || '').slice(0, 4), 10) || new Date().getFullYear();
+  const avgYear = years.length ? years.reduce((a, b) => a + b, 0) / years.length : 0;
+  const avgAge = years.length ? Math.round((refYear - avgYear) * 10) / 10 : 0;
+  const sorted = years.slice().sort((a, b) => a - b);
+  const medianYear = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  const singleOtt = top1.filter((w) => (w.ott_keys || []).length === 1).length;
+  const noOtt = top1.filter((w) => (w.ott_keys || []).length === 0).length;
+  const freeOnly = top1.filter((w) => (w.ott_keys || []).length === 0 && w.yt_free).length;
+  return {total, byOtt, years: years.length, avgYear: Math.round(avgYear * 10) / 10, avgAge, medianYear, singleOtt, noOtt, freeOnly, refYear};
+}
+
+/* v6.1 — 드로어 1줄 인사이트: model_mentions 에서 가장 큰 격차 한 쌍. 데이터가 없으면 null. */
+export function mentionGap(cat, title, ds) {
+  const mm = cat && cat.model_mentions;
+  if (!mm || !mm.rows || !mm.order) return null;
+  const row = mm.rows.find((r) => r.name === title);
+  if (!row || !row.counts || !row.counts.length) return null;
+  const panel = {};
+  (ds.meta.panel || []).forEach((p) => (panel[p.key] = p));
+  let hi = 0,
+    lo = 0;
+  row.counts.forEach((c, i) => {
+    if (c > row.counts[hi]) hi = i;
+    if (c < row.counts[lo]) lo = i;
+  });
+  const spread = row.counts[hi] - row.counts[lo];
+  if (spread <= 0) return null;
+  const hiKey = mm.order[hi];
+  const loKey = mm.order[lo];
+  const hiName = (panel[hiKey] && panel[hiKey].service) || hiKey;
+  const loName = (panel[loKey] && panel[loKey].service) || loKey;
+  return {
+    hiKey, loKey, hiName, loName,
+    hiCount: row.counts[hi], loCount: row.counts[lo], spread,
+    text: `가장 큰 격차: ${hiName} ${row.counts[hi]}회 vs ${loName} ${row.counts[lo]}회`,
+  };
+}
+
+/* v6.1 — OTT 링크가 작품 딥링크가 아니라 검색 결과 페이지인지 판별(링크가 정직한지 안내에 쓴다). */
+export function isSearchUrl(url) {
+  return /(\/search|[?&](q|query|keyword|searchWord|search_query)=|\/results\?)/i.test(String(url || ''));
+}
+
 export function stateOf(w, st, OTT) {
   const offers = ottOffers(w, OTT);
   const free = freeOffers(w);

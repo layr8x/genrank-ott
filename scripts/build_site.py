@@ -453,9 +453,10 @@ def _watch_default(w):
     return {"cls": "off", "where": where, "marks": [], "href": "", "act": "못 봄", "kind": "off"}
 
 
-def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, interactive: str = "button", eager: bool = False) -> str:
+def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, interactive: str = "button", eager: bool = False, show_cat_rank: bool = False) -> str:
     """v6 한 줄 행 (SSR). HomeApp.jsx 의 Row() 와 같은 구조.
-    포스터는 44×64 썸네일 하나뿐 — 화면의 주인공은 제목과 1탭 시청 버튼이다."""
+    포스터는 44×64 썸네일 하나뿐 — 화면의 주인공은 제목과 1탭 시청 버튼이다.
+    v6.1 — show_cat_rank=True 이면 좌측 번호는 목록 순번이고, 분야별 순위는 부제에 적는다."""
     p = w["appearances"][0]
     wi = _watch_default(w)
     cat_label = p["category_label"]
@@ -481,7 +482,8 @@ def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, 
         poster = f'<a class="row__poster" href="{href}" aria-label="{esc(aria)}">{inner}</a>'
         title_el = f'<a class="row__title" href="{href}">{esc(title)}</a>'
     marks = "".join(logo_svg(k, 13, "mark") for k in wi["marks"])
-    meta = f'<a class="row__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_label)}</a>'
+    cat_text = f"{cat_label} {p['rank']}위" if show_cat_rank else cat_label
+    meta = f'<a class="row__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_text)}</a>'
     if w.get("year"):
         meta += f'<i class="row__sep" aria-hidden="true">·</i><span>{esc(w["year"])}</span>'
     if w.get("note"):
@@ -491,8 +493,12 @@ def row_html(w, rel: str = "", rank: int | None = None, show_rank: bool = True, 
     else:
         cls = "watchbtn watchbtn--free" if wi["kind"] == "free" else "watchbtn"
         al = f"{title} — " + ("유튜브에서 무료로 보기" if wi["kind"] == "free" else wi["where"] + "에서 바로보기")
+        is_search_href = bool(re.search(r"/search|[?&](q|query|keyword|searchWord|search_query)=|/results\?", wi["href"] or ""))
+        ttl = ' title="OTT 검색 결과 페이지로 이동"' if is_search_href else ""
+        if is_search_href:
+            al = al + " · OTT 검색 결과 페이지로 이동"
         act = (
-            f'<a class="{cls}" href="{esc(wi["href"])}" target="_blank" rel="noopener" aria-label="{esc(al)}">'
+            f'<a class="{cls}" href="{esc(wi["href"])}" target="_blank" rel="noopener"{ttl} aria-label="{esc(al)}">'
             f'{esc(wi["act"])} <span aria-hidden="true">↗</span></a>'
         )
     rank_html = f'<span class="row__rank tabular" aria-hidden="true">{rnum:02d}</span>' if show_rank else ""
@@ -854,8 +860,37 @@ def write(path: Path, text: str):
     path.write_text(text, encoding="utf-8")
 
 
+def hero_hook():
+    """v6.1 — 첫 화면 데이터 훅: dataset.json 만으로 OTT별 편수와 평균 연식을 계산한다.
+    HomeApp.jsx 의 top1Stats()/hookText 와 같은 규칙·같은 숫자."""
+    total = len(TOP1)
+    by_ott = {o["key"]: 0 for o in OTTS}
+    for w in TOP1:
+        for k in w.get("ott_keys") or []:
+            if k in by_ott:
+                by_ott[k] += 1
+    years = [w["year"] for w in TOP1 if isinstance(w.get("year"), int)]
+    ref_year = int(str(META.get("week_start") or META.get("edition_date") or META.get("confirmed_at") or "2026")[:4])
+    avg_year = (sum(years) / len(years)) if years else 0
+    avg_age = round(ref_year - avg_year, 1) if years else 0
+    age_label = (f"평균 {avg_age:.1f}".rstrip("0").rstrip(".") + "년 된 작품") if years else ""
+    zero = next((o for o in OTTS if by_ott.get(o["key"], 0) == 0), None)
+    top = sorted(OTTS, key=lambda o: by_ott.get(o["key"], 0), reverse=True)[0] if OTTS else None
+    if zero and top and by_ott[top["key"]] < total:
+        hook = f"구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: {zero['name']} 0/{total}, {top['name']} {by_ott[top['key']]}/{total}"
+    else:
+        hook = "OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요"
+    return {
+        "by_ott": by_ott, "ref_year": ref_year, "avg_year": round(avg_year, 1), "avg_age": avg_age,
+        "age_label": age_label, "hook": hook,
+        "single": sum(1 for w in TOP1 if len(w.get("ott_keys") or []) == 1),
+        "free_only": sum(1 for w in TOP1 if not (w.get("ott_keys") or []) and w.get("yt_free")),
+    }
+
+
 def build_home():
     watch, free, miss = default_counts()
+    hh = hero_hook()
     yt_n = len(STATS.get("top1_yt_free") or [])
     title = f"{SITE['name']} — AI 6곳이 1위로 꼽은 {len(TOP1)}편, 내 OTT에 있나?"
     desc = (
@@ -883,7 +918,8 @@ def build_home():
 
     top_rows = "".join(row_html(w, "", rank=i + 1, interactive="button", eager=(i == 0)) for i, w in enumerate(TOP1))
     all_sorted = sorted(WORKS, key=lambda w: (w["appearances"][0]["rank"], [c["key"] for c in CATS].index(w["appearances"][0]["category"])))
-    all_rows = "".join(row_html(w, "", rank=w["appearances"][0]["rank"], interactive="button") for w in all_sorted)
+    # v6.1 — 전체 44편은 좌측 번호를 01..44 순번으로 두고, 분야별 순위는 부제에 적는다.
+    all_rows = "".join(row_html(w, "", rank=i + 1, interactive="button", show_cat_rank=True) for i, w in enumerate(all_sorted))
     groups_ssr = f'<button class="seg" type="button" data-group="all" aria-pressed="true">전체 {len(WORKS)}</button>' + "".join(
         f'<button class="seg" type="button" data-group="{esc(g["key"])}" aria-pressed="false">{esc(g["label"])}</button>' for g in GROUPS
     )
@@ -893,18 +929,20 @@ def build_home():
         '<div class="dash__mast">'
         f'<p class="dash__eyebrow"><span><b>{esc(week_human())}</b></span><span>AI 6곳의 1위</span><span>{esc(edition_md())} 기준</span></p>'
         f'<h1 class="dash__h1" id="h1">AI 6곳이 1위로 꼽은 {len(TOP1)}편</h1>'
-        '<p class="dash__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내 OTT</b>를 누르면 볼 수 있는 편을 바로 셉니다.</p>'
+        '<p class="dash__sub">AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>구독 하나만</b> 고르면 빈칸이 바로 생깁니다.</p>'
         '</div>'
         '<div class="dash__score">'
         '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">국내 OTT 전체 기준</span>'
-        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button></p>'
+        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button>'
+        + (f'<span class="score__pill" id="heroAgePill" title="1위 {len(TOP1)}편 평균 발표 연도 {hh["avg_year"]}년 · {hh["ref_year"]}년 기준">{esc(hh["age_label"])}</span>' if hh["age_label"] else "")
+        + '</p>' 
         f'<p class="score" id="liveCount" aria-live="polite" aria-atomic="true"><span class="score__big tabular" id="verdictBig">{watch}</span>'
         f'<span class="score__of tabular">/ <span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit" id="verdictUnit">편 볼 수 있어요</span></p>'
         f'<p class="score__break tabular"><span class="sb sb--on">볼 수 있어요 <b>{watch}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
         f'<span class="sb sb--free">유튜브 무료 <b>{free}</b></span><span class="sb__sep" aria-hidden="true">·</span>'
         f'<span class="sb sb--off">못 봄 <b>{miss}</b></span></p>'
         f'<p class="score__line" id="verdictLine">{esc(vline)}</p>'
-        '<p class="score__hint" id="verdictHint">OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요</p>'
+        f'<p class="score__hint" id="verdictHint">{esc(hh["hook"])}</p>'
         '</div></div></section>\n'
     )
 
@@ -1084,11 +1122,13 @@ def build_work(w):
         rows = []
         for o in sorted(w["offers"], key=lambda x: 0 if x["ott"] in OTT_KEYS else 1):
             cls = "play play--free" if o["kind"] in ("free", "ads") else "play"
+            is_search_href = bool(re.search(r"/search|[?&](q|query|keyword|searchWord|search_query)=|/results\?", o["url"] or ""))
+            ttl = ' title="OTT 검색 결과 페이지로 이동"' if is_search_href else ""
             rows.append(
                 '<li class="offer"><div>'
                 f'<span class="offer__ott">{logo_svg(o["ott"], 16, "ottmark--row")}<span>{esc(OTT_NAME[o["ott"]])}</span></span><span class="offer__kind">{esc(o["kind_label"])}'
                 + (f' · {esc(o["note"])}' if o.get("note") else "") + "</span></div>"
-                f'<a class="{cls}" href="{esc(o["url"])}" target="_blank" rel="noopener">{SVG_PLAY}{esc(OTT_NAME[o["ott"]] + " · 바로 보기")}</a></li>'
+                f'<a class="{cls}" href="{esc(o["url"])}" target="_blank" rel="noopener"{ttl}>{SVG_PLAY}{esc(OTT_NAME[o["ott"]] + " · 바로 보기")}</a></li>'
             )
         offers_html = f'<ul class="offers">{"".join(rows)}</ul>'
     else:
@@ -1237,9 +1277,10 @@ def build_ott(ott):
             f'<p class="empty__txt">아래 “볼 수 없어요” 목록에서 어디에 있는지 확인하거나, 2~5위까지 넓히면 {len(rest)}편이 있어요.</p>'
             f'<div class="empty__actions"><a class="btn btn--primary" href="#rest">2~5위 {len(rest)}편 보기</a><a class="btn" href="#other">다른 OTT 보기</a></div></div>'
         )
-    mgrid = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, interactive="link") for w in miss)}</ol>' if miss else '<p class="note" style="margin-top:12px">볼 수 없는 1위는 없어요.</p>'
-    ytg = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, interactive="link") for w in yt)}</ol>' if yt else ""
-    rgrid = f'<ol class="rows rows--all" style="margin-top:10px">{"".join(row_html(w, rel, rank=w["appearances"][0]["rank"], interactive="link") for w in rest)}</ol>' if rest else '<p class="note" style="margin-top:12px">2~5위 가운데 이 OTT에서 볼 수 있는 작품이 없어요.</p>'
+    # v6.1 — OTT 페이지 목록도 좌측 번호는 순번(01..N)이고 분야별 순위는 부제에 적는다(숫자 중복 0).
+    mgrid = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, rank=i + 1, interactive="link", show_cat_rank=True) for i, w in enumerate(miss))}</ol>' if miss else '<p class="note" style="margin-top:12px">볼 수 없는 1위는 없어요.</p>'
+    ytg = f'<ol class="rows" style="margin-top:10px">{"".join(row_html(w, rel, rank=i + 1, interactive="link", show_cat_rank=True) for i, w in enumerate(yt))}</ol>' if yt else ""
+    rgrid = f'<ol class="rows rows--all" style="margin-top:10px">{"".join(row_html(w, rel, rank=i + 1, interactive="link", show_cat_rank=True) for i, w in enumerate(rest))}</ol>' if rest else '<p class="note" style="margin-top:12px">2~5위 가운데 이 OTT에서 볼 수 있는 작품이 없어요.</p>'
     others = "".join(
         f'<a class="btn{" btn--primary" if o["key"] == k else ""}" href="{rel}ott/{esc(o["key"])}/index.html">{esc(o["name"])} {len([w for w in TOP1 if o["key"] in w["ott_keys"]])}편</a>' for o in OTTS
     )

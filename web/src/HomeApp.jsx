@@ -15,7 +15,7 @@ import {Popover} from '@astryxdesign/core/Popover';
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
   stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle,
-  watchInfo, matchesQuery,
+  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, isSearchUrl,
 } from './logic.js';
 import {drawShareCard} from './ShareCard.js';
 import {OttMark} from './Logos.jsx';
@@ -64,11 +64,16 @@ function minCover(works, OTT) {
 }
 
 /* ── v6 컴팩트 행 — 44×64 포스터 썸네일 · 제목 · 상태 점 + OTT 마크 · 1탭 바로보기 ── */
-function Row({w, rank, st, ix, onOpen, eager = false}) {
+function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
   const p = primaryApp(w);
   const wi = watchInfo(w, st, ix);
   const marks = wi.marks;
   const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where} · 자세히 보기`;
+  /* v6.1 — 시청 버튼 링크는 OTT 검색 결과 페이지다(딥링크 없음). 제목·aria 로 정직하게 안내한다. */
+  const searchLink = isSearchUrl(wi.href);
+  const linkTitle = searchLink ? `${wi.short} 검색 결과 페이지로 이동` : `${wi.short}에서 작품 페이지 열기`;
+  const linkAria =
+    (wi.actKind === 'free' ? '유튜브에서 무료로 보기' : wi.short + '에서 바로보기') + (searchLink ? ' · OTT 검색 결과 페이지로 이동' : '');
   const openBtn = (cls, children, extra) =>
     onOpen ? (
       <button
@@ -130,7 +135,7 @@ function Row({w, rank, st, ix, onOpen, eager = false}) {
         {openBtn('row__title', w.title, {})}
         <p className="row__meta">
           <a className="row__cat" href={`c/${p.category}/index.html`}>
-            {p.category_label}
+            {showCatRank ? `${p.category_label} ${p.rank}위` : p.category_label}
           </a>
           {w.year ? (
             <>
@@ -182,7 +187,8 @@ function Row({w, rank, st, ix, onOpen, eager = false}) {
             href={wi.href}
             target="_blank"
             rel="noopener"
-            aria-label={`${w.title} — ${wi.actKind === 'free' ? '유튜브에서 무료로 보기' : wi.short + '에서 바로보기'}`}
+            title={linkTitle}
+            aria-label={`${w.title} — ${linkAria}`}
           >
             {wi.actLabel} <span aria-hidden="true">↗</span>
           </a>
@@ -204,11 +210,18 @@ function privateVote(w, cat, ds, ix) {
   const max = Math.max(...row.counts);
   const mentioned = row.counts.filter((c) => c > 0).length;
   const zeros = mm.order.filter((k, i) => row.counts[i] === 0).map((k) => (services[k] ? services[k].service : k));
+  /* v6.1 — model_mentions 의 실제 값에서 가장 큰 격차 한 줄을 계산한다(없으면 그리지 않음). */
+  const gap = mentionGap(cat, w.title, ds);
   return (
     <div className="dw__sec">
       <h3 className="dw__h">
         AI 6곳은 몇 번 이야기했을까요 — {cat.label} · {mm.unit}
       </h3>
+      {gap ? (
+        <p className="dw__gap" data-gap={gap.spread} data-gap-hi={gap.hiKey} data-gap-lo={gap.loKey}>
+          {gap.text}
+        </p>
+      ) : null}
       <ul className="dw__vlist">
         {mm.order
           .map((k, i) => ({k, c: row.counts[i]}))
@@ -338,7 +351,13 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                       {o.note ? ' · ' + o.note : ''}
                     </span>
                   </div>
-                  <a className={'play' + (isFree ? ' play--free' : '')} href={o.url} target="_blank" rel="noopener">
+                  <a
+                    className={'play' + (isFree ? ' play--free' : '')}
+                    href={o.url}
+                    target="_blank"
+                    rel="noopener"
+                    title={isSearchUrl(o.url) ? `${ix.OTT_NAME[o.ott] || o.ott} 검색 결과 페이지로 이동` : undefined}
+                  >
                     {SVG_PLAY}
                     {(ix.OTT_NAME[o.ott] || o.ott) + '에서 보기'}
                   </a>
@@ -361,7 +380,13 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                 </span>
                 <span className="dw__offer-kind">무료 공개</span>
               </div>
-              <a className="play play--free" href={ix.SEARCH.youtube.replace('{q}', encodeURIComponent(w.title))} target="_blank" rel="noopener">
+              <a
+                className="play play--free"
+                href={ix.SEARCH.youtube.replace('{q}', encodeURIComponent(w.title))}
+                target="_blank"
+                rel="noopener"
+                title="유튜브 검색 결과 페이지로 이동"
+              >
                 {SVG_PLAY}
                 유튜브에서 보기
               </a>
@@ -496,6 +521,27 @@ export default function HomeApp({ds}) {
     return {watch, free, miss};
   }, [st, top1, ix]);
 
+  /* v6.1 — 첫 화면 데이터 훅: 1위 9편의 OTT별 편수 · 평균 연식 (dataset.json 에서만 계산) */
+  const heroStats = useMemo(() => top1Stats(ds, ix), [ds, ix]);
+  const avgAgeLabel = heroStats.years ? `평균 ${heroStats.avgAge.toFixed(1).replace(/\.0$/, '')}년 된 작품` : '';
+  const hookText = useMemo(() => {
+    const total = heroStats.total;
+    const zero = ix.OTT.filter((k) => heroStats.byOtt[k] === 0);
+    const top = ix.OTT.slice().sort((a, b) => heroStats.byOtt[b] - heroStats.byOtt[a])[0];
+    if (zero.length && top && heroStats.byOtt[top] < total) {
+      return `구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: ${ix.OTT_NAME[zero[0]]} 0/${total}, ${ix.OTT_NAME[top]} ${heroStats.byOtt[top]}/${total}`;
+    }
+    return 'OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요';
+  }, [heroStats, ix]);
+  const perOttLine = useMemo(
+    () =>
+      ix.OTT.slice()
+        .sort((a, b) => heroStats.byOtt[b] - heroStats.byOtt[a] || ix.OTT.indexOf(a) - ix.OTT.indexOf(b))
+        .map((k) => `${ix.OTT_NAME[k]} ${heroStats.byOtt[k]}/${heroStats.total}`)
+        .join(' · '),
+    [heroStats, ix]
+  );
+
   const q = query.trim().toLowerCase();
   const searching = q.length > 0;
   const catIdx = useCallback((w) => ix.CAT_ORDER.indexOf(primaryApp(w).category), [ix]);
@@ -513,15 +559,24 @@ export default function HomeApp({ds}) {
     [st, status, ix]
   );
 
-  /* 9편 목록 — 검색어가 있으면 44편 전체에서 찾는다 */
+  /* v6.1 — 검색어가 있으면 44편 전체에서 먼저 검색 결과 집합을 만들고,
+     빠른 필터 카운트(전체·볼 수 있음·무료·못 봄)는 그 검색 결과 안에서 센다. */
+  const searchBase = useMemo(
+    () => (searching ? ds.works.filter((w) => matchesQuery(w, q, ix)) : []),
+    [searching, ds, q, ix]
+  );
+  const searchCounts = useMemo(() => (searching ? stateCounts(searchBase, st, ix) : null), [searching, searchBase, st, ix]);
+  const pillCounts = searching ? searchCounts : {total: top1.length, watch: countsTop1.watch, free: countsTop1.free, miss: countsTop1.miss};
+
+  /* 9편 목록 — 검색어가 있으면 44편 전체의 검색 결과 안에서 빠른 필터를 적용한다 */
   const listRows = useMemo(() => {
     if (searching) {
-      return ds.works
-        .filter((w) => statusOk(w) && matchesQuery(w, q, ix))
+      return searchBase
+        .filter((w) => statusOk(w))
         .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b));
     }
     return top1.filter((w) => statusOk(w));
-  }, [searching, ds, top1, statusOk, q, ix, catIdx]);
+  }, [searching, searchBase, top1, statusOk, q, ix, catIdx]);
 
   const listScope = searching ? '검색 결과' : status === 'all' ? '이번 주 1위' : status === 'watch' ? '볼 수 있는 1위' : status === 'free' ? '무료로 볼 수 있는 1위' : '볼 수 없는 1위';
 
@@ -612,7 +667,7 @@ export default function HomeApp({ds}) {
       const best = marginal.cands[0];
       hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 고르면 ${best.gained.length}편을 더 볼 수 있어요` : '';
     } else if (!st.otts.length) {
-      hint = 'OTT를 고르면 그 OTT에서 볼 수 있는 편수를 바로 세어 드려요';
+      hint = hookText;
     } else if (n.miss === 0) {
       hint = '고른 OTT로 1위를 모두 볼 수 있어요';
     } else {
@@ -620,7 +675,7 @@ export default function HomeApp({ds}) {
       hint = best && best.gained.length ? `${best.name}${objParticle(best.name)} 더하면 ${best.gained.length}편이 더 열려요` : '';
     }
     return {big, total, scopeLabel, unit, line, hint};
-  }, [countsTop1, st, top1, marginal, ix]);
+  }, [countsTop1, st, top1, marginal, ix, hookText]);
 
   const dockHint = st.none
     ? '구독 없음 — 유튜브에서 무료로 볼 수 있는 작품만 보여 드려요'
@@ -849,13 +904,18 @@ export default function HomeApp({ds}) {
               AI 6곳이 1위로 꼽은 {top1.length}편
             </h1>
             <p className="dash__sub">
-              AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>내 OTT</b>를 누르면 볼 수 있는 편을 바로 셉니다.
+              AI 6곳에 같은 질문을 던져 모은 이번 주 1위예요. <b>구독 하나만</b> 고르면 빈칸이 바로 생깁니다.
             </p>
           </div>
           <div className="dash__score">
             <p className="score__kicker">
               <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
               <span id="verdictScope">{verdict.scopeLabel}</span>
+              {avgAgeLabel ? (
+                <span className="score__pill" id="heroAgePill" title={`1위 ${heroStats.total}편 평균 발표 연도 ${heroStats.avgYear}년 · ${heroStats.refYear}년 기준`}>
+                  {avgAgeLabel}
+                </span>
+              ) : null}
               <Popover
                 label="편수 세는 방법"
                 placement="below"
@@ -874,6 +934,11 @@ export default function HomeApp({ds}) {
                         <b>못 봄</b> — 내 OTT에는 없는 1위. 어디에 있는지 옆에 마크로 알려 드려요 (점 회색)
                       </li>
                     </ul>
+                    <p className="pinfo__n">
+                      OTT별로: {perOttLine}. 구독 없이 볼 수 있는 1위는 {heroStats.freeOnly}편(유튜브 무료)
+                      {heroStats.singleOtt ? ` · 한 OTT에만 있는 1위 ${heroStats.singleOtt}편` : ''}
+                      {avgAgeLabel ? ` · ${avgAgeLabel}` : ''}.
+                    </p>
                     <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
                   </div>
                 }
@@ -951,10 +1016,10 @@ export default function HomeApp({ds}) {
           <div className="bar">
             <div id="quickFilter">
               <SegmentedControl label="빠른 필터" value={status} onChange={setStatus} size="sm">
-                <SegmentedControlItem value="all" label={`전체 (${top1.length})`} />
-                <SegmentedControlItem value="watch" label={`볼 수 있음 (${countsTop1.watch})`} />
-                <SegmentedControlItem value="free" label={`무료 (${countsTop1.free})`} />
-                <SegmentedControlItem value="miss" label={`못 봄 (${countsTop1.miss})`} />
+                <SegmentedControlItem value="all" label={`전체 (${pillCounts.total})`} />
+                <SegmentedControlItem value="watch" label={`볼 수 있음 (${pillCounts.watch})`} />
+                <SegmentedControlItem value="free" label={`무료 (${pillCounts.free})`} />
+                <SegmentedControlItem value="miss" label={`못 봄 (${pillCounts.miss})`} />
               </SegmentedControl>
             </div>
             <div className="bar__search" id="searchBox">
@@ -976,7 +1041,16 @@ export default function HomeApp({ds}) {
           </div>
           <ol className="rows" id="topGrid" aria-label={searching ? '검색 결과' : '이번 주 1위 작품 목록'}>
             {listRows.map((w, idx) => (
-              <Row key={w.id} w={w} rank={searching ? primaryApp(w).rank : listRanks[w.id] || idx + 1} st={st} ix={ix} onOpen={setOpenId} eager={idx === 0} />
+              <Row
+                key={w.id}
+                w={w}
+                rank={searching ? idx + 1 : listRanks[w.id] || idx + 1}
+                showCatRank={searching}
+                st={st}
+                ix={ix}
+                onOpen={setOpenId}
+                eager={idx === 0}
+              />
             ))}
           </ol>
           <div id="emptySlot">
@@ -1027,8 +1101,8 @@ export default function HomeApp({ds}) {
                 </span>
               </div>
               <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>
-                {allRows.map((w) => (
-                  <Row key={w.id} w={w} rank={primaryApp(w).rank} st={st} ix={ix} onOpen={setOpenId} />
+                {allRows.map((w, idx) => (
+                  <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} />
                 ))}
               </ol>
               {allRows.length === 0 ? <p className="note">이 분야·조건에 맞는 작품이 없어요.</p> : null}

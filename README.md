@@ -4,13 +4,30 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — v3 라이브 캡처(`33-v3-live-desktop.png` · `34-v3-live-netflix.png` · `35-v3-live-disney.png` · `36-v3-live-mobile.png` · `37-v3-live-mobile-netflix.png`) · 감사 캡처 34장(1440×900 기본·hover 힌트·스트립 플래시·Popover·넷플릭스·디즈니+·구독 없음·목록·AI 6곳 표심·질문·데이터 출처·공유·Toast·드로어 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404 / 390×844 홈·넷플릭스·BottomSheet·목록·표심·데이터) + 내려받은 공유 PNG + 헤더 브랜드 200% 크롭(`33-brand-200pct.png`) + `audit-report.json`
-- 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 새 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v4 라이브 캡처**(`v4-live-desktop.png` · `v4-live-netflix.png` · `v4-live-chapter.png` · `v4-live-addone-taste.png` · `v4-live-mobile.png` · `v4-live-mobile-netflix.png`) · v4 감사 캡처 38장(1440×900 홈·hover 힌트·챕터 크로스페이드·챕터 플래시·Popover·넷플릭스·디즈니+·구독 없음·목록·하나 더 고르면·AI 6곳 표심·질문·데이터 출처·공유·Toast·드로어 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404 / 390×844 홈·넷플릭스·BottomSheet·목록·표심·데이터) + 내려받은 공유 PNG + 헤더 브랜드·OTT 레일 200% 크롭(`34-brand-200pct.png` · `35-ott-rail-200pct.png`) + `audit-report.json`
+- 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
 
+## v4 — 시네마 매거진 전면 재구축 · 풀블리드 스틸 히어로 · 투명 벡터 OTT 마크 (2026-12-30)
+
+> v3의 9칸 흰 스트립 · 네모 박스 앱 아이콘 로고 · `#0D0E10` 단색 대시보드 히어로를 전부 폐기하고, Apple TV+ × MUBI × A24 에디토리얼로 첫 화면부터 다시 빚었다. 데이터(`api-snapshot` · TMDB · 2026-53주) · 브랜드 B2(열린 뷰파인더 + 한 점) · UX 라이팅은 그대로다.
+
+- **풀블리드 시네마 히어로**: 1위 9편의 TMDB 와이드 백드롭(w1280)을 9겹으로 쌓고(`.hero__backs`), `min-height: clamp(540px, 72vh, 720px)` · 100vw 스테이지에 **4겹 스크림**(좌→우, 상→하 `#08090B` 페이드, 비네트, 우하단 챕터 로컬 비네트)으로 본문 `#08090B` 에 자연스럽게 녹인다. 비활성 스틸은 `scale(1.055)` 에서 활성 시 `1.0` 으로 천천히 settle, 전환은 900ms 크로스페이드. 첫 화면(1440×900)에서 첫 포스터 행이 102px 폴드 안에 살짝 비친다(1280×800은 74px).
+- **필름 챕터 인디케이터 01–09**: 우측 하단 슬림 유리 레일 안 9개의 Astryx `ToggleButtonGroup`(single). 각 버튼은 작은 가로 씬 바 + 번호(`01`–`09`). **호버·클릭·포커스**하면 히어로 스틸이 크로스페이드되고 우측 캡션이 바뀐다 — `01 / 09 · K-드라마 1위` · 제목 · Astryx `Badge`(지금 볼 수 있어요 / 유튜브에서 무료 / 볼 수 없어요) + 어디서 볼지 · Astryx `Button` 「포스터로 보기 →」(해당 포스터로 스크롤 + 플래시). 호버 시 Astryx `Tooltip`(`Breaking Bad · 드라마 1위`).
+- **매거진 마스트헤드**: 미세 캡션 `2026년 53주차 · AI 6곳의 1위 · 12월 27일 기준` / 시그니처 헤드라인 `AI 6곳이 1위로 꼽은 9편`(clamp 2.25→4.1rem, 800, -0.04em) / 라이브 판정 숫자 — 우아한 매거진 커버 숫자 `8 / 9` + `편 볼 수 있어요` + 한 줄 판정(`1편은 유튜브에서 무료로 볼 수 있어요`) + 다음 힌트(`티빙을 더하면 1편이 더 열려요`) + 범례(`Astryx Tooltip` 3종). 넷플릭스 `7 / 9` · 디즈니+ `0 / 9` · 구독 없음 `1 / 9` 모두 실시간.
+- **투명 벡터 OTT 마크 8종**: 넷플릭스(N 리본 · 공식 path) · 유튜브(공식 재생 path evenodd) · 티빙(아웃라인 스크린 + 재생) · 쿠팡플레이(열린 링 + 재생) · 웨이브(w) · 디즈니+(아크 + 플러스) · 왓챠(기하 W) · 라프텔(돔 + 눈) — 전부 **배경 없는 단일 컬러 인라인 SVG**(`currentColor`), 단일 원본은 `web/src/logos.json`, 공유 카드 캔버스용 파일은 `assets/logos/{key}.svg`(`scripts/gen_logo_svgs.py`). 구 160px 네모 PNG 로고 7종은 삭제. 레일 안 높이 14px(광학 13–15), 캡션 13px, 행 16px, OTT 페이지 제목 30px.
+- **초슬림 플로팅 글래스 필터 레일**: `rgba(15,17,21,.66)` + `blur(24px) saturate(160%)` + 1px 유리 테두리 + inset 하이라이트, 36px 칩 9개가 데스크톱 한 줄. 선택하면 **아이보리 알약 + 브랜드 악센트 마크**(넷플릭스 `#E50914` · 티빙 `#FF153C` · 왓챠 `#FF2F87` …), 비선택은 은은한 모노크롬. 모바일은 44px 터치 + 가로 스크롤 + 우측 페이드 마스크.
+- **갤러리급 포스터 월 · 섹션 리듬**: 포스터 아트웍 위 0건 원칙 유지(불가 작품만 저조도 + 마이크로 필 1개). 캡션은 **2줄 위계** — 제목 먼저, 아래 보조 메타(`K-드라마 · 2021`)+투명 벡터 마크. 「핑계고」 `무료` 태그에는 Astryx `HoverCard` 미리보기. 섹션 여백 `clamp(72px, 8vw, 120px)` · 헤어라인 `rgba(255,255,255,0.08)` · eyebrow 번호 `01`–`05` · 큰 제목 clamp 1.7→2.65rem. 전체 목록·하나 더 고르면·AI 6곳 표심(Table)·질문 8개(TabList)·데이터 출처(Collapsible)도 같은 리듬으로 통일.
+- **Astryx 네이티브 테마(v4)**: `web/src/cinema.theme.js` — `@astryxdesign/theme-gothic` 확장. 토큰: `--color-background-body #08090B` · surface `#0F1013` · popover `#13151A` · muted `#15171C` · accent `#F5F5F4`/on-accent `#0B0C0E` · border `#26292E` · text `#F5F5F4`/`#A3A9B1`/`#80858E` · success `#4ADE80` · Pretendard · `--text-hero-size/leading/tracking` · `--font-size-6xl/7xl`. **컴포넌트 override 63개**: `toggle-button`(36px·pill·Pretendard) · `toggle-button-group` · `segmented-control`/`-item`(pill 32px · selected = 아이보리) · `badge`(success/neutral/warning 다크 변형) · `button`(radius 8) · `progress-bar` · `text-input` · `popover` · `tooltip` · `hover-card` · `toast` · `drawer` · `collapsible-trigger`/`content` · `tab` · `table*`(투명 · 헤어라인). `astryx theme build` → `web/src/cinema.built.css` + `genrank-cinema.js`. **`assets/style.css` 의 `!important` 는 5개뿐**(`[hidden]` 1 + `prefers-reduced-motion` 4) — v3의 100여 개 `!important` 덮어쓰기를 제거하고 Astryx 컴포넌트가 본래의 레이어(`@layer astryx-theme`) 안에서 스킨된다.
+- **Astryx 실제 마운트 19종 유지**: `Theme` · `ToggleButtonGroup`/`ToggleButton`(OTT 레일 **+ 히어로 필름 챕터 01–09**) · `SegmentedControl`/`SegmentedControlItem` · `TextInput` · `Button`(챕터 「포스터로 보기」·공유·빈 상태·mchip) · `Badge`(챕터 판정·드로어 판정) · `Drawer` · `BottomSheet`(모바일 <640) · `Toast` · `StatusDot`(판정 킥커) · `ProgressBar`(하나 더 고르면) · `Tooltip`(범례·챕터·OTT 칩) · `HoverCard`(무료 태그) · `Popover`(편수 세는 방법) · `Table`(표심 히트맵) · `TabList`/`Tab`(질문 8개) · `Collapsible`(데이터 출처). 모조 CSS 컴포넌트 0건.
+- **검증**: `scripts/screenshot_audit.py` **137항목 전부 통과** (JS 오류 0 · 깨진 이미지 0 · 가로 넘침 0px · WCAG AA 대비 최저 5.37:1 · 포스터 위 마크 0건 · 9칸 스트립 0건 · 네모 로고 `<img>` 0건 · 200% 크롭 `35-ott-rail-200pct.png`).
+- **다시 빌드**: `python3 scripts/gen_logo_svgs.py` → `cd web && /workspace/tmp_astryx/cli/node_modules/.bin/astryx theme build src/cinema.theme.js --out src/cinema.built.css && node node_modules/vite/bin/vite.js build` → `python3 scripts/build_site.py` → `python3 scripts/brand_sheet.py` → `python3 scripts/screenshot_audit.py`.
+
 ## v3 — Art Direction 전면 승격 · 브랜드 리브랜딩 · Astryx 최대 적용 (2026-12-30)
+
+> 아래 v3 기록의 9칸 라이브 스트립 · 판정 스플릿 · 네모 박스 OTT 로고 · `#0D0E10` 배경은 v4에서 위 내용으로 대체됐다. 브랜드 B2(열린 뷰파인더 + 한 점) · UX 라이팅 · Astryx 19종 구성을 이어받았다.
 
 - **브랜드 리브랜딩**: `1` + 사선 타일을 폐기하고 **열린 뷰파인더 + 한 점** 심볼로 교체했다 — 둥근 프레임의 오른쪽 위 모서리가 열려 있고(볼 수 없는 1위), 안에는 초점 한 점만 남는다. 16px 파비콘 · 26px 헤더 · 180/512px 앱 아이콘 · OG 70장 · 공유 카드 · 푸터가 같은 기하를 쓴다. 워드마크는 `1` 숫자를 1.045em로 광학 보정하고 쉼표를 `-0.04em` 광학 정렬, 굵기 700 / 450 두 단계로 미묘하게 조절했다. 후보 5안을 16px·28px·112px·락업으로 나란히 렌더해 비교하고 하나를 채택했다(검수 시트 `docs/brand/brand-audit-sheet.png`).
 - **히어로 판정 스플릿**: 거대한 `tabular-nums` 숫자(`8 / 9` → 넷플릭스 `7 / 9` → 디즈니+ `0 / 9` → 구독 없음 `1 / 9`) + 한 줄 판정(`1편은 유튜브에서 무료, 1편은 볼 수 없어요`) + 다음 행동 힌트(`티빙을 더하면 1편이 더 열려요`), 오른쪽에 **9칸 라이브 인디케이터 스트립**(볼 수 있음 밝음 · 유튜브 무료 레드 포인트 · 볼 수 없음 어둠). 칸마다 HoverCard 미리보기, 누르면 해당 포스터로 스크롤 + 플래시.
@@ -41,9 +58,10 @@
 
 | 기능 | 화면·동작 |
 |---|---|
-| 내 OTT 선택 | **Astryx `ToggleButtonGroup`**(`@astryxdesign/core@0.7.36`) — `전체` + OTT 7곳(공식 로고 + 넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔) + `구독 없음` 칩, 여러 개 선택 가능, `localStorage`(`gr-ott:otts`)에 저장. 선택 안 된 로고는 차분하게(그레이스케일), 선택 시 풀컬러 + 아이보리 링. 데스크톱에서 필터 바는 한 줄 |
-| **히어로 판정 스플릿** | 왼쪽에 `8 / 9 편 볼 수 있어요`(1400·1280에서 약 90px `tabular-nums`) + 한 줄 판정 `1편은 유튜브에서 무료로 볼 수 있어요`(넷플릭스 `1편은 유튜브에서 무료, 1편은 볼 수 없어요`) + 다음 힌트(`티빙을 더하면 1편이 더 열려요`) + 편수 설명 `Popover`, 오른쪽에 **9칸 라이브 스트립** — 볼 수 있음 밝게 · 유튜브 무료 레드 포인트 · 볼 수 없음 어둠, 범례에 Astryx `Tooltip`, 칸 hover `HoverCard`, 클릭 시 해당 포스터로 스크롤 + 플래시 |
-| **2:3 실제 포스터 그리드** | AI 6곳이 꼽은 1위 9편이 5열×2행 실제 TMDB 포스터(w500)로 들어온다. **포스터 아트웍 위에는 아무 것도 얹지 않는다** — OTT 공식 로고(16px)는 포스터 아래 캡션 메타 행 오른쪽, 왼쪽에 `카테고리 · 연도`, 그 아래 제목. 「핑계고」는 캡션의 **YouTube 마크 + `무료`**. 볼 수 없는 작품만 흑백·저조도(`grayscale(1) brightness(0.28)`) + 중앙 마이크로 필 1개(`내 OTT엔 없어요`). 포스터 hover 시 `어디서 볼까? →` 힌트 |
+| 내 OTT 선택 | **Astryx `ToggleButtonGroup`**(`@astryxdesign/core@0.7.36`) — `전체` + OTT 7곳(투명 벡터 마크 + 넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔) + `구독 없음` 칩, 여러 개 선택 가능, `localStorage`(`gr-ott:otts`)에 저장. 비선택 마크는 은은한 모노크롬, 선택 시 아이보리 알약 + 브랜드 악센트 마크. 데스크톱에서 글래스 레일은 한 줄 |
+| **풀블리드 시네마 히어로 (v4)** | 1위 9편의 TMDB 와우드 백드롭을 9겹으로 쌓은 72vh 스테이지 + 4겹 스크림. 우측 하단 **필름 챕터 인디케이터 01–09**(Astryx `ToggleButtonGroup`)를 호버·클릭·포커스하면 스틸이 크로스페이드되고 캡션(`01 / 09 · K-드라마 1위` · 제목 · Astryx `Badge` 판정 · Astryx `Button` 포스터로 보기)이 바뀐다. 왼쪽에는 매거진 마스트헤드·라이브 판정 숫자 `8 / 9 편 볼 수 있어요`(넷플릭스 `7 / 9` → 디즈니+ `0 / 9` → 구독 없음 `1 / 9`)·한 줄 판정·다음 힌트·범례(`Tooltip`)·편수 설명(`Popover`) |
+| **투명 벡터 OTT 마크 + 글래스 레일** | 넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·왓챠·라프텔을 **배경 없는 단일 컬러 인라인 SVG**(`web/src/logos.json` → `assets/logos/{key}.svg`)로. 레일 안 14px 광학 통일, 선택 시 아이보리 알약 + 브랜드 악센트 마크 · 비선택 모노크롬. `rgba(15,17,21,.66)` + `blur(24px)` 초슬림 플로팅 글래스 레일, 데스크톱 한 줄 · 모바일 44px + 가로 스크롤 + 페이드 |
+| **2:3 실제 포스터 그리드** | AI 6곳이 꼽은 1위 9편이 5열×2행 실제 TMDB 포스터(w500)로 들어온다. **포스터 아트웍 위에는 아무 것도 얹지 않는다** — 캡션은 2줄 위계: 제목 먼저, 아래 `분야 · 연도` + 투명 벡터 OTT 마크(13px). 「핑계고」는 캡션의 **YouTube 마크 + `무료`**. 볼 수 없는 작품만 흑백·저조도(`grayscale(1) brightness(0.28)`) + 중앙 마이크로 필 1개(`내 OTT엔 없어요`). 포스터 hover 시 `어디서 볼까? →` 힌트 |
 | 포스터 상세 드로어 | 데스크톱은 **Astryx `Drawer`**(모달 `<dialog>` · 오른쪽), 모바일 640px 미만은 **Astryx `BottomSheet`**(높이 `tall` · 드래그 핸들 · 스크림) — 배경 이미지 · 포스터 · `Badge` 판정 · 어디서 보기(**OTT 공식 로고** + `에서 보기`) · AI 6곳의 선택 표 · GenRank.com 출처. Esc·바깥 클릭·닫기, 포커스 가둠, 배경 `inert` |
 | 전체 목록 (44편) | 9개 분야 1~5위 44편 포스터 그리드(데스크톱 6열) — 순위는 포스터가 아니라 캡션 메타 행(`1위 · K-드라마 · 2021`)에. **Astryx `SegmentedControl`** 상태(전체·볼 수 있어요·유튜브 무료·볼 수 없어요) · 분야(한국드라마·해외시리즈·애니·예능·다큐) · 범위(44편 전체 ↔ 1위 9편만) + **Astryx `TextInput` 제목 검색** |
 | **하나만 더 고른다면?** | 지금 고른 OTT를 기준으로 **안 고른 OTT마다 "+N편 열려요"(1위 9편 기준 · 1~5위는 +M편)**를 계산해 순위로 늘어놓는다. 줄마다 **OTT 로고 + 새로 열리는 작품의 미니 포스터 썸네일 + Astryx `ProgressBar`**, `추가하고 비교`를 누르면 그 자리에서 추가되고 Astryx `Button` 칩의 `×`로 뺀다. 아무것도 안 고른 기본 후보: 넷플릭스 +7 · 와챠 +4 · 티빙 +3 · 웨이브 +2 · 쿠팡플레이 +1 · 디즈니+ 0 · 라프텔 0. 맨 아래 "전부 보려면 최소 2곳 — OTT에 있는 1위 8편을 모두 보려면 넷플릭스 · 티빙. 나머지 1편(「핑계고」)은 유튜브에서 무료로 볼 수 있어요." |
@@ -155,7 +173,7 @@ python3 scripts/build_dataset.py && python3 scripts/build_site.py
 
 | 주소 | 수 | 내용 |
 |---|---|---|
-| `/` | 1 | 히어로 판정 스플릿(9칸 스트립) · OTT 필터 독 · 1위 9포스터 · 전체 목록 44편 · 하나만 더 고른다면? · 결과 저장(공유 PNG) · AI 6곳의 선택 · 질문 8개 · 데이터 출처 |
+| `/` | 1 | 풀블리드 시네마 히어로(백드롭 스틸 9겹 · 필름 챕터 01–09 · 라이브 판정 8/9) · 글래스 OTT 레일 · 1위 9포스터 · 전체 목록 44편 · 하나만 더 고른다면? · 결과 저장(공유 PNG) · AI 6곳의 선택 · 질문 8개 · 데이터 출처 |
 | `/c/{key}/` | 9 | 카테고리 1~5위 포스터, 풀블리드 배경, 질문 8개 보드(K-드라마), 6곳 선택, 같은 분야 |
 | `/w/{slug}/` | 44 | 작품 상세: 풀블리드 배경 + 포스터 · 판정 · OTT별 바로 보기 · 어떻게 1위가 됐나요? · 6곳 선택 · 출처 |
 | `/ott/{ott}/` | 7 | OTT별 "볼 수 있어요 / 볼 수 없어요 / YouTube 무료 공개 / 2~5위까지 넓히면 / 다른 OTT" |
@@ -166,20 +184,21 @@ python3 scripts/build_dataset.py && python3 scripts/build_site.py
 - 첫 HTML 에 본문이 전부 들어 있다(SSG). JS 는 칩·필터·드로어·히트맵·공유 이미지만 한다.
 - `robots.txt` 는 `Allow: /` 이고 `noindex` 없음.
 
-## 디자인 — MUBI · Letterboxd 다크 시네마
+## 디자인 — 시네마 매거진 (Art Direction v4)
 
-- **컨셉: 딥 시네마 옵시디언 위에 실제 포스터가 주인공.** 컬러는 포스터가 담당하고 UI 는 무채색(아이보리/화이트)만 쓴다.
-  - **팔레트**: 배경 `#0D0E10` · 카드/서피스 `#14161A` · 팝오버/드로어 `#1B1E24` · 헤어라인 `1px solid rgba(255,255,255,0.08)` · 글자 `#F5F5F4` / `#8A8F98` / `#52565E` · 볼 수 있음은 초록 도트 `#4ADE80` 한 점. 빨간 강조 0, 무거운 드롭 섀도 0(작품 포스터에만 `--shadow-low`).
-  - **디자인 시스템 — Astryx 토큰·컴포넌트 규격 채택**: `@astryxdesign/core@0.7.36` · `@astryxdesign/cli@0.7.36` 의 공식 토큰 이름과 스케일을 `assets/style.css` 의 `:root` 에 그대로 쓴다 — `--color-*`(background-body·surface·popover·text-primary/secondary/disabled·border/border-emphasized·success·accent…), `--spacing-0…12`, `--radius-none/data-key/inner/element/container/page/full`, `--size-element-sm/md/lg`(28/32/36px), `--border-width`, `--focus-outline-width/style/color/offset`(2px solid accent · 3px), `--duration-*` / `--ease-*`, `--font-size-4xs…5xl`(14×1.2^n), `--font-weight-*`, `--text-heading-1…6` / `--text-body` / `--text-label` / `--text-supporting` / `--text-display-*`, `--color-data-gray-1…5`, `--shadow-low/med/high`. 값은 이 사이트의 Astryx 커스텀 다크 테마 **`genrank-cinema`** 로 덮어썼다(예: `--color-background-body: #0D0E10`, `--radius-data-key: 2px` 는 포스터 필름 프레임 컷). 컴포넌트 규격도 그대로: Button `radius-element 8px` · 높이 28/32/36, Card `radius-container 12px`, Badge/Tag `radius-full`, 포커스 링 2px/offset 3px, Dialog/Drawer 의 배경 `inert`·포커스 가둠. **정직하게:** Astryx 의 React/StyleX 패키지(`@astryxdesign/core`)를 런타임으로 불러 쓰는 것은 아니다 — 정적 생성(Python) + 바닐라 JS 구조를 유지하고 Astryx 의 토큰·컴포넌트 규격을 CSS 로 충실히 옮긴 "토큰·컴포넌트 규격 채택"이다. 패키지 CSS 를 싣지 않으므로 `@layer` 순서 선언도 불필요하다.
-  - **서체 단일 체계**: 전 페이지 · 공유 PNG · OG 70장 전부 **Pretendard 한 서체**(가변 woff2 1벌, `assets/fonts/`, 외부 CDN 없음). 숫자에만 `tabular-nums`. 헤드라인 자간 `-0.03em`, 행간 1.12~1.25.
-  - **단일 컨테이너**: `--wrap: 1180px`, 모든 섹션 좌우 엣지 오차 0px (Playwright 실측 — 1440: `130 / 1310` · 1280: `50 / 1230`).
-  - **상단 내비 60px sticky**: frosted obsidian(`backdrop-filter: blur(18px)`), 왼쪽 워드마크 `1위인데, 못 봅니다` + 필름 마크, 가운데 `전체 목록 · 하나 더 고르면 · AI 6곳의 선택 · 출처·안내`, 오른쪽 `GenRank.com ↗`. 상단 공지 배너·`극장 모드` 토글 없음(다크가 기본).
-  - **히어로**: 짧은 아이브로우(`2026년 53주차 · AI 6곳이 꼽은 1위 · 12월 27일 기준`) → `AI 6곳이 1위로 뽑은 9편` → 한 줄 부제 → OTT 칩 한 줄 + 실시간 카운트 → **2:3 포스터 5열×2행**(1440×900에서 첫 줄 바닥 720px, 1280×800에서 712px — 첫 화면 안). 카드 모서리 `2px` 필름 프레임, 순위 뱃지·시청 가능 뱃지는 반투명 블러 알약.
-  - **타이포 프레임 폴백**: 포스터가 없는 2편(「유 퀴즈 온 더 블록」·「넷플릭스」)은 `시청 정보 없음` 키커 + 제목 + 분야·순위의 미니멀 다크 프레임. `img` 로드 실패 시에도 같은 프레임으로 조용히 바뀐다(깨진 이미지 0건).
-  - **하단 섹션 전부 같은 언어**: 하나만 더 고른다면?(무채색 비교 막대) · 결과 저장(다크 리스트 카드 캔버스) · AI마다 취향이 다를까요?(무채색 5단계 히트맵) · 질문 8개 보드 · 출처와 안내(Q&A + 접이식 기술·출처 상세) · 상세 페이지(풀블리드 backdrop + 그라디언트 + 포스터).
-  - **OG 공유 그림(1200×630, Pillow·Pretendard TTF)**: 옵시디언 바탕 + 왼쪽 kicker/헤드라인/서브/`출처: GenRank.com`/주소/TMDB 고지, 오른쪽 실제 TMDB 포스터 스택(최대 3장, 뒤로 갈수록 어둡게).
-- **UX 라이팅**: 1차 화면에는 개발·통계 용어를 두지 않는다. "실측/스냅샷/방법론/에디션/한계가치/매트릭스/브랜드 수" → "기준/판/하나만 더 고른다면/AI마다 취향이 다를까요/답변에 나온 작품" 같은 생활 언어로 쓰고, 방법론·API·해상도·HTTP 200 확인 등 기술 상세는 `#data` 의 접이식 `기술·출처 상세 보기` 와 푸터에 그대로 보존한다. 과장·감탄 0.
-- **접근성**: `:focus-visible` 2px 링 · offset 3px, 드로어 열림 중 배경 `inert` + 포커스 가둠 + Esc 닫기, `aria-pressed` · `role="dialog"` · `aria-live`, `prefers-reduced-motion` 정지, 390px·1280px·1440px 가로 넘침 0px.
+- **컨셉: Apple TV+ × MUBI × A24 에디토리얼.** 화면의 색은 전부 포스터·백드롭이 담당하고 UI 는 무채색(아이보리/화이트)만 쓴다.
+  - **팔레트**: 본문 `#08090B` · 서피스 `#0F1013` · 팝오버 `#13151A` · muted `#15171C` · 헤어라인 `rgba(255,255,255,0.08)` · 글자 `#F5F5F4` / `#A3A9B1` / `#80858E` · 볼 수 있음 초록 `#4ADE80` 한 점 · 유튜브 무료 빨간 도트 `#FF453A`. 브랜드 악센트는 선택된 OTT 마크에만(넷플릭스 `#E50914` · 티빙 `#FF153C` · 쿠팡플레이 `#1E90FF` · 웨이브 `#3D5CFF` · 디즈니+ `#11294D` · 왓챠 `#FF2F87` · 라프텔 `#7B5CFA` · 유튜브 `#FF0000`).
+  - **Astryx 네이티브 테마**: `web/src/cinema.theme.js` 가 `@astryxdesign/theme-gothic@0.7.36` 을 extends 해 `genrank-cinema` 테마를 정의하고, `astryx theme build src/cinema.theme.js --out src/cinema.built.css` 가 `@layer astryx-theme` CSS 와 `genrank-cinema.js` 를 만든다. 토큰(`--color-background-body #08090B` · surface/popover/muted · accent/on-accent · border · text · success · Pretendard · `--text-hero-size/leading/tracking` · `--font-size-6xl/7xl`)과 **컴포넌트 override 63개**(`toggle-button` · `toggle-button-group` · `segmented-control(-item)` · `badge` variants · `button` · `progress-bar*` · `text-input` · `popover` · `tooltip` · `hover-card` · `toast` · `drawer` · `collapsible-trigger/content` · `tab` · `table*`)를 테마 안에서 조율한다. `assets/style.css` 는 `@layer reset, astryx-base, astryx-theme, genrank-overrides` 순서를 명시하고 사이트 고유 레이아웃·시네마 미학만 정의 — **`!important` 5개**(=`[hidden]` 1 + `prefers-reduced-motion` 4). 런타임은 React 19 아일랜드가 `@astryxdesign/core@0.7.36` 의 실제 컴포넌트 19종을 마운트하고(가짜 CSS 컴포넌트 0건), 나머지 70개 정적 라우트·OG·SEO 는 Python SSR 이다.
+  - **서체 단일 체계**: 전 페이지 · 공유 PNG · OG 70장 전부 **Pretendard 한 서체**(가변 woff2 1벌, 외부 CDN 없음). 숫자에만 `tabular-nums`.
+  - **단일 컨테이너**: `--wrap: 1180px`, 모든 섹션 좌우 엣지 오차 0px (Playwright 실측).
+  - **상단 내비 56px sticky**: frosted obsidian(`backdrop-filter: blur(16px)`), 왼쪽 B2 심볼(열린 뷰파인더 + 한 점) + 워드마크 `1위인데, 못 봅니다`, 가운데 `전체 목록 · 하나 더 고르면 · AI 6곳의 선택 · 데이터 출처`, 오른쪽 `GenRank.com ↗`.
+  - **히어로 (v4)**: 풀블리드 72vh 스테이지에 9편 TMDB 백드롭 스틸(크로스페이드 900ms · settle 7.2s) + 4겹 스크림, 마스트헤드(`2026년 53주차 · AI 6곳의 1위 · 12월 27일 기준` → `AI 6곳이 1위로 꼽은 9편`) + 매거진 커버 숫자 `8 / 9` + 우측 하단 필름 챕터 01–09. 스테이지 아래로 글래스 OTT 레일이 -30px 겹쳐 떠 있고, 첫 포스터 행이 폴드 안에 살짝 비친다(1440×900: 102px · 1280×800: 74px).
+  - **캡션 2줄 위계**: 제목 먼저, 아래 `분야 · 연도` + 투명 벡터 OTT 마크(13px). 「핑계고」 `무료` 태그에는 Astryx `HoverCard` 미리보기. 포스터 위 로고·배지 0건(불가 작품만 저조도 + 마이크로 필 1개).
+  - **타이포 프레임 폴백**: 포스터가 없는 2편(「유 퀴즈 온 더 블록」·「넷플릭스」)은 `어디서 볼지 확인 중` 키커 + 제목 + 분야·순위의 미니멀 다크 프레임. `img` 로드 실패 시에도 같은 프레임으로 조용히 바뀐다(깨진 이미지 0건).
+  - **하단 섹션 전부 같은 리듬**: `clamp(72px, 8vw, 120px)` 여백 · `rgba(255,255,255,0.08)` 헤어라인 · eyebrow 번호 `01`–`05` — 전체 목록(44편) · 하나만 더 고른다면?(Astryx `ProgressBar`) · 결과 저장(1080×1350 공유 PNG, 벡터 마크 캔버스 드로잉) · AI 6곳의 선택(Astryx `Table` 히트맵) · 질문 8개(Astryx `TabList`) · 데이터 출처(Q&A + Astryx `Collapsible`).
+  - **OG 공유 그림(1200×630, Pillow·Pretendard TTF)**: `#08090B` 바탕 + 왼쪽 kicker/헤드라인/서브/`출처: GenRank.com`/주소/TMDB 고지, 오른쪽 실제 TMDB 포스터 스택(최대 3장, 뒤로 갈수록 어둡게).
+- **UX 라이팅**: 1차 화면에는 개발·통계 용어를 두지 않는다(해요체). 방법론·API·해상도·HTTP 200 확인 같은 기술 상세는 `#data` 의 접이식 `데이터 출처·기술 상세 보기` 와 푸터에 그대로 보존한다.
+- **접근성**: `:focus-visible` 2px 링 · offset 3px, 드로어 열림 중 배경 `inert` + 포커스 가둠 + Esc 닫기, `aria-pressed` · `role="dialog"` · `aria-live`, `prefers-reduced-motion` 정지, 390·1280·1440px 가로 넘침 0px, WCAG AA 대비 최저 5.37:1.
 
 ## 폴더 구조
 
@@ -189,9 +208,10 @@ genrank-ott/
   c/{key}/index.html · w/{slug}/index.html · ott/{key}/index.html · q/…   (생성물, 70쪽)
   og/*.png                                                  (생성물, 70장)
   assets/style.css · enhance.js · favicon.svg · fonts/   (Pretendard 가변 woff2 + OG용 TTF 5종)
-  assets/bundle/genrank.{js,css}                        (React 19 + Astryx 아일랜드 빌드)
-  assets/logos/ · assets/brand/                         (OTT 공식 로고 7 + YouTube · 브랜드 심볼)
-  web/                                                  (Vite + React 19 + @astryxdesign/core 0.7.36 소스)
+  assets/bundle/genrank.{js,css}                        (React 19 + Astryx 아일랜드 빌드 · cinema.built.css 포함)
+  assets/logos/{key}.svg                                (v4 투명 벡터 OTT 마크 8종 · 원본 web/src/logos.json · 공유 카드 캔버스용)
+  assets/brand/                                         (브랜드 심볼 B2)
+  web/                                                  (Vite + React 19 + @astryxdesign/core 0.7.36 소스 · cinema.theme.js)
   data/
     dataset.json            빌드된 데이터(사이트 SSR·React 아일랜드 공용)
     categories.config.json  수집 카테고리 설정
@@ -201,9 +221,9 @@ genrank-ott/
     snapshots/2026-12-27.json · latest.json   GenRank API v2 스냅샷 (2026-12-30)
     source/genrank_2026-53.json      공개 페이지에서 확인한 2026-53 (대조용 폴백)
   scripts/
-    build_dataset.py · build_fonts.py · build_site.py · screenshot_audit.py
+    build_dataset.py · build_fonts.py · build_site.py · screenshot_audit.py · brand_sheet.py · gen_logo_svgs.py
     fetch_genrank.py · fetch_tmdb.py · test_fetch.py
-  docs/screenshots/         23장 + 24-share-card-netflix.png + audit-report.json
+  docs/screenshots/         38장(감사 캡처 · 공유 PNG · 200% 크롭) + audit-report.json
   .github/workflows/weekly_refresh.yml · deploy.yml
   .env.example · .gitignore · README.md · VIDEO_SCRIPT.md · DEMO_VIDEO_STORYBOARD.md · SUBMISSION_COPY.md
 ```

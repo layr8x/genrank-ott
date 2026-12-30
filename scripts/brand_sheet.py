@@ -34,7 +34,7 @@ def build_html() -> str:
     return f"""<!doctype html><html lang="ko"><meta charset="utf-8"><style>
 @font-face {{ font-family:"Pretendard"; src:url({font}) format("woff2"); font-weight:45 930; font-display:block; }}
 * {{ box-sizing:border-box; }}
-body {{ margin:0; width:1440px; background:#0D0E10; color:#F5F5F4; font-family:Pretendard,sans-serif; -webkit-font-smoothing:antialiased; }}
+body {{ margin:0; width:1440px; background:#08090B; color:#F5F5F4; font-family:Pretendard,sans-serif; -webkit-font-smoothing:antialiased; }}
 .sheet {{ padding:48px 56px 52px; }}
 h1 {{ margin:0; font-size:24px; font-weight:700; letter-spacing:-0.03em; }}
 .sub {{ margin:8px 0 0; font-size:14px; color:#A3A9B1; letter-spacing:-0.01em; }}
@@ -42,7 +42,7 @@ h1 {{ margin:0; font-size:24px; font-weight:700; letter-spacing:-0.03em; }}
 .row {{ display:flex; align-items:flex-end; gap:36px; }}
 .cell {{ display:flex; flex-direction:column; gap:10px; }}
 .cap {{ font-size:11px; letter-spacing:.06em; color:#80858E; }}
-.box {{ display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#0D0E10; }}
+.box {{ display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#08090B; }}
 .b16 {{ width:72px; height:72px; }}
 .b28 {{ width:88px; height:88px; }}
 .b64 {{ width:128px; height:128px; }}
@@ -52,7 +52,7 @@ h1 {{ margin:0; font-size:24px; font-weight:700; letter-spacing:-0.03em; }}
 .tile28 {{ width:88px; height:88px; }}
 .tile28 img {{ width:44px; height:44px; border-radius:10px; }}
 .zoom {{ flex:1; }}
-.zoombox {{ height:148px; display:flex; align-items:center; gap:14px; padding:0 26px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#0D0E10; }}
+.zoombox {{ height:148px; display:flex; align-items:center; gap:14px; padding:0 26px; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#08090B; }}
 .zoombox .mk {{ width:84px; height:84px; }}
 .zoombox .wm {{ font-size:54px; letter-spacing:-0.03em; white-space:nowrap; }}
 .wm b {{ font-weight:700; }} .wm .n {{ font-size:1.045em; line-height:.9; display:inline-block; transform:translateY(-.015em); }}

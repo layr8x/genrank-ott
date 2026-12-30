@@ -1,7 +1,9 @@
-// 공유 이미지 캔버스 (1080×1350) — 브랜드 심볼·워드마크 + 실제 OTT 로고 아이콘까지 그린다.
+// 공유 이미지 캔버스 (1080×1350) — 브랜드 심볼·워드마크 + 실제 OTT 미니 마크(투명 배경 단색 벡터)를 그린다.
+import logos from './logos.json';
+
 const CARD = {
   W: 1080, H: 1350,
-  BG: '#0D0E10', INK: '#F5F5F4', INK2: '#B4B9C0', MUTED: '#8A8F98', DIM: '#52565E',
+  BG: '#08090B', INK: '#F5F5F4', INK2: '#B4B9C0', MUTED: '#8A8F98', DIM: '#5C6068',
   LINE: '#26292E', OK: '#4ADE80', REST: '#B4B9C0',
 };
 const F = '"Pretendard", "Apple SD Gothic Neo", sans-serif';
@@ -33,22 +35,17 @@ function fitText(ctx, text, weight, size, minSize, maxW) {
 }
 
 export function drawLogo(ctx, key, imgs, x, y, size) {
+  // v4 — 네모 박스 0건. 투명 배경의 단색 벡터 미니 마크를 비율 그대로 그린다(size = 높이).
   const img = imgs && imgs[key];
-  if (!img) return;
-  if (key === 'youtube') {
-    const w = size * 1.12, h = (w * 20) / 28.57;
-    ctx.drawImage(img, x + (size - w) / 2, y + (size - h) / 2, w, h);
-    return;
-  }
+  const m = logos.marks[key];
+  if (!img || !m) return;
+  const ratio = m.vb[2] / m.vb[3];
+  const h = size;
+  const w = size * ratio;
   ctx.save();
-  rr(ctx, x, y, size, size, size * 0.2);
-  ctx.clip();
-  ctx.drawImage(img, x, y, size, size);
+  ctx.globalAlpha = 0.94;
+  ctx.drawImage(img, x + (size - w) / 2, y + (size - h) / 2, w, h);
   ctx.restore();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 1;
-  rr(ctx, x + 0.5, y + 0.5, size - 1, size - 1, size * 0.2);
-  ctx.stroke();
 }
 
 export function drawShareCard(canvas, m, imgs) {

@@ -651,7 +651,7 @@ table { border-collapse: collapse; }
 .allworks .rows--all .watchbtn:hover { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; }
 .allworks .rows--all .watchbtn--off { background: transparent; border-color: transparent; }
 .allboard__empty { padding: 18px 16px; border-top: 1px solid var(--hairline); }
-@media (min-width: 720px) {
+@media (min-width: 768px) {
   .allworks .rows--all .row { grid-template-columns: 34px 46px minmax(0, 1fr) minmax(160px, 260px) 124px; gap: 2px 14px; }
   .allworks .rows--all .row__rank { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 24px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--surface-edge); font-size: 11.5px; color: #A3A9B1; letter-spacing: 0.02em; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
   .allworks .rows--all .row:hover .row__rank { background: var(--surface-2-hover); color: var(--color-text-primary); }
@@ -1184,11 +1184,76 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
 .qitem__a b { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
 @media (max-width: 720px) { .qitem { grid-template-columns: 30px minmax(0, 1fr); } .qitem__a { grid-column: 2; white-space: normal; flex-wrap: wrap; } }
 
+/* ── v7.2.1 mobile filter — 1줄 컴팩트 바 + 접히는 패널 + 슬라이드 검색 (≤767px 전용) ──
+   데스크톱(≥768px)은 지금처럼 .ott(힌트+3×3/한 줄 칩) · .bar(빠른 필터 + 검색) 그대로다. */
+.mfilter { position: relative; }
+.mbar { display: none; }
+.mfilter__scrim { display: none; }
+.mpanel__foot { display: none; }
+
 /* ── 반응형 v6 — 모바일 3×3 OTT 그리드(가로 스크롤 0) · 44px 터치 · 컴팩트 행 ── */
 @media (max-width: 900px) {
   .dash__in { align-items: flex-start; }
 }
-@media (max-width: 719px) {
+@media (max-width: 767px) {
+  /* v7.2.1 — 기본 접힘: 48px 1줄 바(「내 OTT · 전체 ▾」 + 🔍 44×44)만 보인다. 탭하면 패널이 아래로 펼쳐진다. */
+  .mbar {
+    display: flex; align-items: center; gap: 0; height: 48px; padding: 0 2px;
+    border: 1px solid var(--surface-edge); border-radius: 14px; background: var(--surface-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .mbar__t {
+    flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 4px 0 12px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 0; border-radius: 12px; background: none; color: var(--color-text-primary);
+    font-family: var(--font-family-body); font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em;
+    text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .mbar__t:active { background: rgba(255, 255, 255, 0.05); }
+  .mbar__t:focus-visible, .mbar__s:focus-visible, .mfootbtn:focus-visible { outline: 2px solid #F5F5F4; outline-offset: -2px; }
+  .mbar__dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #F5F5F4; animation: hintPulse 1.9s infinite; }
+  .mbar__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mbar__chev { flex: none; margin-left: auto; color: #B0B5BC; transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1), color var(--duration-fast) var(--ease-standard); }
+  .mbar__chev svg { display: block; }
+  .mfilter.is-open .mbar__chev { transform: rotate(180deg); color: #F5F5F4; }
+  .mbar__sep { flex: none; width: 1px; height: 22px; background: rgba(255, 255, 255, 0.1); }
+  .mbar__s {
+    position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: #D6DAE0; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+  }
+  .mbar__s svg { display: block; }
+  .mbar__s[aria-expanded="true"] { color: #F5F5F4; }
+  .mbar__s:active { background: rgba(255, 255, 255, 0.06); }
+  .mbar__badge { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #E8B36A; box-shadow: 0 0 0 2px var(--surface-2); }
+  /* 접힌 패널 → 펼침: grid-template-rows 0fr → 1fr 로 부드럽게. 닫혀 있을 땐 visibility:hidden 으로 포커스·탭에서 빠진다 */
+  .mpanel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s cubic-bezier(0.2, 0, 0, 1); }
+  .mpanel__in { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s linear 0.28s; }
+  .mfilter.is-open .mpanel, .mfilter.is-search .mpanel { grid-template-rows: 1fr; }
+  .mfilter.is-open .mpanel__in, .mfilter.is-search .mpanel__in { visibility: visible; transition-delay: 0s; }
+  /* 펼친 상태: 바·패널이 배경 스크림(탭하면 닫힘) 위에 뜬다 — 배경 카드를 눌러도 깔끔하게 접힌다 */
+  .mfilter.is-open { z-index: 40; }
+  .mfilter.is-open .mbar, .mfilter.is-open .mpanel { position: relative; z-index: 1; }
+  .mfilter.is-open .mfilter__scrim { display: block; position: fixed; inset: 0; z-index: 0; background: rgba(6, 7, 10, 0.55); }
+  .mpanel .ott { padding-top: 10px; }
+  /* 🔍 만 열렸을 때(패널 닫힘): 검색 입력칸만 슬라이드 오픈 */
+  .mfilter:not(.is-open) #quickFilter,
+  .mfilter:not(.is-open) .ott,
+  .mfilter:not(.is-open) .mpanel__foot { display: none; }
+  .mfilter:not(.is-open) .bar { margin-top: 8px; padding: 0; border: 0; background: none; box-shadow: none; }
+  /* 패널 열림 상태에서 검색줄은 🔍 로 열었을 때만 보인다 */
+  .mfilter:not(.is-search) .bar__search { display: none; }
+  .mpanel__foot { display: flex; gap: 8px; margin-top: 10px; }
+  .mfootbtn {
+    flex: 1 1 0; height: 44px; border-radius: 12px; border: 1px solid var(--surface-edge);
+    background: transparent; color: #D6DAE0; font-family: var(--font-family-body); font-size: 13.5px; font-weight: 600;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .mfootbtn:active { background: rgba(255, 255, 255, 0.05); }
+  .mfootbtn--done { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; font-weight: 700; }
+  .ott__row { gap: 8px; }
+  .ott__copy { height: 44px; padding: 0 14px; border-radius: 12px; font-size: 12.5px; }
   .dash__in { flex-direction: column; align-items: stretch; gap: 6px; padding-block: 12px 10px; }
   .board { padding-top: 10px; padding-bottom: 18px; }
   .dash__mast { flex: none; }
@@ -1272,7 +1337,7 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   .allbar__count { margin-left: 0; }
   .sec__lede { font-size: 14px; }
 }
-@media (min-width: 720px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   #ottChips .astryx-toggle-button-group, .chips { display: flex; flex-wrap: wrap; }
 }
 /* v7.1 — 360px 이하 초소형 화면: 3×3 칩을 유지하되 워드마크·글자를 한 단계 줄여 좌우 여백 6px 이상 확보 */

@@ -10,6 +10,10 @@
 
 ![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
 
+## v7.2.1 — 모바일 필터 1줄 접힘 — 첫 화면 포스터 카드 6장 (2026-12-31)
+
+> 모바일(≤767px)에서 5줄(~290px)을 차지하던 OTT 3×3 · 빠른 필터 · 검색을 **48px 1줄 컴팩트 바**(「내 OTT · 전체 ▾」 + 🔍 44×44)로 접고, 탭하면 OTT 3×3 + 빠른 필터 + 초기화 · 링크 복사 · 완료 패널이 아래로 펼쳐진다(배경 스크림·재탭·Esc 로 접힘, `aria-expanded`/`aria-controls`, 선택 시 「넷플릭스 + 티빙」 1줄 요약). `390×844` 첫 화면 카드 4→**6장** · 필터 290→**48px(−83%)** · 데스크톱(≥768px) v7.2 기준선 동일 · 감사 **286/286** · `data/`·`.github/` 0줄 · `og/*.png` 무변경 · 라이브 캡처 `v721-live-mobile-collapsed.png` · `v721-live-mobile-open.png` · `v721-live-desktop.png`.
+
 ## v7.2 — 전수 검수 6건 수정 + 복수 OTT 선택·조합 URL/브라우저 기억·링크 복사 (2026-12-31)
 
 > v7.1 전수 검수 6건(데이터·오탈자, 모바일 바텀시트 티빙 누락, 01→04 번호 결번, 질문 보드 고도화, 스크림·320px 정렬·가중치 위계, 전체 44편 실시간 카운트)을 전부 반영하고, **복수 OTT 선택 + `?ott=netflix,tving` URL 쿼리 · localStorage 기억 · `링크 복사`**를 더했다. 감사 **272항목 전부 통과** · `data/`·`.github/` 0줄 변경 · `og/*.png` 무변경 · 공유 카드(사진 저장) 부활 0 · `!important` 5 유지. 라이브 캡처: `v72-live-desktop.png` · `v72-live-questions.png` · `v72-live-all44-netflix.png` · `v72-live-taste.png` · `v72-live-data.png` · `v72-live-bottomsheet.png` · `v72-live-multi-ott.png`.

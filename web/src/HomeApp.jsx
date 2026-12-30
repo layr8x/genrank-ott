@@ -545,6 +545,10 @@ export default function HomeApp({ds}) {
   const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [copied, setCopied] = useState(false);
+  /* v7.2.1 — 모바일(≤767px): 1줄 컴팩트 필터 바 + 접히는 패널(ott·빠른 필터) + 슬라이드 검색 */
+  const [mOpen, setMOpen] = useState(false);
+  const [mSearch, setMSearch] = useState(false);
+  const mfilterRef = useRef(null);
   const copiedTimer = useRef(null);
   const lastWork = useRef(null);
 
@@ -577,13 +581,42 @@ export default function HomeApp({ds}) {
           inp.focus();
           if (inp.select) inp.select();
         }
-      } else if (e.key === 'Escape' && typing && query) {
-        setQuery('');
+      } else if (e.key === 'Escape') {
+        if (typing && query) setQuery('');
+        else if (mOpen) setMOpen(false);
+        else if (mSearch) setMSearch(false);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [openId, query]);
+  }, [openId, query, mOpen, mSearch]);
+
+  /* v7.2.1 — 검색어가 있으면 모바일 검색줄을 자동으로 열어 둔다(배지 표시) */
+  useEffect(() => {
+    if (query.trim()) setMSearch(true);
+  }, [query]);
+
+  /* v7.2.1 — 모바일 🔍 토글: 열 때 입력창 포커스, 닫을 때 검색어도 정리한다 */
+  const focusSearchInput = () => {
+    setTimeout(() => {
+      const inp = document.querySelector('#searchBox input');
+      if (inp && inp.focus) inp.focus();
+    }, 80);
+  };
+  const toggleMSearch = useCallback(() => {
+    setMSearch((prev) => {
+      if (prev) {
+        setQuery('');
+        return false;
+      }
+      focusSearchInput();
+      return true;
+    });
+  }, []);
+  const closeMFilter = useCallback(() => {
+    setMOpen(false);
+    if (!query.trim()) setMSearch(false);
+  }, [query]);
 
   /* v6.3 — 좌측 라벨은 짧게: 「2026 53주차 · 12.27」 */
   const weekCompact = useMemo(() => {
@@ -801,6 +834,25 @@ export default function HomeApp({ds}) {
     ? st.otts.map((k) => ix.OTT_NAME[k]).join(' + ') + ' 선택 중'
     : '내 OTT 선택';
 
+  /* v7.2.1 — 모바일 컴팩트 바 1줄 요약: 「내 OTT · 전체」 / 「넷플릭스 + 티빙」 / 「구독 없음」 + 활성 빠른 필터 「· 못 봄」 */
+  const mSummary = useMemo(() => {
+    let base;
+    if (st.none) base = '구독 없음';
+    else if (st.otts.length) {
+      const names = st.otts.map((k) => ix.OTT_NAME[k]);
+      base = names.length <= 2 ? names.join(' + ') : `${names[0]} + ${names[1]} 외 ${names.length - 2}곳`;
+    } else base = '내 OTT · 전체';
+    const stShort = status === 'watch' ? '볼 수 있음' : status === 'free' ? '무료' : status === 'miss' ? '못 봄' : '';
+    return stShort ? `${base} · ${stShort}` : base;
+  }, [st, status, ix]);
+
+  /* v7.2.1 — 모바일 패널 「초기화」: OTT 선택·빠른 필터·검색어를 모두 처음 상태로 */
+  const resetAllFilters = () => {
+    setSt({otts: [], none: false});
+    setStatus('all');
+    setQuery('');
+  };
+
   /* v7.2 — 선택 조합이 「전체」가 아닐 때만 보이는 「링크 복사」: 현재 조합 URL 을 클립보드로 */
   const hasSel = st.none || st.otts.length > 0;
   const copyLink = useCallback(() => {
@@ -986,57 +1038,106 @@ export default function HomeApp({ds}) {
 
       <section className="board" id="list" aria-labelledby="listScope">
         <div className="wrap">
-          <div className="ott">
-          <div className="ott__row">
-            <p className={'ott__hint' + (!st.otts.length && !st.none ? ' ott__hint--cta' : '')} id="dockHint">
-              {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
-              {dockHint}
-            </p>
-            {hasSel ? (
+          <div className={'mfilter' + (mOpen ? ' is-open' : '') + (mSearch ? ' is-search' : '')} id="mFilter" ref={mfilterRef}>
+            {/* v7.2.1 — 모바일 전용 1줄 컴팩트 바(48px): OTT·빠른 필터 요약 + 🔍 검색 토글. 데스크톱에서는 display:none */}
+            <div className="mbar" role="group" aria-label="OTT·빠른 필터와 검색">
               <button
                 type="button"
-                className={'ott__copy' + (copied ? ' is-copied' : '')}
-                id="copyOttLink"
-                onClick={copyLink}
-                aria-label="선택한 OTT 조합 링크 복사"
+                className="mbar__t"
+                id="mFilterToggle"
+                aria-expanded={mOpen}
+                aria-controls="mFilterPanel"
+                aria-label={`OTT·빠른 필터 ${mOpen ? '접기' : '펼치기'} — ${mSummary}`}
+                onClick={() => setMOpen((o) => !o)}
               >
-                {copied ? '복사했어요' : '링크 복사'}
+                {!hasSel && status === 'all' ? <span className="mbar__dot" aria-hidden="true" /> : null}
+                <span className="mbar__label" id="mFilterLabel">{mSummary}</span>
+                <svg className="mbar__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
+              <span className="mbar__sep" aria-hidden="true" />
+              <button
+                type="button"
+                className="mbar__s"
+                id="mSearchToggle"
+                aria-expanded={mSearch}
+                aria-controls="searchBox"
+                aria-label={searching ? `검색 중: ${query.trim()} — 검색 닫기` : mSearch ? '검색 닫기' : '검색 열기'}
+                onClick={toggleMSearch}
+              >
+                <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M13.2 13.2L17 17" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                </svg>
+                {searching ? <i className="mbar__badge" aria-hidden="true" /> : null}
+              </button>
+            </div>
+            {mOpen ? (
+              <div className="mfilter__scrim" aria-hidden="true" onClick={closeMFilter} />
             ) : null}
-          </div>
-            <div className="chips" id="ottChips">
-              <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
-                <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기 (선택 해제)">
-                  전체
-                </ToggleButton>
-                {ix.OTT.map((k) => (
-                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
-                    <span className="chip-in">
-                      <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
-                      <OttMark k={k} size={14} className="chip__logo" />
-                      <span>{ix.OTT_NAME[k]}</span>
-                    </span>
-                  </ToggleButton>
-                ))}
-                <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
-                  구독 없음
-                </ToggleButton>
-              </ToggleButtonGroup>
-            </div>
-          </div>
+            <div className="mpanel" id="mFilterPanel">
+              <div className="mpanel__in">
+                <div className="ott">
+                <div className="ott__row">
+                  <p className={'ott__hint' + (!st.otts.length && !st.none ? ' ott__hint--cta' : '')} id="dockHint">
+                    {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
+                    {dockHint}
+                  </p>
+                  {hasSel ? (
+                    <button
+                      type="button"
+                      className={'ott__copy' + (copied ? ' is-copied' : '')}
+                      id="copyOttLink"
+                      onClick={copyLink}
+                      aria-label="선택한 OTT 조합 링크 복사"
+                    >
+                      {copied ? '복사했어요' : '링크 복사'}
+                    </button>
+                  ) : null}
+                </div>
+                  <div className="chips" id="ottChips">
+                    <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
+                      <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기 (선택 해제)">
+                        전체
+                      </ToggleButton>
+                      {ix.OTT.map((k) => (
+                        <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
+                          <span className="chip-in">
+                            <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
+                            <OttMark k={k} size={14} className="chip__logo" />
+                            <span>{ix.OTT_NAME[k]}</span>
+                          </span>
+                        </ToggleButton>
+                      ))}
+                      <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
+                        구독 없음
+                      </ToggleButton>
+                    </ToggleButtonGroup>
+                  </div>
+                </div>
 
-          <div className="bar">
-            <div id="quickFilter">
-              <SegmentedControl label="빠른 필터" value={status} onChange={setStatus} size="sm">
-                <SegmentedControlItem value="all" label={`전체 (${pillCounts.total})`} />
-                <SegmentedControlItem value="watch" label={`볼 수 있음 (${pillCounts.watch})`} />
-                <SegmentedControlItem value="free" label={`무료 (${pillCounts.free})`} />
-                <SegmentedControlItem value="miss" label={`못 봄 (${pillCounts.miss})`} />
-              </SegmentedControl>
-            </div>
-            <div className="bar__search" id="searchBox">
-              <TextInput label="제목 또는 장르로 찾기" isLabelHidden type="search" placeholder="제목 또는 장르 검색…" value={query} onChange={setQuery} />
-              <kbd className="searchkbd" aria-hidden="true">/</kbd>
+                <div className="bar">
+                  <div id="quickFilter">
+                    <SegmentedControl label="빠른 필터" value={status} onChange={setStatus} size="sm">
+                      <SegmentedControlItem value="all" label={`전체 (${pillCounts.total})`} />
+                      <SegmentedControlItem value="watch" label={`볼 수 있음 (${pillCounts.watch})`} />
+                      <SegmentedControlItem value="free" label={`무료 (${pillCounts.free})`} />
+                      <SegmentedControlItem value="miss" label={`못 봄 (${pillCounts.miss})`} />
+                    </SegmentedControl>
+                  </div>
+                  <div className="bar__search" id="searchBox">
+                    <TextInput label="제목 또는 장르로 찾기" isLabelHidden type="search" placeholder="제목 또는 장르 검색…" value={query} onChange={setQuery} />
+                    <kbd className="searchkbd" aria-hidden="true">/</kbd>
+                  </div>
+                </div>
+
+                {/* 모바일 패널 하단(데스크톱 숨김): 초기화 · 완료 */}
+                <div className="mpanel__foot">
+                  <button type="button" className="mfootbtn" id="mReset" onClick={resetAllFilters}>초기화</button>
+                  <button type="button" className="mfootbtn mfootbtn--done" id="mDone" onClick={closeMFilter}>완료</button>
+                </div>
+              </div>
             </div>
           </div>
 

@@ -1151,10 +1151,31 @@ def build_home():
         '</div></div></section>\n'
     )
 
+    # v7.2.1 — SSR 기본 상태는 React 와 같은 「접힌 모바일 필터」: 48px 1줄 바 + 접히는 패널(ott·빠른 필터)
+    mbar = (
+        '<div class="mbar" role="group" aria-label="OTT·빠른 필터와 검색">'
+        '<button type="button" class="mbar__t" id="mFilterToggle" aria-expanded="false" aria-controls="mFilterPanel" aria-label="OTT·빠른 필터 펼치기 — 내 OTT · 전체">'
+        '<span class="mbar__dot" aria-hidden="true"></span><span class="mbar__label" id="mFilterLabel">내 OTT · 전체</span>'
+        '<svg class="mbar__chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+        '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '</button>'
+        '<span class="mbar__sep" aria-hidden="true"></span>'
+        '<button type="button" class="mbar__s" id="mSearchToggle" aria-expanded="false" aria-controls="searchBox" aria-label="검색 열기">'
+        '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true">'
+        '<circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7"/>'
+        '<path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>'
+        '</button>'
+        '</div>'
+    )
     board = (
         '<section class="board" id="list" aria-labelledby="listScope"><div class="wrap">'
+        '<div class="mfilter" id="mFilter">'
+        + mbar +
+        '<div class="mpanel" id="mFilterPanel"><div class="mpanel__in">'
         '<div class="ott">'
+        '<div class="ott__row">'
         '<p class="ott__hint ott__hint--cta" id="dockHint"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT 선택</p>'
+        '</div>'
         f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
         '</div>'
         '<div class="bar">'
@@ -1165,6 +1186,12 @@ def build_home():
         f'<button class="seg" type="button" data-status="miss" aria-pressed="false">못 봄 ({miss})</button>'
         '</div>'
         '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"><kbd class="searchkbd" aria-hidden="true">/</kbd></div>'
+        '</div>'
+        '<div class="mpanel__foot">'
+        '<button type="button" class="mfootbtn" id="mReset">초기화</button>'
+        '<button type="button" class="mfootbtn mfootbtn--done" id="mDone">완료</button>'
+        '</div>'
+        '</div></div>'
         '</div>'
         '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2></div>'
         f'<ul class="cards" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_cards}</ul>'

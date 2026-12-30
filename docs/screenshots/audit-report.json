@@ -75,14 +75,7 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7241
-  },
-  {
-   "name": "home-390-netflix",
-   "url": "/index.html?ott=netflix",
-   "overflow_px": 0,
-   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7042
+   "bodyH": 6997
   },
   {
    "name": "category-390",
@@ -103,28 +96,28 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7242
+   "bodyH": 6998
   },
   {
    "name": "home-360-bottom",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7242
+   "bodyH": 6998
   },
   {
    "name": "home-320",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7394
+   "bodyH": 7101
   },
   {
    "name": "home-320-bottom",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7394
+   "bodyH": 7101
   }
  ],
  "errors": [],
@@ -531,7 +524,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:35435/index.html?ott=netflix,tving”"
+   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:55349/index.html?ott=netflix,tving”"
   },
   {
    "ok": true,
@@ -851,31 +844,15 @@
   },
   {
    "ok": true,
+   "msg": "v7.2.1 desktop ≥768 unchanged @768px: mobile bar none · desktop chips 2 row(s) of 40px · .ott 113px · .bar 50px · grid top 431px — identical to v7.2 baseline · 4 quick filters + search · overflow 0px"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 desktop ≥768 unchanged @1024px: mobile bar none · desktop chips 1 row(s) of 40px · .ott 67px · .bar 50px · grid top 386px — identical to v7.2 baseline · 4 quick filters + search · overflow 0px"
+  },
+  {
+   "ok": true,
    "msg": "no horizontal overflow @home-390: scrollWidth 390 = clientWidth 390 (overflow 0px)"
-  },
-  {
-   "ok": true,
-   "msg": "mobile OTT filter = 3×3 grid: 9 buttons · 3 rows · each 114×44px (≥44 tap target)"
-  },
-  {
-   "ok": true,
-   "msg": "zero horizontal scroll on the 390px filter: span 18–372px within 390 · scrollW 354 ≤ clientW 354 · group 354≤354 · mask “none” · overflow-x visible"
-  },
-  {
-   "ok": true,
-   "msg": "all 9 labels intact (쿠팡플레이 not clipped): clipped buttons 0 · ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
-  },
-  {
-   "ok": true,
-   "msg": "v7 mobile chips keep the 7 brand-colour dots: 7 dots"
-  },
-  {
-   "ok": true,
-   "msg": "v7.1 390px 디즈니+ chip breathing room: left 9.8px · right 9.8px (≥6px) · inner 94.4px in 114px chip · padding-inline 6px · content 12.5px · no clip (112≤112)"
-  },
-  {
-   "ok": true,
-   "msg": "v7.1 390px poster cards: 3:2 crop (1.5) · rank badge ↔ title gap 35.2px (≥8) · 04 언내추럴 crop “50% 44%” keeps the printed title clear of the badge"
   },
   {
    "ok": true,
@@ -891,15 +868,23 @@
   },
   {
    "ok": true,
-   "msg": "v7 mobile poster cards: 2 columns of 172×115px (16:10 image 170×113) · [↗] target 44×44px (≥44) · right edge 190px · scrollWidth 390 (no horizontal overflow)"
+   "msg": "v7.2.1 mobile filter collapsed to ONE 48px line @390: #mFilter 48px (≤56; v7.2 was 5 rows ≈290px) · .mbar 354×48px · 「내 OTT · 전체」 (clipped False) · aria-expanded false → mFilterPanel · CTA dot True"
   },
   {
    "ok": true,
-   "msg": "quick filter fits 390: 4 items · scrollW 336 ≤ clientW 336"
+   "msg": "v7.2.1 compact bar touch targets ≥44px: summary button 303×44px · 🔍 search toggle 44×44px (aria-expanded false → searchBox)"
   },
   {
    "ok": true,
-   "msg": "v7 above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 4 full poster cards with 4 [↗] targets (grid top 603px)"
+   "msg": "v7.2.1 OTT panel starts collapsed: .mpanel height 0px · inner visibility hidden (not painted, not tabbable, height 0)"
+  },
+  {
+   "ok": true,
+   "msg": "v7 mobile poster cards: 2 columns of 172×115px (3:2 image 170×113) · [↗] target 44×44px (≥44) · right edge 190px · scrollWidth 390 (no horizontal overflow)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 above the fold @390×844 now fits 6 full poster cards (8 touched) with 6 [↗] targets — grid top 359px (v7.2: 603px with only 4 cards; filter block now 48px)"
   },
   {
    "ok": true,
@@ -907,19 +892,83 @@
   },
   {
    "ok": true,
-   "msg": "mobile search “언내추럴” → 1 row · scrollWidth 390"
+   "msg": "v7.2.1 tapping the bar expands the panel: #mFilter 48px → 352px · 9 OTT chips + 4 quick filters visible · quick filter cells [80, 44] (44px tall) · aria-expanded true"
   },
   {
    "ok": true,
-   "msg": "no horizontal overflow @home-390-netflix: scrollWidth 390 = clientWidth 390 (overflow 0px)"
+   "msg": "v7.2.1 opened mobile OTT filter = 3×3 grid: 9 buttons · 3 rows · each 114×44px (≥44 tap target)"
   },
   {
    "ok": true,
-   "msg": "v6.4 mobile 넷플릭스: 7 / 9 · “넷플릭스로 7편 · 무료 1 · 못 봄 1” · hook “티빙을 더하면 1편을 더 볼 수 있어요” · off rows 1 · quick filter ['전체 (9)', '볼 수 있음 (7)', '무료 (1)', '못 봄 (1)']"
+   "msg": "zero horizontal scroll on the 390px filter panel: span 18–372px within 390 · scrollW 354 ≤ clientW 354 · group 354≤354 · mask “none” · overflow-x visible"
   },
   {
    "ok": true,
-   "msg": "all visible <img> loaded @home-390-netflix: 12/20 visible images, broken 0 []"
+   "msg": "all 9 labels intact in the opened panel (쿠팡플레이 not clipped): clipped buttons 0 · ['전체', '넷플릭스', '티빙', '쿠팡플레이', '웨이브', '디즈니+', '왓챠', '라프텔', '구독 없음']"
+  },
+  {
+   "ok": true,
+   "msg": "v7 mobile chips keep the 7 brand-colour dots inside the panel: 7 dots"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 opened panel 390px 디즈니+ chip breathing room: left 9.8px · right 9.8px (≥6px) · inner 94.4px in 114px chip · padding-inline 6px · content 12.5px · no clip (112≤112)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 panel footer: 초기화 · 완료 [{'t': '초기화', 'w': 173, 'h': 44}, {'t': '완료', 'w': 173, 'h': 44}] (≥44px) · background scrim position fixed (z 0) · search row display none until 🔍"
+  },
+  {
+   "ok": true,
+   "msg": "all visible <img> loaded @home-390-open: 21/29 visible images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 mobile tap 넷플릭스 inside the open panel: 7/9 · “넷플릭스로 7편 · 무료 1 · 못 봄 1” · bar summary 「넷플릭스」 · URL ?ott=netflix · saved [\"netflix\"] · dimmed cards 1"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 mobile multi-OTT (넷플릭스 + 티빙) from the panel: 8/9 · “넷플릭스 + 티빙으로 8편 · 무료 1 · 못 봄 0” · bar summary 「넷플릭스 + 티빙」 · URL ?ott=netflix,tving · saved [\"netflix\",\"tving\"] · 「링크 복사」 44px · dimmed cards 0 · overflow 0px"
+  },
+  {
+   "ok": true,
+   "msg": "all visible <img> loaded @home-390-netflix: 9/17 visible images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 tapping a background card closes the panel cleanly: #mFilter back to 48px (visibility hidden) · bar keeps 「넷플릭스 + 티빙」 (1-line summary) · ?ott= kept · card dialog opened False · 6 full cards visible from y 359px"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 panel 초기화 resets OTT selection + quick filter + query: 8/9 · bar 「내 OTT · 전체」 · URL “” · pressed ['전체'] · link-copy hidden True"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 panel 완료 closes it back to the 48px bar: #mFilter 48px · aria-expanded false · 「내 OTT · 전체」"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 🔍 opens ONLY the search row: input 354×44px · focused True · aria-expanded true · bar stays 48px · OTT none / quick none / footer none stay hidden"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 mobile search “언내추럴” → 1 row · scrollWidth 390 · 🔍 badge True · bar stays 48px · aria-expanded true · summary 「내 OTT · 전체」"
+  },
+  {
+   "ok": true,
+   "msg": "all visible <img> loaded @home-390-search: 13/21 visible images, broken 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 검색 지우기 × clears the query: input “” · 🔍 badge False · back to 9 poster cards"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 tapping 🔍 again closes the search row: #mFilter 48px · aria-expanded false · panel visibility hidden"
+  },
+  {
+   "ok": true,
+   "msg": "v7.2.1 Escape closes the open filter panel: #mFilter 48px · aria-expanded false · panel visibility hidden"
   },
   {
    "ok": true,
@@ -935,7 +984,7 @@
   },
   {
    "ok": true,
-   "msg": "all visible <img> loaded @home-390-bottom: 12/21 visible images, broken 0 []"
+   "msg": "all visible <img> loaded @home-390-bottom: 21/30 visible images, broken 0 []"
   },
   {
    "ok": true,
@@ -963,7 +1012,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 360px: page overflow 0px (all44 open 0px · 44 rows) · 디즈니+ chip margins 8.7/8.7px (≥6.0) · quick filter clipped 0 · cards 3:2 (1.5), title gap 25.2px · JS errors 0"
+   "msg": "v7.2.1 360px: overflow 0px collapsed / 0px panel open (all44 0px · 44 rows) · 48px bar 「내 OTT · 전체」 (clipped False) · 🔍 44×44 → panel 9 chips (44px) + footer 44px · 디즈니+ chip margins 8.7/8.7px (≥6.0) · quick filter clipped 0 · cards 3:2 (1.5), title gap 25.2px · first screen 6 full cards · JS errors 0"
   },
   {
    "ok": true,
@@ -979,7 +1028,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 320px: page overflow 0px (all44 open 0px · 44 rows) · 디즈니+ chip margins 6.1/6.1px (≥5.5) · quick filter clipped 0 · cards 3:2 (1.5), title gap 11.9px · JS errors 0"
+   "msg": "v7.2.1 320px: overflow 0px collapsed / 0px panel open (all44 0px · 44 rows) · 48px bar 「내 OTT · 전체」 (clipped False) · 🔍 44×44 → panel 9 chips (44px) + footer 44px · 디즈니+ chip margins 6.1/6.1px (≥5.5) · quick filter clipped 0 · cards 3:2 (1.5), title gap 11.9px · first screen 8 full cards · JS errors 0"
   },
   {
    "ok": true,
@@ -1245,22 +1294,26 @@
   "36-desktop-1280-questions-list.png",
   "37-desktop-1280-question.png",
   "28-mobile-390-home.png",
-  "29-mobile-390-search.png",
+  "28b-mobile-390-filter-open.png",
   "30-mobile-390-netflix.png",
+  "30b-mobile-390-selected-collapsed.png",
+  "29-mobile-390-search.png",
   "31-mobile-390-bottomsheet.png",
   "32-mobile-390-all44.png",
   "33-mobile-390-taste.png",
   "34-mobile-390-data.png",
   "35-mobile-390-category.png",
   "36-mobile-390-work.png",
-  "v71-tiny-360-home.png",
-  "v71-tiny-360-all44.png",
-  "v71-tiny-360-taste.png",
-  "v71-tiny-360-data.png",
-  "v71-tiny-320-home.png",
-  "v71-tiny-320-all44.png",
-  "v71-tiny-320-taste.png",
-  "v71-tiny-320-data.png",
+  "v721-tiny-360-home.png",
+  "v721-tiny-360-open.png",
+  "v721-tiny-360-all44.png",
+  "v721-tiny-360-taste.png",
+  "v721-tiny-360-data.png",
+  "v721-tiny-320-home.png",
+  "v721-tiny-320-open.png",
+  "v721-tiny-320-all44.png",
+  "v721-tiny-320-taste.png",
+  "v721-tiny-320-data.png",
   "40-header-brand-2x.png",
   "40-brand-200pct.png",
   "41-ott-filter-2x.png",
@@ -1522,15 +1575,27 @@
    "bad": [],
    "lazyHidden": 8
   },
+  "home-390-open": {
+   "total": 29,
+   "visible": 21,
+   "bad": [],
+   "lazyHidden": 8
+  },
   "home-390-netflix": {
-   "total": 20,
-   "visible": 12,
+   "total": 17,
+   "visible": 9,
+   "bad": [],
+   "lazyHidden": 8
+  },
+  "home-390-search": {
+   "total": 21,
+   "visible": 13,
    "bad": [],
    "lazyHidden": 8
   },
   "home-390-bottom": {
-   "total": 21,
-   "visible": 12,
+   "total": 30,
+   "visible": 21,
    "bad": [],
    "lazyHidden": 9
   }
@@ -1805,7 +1870,7 @@
    "AI 비교 → index.html#taste",
    "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:35435/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:55349/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -3484,15 +3549,43 @@
   "zeroSr": "0회",
   "zeroColor": "rgb(128, 133, 142)"
  },
+ "desktop_768_regression": {
+  "mbar": "none",
+  "rows": 2,
+  "chipH": 40,
+  "ottH": 113,
+  "barH": 50,
+  "gridTop": 431,
+  "qf": 4,
+  "search": true,
+  "foot": "none",
+  "scrim": false,
+  "sw": 768,
+  "cw": 768
+ },
+ "desktop_1024_regression": {
+  "mbar": "none",
+  "rows": 1,
+  "chipH": 40,
+  "ottH": 67,
+  "barH": 50,
+  "gridTop": 386,
+  "qf": 4,
+  "search": true,
+  "foot": "none",
+  "scrim": false,
+  "sw": 1024,
+  "cw": 1024
+ },
  "mobile": {
   "dashH": 213,
   "dashB": 269,
-  "gridTop": 603,
+  "gridTop": 359,
   "cards": 9,
   "cols": 2,
-  "vis": 4,
-  "watches": 4,
-  "chipH": 44,
+  "vis": 6,
+  "touched": 8,
+  "watches": 6,
   "cardW": 172,
   "cardH": 115,
   "imgW": 170,
@@ -3502,11 +3595,24 @@
   "goRight": 185,
   "cardRight": 190,
   "sw": 390,
-  "qfScroll": 336,
-  "qfClient": 336,
-  "qfItems": 4,
-  "chipsVisibleInFold": 9,
-  "vh": 844,
+  "mfH": 48,
+  "mbarH": 48,
+  "mbarW": 354,
+  "mbarTop": 280,
+  "mbarBottom": 328,
+  "btnH": 44,
+  "btnW": 303,
+  "srH": 44,
+  "srW": 44,
+  "mLabel": "내 OTT · 전체",
+  "labelClipped": false,
+  "exp": "false",
+  "ctl": "mFilterPanel",
+  "sExp": "false",
+  "sCtl": "searchBox",
+  "panelVis": "hidden",
+  "panelH": 0,
+  "dot": true,
   "hint": {
    "text": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
    "shown": true,
@@ -3522,12 +3628,12 @@
    "shown": true
   }
  },
- "chips_390": {
+ "chips_390_open": {
   "n": 9,
   "astryx": 9,
-  "minTop": 306,
-  "maxTop": 406,
-  "bottom": 450,
+  "minTop": 364,
+  "maxTop": 464,
+  "bottom": 508,
   "rowCount": 3,
   "oneLine": false,
   "heights": [
@@ -3637,6 +3743,48 @@
    "false"
   ]
  },
+ "mobile_open": {
+  "h": 352,
+  "exp": "true",
+  "panelVis": "visible",
+  "chipsVis": 9,
+  "qfVis": 4,
+  "qf": [
+   [
+    80,
+    44
+   ],
+   [
+    80,
+    44
+   ],
+   [
+    80,
+    44
+   ],
+   [
+    80,
+    44
+   ]
+  ],
+  "qfN": 4,
+  "foot": [
+   {
+    "t": "초기화",
+    "w": 173,
+    "h": 44
+   },
+   {
+    "t": "완료",
+    "w": 173,
+    "h": 44
+   }
+  ],
+  "scrimPos": "fixed",
+  "scrimZ": "0",
+  "searchDisplay": "none",
+  "sw": 390
+ },
  "chip_disney_390": {
   "left": 9.8,
   "right": 9.8,
@@ -3647,32 +3795,21 @@
   "pad": "6px",
   "font": "12.5px"
  },
- "mobile_cards_v71": [
-  {
-   "id": "hometown-cha-cha-cha",
-   "ratio": 1.5,
-   "gapTop": 35.2,
-   "objPos": "50% 22%"
-  },
-  {
-   "id": "breaking-bad",
-   "ratio": 1.5,
-   "gapTop": 35.2,
-   "objPos": "50% 25%"
-  },
-  {
-   "id": "friends",
-   "ratio": 1.5,
-   "gapTop": 35.2,
-   "objPos": "50% 5%"
-  },
-  {
-   "id": "unnatural",
-   "ratio": 1.5,
-   "gapTop": 35.2,
-   "objPos": "50% 44%"
-  }
- ],
+ "mobile_multi": {
+  "big": "8",
+  "brk": "넷플릭스 + 티빙으로 8편 · 무료 1 · 못 봄 0",
+  "lbl": "넷플릭스 + 티빙",
+  "url": "?ott=netflix,tving",
+  "ls": "[\"netflix\",\"tving\"]",
+  "pressed": [
+   "넷플릭스",
+   "티빙"
+  ],
+  "copy": "링크 복사",
+  "copyH": 44,
+  "offCards": 0,
+  "sw": 390
+ },
  "bottomsheet_v72": {
   "v": "넷플릭스 · 티빙",
   "verdict": "지금 볼 수 있어요\n넷플릭스 · 티빙",
@@ -3689,8 +3826,10 @@
   "qfOver": 0,
   "overflow": [
    0,
+   0,
    0
-  ]
+  ],
+  "barH": 48
  },
  "weights_meter_360": [
   {
@@ -3732,8 +3871,10 @@
   "qfOver": 0,
   "overflow": [
    0,
+   0,
    0
-  ]
+  ],
+  "barH": 48
  },
  "weights_meter_320": [
   {
@@ -3828,10 +3969,10 @@
  },
  "important_count": 5,
  "summary": {
-  "checks": 272,
-  "passed": 272,
+  "checks": 286,
+  "passed": 286,
   "failed": 0,
-  "screenshots": 48,
+  "screenshots": 52,
   "errors": []
  }
 }

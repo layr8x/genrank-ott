@@ -35,6 +35,10 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
   · v7.1: share card / photo-save removed (0 hits across 71 pages) · 390 디즈니+ chip ≥6px padding · 320/360/390 overflow 0 ·
     #all44 board on #101218 with #181B24 chips · AI weights card + heat tray + question board · Q&A 6 cards on #181B24 ·
     hover lift + poster zoom, gauge/panel fades, drawer slide-in, reduced-motion off.
+  · v7.2.1: mobile (≤767px) filter collapsed to ONE 48px bar (「내 OTT · 전체 ▾」 + 🔍 44×44) above 6 full poster cards ·
+    tap → 3×3 OTT panel + 4 quick filters + 초기화/완료 + scrim (tap background closes cleanly) · multi-OTT + ?ott= from the panel ·
+    🔍 opens only the search row (badge while searching, Esc closes) · desktop ≥768 identical to the v7.2 baseline (768 · 1024 measured) ·
+    320/360/390 overflow 0 collapsed + open.
   · v7: three-tier dark surfaces (canvas #06070A < section #101218 < card/button #181B24, hover #212531) ·
     home #1 works become a 3×3 poster card grid (16:10 crop · rank 01..09 · title·genre·year·OTT line ·
     full-colour available · red 「무료」 badge · grayscale opacity .28 「못 봄」 cards) · 디즈니+ → 8 dimmed
@@ -1649,6 +1653,30 @@ def main():
         ok(len(errs) == 0, f"desktop 1440 JS errors / bad responses: {len(errs)} {errs[:3]}")
         ok(len(errs2) == 0, f"desktop 1280 JS errors / bad responses: {len(errs2)} {errs2[:3]}")
 
+        # ═══ v7.2.1 데스크톱 경계(768 · 1024) 무변경 회귀 — v7.2 기준선과 같은 값 ═══
+        for vw_d, base_d in ((768, {"rows": 2, "chipH": 40, "ottH": 113, "barH": 50, "gridTop": 431}), (1024, {"rows": 1, "chipH": 40, "ottH": 67, "barH": 50, "gridTop": 386})):
+            ctxd = b.new_context(viewport={"width": vw_d, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+            pd = ctxd.new_page()
+            pd.goto(base + "/index.html", wait_until="networkidle")
+            pd.wait_for_timeout(700)
+            dd = pd.evaluate("""() => {
+                const q = (s) => document.querySelector(s);
+                const chips = [...document.querySelectorAll('#ottChips button')].map(b => b.getBoundingClientRect());
+                const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+                return {mbar: getComputedStyle(q('.mbar')).display, rows: new Set(chips.map(r => Math.round(r.top))).size, chipH: Math.round(chips[0].height),
+                        ottH: Math.round(q('.ott').getBoundingClientRect().height), barH: Math.round(q('.bar').getBoundingClientRect().height),
+                        gridTop: Math.round(q('#topGrid').getBoundingClientRect().top),
+                        qf: [...document.querySelectorAll('#quickFilter button')].filter(vis).length, search: vis(q('#searchBox input')),
+                        foot: getComputedStyle(q('.mpanel__foot')).display, scrim: !!q('.mfilter__scrim'),
+                        sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth};
+            }""")
+            report[f"desktop_{vw_d}_regression"] = dd
+            ok(dd["mbar"] == "none" and dd["foot"] == "none" and not dd["scrim"] and dd["qf"] == 4 and dd["search"] and dd["sw"] <= dd["cw"]
+               and dd["rows"] == base_d["rows"] and dd["chipH"] == base_d["chipH"] and dd["ottH"] == base_d["ottH"] and dd["barH"] == base_d["barH"] and dd["gridTop"] == base_d["gridTop"],
+               f"v7.2.1 desktop ≥768 unchanged @{vw_d}px: mobile bar {dd['mbar']} · desktop chips {dd['rows']} row(s) of {dd['chipH']}px · .ott {dd['ottH']}px · .bar {dd['barH']}px · grid top {dd['gridTop']}px — identical to v7.2 baseline · 4 quick filters + search · overflow {dd['sw'] - dd['cw']}px")
+            ctxd.close()
+
+
         # ═══ Mobile 390×844 ═══
         ctx3 = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=2, is_mobile=True, has_touch=True)
         p3 = ctx3.new_page()
@@ -1660,42 +1688,96 @@ def main():
         p3.wait_for_timeout(900)
         p3.evaluate("document.documentElement.style.scrollBehavior='auto'")
         check_page(p3, "home-390")
-        mc = p3.evaluate(CHIPS_JS)
         mfold = p3.evaluate("""() => {
-            const d = document.querySelector('.dash').getBoundingClientRect();
+            const q = (s) => document.querySelector(s);
+            const d = q('.dash').getBoundingClientRect();
             const cards = [...document.querySelectorAll('#topGrid .pcard')];
             const vis = cards.filter(r => { const b = r.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const touched = cards.filter(r => { const b = r.getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; }).length;
             const watches = [...document.querySelectorAll('#topGrid a.pcard__go')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
-            const img = document.querySelector('#topGrid .pcard__img').getBoundingClientRect();
+            const img = q('#topGrid .pcard__img').getBoundingClientRect();
             const r0 = cards[0].getBoundingClientRect();
-            const go = document.querySelector('#topGrid a.pcard__go').getBoundingClientRect();
-            const qf = document.querySelector('#quickFilter .astryx-segmented-control');
-            const chips = [...document.querySelectorAll('#ottChips button')].filter(e => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length;
+            const go = q('#topGrid a.pcard__go').getBoundingClientRect();
             const lefts = [...new Set(cards.map(c => Math.round(c.getBoundingClientRect().left)))].length;
-            return {dashH: Math.round(d.height), dashB: Math.round(d.bottom), gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top),
-                    cards: cards.length, cols: lefts, vis, watches, chipH: Math.round(document.querySelector('#ottChips button').getBoundingClientRect().height),
+            const mf = q('#mFilter').getBoundingClientRect();
+            const bar = q('.mbar').getBoundingClientRect();
+            const tgl = q('#mFilterToggle'); const tr = tgl.getBoundingClientRect();
+            const sbtn = q('#mSearchToggle'); const sr = sbtn.getBoundingClientRect();
+            const lbl = q('#mFilterLabel');
+            return {dashH: Math.round(d.height), dashB: Math.round(d.bottom), gridTop: Math.round(q('#topGrid').getBoundingClientRect().top),
+                    cards: cards.length, cols: lefts, vis, touched, watches,
                     cardW: Math.round(r0.width), cardH: Math.round(r0.height), imgW: Math.round(img.width), imgH: Math.round(img.height),
                     goH: Math.round(go.height), goW: Math.round(go.width), goRight: Math.round(go.right), cardRight: Math.round(r0.right), sw: document.documentElement.scrollWidth,
-                    qfScroll: qf.scrollWidth, qfClient: qf.clientWidth, qfItems: qf.querySelectorAll('button').length,
-                    chipsVisibleInFold: chips, vh: innerHeight,
-                    hint: (() => { const e = document.querySelector('#verdictHint'); if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return {text: e.textContent.trim(), shown: r.width > 0 && r.height > 0, lines: Math.round(r.height / parseFloat(cs.lineHeight))}; })(),
-                    summary: ((document.querySelector('#verdictBreak') || {}).textContent || '').trim(),
-                    scope: ((document.querySelector('#verdictScope') || {}).textContent || '').trim(),
-                    gaugeW: Math.round(document.querySelector('#verdictGauge').getBoundingClientRect().width),
-                    gaugeRight: Math.round(document.querySelector('#verdictGauge').getBoundingClientRect().right),
+                    mfH: Math.round(mf.height), mbarH: Math.round(bar.height), mbarW: Math.round(bar.width), mbarTop: Math.round(bar.top), mbarBottom: Math.round(bar.bottom),
+                    btnH: Math.round(tr.height), btnW: Math.round(tr.width), srH: Math.round(sr.height), srW: Math.round(sr.width),
+                    mLabel: lbl.textContent.trim(), labelClipped: lbl.scrollWidth > lbl.clientWidth + 1,
+                    exp: tgl.getAttribute('aria-expanded'), ctl: tgl.getAttribute('aria-controls'),
+                    sExp: sbtn.getAttribute('aria-expanded'), sCtl: sbtn.getAttribute('aria-controls'),
+                    panelVis: getComputedStyle(q('.mpanel__in')).visibility, panelH: Math.round(q('.mpanel').getBoundingClientRect().height),
+                    dot: !!q('.mbar__dot'),
+                    hint: (() => { const e = q('#verdictHint'); if (!e) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return {text: e.textContent.trim(), shown: r.width > 0 && r.height > 0, lines: Math.round(r.height / parseFloat(cs.lineHeight))}; })(),
+                    summary: ((q('#verdictBreak') || {}).textContent || '').trim(),
+                    scope: ((q('#verdictScope') || {}).textContent || '').trim(),
+                    gaugeW: Math.round(q('#verdictGauge').getBoundingClientRect().width),
+                    gaugeRight: Math.round(q('#verdictGauge').getBoundingClientRect().right),
                     gaugeN: document.querySelectorAll('#verdictGauge .score__seg').length,
-                    age: (() => { const e = document.querySelector('#heroAge'); if (!e) return null; const r = e.getBoundingClientRect(); return {right: Math.round(r.right), shown: r.width > 0 && r.top < innerHeight}; })()};
+                    age: (() => { const e = q('#heroAge'); if (!e) return null; const r = e.getBoundingClientRect(); return {right: Math.round(r.right), shown: r.width > 0 && r.top < innerHeight}; })()};
         }""")
         report["mobile"] = mfold
-        report["chips_390"] = mc
+        ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
+        ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
+           f"v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
+        ok(mfold["gaugeN"] == 9 and 150 <= mfold["gaugeW"] <= 354 and mfold["gaugeRight"] <= 390 and mfold["age"] and mfold["age"]["shown"] and mfold["age"]["right"] <= 390,
+           f"v6.4 mobile 9-segment gauge fits 390: {mfold['gaugeN']} slots · {mfold['gaugeW']}px wide · right edge {mfold['gaugeRight']}px · age badge right {mfold['age'] and mfold['age']['right']}px")
+        # ── v7.2.1 — 기본 접힘: 48px 1줄 컴팩트 바가 전부 (기존 5줄 ~290px → ~80% 축소) ──
+        ok(mfold["mfH"] <= 56 and mfold["mbarH"] == 48 and mfold["mfH"] == mfold["mbarH"] and mfold["mLabel"] == "내 OTT · 전체" and not mfold["labelClipped"]
+           and mfold["exp"] == "false" and mfold["ctl"] == "mFilterPanel" and mfold["dot"],
+           f"v7.2.1 mobile filter collapsed to ONE 48px line @390: #mFilter {mfold['mfH']}px (≤56; v7.2 was 5 rows ≈290px) · .mbar {mfold['mbarW']}×{mfold['mbarH']}px · 「{mfold['mLabel']}」 (clipped {mfold['labelClipped']}) · aria-expanded {mfold['exp']} → {mfold['ctl']} · CTA dot {mfold['dot']}")
+        ok(mfold["btnH"] >= 44 and mfold["btnW"] >= 44 and mfold["srH"] >= 44 and mfold["srW"] == 44 and mfold["sExp"] == "false" and mfold["sCtl"] == "searchBox",
+           f"v7.2.1 compact bar touch targets ≥44px: summary button {mfold['btnW']}×{mfold['btnH']}px · 🔍 search toggle {mfold['srW']}×{mfold['srH']}px (aria-expanded {mfold['sExp']} → {mfold['sCtl']})")
+        ok(mfold["panelVis"] == "hidden" and mfold["panelH"] == 0,
+           f"v7.2.1 OTT panel starts collapsed: .mpanel height {mfold['panelH']}px · inner visibility {mfold['panelVis']} (not painted, not tabbable, height 0)")
+        ok(mfold["cards"] == 9 and mfold["cols"] == 2 and 160 <= mfold["cardW"] <= 180 and 100 <= mfold["cardH"] <= 116
+           and mfold["goH"] >= 44 and mfold["goW"] >= 44 and mfold["goRight"] <= 390 and mfold["cardRight"] <= 390 and mfold["sw"] <= 390,
+           f"v7 mobile poster cards: 2 columns of {mfold['cardW']}×{mfold['cardH']}px (3:2 image {mfold['imgW']}×{mfold['imgH']}) · [↗] target {mfold['goW']}×{mfold['goH']}px (≥44) · right edge {mfold['cardRight']}px · scrollWidth {mfold['sw']} (no horizontal overflow)")
+        ok(mfold["gridTop"] <= 380 and mfold["vis"] >= 6 and mfold["watches"] >= 6 and mfold["mbarBottom"] < mfold["gridTop"],
+           f"v7.2.1 above the fold @390×844 now fits {mfold['vis']} full poster cards ({mfold['touched']} touched) with {mfold['watches']} [↗] targets — grid top {mfold['gridTop']}px (v7.2: 603px with only 4 cards; filter block now {mfold['mfH']}px)")
+        shot(p3, "28-mobile-390-home.png")
+        check_images(p3, "home-390")
+
+        # ── v7.2.1 탭 → 아래로 펼쳐지는 패널: OTT 3×3 + 빠른 필터 4 + 초기화/완료 + 스크림 ──
+        p3.tap('#mFilterToggle')
+        p3.wait_for_timeout(520)
+        mc = p3.evaluate(CHIPS_JS)
+        mopen = p3.evaluate("""() => {
+            const q = (s) => document.querySelector(s);
+            const mf = q('#mFilter').getBoundingClientRect();
+            const qf = q('#quickFilter .astryx-segmented-control');
+            const qfb = [...document.querySelectorAll('#quickFilter button')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+            const foot = [...document.querySelectorAll('.mpanel__foot button')].map(b => { const r = b.getBoundingClientRect(); return {t: b.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height)}; });
+            const scrim = q('.mfilter__scrim');
+            const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= 0 && r.top < innerHeight; };
+            const chips = [...document.querySelectorAll('#ottChips button')];
+            return {h: Math.round(mf.height), exp: q('#mFilterToggle').getAttribute('aria-expanded'), panelVis: getComputedStyle(q('.mpanel__in')).visibility,
+                    chipsVis: chips.filter(vis).length, qfVis: [...document.querySelectorAll('#quickFilter button')].filter(vis).length, qf: qfb,
+                    qfN: qf.querySelectorAll('button').length, foot,
+                    scrimPos: scrim ? getComputedStyle(scrim).position : null, scrimZ: scrim ? getComputedStyle(scrim).zIndex : null,
+                    searchDisplay: getComputedStyle(q('.bar__search')).display,
+                    sw: document.documentElement.scrollWidth};
+        }""")
+        report["chips_390_open"] = mc
+        report["mobile_open"] = mopen
+        ok(mopen["exp"] == "true" and mopen["panelVis"] == "visible" and mopen["h"] >= mfold["mfH"] + 200 and mopen["chipsVis"] == 9 and mopen["qfVis"] == 4
+           and mopen["qfN"] == 4 and all(h == 44 and w >= 60 for w, h in mopen["qf"]),
+           f"v7.2.1 tapping the bar expands the panel: #mFilter {mfold['mfH']}px → {mopen['h']}px · 9 OTT chips + 4 quick filters visible · quick filter cells {mopen['qf'][0]} (44px tall) · aria-expanded {mopen['exp']}")
         ok(mc["n"] == 9 and mc["astryx"] == 9 and mc["rowCount"] == 3 and mc["minH"] >= 44 and len(mc["heights"]) == 1 and mc["minW"] == mc["maxW"],
-           f"mobile OTT filter = 3×3 grid: {mc['n']} buttons · {mc['rowCount']} rows · each {mc['minW']}×{mc['minH']}px (≥44 tap target)")
+           f"v7.2.1 opened mobile OTT filter = 3×3 grid: {mc['n']} buttons · {mc['rowCount']} rows · each {mc['minW']}×{mc['minH']}px (≥44 tap target)")
         ok(mc["left"] >= 0 and mc["right"] <= 390 and mc["scrollW"] <= mc["clientW"] + 1 and mc["groupScrollW"] <= mc["groupClientW"] + 1 and mc["mask"] in ("none", "") and mc["overflowX"] != "auto",
-           f"zero horizontal scroll on the 390px filter: span {mc['left']}–{mc['right']}px within 390 · scrollW {mc['scrollW']} ≤ clientW {mc['clientW']} · group {mc['groupScrollW']}≤{mc['groupClientW']} · mask “{mc['mask']}” · overflow-x {mc['overflowX']}")
+           f"zero horizontal scroll on the 390px filter panel: span {mc['left']}–{mc['right']}px within 390 · scrollW {mc['scrollW']} ≤ clientW {mc['clientW']} · group {mc['groupScrollW']}≤{mc['groupClientW']} · mask “{mc['mask']}” · overflow-x {mc['overflowX']}")
         ok(mc["labels"] == ["전체", "넷플릭스", "티빙", "쿠팡플레이", "웨이브", "디즈니+", "왓챠", "라프텔", "구독 없음"] and mc["over"] == 0,
-           f"all 9 labels intact (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
+           f"all 9 labels intact in the opened panel (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
         ok(len(mc["dots"]) == 7 and all(d["bg"] == exp_dots[d["k"].replace("chip__dot--", "")] for d in mc["dots"] if d["k"]),
-           f"v7 mobile chips keep the 7 brand-colour dots: {len(mc['dots'])} dots")
+           f"v7 mobile chips keep the 7 brand-colour dots inside the panel: {len(mc['dots'])} dots")
         mchip = p3.evaluate("""() => {
             const btn = [...document.querySelectorAll('#ottChips button')].find(b => (b.getAttribute('aria-label') || '') === '디즈니+');
             const inner = btn.querySelector('.chip-in'); const br = btn.getBoundingClientRect(); const ir = inner.getBoundingClientRect();
@@ -1703,49 +1785,105 @@ def main():
         }""")
         report["chip_disney_390"] = mchip
         ok(mchip["left"] >= 6 and mchip["right"] >= 6 and mchip["sw"] <= mchip["cw"] + 1,
-           f"v7.1 390px 디즈니+ chip breathing room: left {mchip['left']}px · right {mchip['right']}px (≥6px) · inner {mchip['innerW']}px in {mchip['btnW']}px chip · padding-inline {mchip['pad']} · content {mchip['font']} · no clip ({mchip['sw']}≤{mchip['cw']})")
-        mcard = p3.evaluate("""() => [...document.querySelectorAll('#topGrid .pcard')].slice(0, 4).map(c => {
-            const cr = c.getBoundingClientRect(); const rk = c.querySelector('.pcard__rank').getBoundingClientRect(); const t = c.querySelector('.pcard__title').getBoundingClientRect();
-            const md = c.querySelector('.pcard__media').getBoundingClientRect(); const im = c.querySelector('.pcard__img');
-            return {id: c.getAttribute('data-work'), ratio: +(md.width / md.height).toFixed(2), gapTop: +(t.top - rk.bottom).toFixed(1), objPos: im ? im.style.objectPosition : null};
-        })""")
-        report["mobile_cards_v71"] = mcard
-        _un = next((c for c in mcard if c["id"] == "unnatural"), None)
-        ok(len(mcard) == 4 and all(1.45 <= c["ratio"] <= 1.55 for c in mcard) and min(c["gapTop"] for c in mcard) >= 8 and _un and _un["objPos"] == "50% 44%",
-           f"v7.1 390px poster cards: 3:2 crop ({mcard[0]['ratio']}) · rank badge ↔ title gap {min(c['gapTop'] for c in mcard)}px (≥8) · 04 언내추럴 crop “{_un and _un['objPos']}” keeps the printed title clear of the badge")
-        ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
-        ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
-           f"v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
-        ok(mfold["gaugeN"] == 9 and 150 <= mfold["gaugeW"] <= 354 and mfold["gaugeRight"] <= 390 and mfold["age"] and mfold["age"]["shown"] and mfold["age"]["right"] <= 390,
-           f"v6.4 mobile 9-segment gauge fits 390: {mfold['gaugeN']} slots · {mfold['gaugeW']}px wide · right edge {mfold['gaugeRight']}px · age badge right {mfold['age'] and mfold['age']['right']}px")
-        ok(mfold["chipH"] >= 44 and mfold["cards"] == 9 and mfold["cols"] == 2 and 160 <= mfold["cardW"] <= 180 and 100 <= mfold["cardH"] <= 116
-           and mfold["goH"] >= 44 and mfold["goW"] >= 44 and mfold["goRight"] <= 390 and mfold["cardRight"] <= 390 and mfold["sw"] <= 390,
-           f"v7 mobile poster cards: 2 columns of {mfold['cardW']}×{mfold['cardH']}px (16:10 image {mfold['imgW']}×{mfold['imgH']}) · [↗] target {mfold['goW']}×{mfold['goH']}px (≥44) · right edge {mfold['cardRight']}px · scrollWidth {mfold['sw']} (no horizontal overflow)")
-        ok(mfold["qfItems"] == 4 and mfold["qfScroll"] <= mfold["qfClient"] + 1, f"quick filter fits 390: 4 items · scrollW {mfold['qfScroll']} ≤ clientW {mfold['qfClient']}")
-        ok(mfold["gridTop"] < mfold["vh"] - 200 and mfold["vis"] >= 4 and mfold["watches"] >= 4 and mfold["chipsVisibleInFold"] == 9,
-           f"v7 above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · {mfold['vis']} full poster cards with {mfold['watches']} [↗] targets (grid top {mfold['gridTop']}px)")
-        shot(p3, "28-mobile-390-home.png")
-        check_images(p3, "home-390")
+           f"v7.2.1 opened panel 390px 디즈니+ chip breathing room: left {mchip['left']}px · right {mchip['right']}px (≥6px) · inner {mchip['innerW']}px in {mchip['btnW']}px chip · padding-inline {mchip['pad']} · content {mchip['font']} · no clip ({mchip['sw']}≤{mchip['cw']})")
+        ok([f["t"] for f in mopen["foot"]] == ["초기화", "완료"] and all(f["h"] >= 44 for f in mopen["foot"]) and mopen["scrimPos"] == "fixed" and mopen["searchDisplay"] == "none",
+           f"v7.2.1 panel footer: 초기화 · 완료 {mopen['foot']} (≥44px) · background scrim position {mopen['scrimPos']} (z {mopen['scrimZ']}) · search row display {mopen['searchDisplay']} until 🔍")
+        shot(p3, "28b-mobile-390-filter-open.png")
+        check_images(p3, "home-390-open")
 
-        # 모바일 검색
-        p3.fill('#searchBox input', '언내추럴')
-        p3.wait_for_timeout(450)
-        msearch = p3.evaluate("() => ({n: document.querySelectorAll('#topGrid .row').length, t: (document.querySelector('#topGrid .row__title') || {}).textContent, scope: document.querySelector('#listScope').textContent, sw: document.documentElement.scrollWidth})")
-        ok(msearch["n"] == 1 and msearch["t"] == "언내추럴" and msearch["scope"] == "검색 결과" and msearch["sw"] <= 390, f"mobile search “언내추럴” → 1 row · scrollWidth {msearch['sw']}")
-        shot(p3, "29-mobile-390-search.png")
-        p3.tap('.linkbtn')
-        p3.wait_for_timeout(350)
-
+        # ── v7.2.1 패널 안에서 복수 OTT 토글: 넷플릭스 → 넷플릭스 + 티빙 (실시간 게이지·카드·?ott= 동기화) ──
         p3.tap('#ottChips button[aria-label="넷플릭스"]')
-        p3.wait_for_timeout(550)
-        p3.evaluate("window.scrollTo(0, 0)")
-        p3.wait_for_timeout(200)
-        check_page(p3, "home-390-netflix")
-        mob = score_state(p3)
-        ok(mob["big"] == "7" and mob["brk"] == exp_summary_netflix and mob["hint"] == exp_hint_netflix and mob["offRows"] == 1 and mob["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
-           f"v6.4 mobile 넷플릭스: {mob['big']} / 9 · “{mob['brk']}” · hook “{mob['hint']}” · off rows {mob['offRows']} · quick filter {mob['qf']}")
+        p3.wait_for_timeout(450)
+        m_one = p3.evaluate("""() => ({big: document.querySelector('#verdictBig').textContent, brk: document.querySelector('#verdictBreak').textContent.trim(),
+            lbl: document.querySelector('#mFilterLabel').textContent.trim(), url: location.search, ls: localStorage.getItem('gr-ott:otts'),
+            pressed: [...document.querySelectorAll('#ottChips button')].filter(b => (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('data-is-pressed') === 'true')).map(b => (b.getAttribute('aria-label') || b.textContent).trim()),
+            offCards: document.querySelectorAll('#topGrid .pcard--off').length, sw: document.documentElement.scrollWidth})""")
+        ok(m_one["big"] == "7" and m_one["brk"] == exp_summary_netflix and m_one["lbl"] == "넷플릭스" and m_one["url"] == "?ott=netflix" and m_one["ls"] == '["netflix"]'
+           and m_one["pressed"] == ["넷플릭스"] and m_one["offCards"] == 1 and m_one["sw"] <= 390,
+           f"v7.2.1 mobile tap 넷플릭스 inside the open panel: {m_one['big']}/9 · “{m_one['brk']}” · bar summary 「{m_one['lbl']}」 · URL {m_one['url']} · saved {m_one['ls']} · dimmed cards {m_one['offCards']}")
+        p3.tap('#ottChips button[aria-label="티빙"]')
+        p3.wait_for_timeout(480)
+        m_multi = p3.evaluate("""() => ({big: document.querySelector('#verdictBig').textContent, brk: document.querySelector('#verdictBreak').textContent.trim(),
+            lbl: document.querySelector('#mFilterLabel').textContent.trim(), url: location.search, ls: localStorage.getItem('gr-ott:otts'),
+            pressed: [...document.querySelectorAll('#ottChips button')].filter(b => (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('data-is-pressed') === 'true')).map(b => (b.getAttribute('aria-label') || b.textContent).trim()),
+            copy: (document.querySelector('#copyOttLink') || {}).textContent || null, copyH: Math.round((document.querySelector('#copyOttLink') || {getBoundingClientRect: () => ({height: 0})}).getBoundingClientRect().height),
+            offCards: document.querySelectorAll('#topGrid .pcard--off').length, sw: document.documentElement.scrollWidth})""")
+        report["mobile_multi"] = m_multi
+        ok(m_multi["big"] == "8" and m_multi["brk"] == exp_multi_nt and m_multi["lbl"] == "넷플릭스 + 티빙" and m_multi["url"] == "?ott=netflix,tving"
+           and m_multi["ls"] == '["netflix","tving"]' and m_multi["pressed"] == ["넷플릭스", "티빙"] and m_multi["copy"] == "링크 복사" and m_multi["copyH"] >= 44 and m_multi["offCards"] == 0,
+           f"v7.2.1 mobile multi-OTT (넷플릭스 + 티빙) from the panel: {m_multi['big']}/9 · “{m_multi['brk']}” · bar summary 「{m_multi['lbl']}」 · URL {m_multi['url']} · saved {m_multi['ls']} · 「{m_multi['copy']}」 {m_multi['copyH']}px · dimmed cards {m_multi['offCards']} · overflow {m_multi['sw'] - 390}px")
         shot(p3, "30-mobile-390-netflix.png")
         check_images(p3, "home-390-netflix")
+
+        # ── v7.2.1 배경 카드(스크림) 탭 → 깔끔히 접힘: 카드 드로어는 열리지 않고 선택·URL 은 유지 ──
+        p3.touchscreen.tap(195, 800)
+        p3.wait_for_timeout(480)
+        m_closed = p3.evaluate("""() => ({h: Math.round(document.querySelector('#mFilter').getBoundingClientRect().height), exp: document.querySelector('#mFilterToggle').getAttribute('aria-expanded'),
+            lbl: document.querySelector('#mFilterLabel').textContent.trim(), url: location.search, dialog: !!document.querySelector('dialog[open]'),
+            panelVis: getComputedStyle(document.querySelector('.mpanel__in')).visibility,
+            vis: [...document.querySelectorAll('#topGrid .pcard')].filter(c => { const b = c.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length,
+            gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top), sw: document.documentElement.scrollWidth})""")
+        ok(m_closed["h"] <= 56 and m_closed["exp"] == "false" and m_closed["panelVis"] == "hidden" and m_closed["lbl"] == "넷플릭스 + 티빙" and m_closed["url"] == "?ott=netflix,tving"
+           and not m_closed["dialog"] and m_closed["vis"] >= 6 and m_closed["sw"] <= 390,
+           f"v7.2.1 tapping a background card closes the panel cleanly: #mFilter back to {m_closed['h']}px (visibility {m_closed['panelVis']}) · bar keeps 「{m_closed['lbl']}」 (1-line summary) · ?ott= kept · card dialog opened {m_closed['dialog']} · {m_closed['vis']} full cards visible from y {m_closed['gridTop']}px")
+        shot(p3, "30b-mobile-390-selected-collapsed.png")
+
+        # ── v7.2.1 다시 열기 → 초기화 → 완료 ──
+        p3.tap('#mFilterToggle')
+        p3.wait_for_timeout(480)
+        p3.tap('#mReset')
+        p3.wait_for_timeout(480)
+        m_reset = p3.evaluate("""() => ({big: document.querySelector('#verdictBig').textContent, lbl: document.querySelector('#mFilterLabel').textContent.trim(), url: location.search,
+            pressed: [...document.querySelectorAll('#ottChips button')].filter(b => (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('data-is-pressed') === 'true')).map(b => (b.getAttribute('aria-label') || b.textContent).trim()),
+            copyHidden: !document.querySelector('#copyOttLink')})""")
+        ok(m_reset["big"] == "8" and m_reset["lbl"] == "내 OTT · 전체" and m_reset["url"] == "" and m_reset["pressed"] == ["전체"] and m_reset["copyHidden"],
+           f"v7.2.1 panel 초기화 resets OTT selection + quick filter + query: {m_reset['big']}/9 · bar 「{m_reset['lbl']}」 · URL “{m_reset['url']}” · pressed {m_reset['pressed']} · link-copy hidden {m_reset['copyHidden']}")
+        p3.tap('#mDone')
+        p3.wait_for_timeout(460)
+        m_done = p3.evaluate("() => ({h: Math.round(document.querySelector('#mFilter').getBoundingClientRect().height), exp: document.querySelector('#mFilterToggle').getAttribute('aria-expanded'), lbl: document.querySelector('#mFilterLabel').textContent.trim()})")
+        ok(m_done["h"] <= 56 and m_done["exp"] == "false" and m_done["lbl"] == "내 OTT · 전체",
+           f"v7.2.1 panel 완료 closes it back to the 48px bar: #mFilter {m_done['h']}px · aria-expanded {m_done['exp']} · 「{m_done['lbl']}」")
+
+        # ── v7.2.1 🔍 검색 토글: 탭 → 검색줄만 슬라이드 오픈·포커스, 입력 → 배지, Esc → 닫힘 ──
+        p3.tap('#mSearchToggle')
+        p3.wait_for_timeout(440)
+        m_sopen = p3.evaluate("""() => { const q = (s) => document.querySelector(s); const inp = q('#searchBox input'); const r = (inp.closest('.astryx-text-input') || inp).getBoundingClientRect();
+            return {focused: document.activeElement === inp, h: Math.round(r.height), w: Math.round(r.width), shown: r.height > 0 && r.width > 0 && r.top >= 0 && r.top < innerHeight,
+                    exp: q('#mSearchToggle').getAttribute('aria-expanded'), mfH: Math.round(q('#mFilter').getBoundingClientRect().height),
+                    barH: Math.round(q('.mbar').getBoundingClientRect().height),
+                    ottDisplay: getComputedStyle(q('.ott')).display, qfDisplay: getComputedStyle(q('#quickFilter')).display, footDisplay: getComputedStyle(q('.mpanel__foot')).display}; }""")
+        ok(m_sopen["focused"] and m_sopen["shown"] and m_sopen["h"] == 44 and m_sopen["exp"] == "true" and m_sopen["barH"] == 48
+           and m_sopen["ottDisplay"] == "none" and m_sopen["qfDisplay"] == "none" and m_sopen["footDisplay"] == "none",
+           f"v7.2.1 🔍 opens ONLY the search row: input {m_sopen['w']}×{m_sopen['h']}px · focused {m_sopen['focused']} · aria-expanded {m_sopen['exp']} · bar stays {m_sopen['barH']}px · OTT {m_sopen['ottDisplay']} / quick {m_sopen['qfDisplay']} / footer {m_sopen['footDisplay']} stay hidden")
+        p3.fill('#searchBox input', '언내추럴')
+        p3.wait_for_timeout(520)
+        msearch = p3.evaluate("""() => ({n: document.querySelectorAll('#topGrid .row').length, t: (document.querySelector('#topGrid .row__title') || {}).textContent, scope: document.querySelector('#listScope').textContent,
+            sw: document.documentElement.scrollWidth, badge: !!document.querySelector('.mbar__badge'), lbl: document.querySelector('#mFilterLabel').textContent.trim(),
+            barH: Math.round(document.querySelector('.mbar').getBoundingClientRect().height), searchExp: document.querySelector('#mSearchToggle').getAttribute('aria-expanded')})""")
+        ok(msearch["n"] == 1 and msearch["t"] == "언내추럴" and msearch["scope"] == "검색 결과" and msearch["sw"] <= 390 and msearch["badge"] and msearch["barH"] == 48 and msearch["searchExp"] == "true",
+           f"v7.2.1 mobile search “언내추럴” → 1 row · scrollWidth {msearch['sw']} · 🔍 badge {msearch['badge']} · bar stays {msearch['barH']}px · aria-expanded {msearch['searchExp']} · summary 「{msearch['lbl']}」")
+        shot(p3, "29-mobile-390-search.png")
+        check_images(p3, "home-390-search")
+
+        # 검색 지우기 × → 검색어 0·배지 0 → 🔍 다시 탭 → 검색줄 닫혀 48px
+        p3.tap('.linkbtn')
+        p3.wait_for_timeout(440)
+        m_cleared = p3.evaluate("() => ({q: document.querySelector('#searchBox input').value, badge: !!document.querySelector('.mbar__badge'), cards: document.querySelectorAll('#topGrid .pcard').length})")
+        ok(m_cleared["q"] == "" and not m_cleared["badge"] and m_cleared["cards"] == 9, f"v7.2.1 검색 지우기 × clears the query: input “{m_cleared['q']}” · 🔍 badge {m_cleared['badge']} · back to {m_cleared['cards']} poster cards")
+        p3.tap('#mSearchToggle')
+        p3.wait_for_timeout(440)
+        m_sclosed = p3.evaluate("() => ({h: Math.round(document.querySelector('#mFilter').getBoundingClientRect().height), exp: document.querySelector('#mSearchToggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.mpanel__in')).visibility})")
+        ok(m_sclosed["h"] <= 56 and m_sclosed["exp"] == "false" and m_sclosed["vis"] == "hidden",
+           f"v7.2.1 tapping 🔍 again closes the search row: #mFilter {m_sclosed['h']}px · aria-expanded {m_sclosed['exp']} · panel visibility {m_sclosed['vis']}")
+
+        # Esc: 패널을 열고 Escape → 닫힘
+        p3.tap('#mFilterToggle')
+        p3.wait_for_timeout(460)
+        p3.keyboard.press("Escape")
+        p3.wait_for_timeout(460)
+        m_esc = p3.evaluate("() => ({h: Math.round(document.querySelector('#mFilter').getBoundingClientRect().height), exp: document.querySelector('#mFilterToggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.mpanel__in')).visibility})")
+        ok(m_esc["h"] <= 56 and m_esc["exp"] == "false" and m_esc["vis"] == "hidden",
+           f"v7.2.1 Escape closes the open filter panel: #mFilter {m_esc['h']}px · aria-expanded {m_esc['exp']} · panel visibility {m_esc['vis']}")
 
         # 모바일 BottomSheet (640 이하)
         p3.tap('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__open')
@@ -1800,7 +1938,7 @@ def main():
         shot(p3, "36-mobile-390-work.png")
         ok(len(errs3) == 0, f"mobile 390 JS errors / bad responses: {len(errs3)} {errs3[:3]}")
 
-        # ═══ v7.1 초소형 화면 360 · 320 — 문서 가로 넘침 0 · 칩 여백 · 카드 3:2 ═══
+        # ═══ v7.2.1 초소형 화면 360 · 320 — 접힌 48px 1줄 바 · 패널 펼침 3×3 · 문서 가로 넘침 0 · 카드 3:2 ═══
         for vw_, tol_ in ((360, 6.0), (320, 5.5)):
             ctxs = b.new_context(viewport={"width": vw_, "height": 800}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=2, is_mobile=True, has_touch=True)
             ps = ctxs.new_page(); es = []
@@ -1810,28 +1948,48 @@ def main():
             ps.wait_for_timeout(800)
             ps.evaluate("document.documentElement.style.scrollBehavior='auto'")
             check_page(ps, f"home-{vw_}")
+            sm0 = ps.evaluate("""() => {
+                const q = (s) => document.querySelector(s);
+                const cards = [...document.querySelectorAll('#topGrid .pcard')].slice(0, 4).map(c => { const rk = c.querySelector('.pcard__rank').getBoundingClientRect(); const t = c.querySelector('.pcard__title').getBoundingClientRect(); const md = c.querySelector('.pcard__media').getBoundingClientRect(); return {ratio: +(md.width / md.height).toFixed(2), gapTop: +(t.top - rk.bottom).toFixed(1)}; });
+                const lbl = q('#mFilterLabel');
+                return {sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+                        mfH: Math.round(q('#mFilter').getBoundingClientRect().height), mbarH: Math.round(q('.mbar').getBoundingClientRect().height),
+                        label: lbl.textContent.trim(), clipped: lbl.scrollWidth > lbl.clientWidth + 1,
+                        srW: Math.round(q('#mSearchToggle').getBoundingClientRect().width), srH: Math.round(q('#mSearchToggle').getBoundingClientRect().height),
+                        vis: [...document.querySelectorAll('#topGrid .pcard')].filter(c => { const b = c.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }).length, cards};
+            }""")
+            ps.screenshot(path=str(SHOTS / f"v721-tiny-{vw_}-home.png"))
+            report["screenshots"].append(f"v721-tiny-{vw_}-home.png")
+            ps.tap('#mFilterToggle')
+            ps.wait_for_timeout(520)
             sm = ps.evaluate("""() => {
                 const btn = [...document.querySelectorAll('#ottChips button')].find(b => (b.getAttribute('aria-label') || '') === '디즈니+');
                 const inner = btn.querySelector('.chip-in'); const br = btn.getBoundingClientRect(); const ir = inner.getBoundingClientRect();
-                const cards = [...document.querySelectorAll('#topGrid .pcard')].slice(0, 4).map(c => { const rk = c.querySelector('.pcard__rank').getBoundingClientRect(); const t = c.querySelector('.pcard__title').getBoundingClientRect(); const md = c.querySelector('.pcard__media').getBoundingClientRect(); return {ratio: +(md.width / md.height).toFixed(2), gapTop: +(t.top - rk.bottom).toFixed(1)}; });
                 const qf = document.querySelector('#quickFilter .astryx-segmented-control'); const qfItems = [...qf.querySelectorAll('button')];
                 return {sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
                         dl: +(ir.left - br.left).toFixed(1), dr: +(br.right - ir.right).toFixed(1), chipOK: btn.scrollWidth <= btn.clientWidth + 1,
-                        cards, qfOver: qfItems.filter(b => b.scrollWidth > b.clientWidth + 1).length, qfScroll: qf.scrollWidth, qfClient: qf.clientWidth};
+                        chips: [...document.querySelectorAll('#ottChips button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.top < innerHeight; }).length,
+                        chipH: Math.round(btn.getBoundingClientRect().height),
+                        qfOver: qfItems.filter(b => b.scrollWidth > b.clientWidth + 1).length, qfScroll: qf.scrollWidth, qfClient: qf.clientWidth,
+                        footOK: [...document.querySelectorAll('.mpanel__foot button')].length === 2 && [...document.querySelectorAll('.mpanel__foot button')].every(b => b.getBoundingClientRect().height >= 44)};
             }""")
-            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-home.png"))
-            report["screenshots"].append(f"v71-tiny-{vw_}-home.png")
+            ps.screenshot(path=str(SHOTS / f"v721-tiny-{vw_}-open.png"))
+            report["screenshots"].append(f"v721-tiny-{vw_}-open.png")
+            ps.tap('#mDone')
+            ps.wait_for_timeout(440)
             ps.tap('#allToggle')
             ps.wait_for_timeout(600)
             ps.evaluate("document.querySelector('#allworks').scrollIntoView()")
             ps.wait_for_timeout(250)
             sw2 = ps.evaluate("() => ({over: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: document.querySelectorAll('#allGrid .row').length})")
-            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-all44.png"))
-            report["screenshots"].append(f"v71-tiny-{vw_}-all44.png")
-            report[f"tiny_{vw_}"] = {"chip": [sm["dl"], sm["dr"]], "qfOver": sm["qfOver"], "overflow": [sm["sw"] - sm["cw"], sw2["over"]]}
-            ok(sm["sw"] <= sm["cw"] and sw2["over"] <= 0 and sw2["rows"] == 44 and sm["dl"] >= tol_ and sm["dr"] >= tol_ and sm["chipOK"] and sm["qfOver"] == 0
-               and all(1.45 <= c["ratio"] <= 1.55 and c["gapTop"] >= 6 for c in sm["cards"]) and len(es) == 0,
-               f"v7.1 {vw_}px: page overflow {sm['sw'] - sm['cw']}px (all44 open {sw2['over']}px · {sw2['rows']} rows) · 디즈니+ chip margins {sm['dl']}/{sm['dr']}px (≥{tol_}) · quick filter clipped {sm['qfOver']} · cards 3:2 ({sm['cards'][0]['ratio']}), title gap {min(c['gapTop'] for c in sm['cards'])}px · JS errors {len(es)}")
+            ps.screenshot(path=str(SHOTS / f"v721-tiny-{vw_}-all44.png"))
+            report["screenshots"].append(f"v721-tiny-{vw_}-all44.png")
+            report[f"tiny_{vw_}"] = {"chip": [sm["dl"], sm["dr"]], "qfOver": sm["qfOver"], "overflow": [sm0["sw"] - sm0["cw"], sm["sw"] - sm["cw"], sw2["over"]], "barH": sm0["mfH"]}
+            ok(sm0["sw"] <= sm0["cw"] and sm["sw"] <= sm["cw"] and sw2["over"] <= 0 and sw2["rows"] == 44 and sm["dl"] >= tol_ and sm["dr"] >= tol_ and sm["chipOK"] and sm["qfOver"] == 0
+               and all(1.45 <= c["ratio"] <= 1.55 and c["gapTop"] >= 6 for c in sm0["cards"]) and len(es) == 0
+               and sm0["mfH"] <= 56 and sm0["mbarH"] == 48 and sm0["label"] == "내 OTT · 전체" and not sm0["clipped"] and sm0["srW"] == 44 and sm0["srH"] == 44
+               and sm["chips"] == 9 and sm["chipH"] >= 44 and sm["footOK"],
+               f"v7.2.1 {vw_}px: overflow {sm0['sw'] - sm0['cw']}px collapsed / {sm['sw'] - sm['cw']}px panel open (all44 {sw2['over']}px · {sw2['rows']} rows) · 48px bar 「{sm0['label']}」 (clipped {sm0['clipped']}) · 🔍 {sm0['srW']}×{sm0['srH']} → panel 9 chips (44px) + footer 44px · 디즈니+ chip margins {sm['dl']}/{sm['dr']}px (≥{tol_}) · quick filter clipped {sm['qfOver']} · cards 3:2 ({sm0['cards'][0]['ratio']}), title gap {min(c['gapTop'] for c in sm0['cards'])}px · first screen {sm0['vis']} full cards · JS errors {len(es)}")
             # v7.2 ⑤ — 320px 2줄 제목(네이버 AI 브리핑)에서도 미터 바 기준선이 짝과 일직선
             wm = ps.evaluate("""() => [...document.querySelectorAll('.panel-list .pl')].map(pl => { const m = pl.querySelector('.pl__meter').getBoundingClientRect(); return {name: pl.querySelector('b').textContent, top: Math.round(m.top * 10) / 10, h: Math.round(m.height * 10) / 10}; })""")
             _wpairs = [(wm[i]["top"], wm[i + 1]["top"]) for i in range(0, len(wm) - 1, 2)]
@@ -1844,14 +2002,14 @@ def main():
             ps.wait_for_timeout(250)
             ps.evaluate("window.scrollBy(0, -60)")
             ps.wait_for_timeout(150)
-            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-taste.png"))
-            report["screenshots"].append(f"v71-tiny-{vw_}-taste.png")
+            ps.screenshot(path=str(SHOTS / f"v721-tiny-{vw_}-taste.png"))
+            report["screenshots"].append(f"v721-tiny-{vw_}-taste.png")
             ps.evaluate("document.querySelector('#data').scrollIntoView()")
             ps.wait_for_timeout(250)
             ps.evaluate("window.scrollBy(0, -60)")
             ps.wait_for_timeout(150)
-            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-data.png"))
-            report["screenshots"].append(f"v71-tiny-{vw_}-data.png")
+            ps.screenshot(path=str(SHOTS / f"v721-tiny-{vw_}-data.png"))
+            report["screenshots"].append(f"v721-tiny-{vw_}-data.png")
             check_page(ps, f"home-{vw_}-bottom")
             ctxs.close()
 

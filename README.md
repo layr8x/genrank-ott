@@ -4,7 +4,7 @@
 > GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 - 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
-- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v4 라이브 캡처**(`v4-live-desktop.png` · `v4-live-netflix.png` · `v4-live-chapter.png` · `v4-live-addone-taste.png` · `v4-live-mobile.png` · `v4-live-mobile-netflix.png`) · v4 감사 캡처 38장(1440×900 홈·hover 힌트·챕터 크로스페이드·챕터 플래시·Popover·넷플릭스·디즈니+·구독 없음·목록·하나 더 고르면·AI 6곳 표심·질문·데이터 출처·공유·Toast·드로어 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404 / 390×844 홈·넷플릭스·BottomSheet·목록·표심·데이터) + 내려받은 공유 PNG + 헤더 브랜드·OTT 레일 200% 크롭(`34-brand-200pct.png` · `35-ott-rail-200pct.png`) + `audit-report.json`
+- 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v4 라이브 캡처**(`v4-live-desktop.png` · `v4-live-netflix.png` · `v4-live-chapter.png` · `v4-live-addone.png` · `v4-live-taste.png` · `v4-live-mobile.png` · `v4-live-mobile-netflix.png`) · v4 감사 캡처 38장(1440×900 홈·hover 힌트·챕터 크로스페이드·챕터 플래시·Popover·넷플릭스·디즈니+·구독 없음·목록·하나 더 고르면·AI 6곳 표심·질문·데이터 출처·공유·Toast·드로어 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404 / 390×844 홈·넷플릭스·BottomSheet·목록·표심·데이터) + 내려받은 공유 PNG + 헤더 브랜드·OTT 레일 200% 크롭(`34-brand-200pct.png` · `35-ott-rail-200pct.png`) + `audit-report.json`
 - 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 

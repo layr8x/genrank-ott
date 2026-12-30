@@ -106,7 +106,7 @@ BRAND_WORD = (
 )
 
 # OTT 미니 마크 — v4: 배경 없는 단일 컬러 벡터 심볼(인라인 SVG, currentColor).
-# 단일 원본은 web/src/logos.json, 공유 카드 캔버스용 파일은 assets/logos/{key}.svg.
+# 단일 원본은 web/src/logos.json — SSR 인라인 SVG(로고 마크)는 이 파일의 body 를 그대로 쓴다.
 OTT_LOGO_KEYS = ["netflix", "tving", "coupangplay", "wavve", "disneyplus", "watcha", "laftel", "youtube"]
 MARKS = json.loads((ROOT / "web/src/logos.json").read_text(encoding="utf-8"))["marks"]
 
@@ -549,7 +549,7 @@ PCARD_POS = {
     "hometown-cha-cha-cha": "50% 22%",
     "breaking-bad": "50% 25%",
     "friends": "50% 5%",
-    "unnatural": "50% 20%",
+    "unnatural": "50% 44%",
     "fma-brotherhood": "50% 22%",
     "i-am-solo": "50% 46%",
     "pinggyego": "50% 54%",
@@ -819,8 +819,12 @@ def taste_section(rel_home: str = "") -> str:
     if not kd:
         return ""
     panel = META["panel"]
+    wmax = max((float(p["weight"]) for p in panel), default=1) or 1
     panel_html = "".join(
-        f'<span class="pl"><b>{esc(p["service"])}</b><em>{esc(p["model"])}</em><i>{p["weight"]}%</i></span>' for p in panel
+        f'<span class="pl"><span class="pl__top"><b>{esc(p["service"])}</b><i>{p["weight"]}%</i></span>'
+        f'<em>{esc(p["model"])}</em>'
+        f'<span class="pl__meter" aria-hidden="true"><span class="pl__fill" style="width:{round(float(p["weight"]) / wmax * 100)}%"></span></span></span>'
+        for p in panel
     )
     qs_ = kd.get("questions") or []
     distinct = len({q["top3"][0][0] for q in qs_}) if qs_ else 0
@@ -829,8 +833,10 @@ def taste_section(rel_home: str = "") -> str:
         '<section class="sec sec--rule taste" id="taste" aria-labelledby="tasteTitle"><div class="wrap">'
         '<p class="eyebrow"><span class="eyebrow__no">04</span>AI 6곳의 선택</p>'
         '<h2 class="sec__title" id="tasteTitle">같은 질문을 물었는데, AI마다 1위가 달라요</h2>'
-        '<p class="sec__lede">같은 질문을 AI 6곳에 물어 많이 언급한 작품일수록 위로 올라와요.</p>'
-        f'<div class="panel-list">{panel_html}</div>'
+        '<p class="sec__lede">AI 6곳이 같은 질문에 답한 내용을 모아, 많이 언급한 작품일수록 위로 올라와요.</p>'
+        '<div class="weights">'
+        '<p class="weights__k">AI 6곳에 물어 순위를 매긴 비중</p>'
+        f'<div class="panel-list" role="list" aria-label="AI 6곳과 비중">{panel_html}</div></div>'
         '<div id="tasteApp" class="taste__app">'
         f'<div class="taste-heat">{matrix_html(kd)}</div>'
         f'<div class="taste-q">{questions_block(kd, rel_home)}</div>'
@@ -852,32 +858,6 @@ def _min_cover() -> list[str]:
         if all(any(k in keys for k in w["ott_keys"]) for w in need):
             best, best_n = keys, len(keys)
     return best or []
-
-
-def sharecard_html() -> str:
-    watch, free, miss = default_counts()
-    return (
-        '<section class="sec sec--rule share" id="sharecard" aria-labelledby="shareTitle" data-site-url="' + esc(ORIGIN_SHORT) + '">'
-        '<div class="wrap"><div id="shareApp"><div class="share__in">'
-        '<div class="share__prev">'
-        '<canvas class="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" '
-        'aria-label="내 OTT 결과를 담은 공유 이미지 미리보기"></canvas>'
-        "</div>"
-        '<div class="share__body">'
-        '<p class="eyebrow"><span class="eyebrow__no">03</span>결과 저장</p>'
-        '<h2 class="sec__title" id="shareTitle">지금 고른 OTT 결과를 이미지 카드로 저장해요</h2>'
-        f'<p class="share__line" id="shareLine"><span class="share__scope">국내 OTT 전체 기준</span> '
-        f'{len(TOP1)}편 가운데 <strong>{watch}편은 지금 볼 수 있고, {free}편은 유튜브에서 무료</strong> — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.</p>'
-        '<p class="share__help" id="shareHelp">SNS에 올리는 인증 카드예요. 지금 고른 OTT 기준으로 “몇 편 볼 수 있나”와 1위 9편 목록이 이미지 한 장에 그대로 담겨요.</p>'
-        '<div class="share__acts">'
-        '<button class="btn btn--primary share__save" id="shareSave" type="button" aria-label="결과 이미지 저장 (SNS 공유용) · PNG 1080×1350">결과 이미지 저장 <span>SNS 공유용 · PNG 1080×1350</span></button>'
-        '<button class="btn" id="shareCopy" type="button">결과 글 복사</button>'
-        '<button class="btn" id="shareNative" type="button" hidden>공유…</button>'
-        "</div>"
-        '<p class="share__status" id="shareStatus" role="status" aria-live="polite"></p>'
-        "</div>"
-        "</div></div></div></section>\n"
-    )
 
 
 def marginal_html() -> str:
@@ -922,7 +902,7 @@ def marginal_html() -> str:
         '<section class="sec sec--rule addone" id="addone" aria-labelledby="addOneTitle"><div class="wrap">'
         '<p class="eyebrow"><span class="eyebrow__no">02</span>하나만 더 고른다면?</p>'
         '<h2 class="sec__title" id="addOneTitle">OTT 하나만 더하면, 몇 편이 더 열릴까요?</h2>'
-        '<p class="sec__lede">지금 고른 OTT에는 없는 1위가 있어요. 다른 OTT를 하나 더하면 새로 볼 수 있는 작품이 몇 편인지 세어 봤어요. 줄을 누르면 바로 더해지고, 다시 누르면 빠져요.</p>'
+        '<p class="sec__lede">OTT를 하나 더하면 새로 볼 수 있는 1위가 몇 편인지 세어 봤어요. 줄을 누르면 바로 더해지고, 다시 누르면 빠져요.</p>'
         '<div id="addOneApp"><div class="marginal__board">'
         '<div class="marginal__now">'
         '<span class="marginal__nowk">지금 내 OTT</span>'
@@ -958,7 +938,9 @@ def data_section() -> str:
     oo = STATS["top1_by_ott"]
     by_ott = " · ".join(f"{OTT_NAME[k]} {v}편" for k, v in oo.items())
     unmatched = [w for w in WORKS if w.get("availability_checked") is False]
-    unmatched_names = " · ".join("「" + esc(w["title"]) + "」" + particle_eun(w["title"]) for w in unmatched)
+    unmatched_names = " · ".join("「" + esc(w["title"]) + "」" for w in unmatched)
+    yt_only = [w for w in WORKS if w.get("yt_free")]
+    yt_names = " · ".join("「" + esc(w["title"]) + "」" for w in yt_only)
     qa = [
         ("이 1위, 어디서 온 걸까요?",
          f"GenRank.com이 매주 발표하는 <b>AI 추천 지수 한국어 {esc(week_human())}</b>를 그대로 가져왔어요. AI 서비스 6곳(ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭)이 같은 질문에 답한 내용을 모아 순위를 매긴 거예요. "
@@ -966,16 +948,16 @@ def data_section() -> str:
         ("어디서 볼 수 있는지, 어떻게 알았나요?",
          f"OTT 정보는 <b>TMDB의 국내 제공 정보</b>를 {esc(META.get('availability_verified_at') or '')}에 확인했어요. 포스터와 배경 이미지도 TMDB에서 가져왔어요({POSTERS}/{len(WORKS)}편)."),
         ("유튜브에서만 보는 작품도 있나요?",
-         "있어요. 「핑계고」·「살롱드립」·「짠한형 신동엽」은 공식 유튜브 채널에서 무료로 공개하는 예능이라 <b>유튜브에서 무료</b>로 따로 표시해요."),
+         f"있어요. {yt_names} — 모두 공식 유튜브 채널에서 무료로 공개하는 예능이라 <b>유튜브에서 무료</b>로 따로 표시해요." if yt_only else "이번 주에는 유튜브에서만 볼 수 있는 작품이 없어요."),
         ("어디서 볼지 아직 모르는 작품도 있나요?",
-         (f"있어요. {unmatched_names} 작품 정보를 찾지 못해 어디서 볼 수 있는지 아직 확인하지 못했어요. 볼 수 없다고 단정하지 않고 <b>‘어디서 볼지 확인 중’</b>으로 남겨 두었어요." if unmatched else "지금은 모든 작품의 시청 정보를 확인했어요.")),
+         (f"있어요. {unmatched_names} — 이 작품들은 아직 어디서 볼 수 있는지 확인하지 못했어요. 볼 수 없다고 단정하지 않고 <b>‘어디서 볼지 확인 중’</b>으로 남겨 두었어요." if unmatched else "지금은 모든 작품의 시청 정보를 확인했어요.")),
         ("언제 다시 바뀌나요?",
          "매주 일요일에 새 주차가 시작되고, 이 사이트는 <b>월요일 오전 6시</b>에 새 순위를 받아 다시 만들어요."),
         ("AI가 뽑은 1위, 어떻게 읽으면 좋을까요?",
          "‘1위’는 6곳 가운데 많은 곳이 같은 질문에서 그 작품을 가장 자주·앞에서 이야기했다는 뜻이에요. 품질이나 판매 순위가 아니고, 같은 분야·같은 주 안에서만 비교할 수 있어요."
          + (f'<br><span class="qa__why">{esc(classic_reason())}</span>' if classic_reason() else "")),
     ]
-    qa_html = "".join(f'<section class="qa__item"><h3 class="qa__q">{q}</h3><p class="qa__a">{a}</p></section>' for q, a in qa)
+    qa_html = "".join(f'<article class="qa__item"><h3 class="qa__q">{q}</h3><p class="qa__a">{a}</p></article>' for q, a in qa)
     genrank_src = "공개 페이지에서 2026-12-30 확인" if META["genrank_source"] == "public-pages" else "GenRank.com API v2 스냅샷(api-snapshot)"
     tech_inner = (
         '<dl class="facts">'
@@ -1129,7 +1111,7 @@ def build_home():
         f'<button class="seg" type="button" data-status="free" aria-pressed="false">무료 ({free})</button>'
         f'<button class="seg" type="button" data-status="miss" aria-pressed="false">못 봄 ({miss})</button>'
         '</div>'
-        '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"></div>'
+        '<div class="bar__search" id="searchBox"><input class="searchbox" type="search" placeholder="제목 또는 장르 검색…" aria-label="제목 또는 장르로 찾기"><kbd class="searchkbd" aria-hidden="true">/</kbd></div>'
         '</div>'
         '<div class="rowshead"><h2 class="rowshead__t"><span id="listScope">이번 주 1위</span> <span class="rowshead__n" id="listCount">' + str(len(TOP1)) + '편</span></h2></div>'
         f'<ul class="cards" id="topGrid" aria-label="이번 주 1위 작품 목록">{top_cards}</ul>'
@@ -1142,14 +1124,16 @@ def build_home():
         '<div class="allhead"><div>'
         '<p class="eyebrow"><span class="eyebrow__no">01</span>전체 목록</p>'
         f'<h2 class="sec__title" id="allTitle">9개 분야 1~5위, {len(WORKS)}편</h2>'
-        f'<p class="sec__lede">위 {len(TOP1)}편 말고도 {len(WORKS) - len(TOP1)}편이 더 있어요. 펼치면 분야별로 찾고 바로 볼 수 있어요.</p>'
+        f'<p class="sec__lede">위 {len(TOP1)}편 말고 {len(WORKS) - len(TOP1)}편이 더 있어요. 펼치면 분야별로 찾아 바로 볼 수 있어요.</p>'
         '</div>'
         f'<button class="btn" id="allToggle" type="button" aria-expanded="false" aria-controls="allPanel">전체 {len(WORKS)}편 보기 ↓</button>'
         '</div>'
-        '<div id="allPanel" hidden>'
-        f'<div class="allbar"><div id="allGroups" role="group" aria-label="분야">{groups_ssr}</div><span class="allbar__count tabular" id="allCount">{len(WORKS)}편</span></div>'
+        '<div id="allPanel" hidden><div class="allboard">'
+        '<div class="allbar"><span class="allbar__k">분야</span>'
+        f'<div id="allGroups" role="group" aria-label="분야">{groups_ssr}</div>'
+        f'<span class="allbar__count tabular" id="allCount">{len(WORKS)}편</span></div>'
         f'<ol class="rows rows--all" id="allGrid" aria-label="전체 {len(WORKS)}편 목록">{all_rows}</ol>'
-        '</div>'
+        '</div></div>'
         '</div></section>\n'
     )
 
@@ -1162,7 +1146,6 @@ def build_home():
         + board
         + allsec
         + marginal_html()
-        + sharecard_html()
         + "</div>\n"
         + taste_section("")
         + data_section()
@@ -1850,7 +1833,7 @@ def build_favicon():
 
 
 def build_brand_assets():
-    """mark.png(192, 공유 카드 캔버스용) · apple-touch-icon.png(180) · icon-512.png — 같은 브랜드 시스템."""
+    """mark.png(192, 브랜드 검수 시트용) · apple-touch-icon.png(180) · icon-512.png — 같은 브랜드 시스템."""
     (ROOT / "assets/brand").mkdir(parents=True, exist_ok=True)
     _brand_mark_png(192).save(ROOT / "assets/brand/mark.png", optimize=True)
     touch = Image.new("RGB", (180, 180), (13, 14, 16))

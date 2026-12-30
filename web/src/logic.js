@@ -1,9 +1,8 @@
 // 데이터 인덱스 · OTT 로고 경로 · 상태 판정 로직 (구 app.js 의 순수 로직을 이식)
 export const OTT_KEY_STORE = 'gr-ott:otts';
 
-// v4 — 모든 OTT 로고는 투명 배경 단색 벡터 SVG (assets/logos/{key}.svg, web/src/logos.json 원본).
+// 모든 OTT 로고는 투명 배경 단색 벡터 SVG (web/src/logos.json 단일 원본 · Logos.jsx / build_site.py 인라인 렌더).
 export const LOGO_SVG = new Set(['netflix', 'tving', 'coupangplay', 'wavve', 'disneyplus', 'watcha', 'laftel', 'youtube']);
-export const logoUrl = (key) => `assets/logos/${key}.svg`;
 
 export function makeIndex(ds) {
   const OTT = ds.otts.map((o) => o.key);

@@ -6,7 +6,6 @@ import {Button} from '@astryxdesign/core/Button';
 import {Badge} from '@astryxdesign/core/Badge';
 import {Drawer} from '@astryxdesign/core/Drawer';
 import {BottomSheet} from '@astryxdesign/core/BottomSheet';
-import {useToast} from '@astryxdesign/core/Toast';
 import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {HoverCard} from '@astryxdesign/core/HoverCard';
@@ -14,13 +13,10 @@ import {Popover} from '@astryxdesign/core/Popover';
 
 import {
   OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
-  stateOf, hasSelection, info, altKicker, catTag, logoUrl, objParticle, topicParticle, roParticle,
+  stateOf, hasSelection, info, altKicker, catTag, objParticle, topicParticle, roParticle,
   watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl, classicReason,
 } from './logic.js';
-import {drawShareCard} from './ShareCard.js';
 import {OttMark} from './Logos.jsx';
-
-const SITE_URL = 'layr8x.github.io/genrank-ott';
 
 const SVG_PLAY = (
   <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -69,7 +65,7 @@ const POSTER_POS = {
   'hometown-cha-cha-cha': '50% 22%',
   'breaking-bad': '50% 25%',
   friends: '50% 5%',
-  unnatural: '50% 20%',
+  unnatural: '50% 44%',
   'fma-brotherhood': '50% 22%',
   'i-am-solo': '50% 46%',
   pinggyego: '50% 54%',
@@ -474,7 +470,6 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
 /* ── 홈 앱 ───────────────────────────────────────────────── */
 export default function HomeApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
-  const toast = useToast();
   const isMobile = useIsMobile(640);
   const [st, setSt] = useState(() => loadState(ix.OTT));
   const [status, setStatus] = useState('all');
@@ -482,13 +477,6 @@ export default function HomeApp({ds}) {
   const [query, setQuery] = useState('');
   const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
-  const [shareMsg, setShareMsg] = useState('');
-  const [shareBusy, setShareBusy] = useState(false);
-  const [nativeOk, setNativeOk] = useState(false);
-  const [imgTick, setImgTick] = useState(0);
-
-  const imgsRef = useRef({});
-  const fontsPromise = useRef(null);
   const lastWork = useRef(null);
 
   const top1 = ix.top1;
@@ -502,38 +490,27 @@ export default function HomeApp({ds}) {
     }
   }, [st]);
 
-  /* 이미지(로고·심볼) 미리 로드 — 캔버스에 그리려면 HTMLImageElement 가 필요하다 */
+  /* v7.1 — 키보드: 「/」 를 누르면 검색창으로, 검색 중 Esc 를 누르면 검색어를 지운다 */
   useEffect(() => {
-    const keys = ['__mark', ...ix.OTT, 'youtube'];
-    let alive = true;
-    keys.forEach((k) => {
-      if (imgsRef.current[k]) return;
-      const img = new Image();
-      img.onload = () => {
-        if (!alive) return;
-        imgsRef.current[k] = img;
-        setImgTick((t) => t + 1);
-      };
-      img.src = k === '__mark' ? 'assets/brand/mark.png' : logoUrl(k);
-    });
-    return () => {
-      alive = false;
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || openId) return;
+      const t = e.target;
+      const tag = t && t.tagName ? t.tagName : '';
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || !!(t && t.isContentEditable);
+      if (e.key === '/' && !typing) {
+        const inp = document.querySelector('#searchBox input');
+        if (inp) {
+          e.preventDefault();
+          inp.focus();
+          if (inp.select) inp.select();
+        }
+      } else if (e.key === 'Escape' && typing && query) {
+        setQuery('');
+      }
     };
-  }, [ix]);
-
-  const ensureFonts = useCallback(() => {
-    if (fontsPromise.current) return fontsPromise.current;
-    if (!document.fonts || !document.fonts.load) {
-      fontsPromise.current = Promise.resolve();
-      return fontsPromise.current;
-    }
-    const F = '"Pretendard", sans-serif';
-    const jobs = [400, 500, 600, 700, 800].map((w) => document.fonts.load(`${w} 24px ${F}`, '가나다 ABC 123 못 봄').catch(() => {}));
-    fontsPromise.current = Promise.all(jobs)
-      .then(() => (document.fonts.ready ? document.fonts.ready.catch(() => {}) : null))
-      .catch(() => {});
-    return fontsPromise.current;
-  }, []);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [openId, query]);
 
   /* v6.3 — 좌측 라벨은 짧게: 「2026 53주차 · 12.27」 */
   const weekCompact = useMemo(() => {
@@ -724,137 +701,6 @@ export default function HomeApp({ds}) {
     : st.otts.length
     ? st.otts.map((k) => ix.OTT_NAME[k]).join(' · ') + ' 선택 중'
     : '내 OTT 선택';
-
-  /* ── 공유 카드 모델 ── */
-  const shareModel = useMemo(() => {
-    const rows = top1.map((w) => {
-      const p = primaryApp(w);
-      const i = info(w, st, ds, ix);
-      return {title: w.title, cat: p.category_label.replace(/ (시리즈|프로그램)$/, ''), where: i.cls === 'off' ? i.veil : i.cls === 'free' ? '유튜브' : i.short, short: i.short, cls: i.cls, veil: i.veil, logos: i.logos};
-    });
-    let watch = 0,
-      free = 0,
-      miss = 0;
-    rows.forEach((r) => {
-      if (r.cls === 'on') watch++;
-      else if (r.cls === 'free') free++;
-      else miss++;
-    });
-    const namesByKey = {};
-    st.otts.forEach((k) => (namesByKey[k] = ix.OTT_NAME[k]));
-    let scopeText;
-    if (st.none) scopeText = '구독 없음 · 유튜브 무료만';
-    else if (!st.otts.length) scopeText = '국내 OTT 전체 기준';
-    else scopeText = '내 OTT: ' + st.otts.map((k) => ix.OTT_NAME[k]).join(' · ');
-    return {
-      scope: scopeText, watch, free, miss, total: top1.length, rows,
-      week: ds.meta.week_label, site: SITE_URL,
-      names: st.otts.map((k) => ix.OTT_NAME[k]), namesByKey, scopeKeys: st.otts.slice(), none: st.none,
-    };
-  }, [st, top1, ds, ix]);
-
-  /* 캔버스 그리기 — 상태·이미지·폰트 준비가 바뀔 때마다 다시 */
-  useEffect(() => {
-    const cv = document.getElementById('shareCanvas');
-    if (!cv) return;
-    let alive = true;
-    ensureFonts().then(() => {
-      if (!alive) return;
-      drawShareCard(cv, shareModel, imgsRef.current);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [shareModel, imgTick, ensureFonts]);
-
-  /* 공유(네이티브) 지원 여부 */
-  useEffect(() => {
-    if (!navigator.canShare) return;
-    try {
-      const probe = new File([new Blob(['x'], {type: 'image/png'})], 'probe.png', {type: 'image/png'});
-      if (navigator.canShare({files: [probe]})) setNativeOk(true);
-    } catch (e) {
-      /* ignore */
-    }
-  }, []);
-
-  const cardCopyText = (m) => {
-    const lines = [];
-    lines.push(`《1위인데, 못 봅니다》 ${m.week} — ${m.scope}`);
-    lines.push(`${m.total}편 가운데 ${m.watch}편은 지금 볼 수 있어요` + (m.free ? ` · ${m.free}편은 유튜브에서 무료` : '') + (m.miss ? ` · ${m.miss}편은 볼 수 없어요` : ''));
-    [
-      ['지금 볼 수 있어요', 'on'],
-      ['유튜브에서 무료', 'free'],
-      ['볼 수 없어요', 'off'],
-    ].forEach((g) => {
-      const rs = m.rows.filter((r) => r.cls === g[1]);
-      if (!rs.length) return;
-      lines.push('');
-      lines.push(`[${g[0]} ${rs.length}편]`);
-      rs.forEach((r) => lines.push(`- ${r.title} · ${r.cat} · ${r.cls === 'off' ? r.veil || '볼 수 없어요' : r.where}`));
-    });
-    lines.push('');
-    lines.push('출처: GenRank.com · OTT 정보: TMDB/JustWatch');
-    if (m.site) lines.push('https://' + m.site + '/');
-    return lines.join('\n');
-  };
-
-  const downloadCard = () => {
-    const cv = document.getElementById('shareCanvas');
-    if (shareBusy || !cv) return;
-    setShareBusy(true);
-    setShareMsg('이미지 카드를 만드는 중이에요…');
-    ensureFonts().then(() => {
-      drawShareCard(cv, shareModel, imgsRef.current);
-      cv.toBlob((blob) => {
-        setShareBusy(false);
-        if (!blob) {
-          setShareMsg('이미지 저장에 실패했어요. 다시 한 번 눌러 주세요.');
-          toast({body: '이미지 저장에 실패했어요. 다시 한 번 눌러 주세요.', type: 'error'});
-          return;
-        }
-        const m = shareModel;
-        const tag = m.none ? 'none' : m.names.length ? m.scopeKeys.join('-') : 'all';
-        const fname = `1위인데-못봅니다-${tag}.png`;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = fname;
-        a.href = url;
-        document.body.appendChild(a);
-        a.click();
-        setShareMsg(`결과 이미지를 저장했어요 (${fname}).`);
-        toast({body: `결과 이미지를 저장했어요 · ${fname}`});
-        setTimeout(() => {
-          URL.revokeObjectURL(url);
-          if (a.parentNode) a.parentNode.removeChild(a);
-        }, 1500);
-      }, 'image/png');
-    });
-  };
-
-  const copyCard = () => {
-    const text = cardCopyText(shareModel);
-    const done = (ok) => {
-      setShareMsg(ok ? '결과를 복사했어요. 붙여넣어 공유해 보세요.' : '복사가 막혔어요. 결과 이미지 저장을 눌러 주세요.');
-      toast({body: ok ? '결과를 복사했어요' : '복사가 막혔어요 — 결과 이미지로 저장해 주세요', type: ok ? 'info' : 'error'});
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
-    } else done(false);
-  };
-
-  const nativeShare = () => {
-    const cv = document.getElementById('shareCanvas');
-    if (!cv) return;
-    ensureFonts().then(() => {
-      drawShareCard(cv, shareModel, imgsRef.current);
-      cv.toBlob((blob) => {
-        if (!blob) return;
-        const f = new File([blob], '1위인데-못봅니다.png', {type: 'image/png'});
-        navigator.share({files: [f], text: cardCopyText(shareModel)}).catch(() => {});
-      }, 'image/png');
-    });
-  };
 
   /* ── 드로어 ── */
   const openWork = openId ? workById[openId] : null;
@@ -1058,6 +904,7 @@ export default function HomeApp({ds}) {
             </div>
             <div className="bar__search" id="searchBox">
               <TextInput label="제목 또는 장르로 찾기" isLabelHidden type="search" placeholder="제목 또는 장르 검색…" value={query} onChange={setQuery} />
+              <kbd className="searchkbd" aria-hidden="true">/</kbd>
             </div>
           </div>
 
@@ -1111,7 +958,7 @@ export default function HomeApp({ds}) {
               <h2 className="sec__title" id="allTitle">
                 9개 분야 1~5위, {ds.works.length}편
               </h2>
-              <p className="sec__lede">위 9편 말고도 {ds.works.length - top1.length}편이 더 있어요. 펼치면 분야별로 찾고 바로 볼 수 있어요.</p>
+              <p className="sec__lede">위 9편 말고 {ds.works.length - top1.length}편이 더 있어요. 펼치면 분야별로 찾아 바로 볼 수 있어요.</p>
             </div>
             <Button id="allToggle" variant="secondary" size="md" label={allOpen ? '전체 44편 접기' : '전체 44편 보기'} aria-expanded={allOpen} aria-controls="allPanel" onClick={() => setAllOpen((o) => !o)}>
               {allOpen ? `전체 ${ds.works.length}편 접기 ↑` : `전체 ${ds.works.length}편 보기 ↓`}
@@ -1119,25 +966,28 @@ export default function HomeApp({ds}) {
           </div>
           {allOpen ? (
             <div id="allPanel">
-              <div className="allbar">
-                <div id="allGroups">
-                  <SegmentedControl label="분야" value={group} onChange={setGroup} size="sm">
-                    <SegmentedControlItem value="all" label={`전체 ${ds.works.length}`} />
-                    {ds.groups.map((g) => (
-                      <SegmentedControlItem key={g.key} value={g.key} label={g.label} />
-                    ))}
-                  </SegmentedControl>
+              <div className="allboard">
+                <div className="allbar">
+                  <span className="allbar__k">분야</span>
+                  <div id="allGroups">
+                    <SegmentedControl label="분야" value={group} onChange={setGroup} size="sm">
+                      <SegmentedControlItem value="all" label={`전체 ${ds.works.length}`} />
+                      {ds.groups.map((g) => (
+                        <SegmentedControlItem key={g.key} value={g.key} label={g.label} />
+                      ))}
+                    </SegmentedControl>
+                  </div>
+                  <span className="allbar__count tabular" id="allCount">
+                    {allRows.length}편
+                  </span>
                 </div>
-                <span className="allbar__count tabular" id="allCount">
-                  {allRows.length}편
-                </span>
+                <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>
+                  {allRows.map((w, idx) => (
+                    <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} />
+                  ))}
+                </ol>
+                {allRows.length === 0 ? <p className="note allboard__empty">이 분야·조건에 맞는 작품이 없어요.</p> : null}
               </div>
-              <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>
-                {allRows.map((w, idx) => (
-                  <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} />
-                ))}
-              </ol>
-              {allRows.length === 0 ? <p className="note">이 분야·조건에 맞는 작품이 없어요.</p> : null}
             </div>
           ) : null}
         </div>
@@ -1248,51 +1098,6 @@ export default function HomeApp({ds}) {
             <b>전부 보려면 최소 {cover.length}곳</b> — OTT에 있는 1위 {ottTop1}편을 모두 보려면 {coverNames}.{' '}
             {noOtt.length ? `나머지 ${noOtt.length}편은 국내 OTT에서는 볼 수 없어요.` : ytFree.length ? `나머지 ${ytFree.length}편(${ytFree.map((w) => `「${w.title}」`).join(' · ')})은 유튜브에서 무료로 볼 수 있어요.` : ''}
           </p>
-        </div>
-      </section>
-
-      <section className="sec sec--rule share" id="sharecard" aria-labelledby="shareTitle" data-site-url={SITE_URL}>
-        <div className="wrap">
-          <div id="shareApp">
-            <div className="share__in">
-              <div className="share__prev">
-                <canvas className="share__canvas" id="shareCanvas" width="1080" height="1350" role="img" aria-label="내 OTT 결과를 담은 공유 카드 미리보기" />
-              </div>
-              <div className="share__body">
-                <p className="eyebrow">
-                  <span className="eyebrow__no">03</span>결과 저장
-                </p>
-        <h2 className="sec__title" id="shareTitle">
-          지금 고른 OTT 결과를 이미지 카드로 저장해요
-        </h2>
-        <p className="share__line" id="shareLine">
-          <span className="share__scope">{shareModel.scope}</span> {shareModel.total}편 가운데 <strong>{shareModel.watch}편은 지금 볼 수 있고</strong>
-          {shareModel.free ? `, ${shareModel.free}편은 유튜브에서 무료` : ''}
-          {shareModel.miss ? ` · ${shareModel.miss}편은 볼 수 없어요` : ''}
-          {hasSelection(st) ? ' — 필터를 바꾸면 카드도 바로 바뀌어요.' : ' — OTT를 고르면 ‘내 OTT: 넷플릭스’처럼 바로 바뀌어요.'}
-        </p>
-        <p className="share__help" id="shareHelp">
-          SNS에 올리는 인증 카드예요. 지금 고른 OTT 기준으로 “몇 편 볼 수 있나”와 1위 9편 목록이 이미지 한 장에 그대로 담겨요.
-        </p>
-        <div className="share__acts">
-          <Button id="shareSave" variant="primary" label="결과 이미지 저장 (SNS 공유용) · PNG 1080×1350" onClick={downloadCard} isLoading={shareBusy}>
-            결과 이미지 저장 <span>SNS 공유용 · PNG 1080×1350</span>
-          </Button>
-          <Button id="shareCopy" variant="secondary" label="결과 글 복사" onClick={copyCard}>
-            결과 글 복사
-          </Button>
-                  {nativeOk ? (
-                    <Button id="shareNative" variant="secondary" label="공유하기" onClick={nativeShare}>
-                      공유하기
-                    </Button>
-                  ) : null}
-                </div>
-                <p className="share__status" id="shareStatus" role="status" aria-live="polite">
-                  {shareMsg}
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -5,21 +5,21 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5754
+   "bodyH": 5327
   },
   {
    "name": "home-1440-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5693
+   "bodyH": 5266
   },
   {
    "name": "home-1280",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 5658
+   "bodyH": 5251
   },
   {
    "name": "work-1280",
@@ -40,7 +40,7 @@
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 2748
+   "bodyH": 2873
   },
   {
    "name": "ott-1280",
@@ -75,21 +75,21 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7473
+   "bodyH": 7060
   },
   {
    "name": "home-390-netflix",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7300
+   "bodyH": 6853
   },
   {
    "name": "category-390",
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주)",
-   "bodyH": 3176
+   "bodyH": 3285
   },
   {
    "name": "work-390",
@@ -97,6 +97,34 @@
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주)",
    "bodyH": 2810
+  },
+  {
+   "name": "home-360",
+   "url": "/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
+   "bodyH": 7061
+  },
+  {
+   "name": "home-360-bottom",
+   "url": "/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
+   "bodyH": 7061
+  },
+  {
+   "name": "home-320",
+   "url": "/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
+   "bodyH": 7181
+  },
+  {
+   "name": "home-320-bottom",
+   "url": "/index.html",
+   "overflow_px": 0,
+   "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
+   "bodyH": 7181
   }
  ],
  "errors": [],
@@ -108,6 +136,14 @@
   {
    "ok": true,
    "msg": "--wrap 1180 alignment @home-1440: left 130 · right 1310 · width 1180 · spread L 0 / R 0 px (≤1)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02996 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 OTT toggle fades the 9-slot gauge (background, box-shadow, opacity 0.32s, 0.32s, 0.32s) and card posters dim/fade (transform, opacity, filter 0.5s, 0.36s, 0.36s)"
   },
   {
    "ok": true,
@@ -395,6 +431,10 @@
   },
   {
    "ok": true,
+   "msg": "v7.1 drawer content glides in (dwIn 0.26s) with verdict + mention block on #181B24 cards (rgb(24, 27, 36) / rgb(24, 27, 36))"
+  },
+  {
+   "ok": true,
    "msg": "Escape closes the drawer"
   },
   {
@@ -451,10 +491,6 @@
   },
   {
    "ok": true,
-   "msg": "v6.2 share card works in single-OTT state (디즈니+): 9 rows · min gap 194.3px · line “내 OTT: 디즈니+ 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 …”"
-  },
-  {
-   "ok": true,
    "msg": "구독 없음 → 1 / 9 · 편 무료로 볼 수 있어요 · “구독 없음” · quick filter ['전체 (9)', '볼 수 있음 (0)', '무료 (1)', '못 봄 (8)']"
   },
   {
@@ -464,10 +500,6 @@
   {
    "ok": true,
    "msg": "v6.4 구독 없음 gauge: 1 free red slot · 8 dark slots"
-  },
-  {
-   "ok": true,
-   "msg": "v6.2 share card works in 구독 없음 state: 9 rows · min gap 205.1px · line “구독 없음 · 유튜브 무료만 9편 가운데 0편은 지금 볼 수 있고, 1편…”"
   },
   {
    "ok": true,
@@ -499,6 +531,10 @@
   },
   {
    "ok": true,
+   "msg": "v7.1 전체 44편 on a #101218 board: board rgb(16, 18, 24) r18px · bar border rgba(255, 255, 255, 0.08) · 분야 chips selected rgb(245, 245, 244) / unselected rgb(24, 27, 36) · count/rank/category chips rgb(24, 27, 36) · ghost pill [바로보기 ↗] rgba(245, 245, 244, 0.08) r999px · poster thumb 44px · hover background"
+  },
+  {
+   "ok": true,
    "msg": "분야 filter 애니 → 5 rows (5편) · ['강철의 연금술사: BROTHERHOOD', '진격의 거인 (애니메이션)']"
   },
   {
@@ -519,34 +555,6 @@
   },
   {
    "ok": true,
-   "msg": "share PNG downloaded: 1위인데-못봅니다-all.png (1080, 1350) → 24-share-card.png"
-  },
-  {
-   "ok": true,
-   "msg": "v6.1 share card: every row keeps a clear horizontal gap ≥ 28px between title and availability block — min 39.4px · gaps [393.2, 452.4, 558.2, 324.9, 39.4, 317.9, 569.7, 489.2, 475]"
-  },
-  {
-   "ok": true,
-   "msg": "v6.1 share card row 05 「강철의 연금술사: BROTHERHOOD」 cleanly down-scaled to 29px: title right 663.1 → right block left 702.5 = gap 39.4px (≥28, not truncated)"
-  },
-  {
-   "ok": true,
-   "msg": "v6.1 share card row 04 「언내추럴」 still draws all 4 marks in the layout: 4 marks"
-  },
-  {
-   "ok": true,
-   "msg": "Astryx Toast confirms the save: “결과 이미지를 저장했어요 · 1위인데-못봅니다-all.png”"
-  },
-  {
-   "ok": true,
-   "msg": "Astryx Toast confirms copy: “결과 이미지를 저장했어요 · 1위인데-못봅니다-all.png | 결과를 복사했어요”"
-  },
-  {
-   "ok": true,
-   "msg": "v6.2 toasts dismissed before the AI 6곳 / data screenshots (no stray toast over numbers)"
-  },
-  {
-   "ok": true,
    "msg": "Astryx Table mounts the K-drama heatmap: 10×6 · 60 cells (57 shaded)"
   },
   {
@@ -559,7 +567,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.4 right column is one big 5/6 + bottom 1-line legend without math signs: head “언급” · cell “5/6” · legend “답변 32개 중 언급 횟수 · 칸을 누르면 자세히” (37px box) · caption “AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개”"
+   "msg": "v6.4 right column is one big 5/6 + bottom 1-line legend without math signs: head “언급” · cell “5/6” · legend “답변 32개 중 언급 횟수 · 칸을 누르면 자세히” (41px box) · caption “AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개”"
   },
   {
    "ok": true,
@@ -583,6 +591,14 @@
   },
   {
    "ok": true,
+   "msg": "v7.1 AI weights sit on a #181B24 card with amber/ivory load meters: 6 places · widths ['100%', '92%', '76%', '64%', '36%', '32%'] · radius 16px"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 AI 비교 3-tier surfaces: legend/sort tray rgb(24, 27, 36) · detail rgb(24, 27, 36) · heat table rgb(16, 18, 24) · question board rgb(16, 18, 24) · amber lead marker rgb(185, 138, 78)"
+  },
+  {
+   "ok": true,
    "msg": "column click → highlight 10 cells + detail: “ChatGPT — 합쳐 37회 · 10편 모두 언급 · 최다 「갯마을 차차차」 8회…”"
   },
   {
@@ -603,15 +619,31 @@
   },
   {
    "ok": true,
+   "msg": "v7.1 question tab switch fades the #181B24 panel (panelIn 0.28s) inside the #101218 board · 1st place row warms with amber (linear-gradient(90deg, rgba(185, 138, 78, 0.…)"
+  },
+  {
+   "ok": true,
    "msg": "#data: 6 Q&A cards + Astryx Collapsible (collapsed): {'qa': 6, 'trigger': True, 'expanded': 'false', 'oldDetails': 0}"
   },
   {
    "ok": true,
-   "msg": "Collapsible opens: expanded true · facts 6 · body 547px"
+   "msg": "v7.1 출처 Q&A: 6 cards on #181B24 (rgb(24, 27, 36) r16px) in 2 columns · 01..06 number badges rgb(233, 210, 168) on rgba(185, 138, 78, 0.1) · border rgba(185, 138, 78, 0.34)"
   },
   {
    "ok": true,
-   "msg": "WCAG AA contrast on muted text roles (bg #08090B): worst .foot__meta 5.43:1 (≥4.5) · 22 checked · below AA: []"
+   "msg": "v7.1 고전 1위 이유 callout matches the amber popover tone: {'bg': 'rgba(232, 179, 106, 0.09)', 'border': 'rgba(232, 179, 106, 0.28)', 'color': 'rgb(241, 226, 200)', 'radius': '10px', 'padding': '10px'} · tech collapsible on #101218 (rgb(16, 18, 24))"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 secondary text on the new #181B24 cards stays WCAG AA: Q&A answer 7.26:1 · weights model 7.26:1 · question meta 7.26:1 · heat detail 10.21:1"
+  },
+  {
+   "ok": true,
+   "msg": "Collapsible opens: expanded true · facts 6 · body 582px"
+  },
+  {
+   "ok": true,
+   "msg": "WCAG AA contrast on muted text roles (bg #08090B): worst .foot__meta 5.43:1 (≥4.5) · 21 checked · below AA: []"
   },
   {
    "ok": true,
@@ -751,6 +783,14 @@
   },
   {
    "ok": true,
+   "msg": "v7.1 390px 디즈니+ chip breathing room: left 9.8px · right 9.8px (≥6px) · inner 94.4px in 114px chip · padding-inline 6px · content 12.5px · no clip (112≤112)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 390px poster cards: 3:2 crop (1.5) · rank badge ↔ title gap 35.2px (≥8) · 04 언내추럴 crop “50% 44%” keeps the printed title clear of the badge"
+  },
+  {
+   "ok": true,
    "msg": "mobile dashboard compact: 213px (bottom at 269px; v5 mobile hero was ~800px)"
   },
   {
@@ -763,7 +803,7 @@
   },
   {
    "ok": true,
-   "msg": "v7 mobile poster cards: 2 columns of 172×108px (16:10 image 170×106) · [↗] target 44×44px (≥44) · right edge 190px · scrollWidth 390 (no horizontal overflow)"
+   "msg": "v7 mobile poster cards: 2 columns of 172×115px (16:10 image 170×113) · [↗] target 44×44px (≥44) · right edge 190px · scrollWidth 390 (no horizontal overflow)"
   },
   {
    "ok": true,
@@ -771,7 +811,7 @@
   },
   {
    "ok": true,
-   "msg": "v7 above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 4 full poster cards with 4 [↗] targets (grid top 611px)"
+   "msg": "v7 above the fold @390×844: 9/9 OTT buttons · 4/4 quick filter · search · 4 full poster cards with 4 [↗] targets (grid top 600px)"
   },
   {
    "ok": true,
@@ -827,6 +867,30 @@
   },
   {
    "ok": true,
+   "msg": "no horizontal overflow @home-360: scrollWidth 360 = clientWidth 360 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 360px: page overflow 0px (all44 open 0px · 44 rows) · 디즈니+ chip margins 8.7/8.7px (≥6.0) · quick filter clipped 0 · cards 3:2 (1.5), title gap 25.2px · JS errors 0"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @home-360-bottom: scrollWidth 360 = clientWidth 360 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @home-320: scrollWidth 320 = clientWidth 320 (overflow 0px)"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 320px: page overflow 0px (all44 open 0px · 44 rows) · 디즈니+ chip margins 6.1/6.1px (≥5.5) · quick filter clipped 0 · cards 3:2 (1.5), title gap 11.9px · JS errors 0"
+  },
+  {
+   "ok": true,
+   "msg": "no horizontal overflow @home-320-bottom: scrollWidth 320 = clientWidth 320 (overflow 0px)"
+  },
+  {
+   "ok": true,
    "msg": "header brand crop captured at 2x → 200% (source 360×112, mark 26px)"
   },
   {
@@ -839,7 +903,7 @@
   },
   {
    "ok": true,
-   "msg": "Astryx runtime components mounted: {'theme': 'genrank-cinema', 'toggle': 9, 'toggleGroup': 1, 'seg': 2, 'input': True, 'drawer': True, 'progress': True, 'statusDot': True, 'button': 13, 'badge': True, 'table': True, 'tablist': True, 'collapsible': True}"
+   "msg": "Astryx runtime components mounted: {'theme': 'genrank-cinema', 'toggle': 9, 'toggleGroup': 1, 'seg': 2, 'input': True, 'drawer': True, 'progress': True, 'statusDot': True, 'button': 11, 'badge': True, 'table': True, 'tablist': True, 'collapsible': True}"
   },
   {
    "ok": true,
@@ -847,7 +911,7 @@
   },
   {
    "ok": true,
-   "msg": "interactive Astryx components verified: {'hoverCard': True, 'popover': True, 'tooltip': True, 'toast': True, 'drawer': True, 'badge': True, 'bottomSheet': True} · tooltip “넷플릭스에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)”"
+   "msg": "interactive Astryx components verified: {'hoverCard': True, 'popover': True, 'tooltip': True, 'drawer': True, 'badge': True, 'bottomSheet': True} · tooltip “넷플릭스에서 볼 수 있는 작품만 (여러 곳 함께 선택 가능)”"
   },
   {
    "ok": true,
@@ -859,15 +923,7 @@
   },
   {
    "ok": true,
-   "msg": "prefers-reduced-motion: score pop animation none · row transition 1e-05s"
-  },
-  {
-   "ok": true,
-   "msg": "share card row 04 「언내추럴」 keeps all 4 marks: ['netflix', 'tving', 'wavve', 'watcha'] · expected mark block 117px from x=891 · ink @netflix-N 264px² · ink @watcha-W 277px²"
-  },
-  {
-   "ok": true,
-   "msg": "v6.1 share card row 05 pixel probe: clear blank columns ≥ 28px between title ink and the dot/text/marks block — measured 40px at x≈662 (layout 39.4px, band y 772–812)"
+   "msg": "prefers-reduced-motion: score pop animation none · card/transition durations collapsed to 1e-05s (hover lift + poster zoom + panel fades all stop)"
   },
   {
    "ok": true,
@@ -1011,7 +1067,11 @@
   },
   {
    "ok": true,
-   "msg": "v6.2 share section says what the image is for: “결과 이미지 저장 · SNS 공유용 · PNG 1080×1350” + 1-line helper"
+   "msg": "v7.1 share card / photo-save section fully removed: 0 hits across 71 pages (sharecard · shareCanvas · 결과 이미지 저장 · 결과 글 복사 · #share) · ShareCard.js deleted · bundle has no drawShareCard/shareCanvas · style.css has no .share__ rules"
+  },
+  {
+   "ok": true,
+   "msg": "v7.1 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray (6 meters) + 6 Q&A cards"
   },
   {
    "ok": true,
@@ -1036,9 +1096,6 @@
   "10-desktop-1440-all44.png",
   "11-desktop-1440-addone.png",
   "12-desktop-1440-addone-added.png",
-  "16-desktop-1440-share.png",
-  "24-share-card.png",
-  "17-desktop-1440-toast.png",
   "13-desktop-1440-taste.png",
   "14-desktop-1440-questions.png",
   "15-desktop-1440-data.png",
@@ -1060,6 +1117,14 @@
   "34-mobile-390-data.png",
   "35-mobile-390-category.png",
   "36-mobile-390-work.png",
+  "v71-tiny-360-home.png",
+  "v71-tiny-360-all44.png",
+  "v71-tiny-360-taste.png",
+  "v71-tiny-360-data.png",
+  "v71-tiny-320-home.png",
+  "v71-tiny-320-all44.png",
+  "v71-tiny-320-taste.png",
+  "v71-tiny-320-data.png",
   "40-header-brand-2x.png",
   "40-brand-200pct.png",
   "41-ott-filter-2x.png",
@@ -1100,13 +1165,6 @@
     ],
     [
      "#addone .wrap",
-     {
-      "l": 130,
-      "r": 1310
-     }
-    ],
-    [
-     "#sharecard .wrap",
      {
       "l": 130,
       "r": 1310
@@ -1214,13 +1272,6 @@
     ],
     [
      "#addone .wrap",
-     {
-      "l": 50,
-      "r": 1230
-     }
-    ],
-    [
-     "#sharecard .wrap",
      {
       "l": 50,
       "r": 1230
@@ -1410,6 +1461,21 @@
   "avgAge": 12.4,
   "refYear": 2026
  },
+ "hover_v71": {
+  "card": "matrix(1, 0, 0, 1, 0, -3)",
+  "img": "matrix(1.02996, 0, 0, 1.02996, 0, 0)",
+  "cprop": "background, border-color, transform, box-shadow",
+  "cdur": "0.15s, 0.15s, 0.26s, 0.26s",
+  "idur": "0.5s, 0.36s, 0.36s",
+  "gprop": "background, color, border-color, transform",
+  "gdur": "0.15s, 0.15s, 0.15s, 0.16s"
+ },
+ "gauge_transition_v71": {
+  "prop": "background, box-shadow, opacity",
+  "dur": "0.32s, 0.32s, 0.32s",
+  "imgDur": "0.5s, 0.36s, 0.36s",
+  "imgProp": "transform, opacity, filter"
+ },
  "tokens": {
   "bg": "#06070A",
   "bodyBg": "rgb(6, 7, 10)",
@@ -1457,7 +1523,7 @@
    "AI 비교 → index.html#taste",
    "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:45673/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:53053/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -2213,7 +2279,11 @@
   "hasVoteHeading": false,
   "hasSrcLinks": false,
   "hasMore": false,
-  "chars": 177
+  "chars": 177,
+  "dwAnim": "dwIn",
+  "dwDur": "0.26s",
+  "voteBg": "rgb(24, 27, 36)",
+  "verdictBg": "rgb(24, 27, 36)"
  },
  "score_netflix": {
   "scope": "넷플릭스 기준",
@@ -2387,11 +2457,6 @@
    "badge": "못 봄"
   }
  ],
- "share_single_disney": {
-  "rows": 9,
-  "minGap": 194.3,
-  "line": "내 OTT: 디즈니+ 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 무료 · 8편은 볼 수 없어요 — 필터를 바꾸면 카드도 바로 바뀌"
- },
  "score_none": {
   "scope": "구독 없음",
   "big": "1",
@@ -2429,11 +2494,6 @@
   "scopeLabel": "이번 주 1위",
   "count": "9편",
   "sr": "구독 없음으로 선택했어요. 유튜브에서 무료로 볼 수 있는 1위 1편, 볼 수 없는 1위 8편. 목록에 9편 보임."
- },
- "share_single_none": {
-  "rows": 9,
-  "minGap": 205.1,
-  "line": "구독 없음 · 유튜브 무료만 9편 가운데 0편은 지금 볼 수 있고, 1편은 유튜브에서 무료 · 8편은 볼 수 없어요 — 필터를 바꾸면 카드도 바"
  },
  "all44": {
   "n": 44,
@@ -2483,117 +2543,52 @@
    "title": "나는 SOLO"
   }
  ],
- "share_png": {
-  "name": "1위인데-못봅니다-all.png",
-  "size": [
-   1080,
-   1350
-  ],
-  "saved": "24-share-card.png"
- },
- "share_layout": {
-  "layout": [
-   {
-    "i": 1,
-    "title": "갯마을 차차차",
-    "text": "갯마을 차차차",
-    "size": 30,
-    "truncated": false,
-    "marks": 2,
-    "titleRight": 418,
-    "rightLeft": 811.2,
-    "gap": 393.2
-   },
-   {
-    "i": 2,
-    "title": "Breaking Bad",
-    "text": "Breaking Bad",
-    "size": 30,
-    "truncated": false,
-    "marks": 1,
-    "titleRight": 439.3,
-    "rightLeft": 891.8,
-    "gap": 452.4
-   },
-   {
-    "i": 3,
-    "title": "프렌즈",
-    "text": "프렌즈",
-    "size": 30,
-    "truncated": false,
-    "marks": 1,
-    "titleRight": 333.6,
-    "rightLeft": 891.8,
-    "gap": 558.2
-   },
-   {
-    "i": 4,
-    "title": "언내추럴",
-    "text": "언내추럴",
-    "size": 30,
-    "truncated": false,
-    "marks": 4,
-    "titleRight": 359.4,
-    "rightLeft": 684.4,
-    "gap": 324.9
-   },
-   {
-    "i": 5,
-    "title": "강철의 연금술사: BROTHERHOOD",
-    "text": "강철의 연금술사: BROTHERHOOD",
-    "size": 29,
-    "truncated": false,
-    "marks": 3,
-    "titleRight": 663.1,
-    "rightLeft": 702.5,
-    "gap": 39.4
-   },
-   {
-    "i": 6,
-    "title": "나는 SOLO",
-    "text": "나는 SOLO",
-    "size": 30,
-    "truncated": false,
-    "marks": 3,
-    "titleRight": 392,
-    "rightLeft": 709.9,
-    "gap": 317.9
-   },
-   {
-    "i": 7,
-    "title": "핑계고",
-    "text": "핑계고",
-    "size": 30,
-    "truncated": false,
-    "marks": 1,
-    "titleRight": 333.6,
-    "rightLeft": 903.3,
-    "gap": 569.7
-   },
-   {
-    "i": 8,
-    "title": "Our Planet",
-    "text": "Our Planet",
-    "size": 30,
-    "truncated": false,
-    "marks": 1,
-    "titleRight": 402.6,
-    "rightLeft": 891.8,
-    "gap": 489.2
-   },
-   {
-    "i": 9,
-    "title": "런닝맨",
-    "text": "런닝맨",
-    "size": 30,
-    "truncated": false,
-    "marks": 2,
-    "titleRight": 333.6,
-    "rightLeft": 808.6,
-    "gap": 475
-   }
-  ],
-  "minGap": 39.4
+ "all44_v71": {
+  "board": {
+   "bg": "rgb(16, 18, 24)",
+   "radius": "18px",
+   "border": "rgba(255, 255, 255, 0.09)"
+  },
+  "bar": {
+   "bg": "rgba(255, 255, 255, 0.016)",
+   "radius": "0px",
+   "border": "rgba(255, 255, 255, 0.08)"
+  },
+  "count": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "999px",
+   "border": "rgba(255, 255, 255, 0.09)"
+  },
+  "sel": {
+   "bg": "rgb(245, 245, 244)",
+   "radius": "999px",
+   "border": "rgb(245, 245, 244)"
+  },
+  "unsel": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "999px",
+   "border": "rgba(255, 255, 255, 0.09)"
+  },
+  "watch": {
+   "bg": "rgba(245, 245, 244, 0.08)",
+   "radius": "999px",
+   "border": "rgba(255, 255, 255, 0.12)"
+  },
+  "watchR": "999px",
+  "rank": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "7px",
+   "border": "rgba(255, 255, 255, 0.09)"
+  },
+  "cat": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "999px",
+   "border": "rgba(255, 255, 255, 0.09)"
+  },
+  "rowTrans": "background",
+  "thumb": 44,
+  "sepHidden": "none",
+  "lab": "분야"
  },
  "heat_v64": {
   "lead": "Gemini가 가장 많이 꼽고(65회), 네이버 AI탭은 3편을 빼놓았어요",
@@ -2647,7 +2642,7 @@
   "legend": "답변 32개 중 언급 횟수 · 칸을 누르면 자세히",
   "lgu": false,
   "leadAboveTable": true,
-  "detailH": 37,
+  "detailH": 41,
   "cap": "AI 6곳이 이 작품을 이야기한 횟수 K-드라마 상위 10편 · 답변 32개",
   "cellRadius": "5px",
   "cellH": 44,
@@ -2685,6 +2680,65 @@
    "rgb(185, 138, 78)",
    "rgb(240, 220, 180)"
   ]
+ },
+ "taste_v71": {
+  "weights": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "16px"
+  },
+  "pls": 6,
+  "fills": 6,
+  "meters": [
+   "100%",
+   "92%",
+   "76%",
+   "64%",
+   "36%",
+   "32%"
+  ],
+  "heatbar": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "14px"
+  },
+  "table": {
+   "bg": "rgb(16, 18, 24)",
+   "radius": "16px"
+  },
+  "detail": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "12px"
+  },
+  "qboard": {
+   "bg": "rgb(16, 18, 24)",
+   "radius": "20px"
+  },
+  "leadMarker": "rgb(185, 138, 78)"
+ },
+ "data_v71": {
+  "n": 6,
+  "card": {
+   "bg": "rgb(24, 27, 36)",
+   "radius": "16px"
+  },
+  "cols": 2,
+  "num": {
+   "display": "flex",
+   "color": "rgb(233, 210, 168)",
+   "border": "rgba(185, 138, 78, 0.34)",
+   "radius": "7px",
+   "bg": "rgba(185, 138, 78, 0.1)"
+  },
+  "why": {
+   "bg": "rgba(232, 179, 106, 0.09)",
+   "border": "rgba(232, 179, 106, 0.28)",
+   "color": "rgb(241, 226, 200)",
+   "radius": "10px",
+   "padding": "10px"
+  },
+  "tech": {
+   "bg": "rgb(16, 18, 24)",
+   "radius": "16px"
+  }
  },
  "contrast": [
   {
@@ -2787,7 +2841,7 @@
    "sel": ".heat__lead",
    "color": "rgb(245, 245, 244)",
    "ratio": 18.46,
-   "size": "13.5px"
+   "size": "14px"
   },
   {
    "sel": ".heat__detail",
@@ -2812,12 +2866,6 @@
    "color": "rgb(163, 169, 177)",
    "ratio": 8.51,
    "size": "14px"
-  },
-  {
-   "sel": ".share__line",
-   "color": "rgb(163, 169, 177)",
-   "ratio": 8.51,
-   "size": "20px"
   }
  ],
  "heat_contrast": [
@@ -2973,16 +3021,16 @@
  "mobile": {
   "dashH": 213,
   "dashB": 269,
-  "gridTop": 611,
+  "gridTop": 600,
   "cards": 9,
   "cols": 2,
   "vis": 4,
   "watches": 4,
   "chipH": 44,
   "cardW": 172,
-  "cardH": 108,
+  "cardH": 115,
   "imgW": 170,
-  "imgH": 106,
+  "imgH": 113,
   "goH": 44,
   "goW": 44,
   "goRight": 185,
@@ -3011,9 +3059,9 @@
  "chips_390": {
   "n": 9,
   "astryx": 9,
-  "minTop": 307,
-  "maxTop": 407,
-  "bottom": 451,
+  "minTop": 303,
+  "maxTop": 403,
+  "bottom": 447,
   "rowCount": 3,
   "oneLine": false,
   "heights": [
@@ -3056,56 +3104,56 @@
    {
     "k": "chip__dot--netflix",
     "bg": "rgb(229, 9, 20)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--tving",
     "bg": "rgb(255, 21, 60)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--coupangplay",
     "bg": "rgb(0, 167, 246)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--wavve",
     "bg": "rgb(19, 81, 249)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--disneyplus",
     "bg": "rgb(42, 107, 255)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--watcha",
     "bg": "rgb(255, 5, 88)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    },
    {
     "k": "chip__dot--laftel",
     "bg": "rgb(129, 107, 255)",
-    "w": 6,
-    "h": 6,
+    "w": 5,
+    "h": 5,
     "first": true,
     "inFirst": false
    }
@@ -3121,6 +3169,64 @@
    "false",
    "false",
    "false"
+  ]
+ },
+ "chip_disney_390": {
+  "left": 9.8,
+  "right": 9.8,
+  "innerW": 94.4,
+  "btnW": 114,
+  "sw": 112,
+  "cw": 112,
+  "pad": "6px",
+  "font": "12.5px"
+ },
+ "mobile_cards_v71": [
+  {
+   "id": "hometown-cha-cha-cha",
+   "ratio": 1.5,
+   "gapTop": 35.2,
+   "objPos": "50% 22%"
+  },
+  {
+   "id": "breaking-bad",
+   "ratio": 1.5,
+   "gapTop": 35.2,
+   "objPos": "50% 25%"
+  },
+  {
+   "id": "friends",
+   "ratio": 1.5,
+   "gapTop": 35.2,
+   "objPos": "50% 5%"
+  },
+  {
+   "id": "unnatural",
+   "ratio": 1.5,
+   "gapTop": 35.2,
+   "objPos": "50% 44%"
+  }
+ ],
+ "tiny_360": {
+  "chip": [
+   8.7,
+   8.7
+  ],
+  "qfOver": 0,
+  "overflow": [
+   0,
+   0
+  ]
+ },
+ "tiny_320": {
+  "chip": [
+   6.1,
+   6.1
+  ],
+  "qfOver": 0,
+  "overflow": [
+   0,
+   0
   ]
  },
  "rail_crop": {
@@ -3153,7 +3259,7 @@
   "drawer": true,
   "progress": true,
   "statusDot": true,
-  "button": 13,
+  "button": 11,
   "badge": true,
   "table": true,
   "tablist": true,
@@ -3169,42 +3275,22 @@
   "hoverCard": true,
   "popover": true,
   "tooltip": true,
-  "toast": true,
   "drawer": true,
   "badge": true,
   "bottomSheet": true
  },
  "reduced_motion": {
   "big": "none",
-  "row": "1e-05s"
- },
- "share_row04": {
-  "ott": [
-   "netflix",
-   "tving",
-   "wavve",
-   "watcha"
-  ],
-  "lw": 116.9,
-  "start": 891.1,
-  "firstInk": 264,
-  "lastInk": 277
- },
- "share_row05_pixel_gap": {
-  "gap": 40,
-  "at": 662,
-  "band": [
-   772,
-   813
-  ],
-  "layoutGap": 39.4
+  "row": "1e-05s",
+  "img": "1e-05s",
+  "dur": "1e-05s"
  },
  "important_count": 5,
  "summary": {
-  "checks": 230,
-  "passed": 230,
+  "checks": 238,
+  "passed": 238,
   "failed": 0,
-  "screenshots": 43,
+  "screenshots": 48,
   "errors": []
  }
 }

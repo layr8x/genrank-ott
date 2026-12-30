@@ -19,12 +19,12 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
     Button, Badge, Drawer, BottomSheet, Toast, StatusDot, ProgressBar, Tooltip, HoverCard, Popover,
     Table, TabList/Tab, Collapsible) + @layer order
   · WCAG AA contrast (≥ 4.5:1) for muted text roles on #08090B · heatmap ramp AA · 7 vector marks one optical height
-  · drawer / bottomsheet, add-one calculator, share PNG 1080×1350 + row 04 언내추럴 4 marks (pixel probe)
+  · drawer / bottomsheet, add-one calculator · v7.1 no share card / photo save anywhere
   · sub pages (/w/, /c/, /ott/, /q/, 404) compact hero + row lists, consistent wrap 1180
   · static HTML audit: TMDB attribution on all pages, SSR carries dashboard + 9 rows + watch links,
     !important ≤ 6, no v5 hero/poster-wall leftovers, friendly copy, local links resolve, OG 70
   · v6.1: quick-filter pills recount inside the search result set (검색 '드라마' → 전체 (15) = 15 rows);
-    전체 44편 & search rows use a sequential 01..N index with category rank in the subtitle; share card
+    전체 44편 & search rows use a sequential 01..N index with category rank in the subtitle;
     keeps ≥ 28px between each title and the availability block (layout + pixel probe, row 05); hero hook
     “구독 하나만 쓰면 빈칸이 바로 생겨요 · 예: 디즈니+ 0/9, 넷플릭스 7/9” + “평균 12.4년 된 작품” pill
     computed from dataset.json; drawer 1-line AI gap insight from model_mentions; watch links title-hinted.
@@ -32,6 +32,9 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
     plain-Korean hero copy · age badge split off the hook · short nav (AI 비교 · 출처) · soft row
     watch buttons (15:1 default, white on hover) · NYT-style heat matrix (3px gaps · 5px radius ·
     zero = dim dash + 「0회」) · drawer platform-named buttons (넷플릭스 ↗ · 티빙 ↗) · plain verdict.
+  · v7.1: share card / photo-save removed (0 hits across 71 pages) · 390 디즈니+ chip ≥6px padding · 320/360/390 overflow 0 ·
+    #all44 board on #101218 with #181B24 chips · AI weights card + heat tray + question board · Q&A 6 cards on #181B24 ·
+    hover lift + poster zoom, gauge/panel fades, drawer slide-in, reduced-motion off.
   · v7: three-tier dark surfaces (canvas #06070A < section #101218 < card/button #181B24, hover #212531) ·
     home #1 works become a 3×3 poster card grid (16:10 crop · rank 01..09 · title·genre·year·OTT line ·
     full-colour available · red 「무료」 badge · grayscale opacity .28 「못 봄」 cards) · 디즈니+ → 8 dimmed
@@ -66,7 +69,7 @@ WRAP_JS = """() => {
   };
   const sels = [
     ['.nav .wrap'], ['.dash .wrap'], ['.board .wrap'], ['#allworks .wrap'], ['#addone .wrap'],
-    ['#sharecard .wrap'], ['#taste .wrap'], ['#data .wrap'], ['.foot .wrap'],
+    ['#taste .wrap'], ['#data .wrap'], ['.foot .wrap'],
     ['#topGrid'], ['.rowshead'], ['.ott'], ['.marginal__board'], ['.heat'], ['.qa']
   ];
   const items = [];
@@ -132,7 +135,7 @@ CONTRAST_JS = """() => {
   const sels = ['.dash__eyebrow', '.dash__sub', '.score__kicker', '.score__break', '.score__hint', '.score__of',
     '.ott__hint', '.pcard__meta', '.pcard__avail', '.pcard__where', '.pcard__cat', '.pcard__note', '.note', '.sec__lede',
     '.foot__meta', '.foot__fine', '.foot__tmdb', '.heat__lead', '.heat__detail', '.heat__cap small', '.heat__agreeh',
-    '.qa__a', '.share__line'];
+    '.qa__a'];
   const out = [];
   sels.forEach((s) => {
     const el = document.querySelector(s);
@@ -407,6 +410,31 @@ def main():
         check_page(page, "home-1440")
         check_wrap(page, "home-1440")
         shot(page, "01-desktop-1440-home.png")
+
+        # v7.1 — 인터랙션: 카드 호버 리프트+포스터 줌 · 게이지 부드러운 색 전환 · active 피드백
+        page.hover('#topGrid .pcard[data-work="breaking-bad"] .pcard__open')
+        page.wait_for_timeout(480)
+        hov71 = page.evaluate("""() => { const c = document.querySelector('#topGrid .pcard[data-work="breaking-bad"]'); const img = c.querySelector('.pcard__img'); const cs = getComputedStyle(c); const ics = getComputedStyle(img); const go = c.querySelector('.pcard__go');
+            return {card: cs.transform, img: ics.transform, cprop: cs.transitionProperty, cdur: cs.transitionDuration, idur: ics.transitionDuration, gprop: go ? getComputedStyle(go).transitionProperty : '', gdur: go ? getComputedStyle(go).transitionDuration : ''}; }""")
+        report["hover_v71"] = hov71
+        _lift = None
+        try:
+            _lift = float(hov71["card"].replace("matrix(", "").replace(")", "").split(",")[5])
+        except Exception:
+            _lift = None
+        _zoom = None
+        try:
+            _zoom = float(hov71["img"].replace("matrix(", "").replace(")", "").split(",")[0])
+        except Exception:
+            _zoom = None
+        ok(_lift is not None and -4 <= _lift <= -1 and _zoom is not None and _zoom >= 1.02 and "transform" in hov71["cprop"] and "transform" in hov71["gprop"],
+           f"v7.1 card hover: lift {_lift}px · poster zoom ×{_zoom} · card transitions [{hov71['cprop']}] {hov71['cdur']} · [바로보기] active transition {hov71['gdur']}")
+        page.mouse.move(1430, 10)
+        page.wait_for_timeout(900)
+        gg71 = page.evaluate("() => { const s = getComputedStyle(document.querySelector('#verdictGauge .score__seg')); const im = getComputedStyle(document.querySelector('#topGrid .pcard__img')); return {prop: s.transitionProperty, dur: s.transitionDuration, imgDur: im.transitionDuration, imgProp: im.transitionProperty}; }")
+        report["gauge_transition_v71"] = gg71
+        ok("background" in gg71["prop"] and any(float(x.strip().rstrip("s")) >= 0.2 for x in gg71["dur"].split(",")) and "filter" in gg71["imgProp"] and "opacity" in gg71["imgProp"] and any(float(x.strip().rstrip("s")) >= 0.2 for x in gg71["imgDur"].split(",")),
+           f"v7.1 OTT toggle fades the 9-slot gauge ({gg71['prop']} {gg71['dur']}) and card posters dim/fade ({gg71['imgProp']} {gg71['imgDur']})")
 
         fonts = page.evaluate("""() => ({
             b: document.fonts.check('700 24px Pretendard'), r: document.fonts.check('400 16px Pretendard'),
@@ -811,6 +839,10 @@ def main():
               barBg: (document.querySelector('.dw__vbar i') || {}).parentElement ? getComputedStyle(document.querySelector('.dw__vbar i')).backgroundColor : null,
               hasVoteHeading: !!document.querySelector('.dw__h'), hasSrcLinks: !!document.querySelector('.dw__src a'), hasMore: !!document.querySelector('.dw__more'),
               chars: (document.querySelector('.dw') || {}).innerText.replace(/\\s+/g, ' ').trim().length,
+              dwAnim: (() => { const e = document.querySelector('.dw'); return e ? getComputedStyle(e).animationName : null; })(),
+              dwDur: (() => { const e = document.querySelector('.dw'); return e ? getComputedStyle(e).animationDuration : null; })(),
+              voteBg: (() => { const e = document.querySelector('.dw__vote'); return e ? getComputedStyle(e).backgroundColor : null; })(),
+              verdictBg: (() => { const e = document.querySelector('.dw__verdict'); return e ? getComputedStyle(e).backgroundColor : null; })(),
             };
         }""")
         report["drawer"] = dw
@@ -826,6 +858,8 @@ def main():
         ok(dw["zeros"] == 1 and dw["bars"] == 6, f"v6.4 drawer mention bars: 1st-place bar emphasised, {dw['zeros']} zero row muted (is-zero)")
         ok(not dw["hasVoteHeading"] and not dw["hasSrcLinks"] and not dw["hasMore"] and dw["chars"] <= 220,
            f"v6.3 drawer diet: long methodology/source/buttons removed (heading {dw['hasVoteHeading']} · src links {dw['hasSrcLinks']} · more {dw['hasMore']}) · .dw innerText {dw['chars']} chars (v6.2 was 877)")
+        ok(dw["dwAnim"] == "dwIn" and float(dw["dwDur"].rstrip("s")) > 0.1 and dw["voteBg"] == "rgb(24, 27, 36)" and dw["verdictBg"] == "rgb(24, 27, 36)",
+           f"v7.1 drawer content glides in ({dw['dwAnim']} {dw['dwDur']}) with verdict + mention block on #181B24 cards ({dw['verdictBg']} / {dw['voteBg']})")
         shot(page, "18-desktop-1440-drawer.png")
         page.keyboard.press("Escape")
         try:
@@ -918,10 +952,6 @@ def main():
         _freec = [d for d in dd if d["cls"] == "pcard--free" and d["opacity"] == 1 and d["badge"] == "무료"]
         ok(len(dd) == 9 and len(_dim) == 8 and len(_freec) == 1,
            f"v7 디즈니+ immediately switches 8 of 9 posters off without reading: {len(_dim)} grayscale posters at opacity {sorted(set(d['opacity'] for d in _dim))} + 「못 봄」 badge · 1 full-colour 「무료」 card left (opacity {_freec[0]['opacity'] if _freec else None})")
-        sd = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText, help:(document.getElementById('shareHelp')||{}).textContent||'', btn:(document.getElementById('shareSave')||{}).innerText||''}; }")
-        report["share_single_disney"] = {"rows": sd["n"], "minGap": sd["minGap"], "line": sd["line"][:80]}
-        ok(sd["n"] == 9 and sd["minGap"] >= 28 and sd["line"].startswith("내 OTT: 디즈니+") and "SNS" in sd["help"],
-           f"v6.2 share card works in single-OTT state (디즈니+): {sd['n']} rows · min gap {sd['minGap']}px · line “{sd['line'][:44]}…”")
         shot(page, "08-desktop-1440-disney.png")
 
         # ── 구독 없음 ──
@@ -937,10 +967,6 @@ def main():
            f"v6.4 구독 없음 summary/hook: “{vno['brk']}” / “{vno['hint']}”")
         ok(vno["gauge"].count("on") == 0 and vno["gauge"].count("free") == 1 and vno["gauge"].count("off") == 8,
            f"v6.4 구독 없음 gauge: {vno['gauge'].count('free')} free red slot · {vno['gauge'].count('off')} dark slots")
-        sdn = page.evaluate("() => { const cv=document.getElementById('shareCanvas'); const l=JSON.parse(cv.dataset.shareLayout||'[]'); return {n:l.length, minGap:+(cv.dataset.shareMinGap||0), line:document.getElementById('shareLine').innerText}; }")
-        report["share_single_none"] = {"rows": sdn["n"], "minGap": sdn["minGap"], "line": sdn["line"][:80]}
-        ok(sdn["n"] == 9 and sdn["minGap"] >= 28 and sdn["line"].startswith("구독 없음 · 유튜브 무료만"),
-           f"v6.2 share card works in 구독 없음 state: {sdn['n']} rows · min gap {sdn['minGap']}px · line “{sdn['line'][:40]}…”")
         noneWhere = page.evaluate("() => (document.querySelector('#topGrid .pcard--off .pcard__where') || {}).textContent || ''")
         ok(noneWhere.endswith("구독 필요"), f"구독 없음 unavailable card says where it lives: “{noneWhere}”")
         shot(page, "09-desktop-1440-none.png")
@@ -977,6 +1003,21 @@ def main():
         page.wait_for_timeout(200)
         shot(page, "10-desktop-1440-all44.png")
         check_images(page, "all44-open")
+        s44 = page.evaluate("""() => {
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return {bg: c.backgroundColor, radius: c.borderTopLeftRadius, border: c.borderBottomColor}; };
+            const w = document.querySelector('#allGrid .watchbtn');
+            return {board: g('.allboard'), bar: g('.allbar'), count: g('.allbar__count'), sel: g('#allGroups .astryx-segmented-control-item[data-selected="selected"]'),
+                    unsel: g('#allGroups .astryx-segmented-control-item:not([data-selected])'), watch: g('#allGrid .watchbtn'), watchR: w ? getComputedStyle(w).borderRadius : null,
+                    rank: g('#allGrid .row__rank'), cat: g('#allGrid .row__cat'), rowTrans: getComputedStyle(document.querySelector('#allGrid .row')).transitionProperty,
+                    thumb: Math.round(document.querySelector('#allGrid .row__poster').getBoundingClientRect().width),
+                    sepHidden: getComputedStyle(document.querySelector('#allGrid .row__sep')).display,
+                    lab: (document.querySelector('.allbar__k') || {}).textContent || ''};
+        }""")
+        report["all44_v71"] = s44
+        ok(s44["board"]["bg"] == "rgb(16, 18, 24)" and s44["board"]["radius"] == "18px" and s44["bar"]["border"] == "rgba(255, 255, 255, 0.08)"
+           and s44["count"]["bg"] == "rgb(24, 27, 36)" and s44["sel"]["bg"] == "rgb(245, 245, 244)" and s44["unsel"]["bg"] == "rgb(24, 27, 36)"
+           and s44["watch"]["bg"] == "rgba(245, 245, 244, 0.08)" and s44["watchR"] == "999px" and s44["rank"]["bg"] == "rgb(24, 27, 36)" and s44["cat"]["bg"] == "rgb(24, 27, 36)" and s44["thumb"] == 44,
+           f"v7.1 전체 44편 on a #101218 board: board {s44['board']['bg']} r{s44['board']['radius']} · bar border {s44['bar']['border']} · 분야 chips selected {s44['sel']['bg']} / unselected {s44['unsel']['bg']} · count/rank/category chips {s44['count']['bg']} · ghost pill [바로보기 ↗] {s44['watch']['bg']} r{s44['watchR']} · poster thumb {s44['thumb']}px · hover {s44['rowTrans']}")
         page.click('#allGroups button:has-text("애니")')
         page.wait_for_timeout(400)
         g1 = page.evaluate("() => ({n: document.querySelectorAll('#allGrid .row').length, cnt: document.querySelector('#allCount').textContent, t: [...document.querySelectorAll('#allGrid .row__title')].slice(0, 2).map(e => e.textContent)})")
@@ -1006,46 +1047,6 @@ def main():
         shot(page, "12-desktop-1440-addone-added.png")
         page.click('#addOneNow .mchip[data-rm-ott="netflix"]')
         page.wait_for_timeout(250)
-
-        # ── 03 결과 저장 (공유 카드) ──
-        page.evaluate("document.querySelector('#sharecard').scrollIntoView()")
-        page.wait_for_timeout(500)
-        shot(page, "16-desktop-1440-share.png")
-        try:
-            with page.expect_download(timeout=20000) as dl:
-                page.click("#shareSave")
-            d = dl.value
-            path = SHOTS / "24-share-card.png"
-            d.save_as(str(path))
-            size = png_size(path)
-            report["share_png"] = {"name": d.suggested_filename, "size": size, "saved": "24-share-card.png"}
-            report["screenshots"].append("24-share-card.png")
-            ok(size == (1080, 1350) and d.suggested_filename.endswith(".png"), f"share PNG downloaded: {d.suggested_filename} {size} → 24-share-card.png")
-        except Exception as e:
-            ok(False, f"share PNG download failed: {e}")
-        # v6.1 — 공유 카드 행별 제목–오른쪽 블록 간격: 캔버스 실측 layout 부터 확인
-        sl = page.evaluate("() => { const cv = document.getElementById('shareCanvas'); return {layout: JSON.parse(cv.dataset.shareLayout || '[]'), minGap: +(cv.dataset.shareMinGap || 0)}; }")
-        report["share_layout"] = sl
-        srows = sl["layout"]
-        r05 = srows[4] if len(srows) >= 5 else {}
-        ok(len(srows) == 9 and sl["minGap"] >= 28 and all(r["gap"] >= 28 and r["rightLeft"] > r["titleRight"] for r in srows),
-           f"v6.1 share card: every row keeps a clear horizontal gap ≥ 28px between title and availability block — min {sl['minGap']}px · gaps {[r['gap'] for r in srows]}")
-        ok(r05.get("title") == "강철의 연금술사: BROTHERHOOD" and r05.get("gap", 0) >= 28 and r05.get("truncated") is False and r05.get("size", 30) < 30,
-           f"v6.1 share card row 05 「{r05.get('title')}」 cleanly down-scaled to {r05.get('size')}px: title right {r05.get('titleRight')} → right block left {r05.get('rightLeft')} = gap {r05.get('gap')}px (≥28, not truncated)")
-        ok(srows[3]["marks"] == 4 and srows[3]["title"] == "언내추럴",
-           f"v6.1 share card row 04 「언내추럴」 still draws all 4 marks in the layout: {srows[3]['marks']} marks")
-        page.wait_for_timeout(300)
-        toast_txt = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
-        ok("저장했어요" in toast_txt, f"Astryx Toast confirms the save: “{toast_txt[:56]}”")
-        shot(page, "17-desktop-1440-toast.png")
-        page.click("#shareCopy")
-        page.wait_for_timeout(400)
-        toast_txt2 = page.evaluate("() => [...document.querySelectorAll('.astryx-toast')].map(t => t.textContent.trim()).join(' | ')")
-        ok("복사" in toast_txt2, f"Astryx Toast confirms copy: “{toast_txt2[:56]}”")
-        # v6.2 — 다음 섹션 스크린샷 전에 토스트를 닫아, 토스트가 지도·숫자를 가린 화면이 남지 않게 한다.
-        page.evaluate("() => document.querySelectorAll('.astryx-toast button').forEach(b => b.click())")
-        page.wait_for_timeout(400)
-        ok(page.evaluate("() => document.querySelectorAll('.astryx-toast').length") == 0, "v6.2 toasts dismissed before the AI 6곳 / data screenshots (no stray toast over numbers)")
 
         # ── 04 AI 6곳의 선택 (Astryx Table + TabList) ──
         page.evaluate("document.querySelector('#taste').scrollIntoView()")
@@ -1107,6 +1108,19 @@ def main():
         ok(all(ramp["out"].get(lv) == list(exp_heat_ramp[lv]) for lv in ["h1", "h2", "h3", "h4"])
            and ramp["lg"] == [exp_heat_ramp["h1"][0], exp_heat_ramp["h2"][0], exp_heat_ramp["h3"][0], exp_heat_ramp["h4"][0]],
            "v7 heatmap ramp carries cinematic amber/ivory temperature on the high steps: " + " · ".join(f"{lv} {ramp['out'].get(lv, ['?'])[0]}" for lv in ["h1", "h2", "h3", "h4"]) + " · legend swatches match")
+        tv71 = page.evaluate("""() => {
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return {bg: c.backgroundColor, radius: c.borderTopLeftRadius}; };
+            return {weights: g('.panel-list'), pls: document.querySelectorAll('.panel-list .pl').length, fills: document.querySelectorAll('.panel-list .pl__fill').length,
+                    meters: [...document.querySelectorAll('.panel-list .pl__fill')].map(e => e.style.width),
+                    heatbar: g('.heat__bar'), table: g('#tasteApp .tablewrap'), detail: g('#tasteApp .heat__detail'), qboard: g('.qboard'),
+                    leadMarker: getComputedStyle(document.querySelector('#tasteApp .heat__lead'), '::before').backgroundColor};
+        }""")
+        report["taste_v71"] = tv71
+        ok(tv71["weights"]["bg"] == "rgb(24, 27, 36)" and tv71["weights"]["radius"] == "16px" and tv71["pls"] == 6 and tv71["fills"] == 6
+           and tv71["meters"] == ["100%", "92%", "76%", "64%", "36%", "32%"],
+           f"v7.1 AI weights sit on a #181B24 card with amber/ivory load meters: 6 places · widths {tv71['meters']} · radius {tv71['weights']['radius']}")
+        ok(tv71["heatbar"]["bg"] == "rgb(24, 27, 36)" and tv71["detail"]["bg"] == "rgb(24, 27, 36)" and tv71["table"]["bg"] == "rgb(16, 18, 24)" and tv71["qboard"]["bg"] == "rgb(16, 18, 24)" and tv71["leadMarker"] == "rgb(185, 138, 78)",
+           f"v7.1 AI 비교 3-tier surfaces: legend/sort tray {tv71['heatbar']['bg']} · detail {tv71['detail']['bg']} · heat table {tv71['table']['bg']} · question board {tv71['qboard']['bg']} · amber lead marker {tv71['leadMarker']}")
         page.click('#tasteApp .heat__col[data-heat-col="0"]')
         page.wait_for_timeout(250)
         heat1 = page.inner_text("#heatDetail")
@@ -1133,6 +1147,9 @@ def main():
         page.wait_for_timeout(300)
         qp = page.evaluate("() => ({sel: document.querySelector('#tasteApp [role=tab][aria-selected=true]').getAttribute('data-tab-value'), vis: [...document.querySelectorAll('#tasteApp .qpanel')].filter(p => !p.hidden).map(p => p.id), q: (document.querySelector('#tasteApp .qpanel:not([hidden]) .qpanel__q') || {}).textContent || ''})")
         ok(qp["sel"] == "3" and qp["vis"] == ["qp-3"] and "사극" in qp["q"], f"question tab 3 opens panel {qp['vis']}: “{qp['q']}”")
+        qanim = page.evaluate("() => { const p = document.querySelector('#tasteApp .qpanel:not([hidden])'); const c = getComputedStyle(p); return {anim: c.animationName, dur: c.animationDuration, bg: c.backgroundColor, radius: c.borderTopLeftRadius, qb: getComputedStyle(document.querySelector('#tasteApp .qboard')).backgroundColor, first: getComputedStyle(document.querySelector('#tasteApp .podium__row--1')).backgroundImage}; }")
+        ok(qanim["anim"] == "panelIn" and float(qanim["dur"].rstrip("s")) > 0.1 and qanim["bg"] == "rgb(24, 27, 36)" and qanim["qb"] == "rgb(16, 18, 24)" and "185, 138, 78" in qanim["first"],
+           f"v7.1 question tab switch fades the #181B24 panel ({qanim['anim']} {qanim['dur']}) inside the #101218 board · 1st place row warms with amber ({qanim['first'][:44]}…)")
 
         # ── 05 데이터 출처 (Astryx Collapsible) ──
         page.evaluate("document.querySelector('#data').scrollIntoView()")
@@ -1147,6 +1164,34 @@ def main():
         })""")
         ok(data_m["qa"] == 6 and data_m["trigger"] and data_m["expanded"] == "false" and data_m["oldDetails"] == 0, f"#data: 6 Q&A cards + Astryx Collapsible (collapsed): {data_m}")
         shot(page, "15-desktop-1440-data.png")
+        page.mouse.move(1430, 10)
+        page.wait_for_timeout(500)
+        dv71 = page.evaluate("""() => {
+            const g = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return {bg: c.backgroundColor, radius: c.borderTopLeftRadius}; };
+            const items = [...document.querySelectorAll('#data .qa__item')];
+            const bc = getComputedStyle(items[0].querySelector('.qa__q'), '::before');
+            const why = document.querySelector('#data .qa__why');
+            const wc = why ? getComputedStyle(why) : null;
+            return {n: items.length, card: g('#data .qa__item'), cols: getComputedStyle(document.querySelector('#data .qa')).gridTemplateColumns.split(' ').length,
+                    num: {display: bc.display, color: bc.color, border: bc.borderTopColor, radius: bc.borderTopLeftRadius, bg: bc.backgroundColor},
+                    why: why ? {bg: wc.backgroundColor, border: wc.borderTopColor, color: wc.color, radius: wc.borderTopLeftRadius, padding: wc.paddingTop} : null,
+                    tech: g('#dataApp .astryx-collapsible')};
+        }""")
+        report["data_v71"] = dv71
+        ok(dv71["n"] == 6 and dv71["card"]["bg"] == "rgb(24, 27, 36)" and dv71["card"]["radius"] == "16px" and dv71["cols"] == 2
+           and dv71["num"]["display"] in ("flex", "inline-flex") and dv71["num"]["color"] == "rgb(233, 210, 168)" and dv71["num"]["border"] == "rgba(185, 138, 78, 0.34)",
+           f"v7.1 출처 Q&A: 6 cards on #181B24 ({dv71['card']['bg']} r{dv71['card']['radius']}) in {dv71['cols']} columns · 01..06 number badges {dv71['num']['color']} on {dv71['num']['bg']} · border {dv71['num']['border']}")
+        ok(dv71["why"] and dv71["why"]["color"] == "rgb(241, 226, 200)" and dv71["why"]["border"] == "rgba(232, 179, 106, 0.28)" and dv71["why"]["radius"] == "10px" and dv71["tech"]["bg"] == "rgb(16, 18, 24)",
+           f"v7.1 고전 1위 이유 callout matches the amber popover tone: {dv71['why']} · tech collapsible on #101218 ({dv71['tech']['bg']})")
+        cc71 = page.evaluate("""() => { const col = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).color : null; };
+            return {qaA: col('#data .qa__a'), plEm: col('.panel-list .pl em'), qMeta: col('#tasteApp .qpanel:not([hidden]) .qpanel__meta'), detail: col('#tasteApp .heat__detail'),
+                    cardBg: getComputedStyle(document.querySelector('#data .qa__item')).backgroundColor}; }""")
+        def _ratio71(a, b):
+            la, lb = _lum255(a), _lum255(b)
+            return round((max(la, lb) + 0.05) / (min(la, lb) + 0.05), 2)
+        _pairs71 = [("Q&A answer", cc71["qaA"]), ("weights model", cc71["plEm"]), ("question meta", cc71["qMeta"]), ("heat detail", cc71["detail"])]
+        _bad71 = [(n, _ratio71(c, cc71["cardBg"])) for n, c in _pairs71 if not c or _ratio71(c, cc71["cardBg"]) < 4.5]
+        ok(len(_bad71) == 0, "v7.1 secondary text on the new #181B24 cards stays WCAG AA: " + " · ".join(f"{n} {_ratio71(c, cc71['cardBg'])}:1" for n, c in _pairs71))
         page.click("#dataApp .astryx-collapsible-trigger")
         page.wait_for_timeout(450)
         opened = page.evaluate("() => ({exp: document.querySelector('#dataApp .astryx-collapsible-trigger').getAttribute('aria-expanded'), h: Math.round(document.querySelector('#dataApp .tech__body').getBoundingClientRect().height), facts: document.querySelectorAll('#dataApp .facts dt').length})")
@@ -1389,6 +1434,23 @@ def main():
            f"all 9 labels intact (쿠팡플레이 not clipped): clipped buttons {mc['over']} · {mc['labels']}")
         ok(len(mc["dots"]) == 7 and all(d["bg"] == exp_dots[d["k"].replace("chip__dot--", "")] for d in mc["dots"] if d["k"]),
            f"v7 mobile chips keep the 7 brand-colour dots: {len(mc['dots'])} dots")
+        mchip = p3.evaluate("""() => {
+            const btn = [...document.querySelectorAll('#ottChips button')].find(b => (b.getAttribute('aria-label') || '') === '디즈니+');
+            const inner = btn.querySelector('.chip-in'); const br = btn.getBoundingClientRect(); const ir = inner.getBoundingClientRect();
+            return {left: +(ir.left - br.left).toFixed(1), right: +(br.right - ir.right).toFixed(1), innerW: +ir.width.toFixed(1), btnW: +br.width.toFixed(1), sw: btn.scrollWidth, cw: btn.clientWidth, pad: getComputedStyle(btn).paddingLeft, font: getComputedStyle(btn).fontSize};
+        }""")
+        report["chip_disney_390"] = mchip
+        ok(mchip["left"] >= 6 and mchip["right"] >= 6 and mchip["sw"] <= mchip["cw"] + 1,
+           f"v7.1 390px 디즈니+ chip breathing room: left {mchip['left']}px · right {mchip['right']}px (≥6px) · inner {mchip['innerW']}px in {mchip['btnW']}px chip · padding-inline {mchip['pad']} · content {mchip['font']} · no clip ({mchip['sw']}≤{mchip['cw']})")
+        mcard = p3.evaluate("""() => [...document.querySelectorAll('#topGrid .pcard')].slice(0, 4).map(c => {
+            const cr = c.getBoundingClientRect(); const rk = c.querySelector('.pcard__rank').getBoundingClientRect(); const t = c.querySelector('.pcard__title').getBoundingClientRect();
+            const md = c.querySelector('.pcard__media').getBoundingClientRect(); const im = c.querySelector('.pcard__img');
+            return {id: c.getAttribute('data-work'), ratio: +(md.width / md.height).toFixed(2), gapTop: +(t.top - rk.bottom).toFixed(1), objPos: im ? im.style.objectPosition : null};
+        })""")
+        report["mobile_cards_v71"] = mcard
+        _un = next((c for c in mcard if c["id"] == "unnatural"), None)
+        ok(len(mcard) == 4 and all(1.45 <= c["ratio"] <= 1.55 for c in mcard) and min(c["gapTop"] for c in mcard) >= 8 and _un and _un["objPos"] == "50% 44%",
+           f"v7.1 390px poster cards: 3:2 crop ({mcard[0]['ratio']}) · rank badge ↔ title gap {min(c['gapTop'] for c in mcard)}px (≥8) · 04 언내추럴 crop “{_un and _un['objPos']}” keeps the printed title clear of the badge")
         ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
         ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
            f"v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
@@ -1470,6 +1532,55 @@ def main():
         check_page(p3, "work-390")
         shot(p3, "36-mobile-390-work.png")
         ok(len(errs3) == 0, f"mobile 390 JS errors / bad responses: {len(errs3)} {errs3[:3]}")
+
+        # ═══ v7.1 초소형 화면 360 · 320 — 문서 가로 넘침 0 · 칩 여백 · 카드 3:2 ═══
+        for vw_, tol_ in ((360, 6.0), (320, 5.5)):
+            ctxs = b.new_context(viewport={"width": vw_, "height": 800}, locale="ko-KR", timezone_id="Asia/Seoul", device_scale_factor=2, is_mobile=True, has_touch=True)
+            ps = ctxs.new_page(); es = []
+            ps.on("pageerror", lambda e, es=es: es.append("pageerror: " + str(e)))
+            ps.on("console", lambda m, es=es: es.append("console: " + m.text) if m.type == "error" else None)
+            ps.goto(base + "/index.html", wait_until="networkidle")
+            ps.wait_for_timeout(800)
+            ps.evaluate("document.documentElement.style.scrollBehavior='auto'")
+            check_page(ps, f"home-{vw_}")
+            sm = ps.evaluate("""() => {
+                const btn = [...document.querySelectorAll('#ottChips button')].find(b => (b.getAttribute('aria-label') || '') === '디즈니+');
+                const inner = btn.querySelector('.chip-in'); const br = btn.getBoundingClientRect(); const ir = inner.getBoundingClientRect();
+                const cards = [...document.querySelectorAll('#topGrid .pcard')].slice(0, 4).map(c => { const rk = c.querySelector('.pcard__rank').getBoundingClientRect(); const t = c.querySelector('.pcard__title').getBoundingClientRect(); const md = c.querySelector('.pcard__media').getBoundingClientRect(); return {ratio: +(md.width / md.height).toFixed(2), gapTop: +(t.top - rk.bottom).toFixed(1)}; });
+                const qf = document.querySelector('#quickFilter .astryx-segmented-control'); const qfItems = [...qf.querySelectorAll('button')];
+                return {sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+                        dl: +(ir.left - br.left).toFixed(1), dr: +(br.right - ir.right).toFixed(1), chipOK: btn.scrollWidth <= btn.clientWidth + 1,
+                        cards, qfOver: qfItems.filter(b => b.scrollWidth > b.clientWidth + 1).length, qfScroll: qf.scrollWidth, qfClient: qf.clientWidth};
+            }""")
+            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-home.png"))
+            report["screenshots"].append(f"v71-tiny-{vw_}-home.png")
+            ps.tap('#allToggle')
+            ps.wait_for_timeout(600)
+            ps.evaluate("document.querySelector('#allworks').scrollIntoView()")
+            ps.wait_for_timeout(250)
+            sw2 = ps.evaluate("() => ({over: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: document.querySelectorAll('#allGrid .row').length})")
+            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-all44.png"))
+            report["screenshots"].append(f"v71-tiny-{vw_}-all44.png")
+            report[f"tiny_{vw_}"] = {"chip": [sm["dl"], sm["dr"]], "qfOver": sm["qfOver"], "overflow": [sm["sw"] - sm["cw"], sw2["over"]]}
+            ok(sm["sw"] <= sm["cw"] and sw2["over"] <= 0 and sw2["rows"] == 44 and sm["dl"] >= tol_ and sm["dr"] >= tol_ and sm["chipOK"] and sm["qfOver"] == 0
+               and all(1.45 <= c["ratio"] <= 1.55 and c["gapTop"] >= 6 for c in sm["cards"]) and len(es) == 0,
+               f"v7.1 {vw_}px: page overflow {sm['sw'] - sm['cw']}px (all44 open {sw2['over']}px · {sw2['rows']} rows) · 디즈니+ chip margins {sm['dl']}/{sm['dr']}px (≥{tol_}) · quick filter clipped {sm['qfOver']} · cards 3:2 ({sm['cards'][0]['ratio']}), title gap {min(c['gapTop'] for c in sm['cards'])}px · JS errors {len(es)}")
+            ps.evaluate("document.querySelector('#allToggle').click()")
+            ps.wait_for_timeout(250)
+            ps.evaluate("document.querySelector('#taste').scrollIntoView()")
+            ps.wait_for_timeout(250)
+            ps.evaluate("window.scrollBy(0, -60)")
+            ps.wait_for_timeout(150)
+            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-taste.png"))
+            report["screenshots"].append(f"v71-tiny-{vw_}-taste.png")
+            ps.evaluate("document.querySelector('#data').scrollIntoView()")
+            ps.wait_for_timeout(250)
+            ps.evaluate("window.scrollBy(0, -60)")
+            ps.wait_for_timeout(150)
+            ps.screenshot(path=str(SHOTS / f"v71-tiny-{vw_}-data.png"))
+            report["screenshots"].append(f"v71-tiny-{vw_}-data.png")
+            check_page(ps, f"home-{vw_}-bottom")
+            ctxs.close()
 
         # ═══ 200% 크롭: 브랜드 + OTT 3×3 그리드 ═══
         ctxb = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", device_scale_factor=2)
@@ -1555,7 +1666,7 @@ def main():
         ok(ax["theme"] == "genrank-cinema" and ax["toggle"] == 9 and ax["toggleGroup"] >= 1 and ax["seg"] >= 1 and ax["input"] and ax["progress"] and ax["statusDot"] and ax["button"] >= 2 and ax["table"] and ax["tablist"] and ax["collapsible"],
            f"Astryx runtime components mounted: { {k: v for k, v in ax.items() if k != 'layers'} }")
         ok(set(ax["layers"]) == {"reset", "astryx-base", "astryx-theme", "genrank-overrides"}, f"@layer order declared (reset < astryx-base < astryx-theme < genrank-overrides): {ax['layers']}")
-        mounted = {"hoverCard": hc_ok, "popover": bool(pop), "tooltip": bool(tt and tt["cls"] and "넷플릭스" in tt["text"]), "toast": "저장했어요" in toast_txt, "drawer": dw["open"], "badge": bool(dw["badge"]), "bottomSheet": bool(dbox and dbox["sheet"])}
+        mounted = {"hoverCard": hc_ok, "popover": bool(pop), "tooltip": bool(tt and tt["cls"] and "넷플릭스" in tt["text"]), "drawer": dw["open"], "badge": bool(dw["badge"]), "bottomSheet": bool(dbox and dbox["sheet"])}
         report["astryx_interactive"] = mounted
         ok(all(mounted.values()), f"interactive Astryx components verified: {mounted} · tooltip “{tt and tt['text']}”")
 
@@ -1573,87 +1684,11 @@ def main():
         pr = ctxr.new_page()
         pr.goto(base + "/index.html", wait_until="networkidle")
         pr.wait_for_timeout(500)
-        rm = pr.evaluate("() => ({big: getComputedStyle(document.querySelector('.score__big')).animationName, row: getComputedStyle(document.querySelector('.pcard')).transitionDuration})")
+        rm = pr.evaluate("() => ({big: getComputedStyle(document.querySelector('.score__big')).animationName, row: getComputedStyle(document.querySelector('.pcard')).transitionDuration, img: getComputedStyle(document.querySelector('.pcard__img')).transitionDuration, dur: getComputedStyle(document.querySelector('.pcard')).transitionDuration.split(',')[0].trim()})")
         report["reduced_motion"] = rm
-        ok(rm["big"] == "none", f"prefers-reduced-motion: score pop animation {rm['big']} · row transition {rm['row']}")
+        ok(rm["big"] == "none" and float(rm["dur"].rstrip("s")) < 0.01,
+           f"prefers-reduced-motion: score pop animation {rm['big']} · card/transition durations collapsed to {rm['dur']} (hover lift + poster zoom + panel fades all stop)")
         ctxr.close()
-
-        # ── 공유 카드 04 언내추럴 4개 마크 (다운로드 PNG 픽셀 검사) ──
-        logos_js = json.loads((ROOT / "web/src/logos.json").read_text(encoding="utf-8"))["marks"]
-        dsj = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
-        unn = next(w for w in dsj["works"] if w["title"] == "언내추럴")
-        unn_otts = []
-        for o in unn["offers"]:
-            if o["ott"] in ("netflix", "tving", "coupangplay", "wavve", "disneyplus", "watcha", "laftel") and o["ott"] not in unn_otts:
-                unn_otts.append(o["ott"])
-        try:
-            from PIL import Image as PILImage
-
-            im = PILImage.open(SHOTS / "24-share-card.png").convert("RGB")
-            W, H, M = 1080, 1350, 72
-            rowH = min((H - 170 - 410) // 9, 88)
-            band = (410 + 3 * rowH, 410 + 4 * rowH)
-
-            def mw(k, s=26):
-                vb = logos_js[k]["vb"]
-                return s * vb[2] / vb[3]
-
-            lw4 = sum(mw(k) for k in unn_otts) + max(0, len(unn_otts) - 1) * 8
-            start = W - M - lw4
-
-            def ink_count(x0, x1):
-                cnt = 0
-                for y in range(band[0] + 8, band[1] - 8):
-                    for x in range(int(x0), int(x1)):
-                        r, g, b = im.getpixel((x, y))
-                        if max(r, g, b) > 110:
-                            cnt += 1
-                return cnt
-
-            first_mark_ink = ink_count(start - 4, start + 6 + mw(unn_otts[0]))
-            last_x = W - M - mw(unn_otts[-1])
-            last_ink = ink_count(last_x, W - M)
-            report["share_row04"] = {"ott": unn_otts, "lw": round(lw4, 1), "start": round(start, 1), "firstInk": first_mark_ink, "lastInk": last_ink}
-            ok(len(unn_otts) == 4 and first_mark_ink > 20 and last_ink > 20,
-               f"share card row 04 「언내추럴」 keeps all 4 marks: {unn_otts} · expected mark block {lw4:.0f}px from x={start:.0f} · ink @netflix-N {first_mark_ink}px² · ink @watcha-W {last_ink}px²")
-        except Exception as e:
-            ok(False, f"share row 04 pixel probe failed: {e}")
-
-        # v6.1 — 공유 카드 05번 픽셀 프로브: 제목 잉크와 오른쪽 블록(점·문구·마크) 사이 가장 긴 빈 열 간격 ≥ 28px
-        try:
-            from PIL import Image as PILImage
-
-            im5 = PILImage.open(SHOTS / "24-share-card.png").convert("RGB")
-            W, H, M = 1080, 1350, 72
-            rowH5 = min((H - 170 - 410) // 9, 88)
-            midy = 410 + 4 * rowH5 + rowH5 // 2
-            x0, x1 = 256, W - M
-            ink = []
-            for x in range(x0, x1 + 1):
-                col = False
-                for y in range(midy - 20, midy + 21):
-                    r0, g0, b0 = im5.getpixel((x, y))
-                    if max(r0, g0, b0) > 70:
-                        col = True
-                        break
-                ink.append(col)
-            first = next(i for i, v in enumerate(ink) if v)
-            last = len(ink) - 1 - next(i for i, v in enumerate(reversed(ink)) if v)
-            best = cur = 0
-            best_at = 0
-            for i in range(first, last + 1):
-                if not ink[i]:
-                    cur += 1
-                    if cur > best:
-                        best = cur
-                        best_at = x0 + i - cur + 1
-                else:
-                    cur = 0
-            report["share_row05_pixel_gap"] = {"gap": best, "at": best_at, "band": [midy - 20, midy + 21], "layoutGap": r05.get("gap")}
-            ok(best >= 28 and abs(best - (r05.get("gap") or 0)) <= 6,
-               f"v6.1 share card row 05 pixel probe: clear blank columns ≥ 28px between title ink and the dot/text/marks block — measured {best}px at x≈{best_at} (layout {r05.get('gap')}px, band y {midy - 20}–{midy + 20})")
-        except Exception as e:
-            ok(False, f"share row 05 pixel gap probe failed: {e}")
 
         # ═══ 정적 HTML 감사 (전 페이지) ═══
         html_files = [ROOT / "index.html"] + sorted((ROOT / "c").glob("*/index.html")) + sorted((ROOT / "w").glob("*/index.html")) + sorted((ROOT / "ott").glob("*/index.html")) + sorted((ROOT / "q").glob("*/index.html")) + [ROOT / "404.html"]
@@ -1771,8 +1806,14 @@ def main():
         _mkj = json.dumps({k: v.get("body", "") for k, v in _mk.items()}, ensure_ascii=False)
         ok(all(k in _src and _src[k].startswith("http") for k in _mk) and len(_mk) == 8 and "skewX" not in _mkj and "stroke-width" not in _mkj,
            f"v6.2 OTT marks are untouched official vectors with source URLs in _sources: {len(_src)}/8 · skew/stroke hacks 0")
-        ok("shareHelp" in home_html and "결과 이미지 저장" in home_html and "SNS 공유용" in home_html and "결과 글 복사" in home_html,
-           "v6.2 share section says what the image is for: “결과 이미지 저장 · SNS 공유용 · PNG 1080×1350” + 1-line helper")
+        _share_tokens = ("sharecard", "shareCanvas", "shareApp", "shareSave", "shareCopy", "shareTitle", "shareHelp", "결과 이미지 저장", "결과 글 복사", "SNS 공유용", "href=\"#share", "id=\"share")
+        _share_hits = [(f.relative_to(ROOT).as_posix(), k) for f in html_files for k in _share_tokens if k in f.read_text(encoding="utf-8")]
+        _bundle_txt = (ROOT / "assets/bundle/genrank.js").read_text(encoding="utf-8")
+        ok(len(_share_hits) == 0 and "drawShareCard" not in _bundle_txt and "shareCanvas" not in _bundle_txt and not (ROOT / "web/src/ShareCard.js").exists()
+           and "share__" not in style_css and "sharecard" not in style_css,
+           f"v7.1 share card / photo-save section fully removed: 0 hits across {len(html_files)} pages (sharecard · shareCanvas · 결과 이미지 저장 · 결과 글 복사 · #share) · ShareCard.js deleted · bundle has no drawShareCard/shareCanvas · style.css has no .share__ rules")
+        ok('class="allboard"' in home_html and home_html.count('class="qa__item"') == 6 and home_html.count('class="pl__meter"') == 6 and 'class="weights"' in home_html and 'class="allbar__k"' in home_html,
+           f"v7.1 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray ({home_html.count('class=\"pl__meter\"')} meters) + {home_html.count('class=\"qa__item\"')} Q&A cards")
         _panel_services = [p["service"] for p in dsj_pre["meta"]["panel"]]
         _panel_models = [p["model"] for p in dsj_pre["meta"]["panel"]]
         ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and all(n in home_html for n in ["네이버 브리핑", "구글 개요"]) and 'title="네이버 AI 브리핑 · Naver AI Briefing"' in home_html,

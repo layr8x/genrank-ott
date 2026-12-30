@@ -180,7 +180,7 @@
   },
   {
    "ok": true,
-   "msg": "OTT filter fits its wrap without scrolling @1440: span 130–942px · scrollW 1180 ≤ clientW 1180 · clipped labels 0"
+   "msg": "OTT filter fits its wrap without scrolling @1440: span 130–955px · scrollW 1180 ≤ clientW 1180 · clipped labels 0"
   },
   {
    "ok": true,
@@ -424,11 +424,11 @@
   },
   {
    "ok": true,
-   "msg": "v6.1 share card: every row keeps a clear horizontal gap ≥ 28px between title and availability block — min 34.1px · gaps [393.2, 452.4, 558.2, 306.4, 34.1, 299.3, 569.7, 489.2, 469.4]"
+   "msg": "v6.1 share card: every row keeps a clear horizontal gap ≥ 28px between title and availability block — min 39.4px · gaps [393.2, 452.4, 558.2, 324.9, 39.4, 317.9, 569.7, 489.2, 475]"
   },
   {
    "ok": true,
-   "msg": "v6.1 share card row 05 「강철의 연금술사: BROTHERHOOD」 cleanly down-scaled to 29px: title right 663.1 → right block left 697.1 = gap 34.1px (≥28, not truncated)"
+   "msg": "v6.1 share card row 05 「강철의 연금술사: BROTHERHOOD」 cleanly down-scaled to 29px: title right 663.1 → right block left 702.5 = gap 39.4px (≥28, not truncated)"
   },
   {
    "ok": true,
@@ -692,11 +692,11 @@
   },
   {
    "ok": true,
-   "msg": "share card row 04 「언내추럴」 keeps all 4 marks: ['netflix', 'tving', 'wavve', 'watcha'] · expected mark block 135px from x=873 · ink @netflix-N 268px² · ink @watcha-W 353px²"
+   "msg": "share card row 04 「언내추럴」 keeps all 4 marks: ['netflix', 'tving', 'wavve', 'watcha'] · expected mark block 117px from x=891 · ink @netflix-N 264px² · ink @watcha-W 277px²"
   },
   {
    "ok": true,
-   "msg": "v6.1 share card row 05 pixel probe: clear blank columns ≥ 28px between title ink and the dot/text/marks block — measured 35px at x≈662 (layout 34.1px, band y 772–812)"
+   "msg": "v6.1 share card row 05 pixel probe: clear blank columns ≥ 28px between title ink and the dot/text/marks block — measured 40px at x≈662 (layout 39.4px, band y 772–812)"
   },
   {
    "ok": true,
@@ -1170,7 +1170,7 @@
    "AI 6곳의 선택 → index.html#taste",
    "데이터 출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:40343/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:58869/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -1229,9 +1229,9 @@
   ],
   "minH": 40,
   "minW": 54,
-  "maxW": 113,
+  "maxW": 120,
   "left": 130,
-  "right": 942,
+  "right": 955,
   "scrollW": 1180,
   "clientW": 1180,
   "groupScrollW": 1180,
@@ -1805,8 +1805,8 @@
     "truncated": false,
     "marks": 4,
     "titleRight": 359.4,
-    "rightLeft": 665.8,
-    "gap": 306.4
+    "rightLeft": 684.4,
+    "gap": 324.9
    },
    {
     "i": 5,
@@ -1816,8 +1816,8 @@
     "truncated": false,
     "marks": 3,
     "titleRight": 663.1,
-    "rightLeft": 697.1,
-    "gap": 34.1
+    "rightLeft": 702.5,
+    "gap": 39.4
    },
    {
     "i": 6,
@@ -1827,8 +1827,8 @@
     "truncated": false,
     "marks": 3,
     "titleRight": 392,
-    "rightLeft": 691.4,
-    "gap": 299.3
+    "rightLeft": 709.9,
+    "gap": 317.9
    },
    {
     "i": 7,
@@ -1860,11 +1860,11 @@
     "truncated": false,
     "marks": 2,
     "titleRight": 333.6,
-    "rightLeft": 803,
-    "gap": 469.4
+    "rightLeft": 808.6,
+    "gap": 475
    }
   ],
-  "minGap": 34.1
+  "minGap": 39.4
  },
  "contrast": [
   {
@@ -2267,19 +2267,19 @@
    "wavve",
    "watcha"
   ],
-  "lw": 135.5,
-  "start": 872.5,
-  "firstInk": 268,
-  "lastInk": 353
+  "lw": 116.9,
+  "start": 891.1,
+  "firstInk": 264,
+  "lastInk": 277
  },
  "share_row05_pixel_gap": {
-  "gap": 35,
+  "gap": 40,
   "at": 662,
   "band": [
    772,
    813
   ],
-  "layoutGap": 34.1
+  "layoutGap": 39.4
  },
  "important_count": 5,
  "summary": {

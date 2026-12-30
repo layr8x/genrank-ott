@@ -1225,6 +1225,8 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   #ottChips .chip-in { gap: 4px; }
   #ottChips .ottmark { height: 13px; }
   .panel-list .pl b, .panel-list .pl i { font-size: 12px; }
+  .panel-list .pl__top { align-items: flex-start; }
+  .panel-list .pl__top b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
   .panel-list .pl { padding: 12px 12px 13px; }
 }
 @media (max-width: 340px) {

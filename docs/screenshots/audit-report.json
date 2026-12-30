@@ -117,14 +117,14 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7181
+   "bodyH": 7194
   },
   {
    "name": "home-320-bottom",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "1위인데, 못 봅니다 — AI 6곳이 1위로 꼽은 9편, 내 OTT에 있나?",
-   "bodyH": 7181
+   "bodyH": 7194
   }
  ],
  "errors": [],
@@ -139,7 +139,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02996 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
+   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.0299 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
   },
   {
    "ok": true,
@@ -1463,7 +1463,7 @@
  },
  "hover_v71": {
   "card": "matrix(1, 0, 0, 1, 0, -3)",
-  "img": "matrix(1.02996, 0, 0, 1.02996, 0, 0)",
+  "img": "matrix(1.0299, 0, 0, 1.0299, 0, 0)",
   "cprop": "background, border-color, transform, box-shadow",
   "cdur": "0.15s, 0.15s, 0.26s, 0.26s",
   "idur": "0.5s, 0.36s, 0.36s",
@@ -1523,7 +1523,7 @@
    "AI 비교 → index.html#taste",
    "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:53053/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:49749/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {

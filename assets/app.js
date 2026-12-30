@@ -305,8 +305,8 @@
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillStyle = CARD.DIM; ctx.font = fnt(600, 20);
       ctx.fillText((i + 1 < 10 ? '0' : '') + (i + 1), M, mid);
-      ctx.fillStyle = CARD.MUTED; ctx.font = fnt(500, 17);
-      var cw = 132;
+      ctx.fillStyle = CARD.MUTED; ctx.font = fnt(500, 19);
+      var cw = 140;
       ctx.fillText(r.cat, M + 44, mid);
       ctx.fillStyle = r.cls === 'off' ? CARD.DIM : CARD.INK;
       var titleW = W - M - 310 - (M + 44 + cw);
@@ -319,8 +319,8 @@
       } else {
         ctx.fillStyle = r.cls === 'on' ? CARD.OK : CARD.INK2;
         ctx.beginPath(); ctx.arc(W - M - 8, mid, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = CARD.INK2; ctx.font = fnt(500, 20);
-        var wt = fitText(ctx, r.where, 500, 20, 14, 250);
+        ctx.fillStyle = CARD.INK2; ctx.font = fnt(500, 21);
+        var wt = fitText(ctx, r.where, 500, 21, 14, 250);
         ctx.fillText(wt.text, W - M - 24, mid);
       }
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -328,12 +328,12 @@
     var endY = top + Math.min(m.rows.length, 9) * rowH;
     ctx.strokeStyle = CARD.LINE; ctx.beginPath(); ctx.moveTo(M, endY); ctx.lineTo(W - M, endY); ctx.stroke();
 
-    ctx.fillStyle = CARD.DIM; ctx.font = fnt(400, 18); ctx.textAlign = 'left';
-    ctx.fillText('출처: GenRank.com  ·  OTT 정보: TMDB/JustWatch  ·  This product uses the TMDB API but is not endorsed or certified by TMDB.', M, H - 78);
-    ctx.textAlign = 'right'; ctx.fillStyle = CARD.MUTED;
-    ctx.fillText(m.site, W - M, H - 46);
-    ctx.textAlign = 'left'; ctx.fillStyle = CARD.DIM; ctx.font = fnt(400, 16);
-    ctx.fillText('AI가 추천한 순위는 품질·판매 순위가 아니에요', M, H - 46);
+    ctx.fillStyle = CARD.DIM; ctx.font = fnt(400, 17); ctx.textAlign = 'left';
+    ctx.fillText('출처: GenRank.com  ·  OTT 정보: TMDB/JustWatch  ·  This product uses the TMDB API but is not endorsed or certified by TMDB.', M, H - 92);
+    ctx.fillStyle = CARD.DIM; ctx.font = fnt(400, 16);
+    ctx.fillText('AI가 추천한 순위는 품질·판매 순위가 아니에요', M, H - 54);
+    ctx.textAlign = 'right'; ctx.fillStyle = CARD.MUTED; ctx.font = fnt(500, 18);
+    ctx.fillText(m.site, W - M, H - 54);
   }
 
   /* ── 홈 ─────────────────────────────────────────────── */

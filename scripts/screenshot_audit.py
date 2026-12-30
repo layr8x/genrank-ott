@@ -128,6 +128,17 @@ def main():
         return m
 
     def check_images(page, name):
+        # lazy 이미지를 모두 불러오도록 끝까지 훑은 뒤, 모든 <img> 가 complete 될 때까지 기다린다
+        page.evaluate("""async () => {
+            const h = document.documentElement.scrollHeight;
+            for (let y = 0; y <= h; y += Math.max(300, Math.floor(innerHeight * 0.8))) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+            window.scrollTo(0, 0);
+        }""")
+        try:
+            page.wait_for_function("() => [...document.images].every(i => i.complete)", timeout=15000)
+        except Exception:
+            pass
+        page.wait_for_timeout(300)
         r = page.evaluate(IMG_JS)
         report["images"][name] = r
         ok(len(r["bad"]) == 0, f"all <img> loaded @{name}: {r['total']} images, broken {len(r['bad'])} {r['bad'][:3]}")
@@ -326,11 +337,12 @@ def main():
             with page.expect_download(timeout=20000) as dl:
                 page.click("#shareSave")
             d = dl.value
-            path = pathlib.Path("/tmp") / d.suggested_filename
+            path = SHOTS / "24-share-card-netflix.png"
             d.save_as(str(path))
             size = png_size(path)
-            report["share_png"] = {"name": d.suggested_filename, "size": size}
-            ok(size == (1080, 1350), f"share PNG downloaded: {d.suggested_filename} {size}")
+            report["share_png"] = {"name": d.suggested_filename, "size": size, "saved": "24-share-card-netflix.png"}
+            report["screenshots"].append("24-share-card-netflix.png")
+            ok(size == (1080, 1350) and d.suggested_filename.endswith(".png"), f"share PNG downloaded: {d.suggested_filename} {size} → 24-share-card-netflix.png")
         except Exception as e:
             ok(False, f"share PNG download failed: {e}")
 

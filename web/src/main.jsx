@@ -7,6 +7,41 @@ import {genrankCinemaTheme} from './genrank-cinema.js';
 import HomeApp from './HomeApp.jsx';
 import TasteApp from './TasteApp.jsx';
 import DataApp from './DataApp.jsx';
+import InsightsApp from './InsightsApp.jsx';
+import StatusApp from './StatusApp.jsx';
+
+/* v9 — React ErrorBoundary: 렌더 중 오류가 나도 흰 화면 대신 「문제가 생겼어요 · 새로고침」을 보여 준다. */
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = {err: null};
+  }
+  static getDerivedStateFromError(err) {
+    return {err};
+  }
+  componentDidCatch(err) {
+    try {
+      // 테스트·모니터링용 표시 (화면에는 노출하지 않음)
+      window.__GR_LAST_ERROR__ = String((err && err.message) || err);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  render() {
+    if (this.state.err) {
+      return (
+        <div className="errbox" role="alert" data-error-boundary>
+          <p className="errbox__t">문제가 생겼어요</p>
+          <p className="errbox__d">화면을 그리는 중 오류가 났어요. 새로고침하면 내장 데이터로 다시 열려요.</p>
+          <button type="button" className="errbox__btn" onClick={() => window.location.reload()}>
+            새로고침
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 // 홈의 서버 렌더(SSR) 마크업은 검색엔진·노스크립트용으로 남겨 두고,
 // React 19 + Astryx 아일랜드가 같은 데이터(#dataset)로 컨트롤·목록·계산기·표심·질문 보드를 다시 그린다.
@@ -27,6 +62,10 @@ if (dsNode && heroApp) {
     });
     const tasteEl = document.getElementById('tasteApp');
     if (tasteEl) tasteEl.innerHTML = '';
+    const insEl = document.getElementById('insightsApp');
+    if (insEl) insEl.innerHTML = '';
+    const statusEl = document.getElementById('statusHost');
+    if (statusEl) statusEl.innerHTML = '';
     const dataEl = document.getElementById('dataApp');
     let techHtml = '';
     if (dataEl) {
@@ -34,14 +73,22 @@ if (dsNode && heroApp) {
       techHtml = src ? src.innerHTML : '';
       dataEl.innerHTML = '';
     }
-    const render = (el, node) =>
+    const render = (el, node, themed = true) =>
       createRoot(el).render(
-        <Theme theme={genrankCinemaTheme} mode="dark">
-          {node}
-        </Theme>
+        <ErrorBoundary>
+          {themed ? (
+            <Theme theme={genrankCinemaTheme} mode="dark">
+              {node}
+            </Theme>
+          ) : (
+            node
+          )}
+        </ErrorBoundary>
       );
     render(heroApp, <HomeApp ds={ds} />);
+    if (insEl) render(insEl, <InsightsApp ds={ds} />);
     if (tasteEl) render(tasteEl, <TasteApp ds={ds} />);
     if (dataEl) render(dataEl, <DataApp techHtml={techHtml} />);
+    if (statusEl) render(statusEl, <StatusApp ds={ds} />, false);
   }
 }

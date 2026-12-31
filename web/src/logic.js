@@ -400,3 +400,197 @@ export function catTag(catOrLabel) {
 }
 
 export {CAT_TAG};
+
+/* ═══════════════════════════════════════════════════════════════════
+   v9 — 「AI 사각지대 진단」 계산 (scripts/insights.py 와 같은 규칙·같은 반올림)
+   dataset.json 만으로 세운다. 원본 데이터는 건드리지 않는다.
+   ═══════════════════════════════════════════════════════════════════ */
+export function pct1(n, d) {
+  if (!d) return 0.0;
+  return Math.floor((n * 1000) / d + 0.5) / 10;
+}
+export function r1(x) {
+  return Math.floor(x * 10 + 0.5) / 10;
+}
+export function fmtPct(v) {
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+export function qUrl(slug) {
+  return `https://www.genrank.com/ko-kr/q/${slug}`;
+}
+
+export function computeInsights(ds) {
+  const works = ds.works;
+  const cats = ds.categories;
+  const meta = ds.meta;
+  const otts = ds.otts.map((o) => o.key);
+  const ottName = {};
+  ds.providers.forEach((p) => (ottName[p.key] = p.name));
+  const panel = {};
+  meta.panel.forEach((p) => (panel[p.key] = p));
+  const refYear = parseInt(String(meta.week_start || meta.edition_date || '').slice(0, 4), 10);
+  const byId = {};
+  works.forEach((w) => (byId[w.id] = w));
+  const byTitle = {};
+  works.forEach((w) => (byTitle[w.title] = w));
+  const top1 = ds.top1_ids.map((i) => byId[i]).filter(Boolean);
+
+  // 1. AI 6곳 × OTT 편향
+  const kd = cats.find((c) => c.model_mentions);
+  const mm = kd.model_mentions;
+  const order = mm.order;
+  const rows = mm.rows;
+  const mappedRows = rows.filter((r) => byTitle[r.name] && (byTitle[r.name].ott_keys || []).length);
+  const unmappedN = rows.length - mappedRows.length;
+  const ansM = String(mm.unit || '').match(/답변\s*(\d+)개/);
+  const answers = ansM ? parseInt(ansM[1], 10) : 0;
+  const biasCols = ['netflix', 'tving', 'wavve', 'watcha'];
+  const biasRows = order.map((k, i) => {
+    const den = mappedRows.reduce((s, r) => s + r.counts[i], 0);
+    const cells = biasCols.map((o) => {
+      const n = mappedRows.reduce((s, r) => s + ((byTitle[r.name].ott_keys || []).indexOf(o) >= 0 ? r.counts[i] : 0), 0);
+      return {key: o, n, pct: pct1(n, den)};
+    });
+    return {key: k, service: panel[k].service, model: panel[k].model || '', weight: panel[k].weight, den, cells};
+  });
+  const zerosNote = otts.filter((o) => biasCols.indexOf(o) < 0 && order.every((k, i) => mappedRows.reduce((s, r) => s + ((byTitle[r.name].ott_keys || []).indexOf(o) >= 0 ? r.counts[i] : 0), 0) === 0)).map((o) => ottName[o]);
+  const hiLo = (ci) => {
+    let hi = biasRows[0], lo = biasRows[0];
+    biasRows.forEach((r) => {
+      if (r.cells[ci].pct > hi.cells[ci].pct || (r.cells[ci].pct === hi.cells[ci].pct && order.indexOf(r.key) < order.indexOf(hi.key))) hi = r;
+      if (r.cells[ci].pct < lo.cells[ci].pct || (r.cells[ci].pct === lo.cells[ci].pct && order.indexOf(r.key) < order.indexOf(lo.key))) lo = r;
+    });
+    return [hi, lo];
+  };
+  const [tHi, tLo] = hiLo(1);
+  const [wHi, wLo] = hiLo(2);
+  const bias = {
+    catLabel: kd.label, catUrl: kd.genrank_url, window: mm.window || '', answers,
+    mappedCount: mappedRows.length, unmappedCount: unmappedN, mappedTitles: mappedRows.map((r) => r.name),
+    cols: biasCols.map((o) => ({key: o, name: ottName[o]})), zeroNote: zerosNote.join(' · '),
+    rows: biasRows, netflixAll: biasRows.every((r) => r.cells[0].n === r.den), netflixPct: biasRows.length ? biasRows[0].cells[0].pct : 0,
+    tvingHi: {service: tHi.service, pct: tHi.cells[1].pct}, tvingLo: {service: tLo.service, pct: tLo.cells[1].pct},
+    wavveHi: {service: wHi.service, pct: wHi.cells[2].pct}, wavveLo: {service: wLo.service, pct: wLo.cells[2].pct},
+  };
+
+  // 2. 44편 공급 편중
+  const perOtt = otts.map((o) => {
+    const n = works.filter((w) => (w.ott_keys || []).indexOf(o) >= 0).length;
+    return {key: o, name: ottName[o], n, pct: pct1(n, works.length), top1: top1.filter((w) => (w.ott_keys || []).indexOf(o) >= 0).length};
+  });
+  const withOtt = works.filter((w) => (w.ott_keys || []).length);
+  const exclusive = withOtt.filter((w) => w.ott_keys.length === 1);
+  const exNf = exclusive.filter((w) => w.ott_keys[0] === 'netflix');
+  const platformTitles = ['넷플릭스', '티빙', '디즈니+', '쿠팡플레이', '웨이브', '왓챠', '라프텔'];
+  const noOttNoYt = works.filter((w) => !(w.ott_keys || []).length && !w.yt_free && w.availability_checked !== false && platformTitles.indexOf(w.title) < 0);
+  const supply = {
+    total: works.length, withOtt: withOtt.length, noOtt: works.length - withOtt.length,
+    ytFree: works.filter((w) => w.yt_free).length, noOttNoYt: noOttNoYt.length, noOttNoYtNames: noOttNoYt.map((w) => w.title),
+    exclusive: exclusive.length, exclusivePct: pct1(exclusive.length, withOtt.length),
+    exclusiveNetflix: exNf.length, exclusiveNetflixPct: pct1(exNf.length, exclusive.length),
+    perOtt,
+  };
+
+  // 3. 시간 왜곡
+  const bKey = (y) => (y < 2000 ? '~1999' : y <= 2009 ? '2000~2009' : y <= 2019 ? '2010~2019' : '2020~2026');
+  const bdefs = [['~1999', '1999년 이전'], ['2000~2009', '2000~2009'], ['2010~2019', '2010~2019'], ['2020~2026', '2020년 이후']];
+  const yworks = works.filter((w) => typeof w.year === 'number');
+  const ytop1 = top1.filter((w) => typeof w.year === 'number');
+  const buckets = bdefs.map(([key, label]) => {
+    const n = yworks.filter((w) => bKey(w.year) === key).length;
+    return {key, label, n, pct: pct1(n, yworks.length)};
+  });
+  const top1Buckets = bdefs.map(([key, label]) => {
+    const n = ytop1.filter((w) => bKey(w.year) === key).length;
+    return {key, label, n, pct: pct1(n, ytop1.length)};
+  });
+  const avgYearAll = yworks.reduce((s, w) => s + w.year, 0) / yworks.length;
+  const avgYearTop1 = ytop1.reduce((s, w) => s + w.year, 0) / ytop1.length;
+  const catAges = cats.map((c) => {
+    const ys = c.top.map((t) => byId[t.work]).filter((w) => w && typeof w.year === 'number').map((w) => w.year);
+    if (!ys.length) return null;
+    const av = ys.reduce((a, b) => a + b, 0) / ys.length;
+    return {key: c.key, label: c.label, avgYear: r1(av), avgAge: r1(refYear - av), url: c.genrank_url};
+  }).filter(Boolean);
+  const oldest = catAges.reduce((a, b) => (b.avgAge > a.avgAge || (b.avgAge === a.avgAge && b.avgYear > a.avgYear) ? b : a));
+  const newest = catAges.reduce((a, b) => (b.avgAge < a.avgAge || (b.avgAge === a.avgAge && b.avgYear < a.avgYear) ? b : a));
+  const recent = buckets[buckets.length - 1];
+  const time = {
+    allN: works.length, yearKnown: yworks.length, missingYear: works.length - yworks.length,
+    missingYearNames: works.filter((w) => typeof w.year !== 'number').map((w) => w.title),
+    buckets, top1Buckets, top1N: ytop1.length, avgAgeAll: r1(refYear - avgYearAll), avgAgeTop1: r1(refYear - avgYearTop1),
+    oldest, newest, recentN: recent.n, recentPct: recent.pct,
+  };
+
+  // 4. 표심 격차
+  const unanimous = rows.filter((r) => r.counts.every((c) => c > 0));
+  const splitRows = rows.map((r) => {
+    let hi = 0, lo = 0;
+    r.counts.forEach((c, i) => {
+      if (c > r.counts[hi]) hi = i;
+      if (c < r.counts[lo]) lo = i;
+    });
+    return {work: r.name, hiKey: order[hi], hiService: panel[order[hi]].service, hi: r.counts[hi], loKey: order[lo], loService: panel[order[lo]].service, lo: r.counts[lo], spread: r.counts[hi] - r.counts[lo]};
+  });
+  let mostSplit = splitRows[0];
+  splitRows.forEach((x) => {
+    if (x.spread > mostSplit.spread || (x.spread === mostSplit.spread && rows.findIndex((r) => r.name === x.work) < rows.findIndex((r) => r.name === mostSplit.work))) mostSplit = x;
+  });
+  let best = null;
+  rows.forEach((r, ri) => r.counts.forEach((c, i) => {
+    if (best === null || c > best.c) best = {c, name: r.name, i, ri};
+  }));
+  const serviceTotals = order.map((_, i) => rows.reduce((s, r) => s + r.counts[i], 0));
+  const grandTotal = serviceTotals.reduce((a, b) => a + b, 0);
+  const zeroByModel = order.map((k, i) => {
+    const zs = rows.filter((r) => r.counts[i] === 0).map((r) => r.name);
+    return {key: k, service: panel[k].service, zeros: zs.length, names: zs};
+  });
+  let zeroModel = zeroByModel[0];
+  zeroByModel.forEach((x) => {
+    if (x.zeros > zeroModel.zeros || (x.zeros === zeroModel.zeros && order.indexOf(x.key) < order.indexOf(zeroModel.key))) zeroModel = x;
+  });
+  let over = null;
+  order.forEach((k, i) => rows.forEach((r) => {
+    if (r.counts[i] <= 0) return;
+    const share = r.counts[i] / serviceTotals[i];
+    const overall = r.counts.reduce((a, b) => a + b, 0) / grandTotal;
+    const idx = share / overall;
+    if (over === null || idx > over.idx) over = {idx, k, i, row: r, share, overall};
+  }));
+  const surges = [];
+  cats.forEach((c) => c.top.forEach((t) => {
+    const prev = t.previous_rank;
+    if (prev && prev !== t.rank) {
+      const w = byId[t.work];
+      surges.push({id: t.work, title: w.title, catLabel: c.label, catUrl: c.genrank_url, url: w.genrank_url, prev, rank: t.rank, gain: prev - t.rank});
+    }
+  }));
+  const surge = surges.reduce((a, b) => (b.gain > a.gain ? b : a));
+  const gap = {
+    catLabel: kd.label, catUrl: kd.genrank_url, answers, worksN: rows.length, unanimous: unanimous.length,
+    mostSplit,
+    maxSingle: {work: best.name, service: panel[order[best.i]].service, count: best.c, serviceTotal: serviceTotals[best.i],
+      pctOfService: pct1(best.c, serviceTotals[best.i]), answers, pctOfAnswers: pct1(best.c, answers)},
+    zeroModel,
+    overindex: {service: panel[over.k].service, work: over.row.name, index: r1(over.idx), count: over.row.counts[over.i], modelTotal: serviceTotals[over.i],
+      sharePct: pct1(over.row.counts[over.i], serviceTotals[over.i]), overallPct: pct1(over.row.counts.reduce((a, b) => a + b, 0), grandTotal)},
+    surge,
+  };
+  const categories = cats.map((c) => ({key: c.key, label: c.label, url: c.genrank_url}));
+  return {week: meta.week_label || '', verified: meta.availability_verified_at || '', refYear, bias, supply, time, gap, categories};
+}
+
+export function discoverCards(ins) {
+  const t = ins.time, b = ins.bias, s = ins.gap.surge;
+  return [
+    {key: 'time', kicker: 'AI 시간 왜곡', big: `${t.oldest.label}는 ${t.oldest.avgAge.toFixed(1)}년 전 작품부터`,
+      desc: `${t.oldest.label} 1~5위 평균 ${t.oldest.avgYear.toFixed(1)}년작 · ${t.newest.label}는 ${t.newest.avgAge.toFixed(1)}년(${t.newest.avgYear.toFixed(1)}년작)`,
+      srcLabel: `근거 원문 · GenRank ${t.oldest.label} ↗`, url: t.oldest.url},
+    {key: 'bias', kicker: 'AI 6곳 편향', big: `티빙 언급 비중 ${fmtPct(b.tvingHi.pct)}% vs ${fmtPct(b.tvingLo.pct)}%`,
+      desc: `${b.tvingHi.service} ${fmtPct(b.tvingHi.pct)}% · ${b.tvingLo.service} ${fmtPct(b.tvingLo.pct)}% — K-드라마 상위 10편 중 OTT 확인 ${b.mappedCount}편 기준`,
+      srcLabel: `근거 원문 · GenRank ${b.catLabel} ↗`, url: b.catUrl},
+    {key: 'surge', kicker: '이번 주 급상승', big: `지난주 ${s.prev}위 → 이번 주 ${s.rank}위`,
+      desc: `「${s.title}」 · ${s.catLabel} · +${s.gain}계단`, srcLabel: `근거 원문 · GenRank 「${s.title}」 ↗`, url: s.url},
+  ];
+}

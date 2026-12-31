@@ -5,28 +5,28 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 5460
+   "bodyH": 7200
   },
   {
    "name": "home-1440-netflix",
    "url": "/index.html?ott=netflix",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 5406
+   "bodyH": 7146
   },
   {
    "name": "home-1280",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 5384
+   "bodyH": 7106
   },
   {
    "name": "work-1280",
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주) · 내 OTT에 있나?",
-   "bodyH": 2401
+   "bodyH": 2262
   },
   {
    "name": "category-1280",
@@ -75,49 +75,49 @@
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 7089
+   "bodyH": 9615
   },
   {
    "name": "category-390",
    "url": "/c/content-tv-kdramas/",
    "overflow_px": 0,
    "title": "K-드라마 1위는 「갯마을 차차차」 — AI 6곳이 1위로 뽑은 K-드라마 (2026-53주) · 내 OTT에 있나?",
-   "bodyH": 3391
+   "bodyH": 3455
   },
   {
    "name": "work-390",
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주) · 내 OTT에 있나?",
-   "bodyH": 2810
+   "bodyH": 2735
   },
   {
    "name": "home-360",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 7112
+   "bodyH": 9646
   },
   {
    "name": "home-360-bottom",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 7112
+   "bodyH": 9646
   },
   {
    "name": "home-320",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 7239
+   "bodyH": 10089
   },
   {
    "name": "home-320-bottom",
    "url": "/index.html",
    "overflow_px": 0,
    "title": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? — GenRank.com 2026년 53주차 AI 6곳 1위 9편",
-   "bodyH": 7239
+   "bodyH": 10089
   }
  ],
  "errors": [],
@@ -132,7 +132,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 section eyebrow numbers run 01→02→03→04 with no gap in home order: ['01 01전체 목록', '02 02하나만 더 고른다면?', '03 03AI 6곳의 선택', '04 04데이터 출처']"
+   "msg": "v9 section eyebrow numbers run 01→02→03→04→05 with no gap in home order: ['01 01전체 목록', '02 02하나만 더 고른다면?', '03 03AI 사각지대 진단', '04 04AI 6곳의 선택', '05 05데이터 출처']"
   },
   {
    "ok": true,
@@ -140,7 +140,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02999 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
+   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02996 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
   },
   {
    "ok": true,
@@ -184,7 +184,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.4 nav links are short and repeat no «AI 6곳»: ['1위 9편 → index.html#list', '전체 44편 → index.html#allworks', 'AI 비교 → index.html#taste', '출처 → index.html#data']"
+   "msg": "v6.4 nav links are short and repeat no «AI 6곳»: ['1위 9편 → index.html#list', '전체 44편 → index.html#allworks', '사각지대 → index.html#insights', 'AI 비교 → index.html#taste', '출처 → index.html#data']"
   },
   {
    "ok": true,
@@ -192,7 +192,7 @@
   },
   {
    "ok": true,
-   "msg": "v8 compact masthead: “2026 53주차 · 12.27” / “AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?” (1 line) / 1-line subtitle (1 line, 27 chars) “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
+   "msg": "v8 compact masthead: “2026 53주차 · 12.27 결제 직전 30초 구독 해지 전 금요일 밤” / “AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?” (1 line) / 1-line subtitle (1 line, 56 chars) “OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.”"
   },
   {
    "ok": true,
@@ -228,7 +228,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.3 masthead: one short line (20 chars without spaces) “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
+   "msg": "v9 masthead: concrete opening moment line (41 chars without spaces) “OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.”"
   },
   {
    "ok": true,
@@ -236,7 +236,7 @@
   },
   {
    "ok": true,
-   "msg": "v8 hero numbers equal dataset.json: “디즈니+ 0/9” in hook · .dash innerText 162 chars (longer H1 allowed; v6.3 was 128)"
+   "msg": "v9 hero numbers equal dataset.json: “디즈니+ 0/9” in hook · .dash innerText 215 chars (incl. moment switcher)"
   },
   {
    "ok": true,
@@ -328,7 +328,7 @@
   },
   {
    "ok": true,
-   "msg": "all OTT marks are transparent vector SVGs (chips + add-one; cards use brand colour dots): 21 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
+   "msg": "all OTT marks are transparent vector SVGs (chips + add-one; cards use brand colour dots): 28 svg.ottmark · boxed imgs 0 · tinted boxes 0 · shadow boxes 0"
   },
   {
    "ok": true,
@@ -336,7 +336,7 @@
   },
   {
    "ok": true,
-   "msg": "empty state for 못 봄 (0): “이 조건에 맞는 작품이 없어요 /  / 조건을 “전체”로 돌려 보세요. /  / 조건 지우” + Astryx reset Button True"
+   "msg": "empty state for 못 봄 (0): “이 조건에 맞는 작품이 없어요 /  / 조건을 “전체”로 돌려 보세요. /  / 필터 초기” + Astryx reset Button True"
   },
   {
    "ok": true,
@@ -432,7 +432,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.3 drawer diet: long methodology/source/buttons removed (heading False · src links False · more False) · .dw innerText 221 chars (v6.2 was 877)"
+   "msg": "v6.3 drawer diet: long methodology/source/buttons removed (heading False · src links False · more False) · .dw innerText 234 chars (v6.2 was 877)"
   },
   {
    "ok": true,
@@ -460,7 +460,7 @@
   },
   {
    "ok": true,
-   "msg": "v8 봤어요/찜 toggle to ivory/amber active with aria-pressed true and save to localStorage: watched [\"hometown-cha-cha-cha\"] · wishlist [\"hometown-cha-cha-cha\"] · 봤어요 bg rgb(245, 245, 244) · 찜 bg rgba(232, 179, 106, 1)"
+   "msg": "v8 봤어요/찜 toggle to ivory/amber active with aria-pressed true and save to localStorage: watched [\"hometown-cha-cha-cha\"] · wishlist [\"hometown-cha-cha-cha\"] · 봤어요 bg rgb(245, 245, 244) · 찜 bg rgb(232, 179, 106)"
   },
   {
    "ok": true,
@@ -512,19 +512,19 @@
   },
   {
    "ok": true,
-   "msg": "v8 「오늘 뭐 보지?」 opens the drawer on an unwatched watchable work: 「갯마을 차차차」 (hometown-cha-cha-cha) · 다시 뽑기 shown True"
+   "msg": "v8 「오늘 뭐 보지?」 opens the drawer on an unwatched watchable work: 「Better Call Saul」 (better-call-saul) · 다시 뽑기 shown True"
   },
   {
    "ok": true,
-   "msg": "v8 「다시 뽑기」 swaps the drawer to another eligible work: hometown-cha-cha-cha → miu404"
+   "msg": "v8 「다시 뽑기」 swaps the drawer to another eligible work: better-call-saul → stranger"
   },
   {
    "ok": true,
-   "msg": "v8 「오늘 뭐 보지?」 skips works already marked 봤어요: only ['hometown-cha-cha-cha', 'squid-game'] left unwatched → picked hometown-cha-cha-cha"
+   "msg": "v8 「오늘 뭐 보지?」 skips works already marked 봤어요: only ['hometown-cha-cha-cha', 'squid-game'] left unwatched → picked squid-game"
   },
   {
    "ok": true,
-   "msg": "v8 all eligible works watched → toast “안 본 작품을 다 보셨네요! 전체에서 뽑았어요” then still picks from the full eligible pool (hometown-cha-cha-cha)"
+   "msg": "v8 all eligible works watched → toast “안 본 작품을 다 보셨네요! 전체에서 뽑았어요” then still picks from the full eligible pool (my-mister)"
   },
   {
    "ok": true,
@@ -620,7 +620,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:40283/index.html?ott=netflix,tving”"
+   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:34637/index.html?ott=netflix,tving”"
   },
   {
    "ok": true,
@@ -744,7 +744,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 @1440 all 6 weight meters share one baseline: meter tops [424.8]"
+   "msg": "v7.2 @1440 all 6 weight meters share one baseline: meter tops [768]"
   },
   {
    "ok": true,
@@ -792,11 +792,11 @@
   },
   {
    "ok": true,
-   "msg": "#data: 6 Q&A cards + Astryx Collapsible (collapsed): {'qa': 6, 'trigger': True, 'expanded': 'false', 'oldDetails': 0}"
+   "msg": "#data: 7 Q&A cards (incl. v9 누가·언제) + Astryx Collapsible (collapsed): {'qa': 7, 'trigger': True, 'expanded': 'false', 'oldDetails': 0}"
   },
   {
    "ok": true,
-   "msg": "v7.1 출처 Q&A: 6 cards on #181B24 (rgb(24, 27, 36) r16px) in 2 columns · 01..06 number badges rgb(233, 210, 168) on rgba(185, 138, 78, 0.1) · border rgba(185, 138, 78, 0.34)"
+   "msg": "v9 출처 Q&A: 7 cards on #181B24 (rgb(24, 27, 36) r16px) in 2 columns · 01..06 number badges rgb(233, 210, 168) on rgba(185, 138, 78, 0.1) · border rgba(185, 138, 78, 0.34)"
   },
   {
    "ok": true,
@@ -952,7 +952,7 @@
   },
   {
    "ok": true,
-   "msg": "mobile dashboard compact: 240px (bottom at 296px; v5 mobile hero was ~800px)"
+   "msg": "v9 mobile dashboard: 284px (incl. moment switcher row + 2-line moment subtitle; bottom at 340px; v5 mobile hero was ~800px)"
   },
   {
    "ok": true,
@@ -980,7 +980,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2.1 above the fold @390×844 now fits 6 full poster cards (8 touched) with 6 [↗] targets — grid top 403px (v7.2: 603px with only 4 cards; filter block now 48px)"
+   "msg": "v9 above the fold @390×844 still fits 6 full poster cards (8 touched) with 6 [↗] targets — grid top 447px (v8 was 403px; moment chips + 2-line moment line added 44px; filter block 48px)"
   },
   {
    "ok": true,
@@ -1044,7 +1044,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2.1 tapping a background card closes the panel cleanly: #mFilter back to 48px (visibility hidden) · bar keeps 「넷플릭스 + 티빙」 (1-line summary) · ?ott= kept · card dialog opened False · 6 full cards visible from y 403px"
+   "msg": "v7.2.1 tapping a background card closes the panel cleanly: #mFilter back to 48px (visibility hidden) · bar keeps 「넷플릭스 + 티빙」 (1-line summary) · ?ott= kept · card dialog opened False · 6 full cards visible from y 447px"
   },
   {
    "ok": true,
@@ -1124,7 +1124,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 360px AI weight meters share one baseline per row even with wrapped titles: tops [6257.2, 6257.2, 6327.8, 6327.8, 6398.4, 6398.4] · pairs [(6257.2, 6257.2), (6327.8, 6327.8), (6398.4, 6398.4)]"
+   "msg": "v7.2 360px AI weight meters share one baseline per row even with wrapped titles: tops [8660.2, 8660.2, 8730.7, 8730.7, 8801.3, 8801.3] · pairs [(8660.2, 8660.2), (8730.7, 8730.7), (8801.3, 8801.3)]"
   },
   {
    "ok": true,
@@ -1136,11 +1136,11 @@
   },
   {
    "ok": true,
-   "msg": "v7.2.1 320px: overflow 0px collapsed / 0px panel open (all44 0px · 44 rows) · 48px bar 「내 OTT · 전체」 (clipped False) · 🔍 44×44 → panel 9 chips (44px) + footer 44px · 디즈니+ chip margins 6.1/6.1px (≥5.5) · quick filter clipped 0 · cards 3:2 (1.5), title gap 11.9px · first screen 8 full cards · JS errors 0"
+   "msg": "v7.2.1 320px: overflow 0px collapsed / 0px panel open (all44 0px · 44 rows) · 48px bar 「내 OTT · 전체」 (clipped False) · 🔍 44×44 → panel 9 chips (44px) + footer 44px · 디즈니+ chip margins 6.1/6.1px (≥5.5) · quick filter clipped 0 · cards 3:2 (1.5), title gap 11.9px · first screen 6 full cards · JS errors 0"
   },
   {
    "ok": true,
-   "msg": "v7.2 320px AI weight meters share one baseline per row even with wrapped titles: tops [6602.8, 6602.8, 6673.4, 6673.4, 6744, 6744] · pairs [(6602.8, 6602.8), (6673.4, 6673.4), (6744, 6744)]"
+   "msg": "v7.2 320px AI weight meters share one baseline per row even with wrapped titles: tops [9759.2, 9759.2, 9829.8, 9829.8, 9900.4, 9900.4] · pairs [(9759.2, 9759.2), (9829.8, 9829.8), (9900.4, 9900.4)]"
   },
   {
    "ok": true,
@@ -1260,7 +1260,7 @@
   },
   {
    "ok": true,
-   "msg": "v8 SSR masthead: H1 “AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?” + one short line “내 OTT를 고르면 못 보는 작품이 바로 보여요.”"
+   "msg": "v8 SSR masthead: H1 “AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?” + one short line “OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.”"
   },
   {
    "ok": true,
@@ -1292,7 +1292,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 SSR eyebrow numbers run continuously 01→04 in page order: [('01', '전체 목록'), ('02', '하나만 더 고른다면'), ('03', 'AI 6곳의 선택'), ('04', '데이터 출처')]"
+   "msg": "v9 SSR eyebrow numbers run continuously 01→05 in page order: [('01', '전체 목록'), ('02', '하나만 더 고른다면'), ('03', 'AI 사각지대 진단'), ('04', 'AI 6곳의 선택'), ('05', '데이터 출처')]"
   },
   {
    "ok": true,
@@ -1320,7 +1320,7 @@
   },
   {
    "ok": true,
-   "msg": "v6.4 SSR nav: 1위 9편 · 전체 44편 · AI 비교 · 출처 (no repeated 「AI 6곳」)"
+   "msg": "v9 SSR nav: 1위 9편 · 전체 44편 · 사각지대 · AI 비교 · 출처 (no repeated 「AI 6곳」)"
   },
   {
    "ok": true,
@@ -1364,7 +1364,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray (6 meters) + 6 Q&A cards"
+   "msg": "v9 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray (6 meters) + 7 Q&A cards"
   },
   {
    "ok": true,
@@ -1401,6 +1401,162 @@
   {
    "ok": true,
    "msg": "OG images: 70 PNG · home (1200, 630)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 home discovery strip: 3 cards time/bias/surge: ['AI 시간 왜곡', 'AI 6곳 편향', '이번 주 급상승']"
+  },
+  {
+   "ok": true,
+   "msg": "v9 strip numbers equal dataset.json: 코미디 시리즈는 27.6년 전 작품부터 | 티빙 언급 비중 75% vs 25% | 지난주 204위 → 이번 주 2위"
+  },
+  {
+   "ok": true,
+   "msg": "v9 every discovery card carries a GenRank 근거 원문 link: ['/ko-kr/c/content-tv-comedy', '/ko-kr/c/content-tv-kdramas', '/ko-kr/e/슈츠']"
+  },
+  {
+   "ok": true,
+   "msg": "v9 AI×OTT bias matrix: 6 models × 4 OTT = 24 cells match dataset.json N/분모/% (mismatches 0 []) · ChatGPT 티빙 (15, 20, 75.0) · 네이버 AI탭 티빙 (3, 12, 25.0)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 44-work OTT supply bars match dataset.json: {'netflix': 25, 'tving': 17, 'watcha': 17, 'wavve': 9, 'coupangplay': 1, 'disneyplus': 0, 'laftel': 0} · exclusive 17/36 (47.2%) · Netflix-exclusive 13 (76.5%)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 시간 왜곡 tab opens: buckets [('~1999', 3, 7.1), ('2000~2009', 10, 23.8), ('2010~2019', 13, 31), ('2020~2026', 16, 38.1)] === dataset.json {'~1999': 3, '2000~2009': 10, '2010~2019': 13, '2020~2026': 16}"
+  },
+  {
+   "ok": true,
+   "msg": "v9 시간 왜곡 numbers: 44편 평균 12.0년 · 1위 9편 평균 12.4년 · oldest 코미디 시리즈 27.6년 · newest 리얼리티 TV 5.6년 · year-known 42/44"
+  },
+  {
+   "ok": true,
+   "msg": "v9 표심 격차 tab: unanimous 7/10 · most split 「비밀의 숲」 · max single 시그널 11회 (답변 32개) · surge 「슈츠」 204→2 (+202)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 insights section links: 13 GenRank links all target=_blank rel=noopener noreferrer · all 9 category pages linked (분야별 GenRank 원문)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 Questions Board Q1~Q8 each carry GenRank 원문 ↗: 8/8 → /ko-kr/q/tv-kdramas-best-general-5 … /ko-kr/q/k-dramas-popular-globally-ko"
+  },
+  {
+   "ok": true,
+   "msg": "v9 drawer carries per-work GenRank 원문 ↗: 「갯마을 차차차」 → https://www.genrank.com/ko-kr/e/갯마을-차차차"
+  },
+  {
+   "ok": true,
+   "msg": "v9 all 44 rows carry a per-work GenRank 원문 ↗ link equal to dataset genrank_url (bad 0 [])"
+  },
+  {
+   "ok": true,
+   "msg": "v9 search-result rows also carry GenRank 원문 ↗: 15/15"
+  },
+  {
+   "ok": true,
+   "msg": "v9 moment switcher: ['결제 직전 30초', '구독 해지 전', '금요일 밤'] → cancel “구독 해지 버튼 누르기 전 — 이 OTT로 AI 1…” → friday “금요일 밤 9시 — AI 6곳 1위 9편 가운데…” → back to pay (default)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 empty state when search returns 0: “「zzzz없는작품」에 맞는 작품이 없어요” + button 「필터 초기화」"
+  },
+  {
+   "ok": true,
+   "msg": "v9 1-tap 「필터 초기화」 restores the full 9-card list (cards 9, search “”, empty False)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 empty state for 찜 0: “찜한 작품이 없어요” + 「필터 초기화」"
+  },
+  {
+   "ok": true,
+   "msg": "v9 찜 empty state 「필터 초기화」 restores 9 cards"
+  },
+  {
+   "ok": true,
+   "msg": "v9 data freshness widget (auto check): state ok · stamp “GenRank.com 2026-53주 (2026년 12월 27일) · OTT 정보 2026-12-31 확인 · 최신 확인 2026-53주” · msg “방금 확인했어요 — 최신 데이터예요 (2026-12-31 기준 · 2026-53주).” · no stale warning on 2026-12-31"
+  },
+  {
+   "ok": true,
+   "msg": "v9 insights/insights+stability context JS errors: 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 ErrorBoundary fallback renders on render error: “문제가 생겼어요 화면을 그리는 중 오류가 났어요. 새로고침하면 내장 데이터로 다시 열려요. 새로고침…” · button 「새로고침」 (white screen avoided, cards 0)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 ErrorBoundary 「새로고침」 recovers cleanly: cards 9 · boundary False · H1 “AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?”"
+  },
+  {
+   "ok": true,
+   "msg": "v9 slow fetch → timeout notice: state slow · “응답이 느려요… 미리 담아 둔 데이터(2026-12-31 확인)으로 계속 보여 드려요.” · button 「다시 시도」 · fallback cards 9"
+  },
+  {
+   "ok": true,
+   "msg": "v9 「다시 시도」 after slow response succeeds: state ok · “방금 확인했어요 — 최신 데이터예요 (2026-12-31 기준 · 202…”"
+  },
+  {
+   "ok": true,
+   "msg": "v9 failed fetch → error banner (role=alert) + 「다시 시도」 + fallback snapshot: state error · “최신 확인에 실패했어요 — 미리 담아 둔 데이터(2026-12-31 확인)으로 계속 볼 수 있어요.” · cards 9"
+  },
+  {
+   "ok": true,
+   "msg": "v9 「다시 시도」 after failed fetch succeeds when the file is reachable"
+  },
+  {
+   "ok": true,
+   "msg": "v9 stale snapshot warning (>10 days): 데이터가 20일 지났어요 — 새 주차가 나왔을 수 있어요. 위 「최신 확인」을 눌러 보세요."
+  },
+  {
+   "ok": true,
+   "msg": "v9 SSR bakes the discovery strip (3 cards) + explorer (3 tabs · 6 bias rows · 7 supply bars · 4 year buckets · 6 gap facts)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 SSR bias cells (24) + year buckets (4) carry the same dataset.json numbers as React"
+  },
+  {
+   "ok": true,
+   "msg": "v9 SSR time-distortion numbers: avg age all 12.0년 · top1 12.4년 · buckets {'~1999': 3, '2000~2009': 10, '2010~2019': 13, '2020~2026': 16}"
+  },
+  {
+   "ok": true,
+   "msg": "v9 GenRank 원문 links on every subpage: /w/ 44 works (0 missing) · /c/ 9 categories × 5 rows (0 missing) · /q/ 8 question pages + index (0 missing)"
+  },
+  {
+   "ok": true,
+   "msg": "v9 SSR home: 44 row GenRank links (44 works) · 8 question links · 8 insight 근거 links"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @320px: no horizontal overflow in home/insights time/gap (scrollWidth 320/320/320 ≤ 320) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @360px: no horizontal overflow in home/insights time/gap (scrollWidth 360/360/360 ≤ 360) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @390px: no horizontal overflow in home/insights time/gap (scrollWidth 390/390/390 ≤ 390) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @768px: no horizontal overflow in home/insights time/gap (scrollWidth 768/768/768 ≤ 768) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @1024px: no horizontal overflow in home/insights time/gap (scrollWidth 1024/1024/1024 ≤ 1024) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 @1440px: no horizontal overflow in home/insights time/gap (scrollWidth 1440/1440/1440 ≤ 1440) · JS errors 0 []"
+  },
+  {
+   "ok": true,
+   "msg": "v9 embedded #dataset JSON equals data/dataset.json unchanged (insights computed at runtime/SSR, not stored in data/)"
   }
  ],
  "screenshots": [
@@ -1461,7 +1617,17 @@
   "41-ott-filter-2x.png",
   "41-ott-filter-200pct.png",
   "42-row-avail-2x.png",
-  "42-row-avail-200pct.png"
+  "42-row-avail-200pct.png",
+  "v9-desktop-insights-time.png",
+  "v9-desktop-insights-gap.png",
+  "v9-desktop-insights-bias.png",
+  "v9-desktop-drawer-genrank.png",
+  "v9-desktop-empty-state.png",
+  "v9-desktop-freshness.png",
+  "v9-desktop-errorboundary.png",
+  "v9-desktop-slow-fetch.png",
+  "v9-desktop-error-fetch.png",
+  "v9-mobile-390-insights.png"
  ],
  "align": {
   "home-1440": {
@@ -1855,11 +2021,15 @@
   },
   {
    "no": "03",
-   "label": "03AI 6곳의 선택"
+   "label": "03AI 사각지대 진단"
   },
   {
    "no": "04",
-   "label": "04데이터 출처"
+   "label": "04AI 6곳의 선택"
+  },
+  {
+   "no": "05",
+   "label": "05데이터 출처"
   }
  ],
  "scrim_contrast_v72": [
@@ -1992,7 +2162,7 @@
  ],
  "hover_v71": {
   "card": "matrix(1, 0, 0, 1, 0, -3)",
-  "img": "matrix(1.02999, 0, 0, 1.02999, 0, 0)",
+  "img": "matrix(1.02996, 0, 0, 1.02996, 0, 0)",
   "cprop": "background, border-color, transform, box-shadow",
   "cdur": "0.15s, 0.15s, 0.26s, 0.26s",
   "idur": "0.5s, 0.36s, 0.36s",
@@ -2050,10 +2220,11 @@
   "links": [
    "1위 9편 → index.html#list",
    "전체 44편 → index.html#allworks",
+   "사각지대 → index.html#insights",
    "AI 비교 → index.html#taste",
    "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:40283/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:34637/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -2079,8 +2250,8 @@
   "pgridLeft": 0,
   "h1": "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?",
   "h1Lines": 1,
-  "sub": "내 OTT를 고르면 못 보는 작품이 바로 보여요.",
-  "eyebrow": "2026 53주차 · 12.27",
+  "sub": "OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.",
+  "eyebrow": "2026 53주차 · 12.27 결제 직전 30초 구독 해지 전 금요일 밤",
   "subLines": 1,
   "cardCount": 9,
   "cols": 3,
@@ -2095,7 +2266,7 @@
   "vh": 900
  },
  "hero_v64": {
-  "sub": "내 OTT를 고르면 못 보는 작품이 바로 보여요.",
+  "sub": "OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.",
   "hint": "구독 하나면 빈칸이 생겨요 (디즈니+ 0/9)",
   "summary": "볼 수 있음 8 · 무료 1 · 못 봄 0",
   "scope": "전체 OTT",
@@ -2106,7 +2277,7 @@
   "hintShown": true,
   "hintLines": 1,
   "popHover": 0,
-  "dashChars": 162,
+  "dashChars": 215,
   "gauge": true,
   "n": 9,
   "states": [
@@ -2694,7 +2865,7 @@
   "imgLogos": 0,
   "rectSvgLogos": 0,
   "boxShadows": 0,
-  "svgMarks": 21
+  "svgMarks": 28
  },
  "search_drama_rows": [
   {
@@ -2815,7 +2986,7 @@
   "hasVoteHeading": false,
   "hasSrcLinks": false,
   "hasMore": false,
-  "chars": 221,
+  "chars": 234,
   "dwAnim": "dwIn",
   "dwDur": "0.26s",
   "voteBg": "rgb(24, 27, 36)",
@@ -3383,7 +3554,7 @@
     "img": "linear-gradient(90deg, rgb(240, 220, 180), rgb(245, 245, 244))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.697,
-    "top": 424.8
+    "top": 768
    },
    {
     "name": "네이버 AI 브리핑",
@@ -3392,7 +3563,7 @@
     "img": "linear-gradient(90deg, rgb(240, 220, 180), rgb(245, 245, 244))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.697,
-    "top": 424.8
+    "top": 768
    },
    {
     "name": "Claude",
@@ -3401,7 +3572,7 @@
     "img": "linear-gradient(90deg, rgb(158, 116, 64), rgb(201, 164, 108))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.279,
-    "top": 424.8
+    "top": 768
    },
    {
     "name": "Gemini",
@@ -3410,7 +3581,7 @@
     "img": "linear-gradient(90deg, rgb(158, 116, 64), rgb(201, 164, 108))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.279,
-    "top": 424.8
+    "top": 768
    },
    {
     "name": "구글 AI 개요",
@@ -3419,7 +3590,7 @@
     "img": "none",
     "bg": "rgb(74, 79, 90)",
     "lum": 0.078,
-    "top": 424.8
+    "top": 768
    },
    {
     "name": "네이버 AI탭",
@@ -3428,11 +3599,11 @@
     "img": "none",
     "bg": "rgb(74, 79, 90)",
     "lum": 0.078,
-    "top": 424.8
+    "top": 768
    }
   ],
   "tops": [
-   424.8
+   768
   ]
  },
  "qboard_q1_v72": {
@@ -3517,7 +3688,7 @@
   ]
  },
  "data_v71": {
-  "n": 6,
+  "n": 7,
   "card": {
    "bg": "rgb(24, 27, 36)",
    "radius": "16px"
@@ -3858,9 +4029,9 @@
   "cw": 1024
  },
  "mobile": {
-  "dashH": 240,
-  "dashB": 296,
-  "gridTop": 403,
+  "dashH": 284,
+  "dashB": 340,
+  "gridTop": 447,
   "cards": 9,
   "cols": 2,
   "vis": 6,
@@ -3878,8 +4049,8 @@
   "mfH": 48,
   "mbarH": 48,
   "mbarW": 354,
-  "mbarTop": 307,
-  "mbarBottom": 355,
+  "mbarTop": 351,
+  "mbarBottom": 399,
   "btnH": 44,
   "btnW": 303,
   "srH": 44,
@@ -3986,9 +4157,9 @@
  "chips_390_open": {
   "n": 9,
   "astryx": 9,
-  "minTop": 391,
-  "maxTop": 491,
-  "bottom": 535,
+  "minTop": 435,
+  "maxTop": 535,
+  "bottom": 579,
   "rowCount": 3,
   "oneLine": false,
   "heights": [
@@ -4177,6 +4348,10 @@
   "offCards": 0,
   "sw": 390
  },
+ "v9_bg_tap": {
+  "panelBottom": 876,
+  "tapY": 838
+ },
  "bottomsheet_v72": {
   "v": "넷플릭스 · 티빙",
   "verdict": "지금 볼 수 있어요\n넷플릭스 · 티빙",
@@ -4201,32 +4376,32 @@
  "weights_meter_360": [
   {
    "name": "ChatGPT",
-   "top": 6257.2,
+   "top": 8660.2,
    "h": 3
   },
   {
    "name": "네이버 AI 브리핑",
-   "top": 6257.2,
+   "top": 8660.2,
    "h": 3
   },
   {
    "name": "Claude",
-   "top": 6327.8,
+   "top": 8730.7,
    "h": 3
   },
   {
    "name": "Gemini",
-   "top": 6327.8,
+   "top": 8730.7,
    "h": 3
   },
   {
    "name": "구글 AI 개요",
-   "top": 6398.4,
+   "top": 8801.3,
    "h": 3
   },
   {
    "name": "네이버 AI탭",
-   "top": 6398.4,
+   "top": 8801.3,
    "h": 3
   }
  ],
@@ -4246,32 +4421,32 @@
  "weights_meter_320": [
   {
    "name": "ChatGPT",
-   "top": 6602.8,
+   "top": 9759.2,
    "h": 3
   },
   {
    "name": "네이버 AI 브리핑",
-   "top": 6602.8,
+   "top": 9759.2,
    "h": 3
   },
   {
    "name": "Claude",
-   "top": 6673.4,
+   "top": 9829.8,
    "h": 3
   },
   {
    "name": "Gemini",
-   "top": 6673.4,
+   "top": 9829.8,
    "h": 3
   },
   {
    "name": "구글 AI 개요",
-   "top": 6744,
+   "top": 9900.4,
    "h": 3
   },
   {
    "name": "네이버 AI탭",
-   "top": 6744,
+   "top": 9900.4,
    "h": 3
   }
  ],
@@ -4335,11 +4510,151 @@
   "pbar": "none"
  },
  "important_count": 5,
+ "v9_expected": {
+  "cards": {
+   "time": [
+    "코미디 시리즈는 27.6년 전 작품부터",
+    "코미디 시리즈 1~5위 평균 1998.4년작 · 리얼리티 TV는 5.6년(2020.4년작)",
+    "https://www.genrank.com/ko-kr/c/content-tv-comedy"
+   ],
+   "bias": [
+    "티빙 언급 비중 75% vs 25%",
+    "ChatGPT 75% · 네이버 AI탭 25% — K-드라마 상위 10편 중 OTT 확인 5편 기준",
+    "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
+   ],
+   "surge": [
+    "지난주 204위 → 이번 주 2위",
+    "「슈츠」",
+    "https://www.genrank.com/ko-kr/e/슈츠"
+   ]
+  },
+  "avgAgeAll": 12.0,
+  "avgAgeTop1": 12.4,
+  "buckets": {
+   "~1999": 3,
+   "2000~2009": 10,
+   "2010~2019": 13,
+   "2020~2026": 16
+  },
+  "excl": 17,
+  "exclNf": 13,
+  "unanim": 7,
+  "split": "비밀의 숲",
+  "surge": [
+   202,
+   "슈츠",
+   204,
+   2
+  ]
+ },
+ "v9_discover": [
+  {
+   "key": "time",
+   "k": "AI 시간 왜곡",
+   "big": "코미디 시리즈는 27.6년 전 작품부터",
+   "d": "코미디 시리즈 1~5위 평균 1998.4년작 · 리얼리티 TV는 5.6년(2020.4년작)",
+   "a": {
+    "href": "https://www.genrank.com/ko-kr/c/content-tv-comedy",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "text": "근거 원문 · GenRank 코미디 시리즈 ↗"
+   }
+  },
+  {
+   "key": "bias",
+   "k": "AI 6곳 편향",
+   "big": "티빙 언급 비중 75% vs 25%",
+   "d": "ChatGPT 75% · 네이버 AI탭 25% — K-드라마 상위 10편 중 OTT 확인 5편 기준",
+   "a": {
+    "href": "https://www.genrank.com/ko-kr/c/content-tv-kdramas",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "text": "근거 원문 · GenRank K-드라마 ↗"
+   }
+  },
+  {
+   "key": "surge",
+   "k": "이번 주 급상승",
+   "big": "지난주 204위 → 이번 주 2위",
+   "d": "「슈츠」 · 드라마 시리즈 · +202계단",
+   "a": {
+    "href": "https://www.genrank.com/ko-kr/e/슈츠",
+    "target": "_blank",
+    "rel": "noopener noreferrer",
+    "text": "근거 원문 · GenRank 「슈츠」 ↗"
+   }
+  }
+ ],
+ "v9_time_panel": {
+  "vis": [
+   "time"
+  ],
+  "sel": "time",
+  "buckets": [
+   {
+    "k": "~1999",
+    "n": 3,
+    "pct": 7.1,
+    "t": "1999년 이전 3편 7.1%"
+   },
+   {
+    "k": "2000~2009",
+    "n": 10,
+    "pct": 23.8,
+    "t": "2000~2009 10편 23.8%"
+   },
+   {
+    "k": "2010~2019",
+    "n": 13,
+    "pct": 31,
+    "t": "2010~2019 13편 31%"
+   },
+   {
+    "k": "2020~2026",
+    "n": 16,
+    "pct": 38.1,
+    "t": "2020년 이후 16편 38.1%"
+   }
+  ],
+  "text": "AI는 새 작품보다 옛 명작부터 꼽는다 44편 평균 12.0년 된 작품 · 이번 주 1위 9편은 평균 12.4년. 가장 오래된 분야는 코미디 시리즈 27.6년, 가장 최근은 리얼리티 TV 5.6년이에요. 1999년 이전 3편 7.1% 2000~2009 10편 23.8% 2010~2019 13편 31% 2020년 이후 16편 38.1% 연도를 확인한 42편 기준(2편은 연도 정보 없음: 유 퀴즈 온 더 블록 · 넷플릭스). 1위 9편은 1999년 이전 1편, 2000~2009 2편, 2010~2019 3편, 2020년 이후 3편. 가장 오래된 분야 코미디 시리즈 27.6년 1~5위 평균 1998.4년작 · GenRank 원문 ↗ 가장 최근 분야 리얼리티 TV 5.6년 1~5위 평균 2020.4년작 · GenRank 원문 ↗"
+ },
+ "v9_gap_panel": {
+  "vis": [
+   "gap"
+  ],
+  "facts": [
+   {
+    "k": "unanimous",
+    "t": "7/10편 만장일치 — AI 6곳 모두가 답변에서 언급한 K-드라마"
+   },
+   {
+    "k": "split",
+    "t": "「비밀의 숲」 Gemini 10회 · 네이버 AI탭 0회 — 가장 많이 갈린 작품 (격차 10)"
+   },
+   {
+    "k": "single",
+    "t": "Gemini → 「시그널」 11회 — 답변 32개 중 11개(34.4%), Gemini 전체 언급 65회의 16.9%"
+   },
+   {
+    "k": "zero",
+    "t": "네이버 AI탭은 10편 중 3편(갯마을 차차차 · 비밀의 숲 · 사내맞선)을 한 번도 꼽지 않았어요"
+   },
+   {
+    "k": "over",
+    "t": "네이버 AI탭 → 「오징어 게임」 — 이 AI 언급의 29.2% (전체 평균 12.5%의 2.3배)"
+   },
+   {
+    "k": "surge",
+    "t": "「슈츠」 지난주 204위 → 이번 주 2위 (+202계단) · 드라마 시리즈"
+   }
+  ],
+  "text": "같은 K-드라마 10편, AI 6곳의 표심은 어디서 갈리나 6곳 모두가 언급한 작품은 10편 중 7편. 가장 갈린 작품은 「비밀의 숲」 — Gemini 10회 vs 네이버 AI탭 0회. 7/10편 만장일치 — AI 6곳 모두가 답변에서 언급한 K-드라마 「비밀의 숲」 Gemini 10회 · 네이버 AI탭 0회 — 가장 많이 갈린 작품 (격차 10) Gemini → 「시그널」 11회 — 답변 32개 중 11개(34.4%), Gemini 전체 언급 65회의 16.9% 네이버 AI탭은 10편 중 3편(갯마을 차차차 · 비밀의 숲 · 사내맞선)을 한 번도 꼽지 않았어요 네이버 AI탭 → 「오징어 게임」 — 이 AI 언급의 29.2% (전체 평균 12.5%의 2.3배) 「슈츠」 지난주 204위 → 이번 주 2위 (+202계단) · 드라마 시리즈 K-드라마 상위 10편 × AI 6곳 언급 횟수(답변 32개 기준)에서 계산. 근거: GenRank K-드라마 원문 ↗ · GenRank 「슈츠」 원문 ↗"
+ },
  "summary": {
-  "checks": 320,
-  "passed": 320,
+  "checks": 359,
+  "passed": 359,
   "failed": 0,
-  "screenshots": 58,
+  "screenshots": 68,
   "errors": []
  }
 }

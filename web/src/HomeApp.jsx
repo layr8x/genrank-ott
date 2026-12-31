@@ -26,6 +26,13 @@ const SVG_PLAY = (
   </svg>
 );
 
+/* v9 — 홈 첫 줄 + 상황 스위치 (scripts/build_site.py MOMENTS 와 같은 문장) */
+const MOMENTS = [
+  {key: 'pay', label: '결제 직전 30초', text: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.'},
+  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 버튼 누르기 전 — 이 OTT로 AI 1위가 몇 편 볼 수 있는지 30초 만에 세어 보세요.'},
+  {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
+];
+
 /* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=disneyplus · ?ott=none) → 상태. 쿼리가 있으면 저장값보다 우선. */
 function queryState(OTT) {
   try {
@@ -389,6 +396,23 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false, watch
               찜
             </span>
           ) : null}
+          {w.genrank_url ? (
+            <>
+              <i className="row__sep" aria-hidden="true">
+                ·
+              </i>
+              <a
+                className="row__src"
+                href={w.genrank_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-genrank-link="work"
+                title={`GenRank.com에서 「${w.title}」 원문 보기`}
+              >
+                GenRank 원문 ↗
+              </a>
+            </>
+          ) : null}
         </p>
       </div>
       {wi.cls === 'free' ? (
@@ -552,6 +576,18 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false, watched = false, 
           <h2 id="drawerTitle" className="dw__title">
             {w.title}
           </h2>
+          {w.genrank_url ? (
+            <a
+              className="dw__src"
+              href={w.genrank_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-genrank-link="work"
+              title={`GenRank.com에서 「${w.title}」 원문 보기`}
+            >
+              GenRank 원문 <span aria-hidden="true">↗</span>
+            </a>
+          ) : null}
           <div className={`dw__verdict dw__verdict--${i.cls}`} data-verdict="">
             <Badge variant={bv} label={vk} />
             {/* v7.2 — 데스크톱 드로어·모바일 바텀시트가 같은 제공처 목록을 보여 준다: 지금 볼 수 있으면 그 작품의 모든 국내 OTT 를 나열 */}
@@ -714,6 +750,9 @@ export default function HomeApp({ds}) {
   /* v7.2.1 — 모바일(≤767px): 1줄 컴팩트 필터 바 + 접히는 패널(ott·빠른 필터) + 슬라이드 검색 */
   const [mOpen, setMOpen] = useState(false);
   const [mSearch, setMSearch] = useState(false);
+  /* v9 — 구체적인 순간 스위치 · ErrorBoundary 검증용 테스트 훅 */
+  const [moment, setMoment] = useState('pay');
+  const [boom, setBoom] = useState(false);
   const mfilterRef = useRef(null);
   const copiedTimer = useRef(null);
   const lastWork = useRef(null);
@@ -734,6 +773,13 @@ export default function HomeApp({ds}) {
   useEffect(() => () => {
     clearTimeout(copiedTimer.current);
     clearTimeout(toastTimer.current);
+  }, []);
+
+  /* v9 — ErrorBoundary 검증 훅: window 이벤트로만 발생 (사용자 동작 아님) */
+  useEffect(() => {
+    const h = () => setBoom(true);
+    window.addEventListener('gr:boom', h);
+    return () => window.removeEventListener('gr:boom', h);
   }, []);
 
   /* v8 — 봤어요 / 찜을 이 기기의 localStorage 에 바로 저장한다 (로그인 0) */
@@ -1196,6 +1242,8 @@ export default function HomeApp({ds}) {
     return m;
   }, [top1]);
 
+  if (boom) throw new Error('gr:boom test');
+
   return (
     <>
       <section className="dash" id="top" aria-labelledby="h1">
@@ -1205,11 +1253,27 @@ export default function HomeApp({ds}) {
               <span>
                 <b>{weekCompact}</b>
               </span>
+              <span className="moments" role="group" aria-label="상황 골라 보기">
+                {MOMENTS.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    className={'moment' + (moment === m.key ? ' is-on' : '')}
+                    data-moment={m.key}
+                    aria-pressed={moment === m.key}
+                    onClick={() => setMoment(m.key)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </span>
             </p>
             <h1 className="dash__h1" id="h1">
               AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
             </h1>
-            <p className="dash__sub">내 OTT를 고르면 못 보는 작품이 바로 보여요.</p>
+            <p className="dash__sub" id="heroMoment">
+              {(MOMENTS.find((m) => m.key === moment) || MOMENTS[0]).text}
+            </p>
           </div>
           <div className="dash__score">
             <p className="score__kicker">
@@ -1471,8 +1535,8 @@ export default function HomeApp({ds}) {
                 <p className="empty__title">{emptyInfo.title}</p>
                 <p className="empty__txt">{emptyInfo.txt}</p>
                 <div className="empty__actions">
-                  <Button variant="secondary" size="sm" label="조건 지우기" onClick={resetFilters}>
-                    조건 지우기
+                  <Button variant="secondary" size="sm" label="필터 초기화" onClick={resetFilters}>
+                    필터 초기화
                   </Button>
                 </div>
               </div>
@@ -1531,7 +1595,25 @@ export default function HomeApp({ds}) {
                     />
                   ))}
                 </ol>
-                {allRows.length === 0 ? <p className="note allboard__empty">이 분야·조건에 맞는 작품이 없어요.</p> : null}
+                {allRows.length === 0 ? (
+                  <div className="empty empty--all" id="allEmpty">
+                    <p className="empty__title">이 분야·조건에 맞는 작품이 없어요</p>
+                    <p className="empty__txt">분야를 “전체”로 돌리거나 검색어를 지워 보세요.</p>
+                    <div className="empty__actions">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        label="필터 초기화"
+                        onClick={() => {
+                          resetFilters();
+                          setGroup('all');
+                        }}
+                      >
+                        필터 초기화
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}

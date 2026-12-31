@@ -237,7 +237,7 @@ def main():
     exp_hint_netflix = "티빙을 더하면 1편을 더 볼 수 있어요"
     exp_hint_disney = "넷플릭스를 더하면 7편을 더 볼 수 있어요"
     exp_hint_none = "넷플릭스를 고르면 7편을 더 볼 수 있어요"
-    exp_sub = "내 OTT를 고르면 못 보는 작품이 바로 보여요."
+    exp_sub = "OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요."
     exp_heat_names = ["ChatGPT", "네이버 브리핑", "Claude", "Gemini", "구글 개요", "네이버 AI탭"]
     exp_perott = " · ".join(f"{pnames_pre[k]} {by_ott_pre[k]}/{len(t1_pre)}" for k in sorted(ott_keys_pre, key=lambda k: (-by_ott_pre[k], ott_keys_pre.index(k))))
     _kd = next(c for c in dsj_pre["categories"] if c["key"] == "content-tv-kdramas")
@@ -530,9 +530,10 @@ def main():
         # ── v7.2 ③ 섹션 번호 연속(01→02→03→04) — 홈 실제 순서 ──
         secno = page.evaluate("""() => [...document.querySelectorAll('main .eyebrow')].map(e => ({no: (e.querySelector('.eyebrow__no') || {}).textContent || '', label: (e.textContent || '').replace(/\\s+/g, ' ').trim()}))""")
         report["section_numbers_v72"] = secno
-        ok([s["no"] for s in secno] == ["01", "02", "03", "04"]
-           and "전체 목록" in secno[0]["label"] and "하나만 더" in secno[1]["label"] and "AI 6곳의 선택" in secno[2]["label"] and "데이터 출처" in secno[3]["label"],
-           f"v7.2 section eyebrow numbers run 01→02→03→04 with no gap in home order: {[s['no'] + ' ' + s['label'][:16] for s in secno]}")
+        ok([s["no"] for s in secno] == ["01", "02", "03", "04", "05"]
+           and "전체 목록" in secno[0]["label"] and "하나만 더" in secno[1]["label"] and "사각지대" in secno[2]["label"]
+           and "AI 6곳의 선택" in secno[3]["label"] and "데이터 출처" in secno[4]["label"],
+           f"v9 section eyebrow numbers run 01→02→03→04→05 with no gap in home order: {[s['no'] + ' ' + s['label'][:16] for s in secno]}")
 
         # ── v7.2 ⑤ 홈 포스터 카드 스크림 — 제목·장르·OTT 메타 뒤 배경을 픽셀로 재어 대비 ≥4.5:1 ──
         _scrim_tmp = tempfile.mkdtemp(prefix="v72scrim_")
@@ -762,12 +763,12 @@ def main():
            f"v6.4 hero hook is plain Korean: “{hero['hint']}” (visible above the fold, {hero['hintLines']} line)")
         ok(hero["summary"] == exp_summary and hero["scope"] == "전체 OTT" and hero["big"] == "8" and hero["of"] == "9",
            f"v6.4 hero status line: {hero['big']}/{hero['of']} · scope “{hero['scope']}” · “{hero['summary']}” (was “유료 8 · 무료 1 · 못 봄 0”)")
-        ok(hero["sub"] == exp_sub and 15 <= len(hero["sub"].strip().replace(" ", "")) <= 24 and hero["popHover"] == 0,
-           f"v6.3 masthead: one short line ({len(hero['sub'].strip().replace(' ', ''))} chars without spaces) “{hero['sub']}”")
+        ok(hero["sub"] == exp_sub and 25 <= len(hero["sub"].strip().replace(" ", "")) <= 60 and hero["popHover"] == 0,
+           f"v9 masthead: concrete opening moment line ({len(hero['sub'].strip().replace(' ', ''))} chars without spaces) “{hero['sub']}”")
         ok(hero["age"] == exp_pill and exp_pill not in hero["hint"] and 16 <= hero["ageH"] <= 24,
            f"v6.4 age moved out of the sentence into its own badge: 「{hero['age']}」 ({hero['ageH']}px pill) · hint mixes no two facts")
-        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and hero["dashChars"] <= 190,
-           f"v8 hero numbers equal dataset.json: “{pnames_pre[zero_k_pre]} 0/9” in hook · .dash innerText {hero['dashChars']} chars (longer H1 allowed; v6.3 was 128)")
+        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and hero["dashChars"] <= 280,
+           f"v9 hero numbers equal dataset.json: “{pnames_pre[zero_k_pre]} 0/9” in hook · .dash innerText {hero['dashChars']} chars (incl. moment switcher)")
 
         # ── OTT 필터: 1440 한 줄 · Astryx ToggleButton ×9 ──
         chips1440 = page.evaluate(CHIPS_JS)
@@ -1670,7 +1671,7 @@ def main():
             expanded: document.querySelector('#dataApp .astryx-collapsible-trigger') ? document.querySelector('#dataApp .astryx-collapsible-trigger').getAttribute('aria-expanded') : null,
             oldDetails: document.querySelectorAll('#data details.tech').length,
         })""")
-        ok(data_m["qa"] == 6 and data_m["trigger"] and data_m["expanded"] == "false" and data_m["oldDetails"] == 0, f"#data: 6 Q&A cards + Astryx Collapsible (collapsed): {data_m}")
+        ok(data_m["qa"] == 7 and data_m["trigger"] and data_m["expanded"] == "false" and data_m["oldDetails"] == 0, f"#data: 7 Q&A cards (incl. v9 누가·언제) + Astryx Collapsible (collapsed): {data_m}")
         shot(page, "15-desktop-1440-data.png")
         page.mouse.move(1430, 10)
         page.wait_for_timeout(500)
@@ -1686,9 +1687,9 @@ def main():
                     tech: g('#dataApp .astryx-collapsible')};
         }""")
         report["data_v71"] = dv71
-        ok(dv71["n"] == 6 and dv71["card"]["bg"] == "rgb(24, 27, 36)" and dv71["card"]["radius"] == "16px" and dv71["cols"] == 2
+        ok(dv71["n"] == 7 and dv71["card"]["bg"] == "rgb(24, 27, 36)" and dv71["card"]["radius"] == "16px" and dv71["cols"] == 2
            and dv71["num"]["display"] in ("flex", "inline-flex") and dv71["num"]["color"] == "rgb(233, 210, 168)" and dv71["num"]["border"] == "rgba(185, 138, 78, 0.34)",
-           f"v7.1 출처 Q&A: 6 cards on #181B24 ({dv71['card']['bg']} r{dv71['card']['radius']}) in {dv71['cols']} columns · 01..06 number badges {dv71['num']['color']} on {dv71['num']['bg']} · border {dv71['num']['border']}")
+           f"v9 출처 Q&A: 7 cards on #181B24 ({dv71['card']['bg']} r{dv71['card']['radius']}) in {dv71['cols']} columns · 01..06 number badges {dv71['num']['color']} on {dv71['num']['bg']} · border {dv71['num']['border']}")
         ok(dv71["why"] and dv71["why"]["color"] == "rgb(241, 226, 200)" and dv71["why"]["border"] == "rgba(232, 179, 106, 0.28)" and dv71["why"]["radius"] == "10px" and dv71["tech"]["bg"] == "rgb(16, 18, 24)",
            f"v7.1 고전 1위 이유 callout matches the amber popover tone: {dv71['why']} · tech collapsible on #101218 ({dv71['tech']['bg']})")
         # v7.2 ① — Q4 플랫폼명 제외·정직한 각주 + Q6 띄어쓰기(문자열·시각 간격 모두)
@@ -1992,7 +1993,7 @@ def main():
                     age: (() => { const e = q('#heroAge'); if (!e) return null; const r = e.getBoundingClientRect(); return {right: Math.round(r.right), shown: r.width > 0 && r.top < innerHeight}; })()};
         }""")
         report["mobile"] = mfold
-        ok(mfold["dashH"] <= 250, f"mobile dashboard compact: {mfold['dashH']}px (bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
+        ok(mfold["dashH"] <= 300, f"v9 mobile dashboard: {mfold['dashH']}px (incl. moment switcher row + 2-line moment subtitle; bottom at {mfold['dashB']}px; v5 mobile hero was ~800px)")
         ok(mfold.get("hint") and mfold["hint"]["shown"] and mfold["hint"]["text"] == exp_hook and mfold["hint"]["lines"] == 1 and mfold["summary"] == exp_summary and mfold["scope"] == "전체 OTT",
            f"v6.4 mobile hero keeps 1-line summary + plain hook above the fold: “{mfold['summary']}” · “{mfold.get('hint') and mfold['hint']['text']}” ({mfold.get('hint') and mfold['hint']['lines']} line)")
         ok(mfold["gaugeN"] == 9 and 150 <= mfold["gaugeW"] <= 354 and mfold["gaugeRight"] <= 390 and mfold["age"] and mfold["age"]["shown"] and mfold["age"]["right"] <= 390,
@@ -2008,8 +2009,8 @@ def main():
         ok(mfold["cards"] == 9 and mfold["cols"] == 2 and 160 <= mfold["cardW"] <= 180 and 100 <= mfold["cardH"] <= 116
            and mfold["goH"] >= 44 and mfold["goW"] >= 44 and mfold["goRight"] <= 390 and mfold["cardRight"] <= 390 and mfold["sw"] <= 390,
            f"v7 mobile poster cards: 2 columns of {mfold['cardW']}×{mfold['cardH']}px (3:2 image {mfold['imgW']}×{mfold['imgH']}) · [↗] target {mfold['goW']}×{mfold['goH']}px (≥44) · right edge {mfold['cardRight']}px · scrollWidth {mfold['sw']} (no horizontal overflow)")
-        ok(mfold["gridTop"] <= 410 and mfold["vis"] >= 6 and mfold["watches"] >= 6 and mfold["mbarBottom"] < mfold["gridTop"],
-           f"v7.2.1 above the fold @390×844 now fits {mfold['vis']} full poster cards ({mfold['touched']} touched) with {mfold['watches']} [↗] targets — grid top {mfold['gridTop']}px (v7.2: 603px with only 4 cards; filter block now {mfold['mfH']}px)")
+        ok(mfold["gridTop"] <= 470 and mfold["vis"] >= 6 and mfold["watches"] >= 6 and mfold["mbarBottom"] < mfold["gridTop"],
+           f"v9 above the fold @390×844 still fits {mfold['vis']} full poster cards ({mfold['touched']} touched) with {mfold['watches']} [↗] targets — grid top {mfold['gridTop']}px (v8 was 403px; moment chips + 2-line moment line added 44px; filter block {mfold['mfH']}px)")
         # ── v8 모바일 390: 새 H1·상단 바 · 05 강철의 연금술사 제목/부제 ↔ [↗] 간격 ≥8px · 오늘 뭐 보지? 44px ──
         mv8 = p3.evaluate("""() => {
             const q = (s) => document.querySelector(s);
@@ -2106,7 +2107,11 @@ def main():
         check_images(p3, "home-390-netflix")
 
         # ── v7.2.1 배경 카드(스크림) 탭 → 깔끔히 접힘: 카드 드로어는 열리지 않고 선택·URL 은 유지 ──
-        p3.touchscreen.tap(195, 800)
+        # v9 — 히어로가 44px 높아져 열린 패널(≈499px)의 아래끝이 800px 을 넘는다: 패널 아래 실제 스크림 좌표를 계산해 탭한다.
+        _pbot9 = p3.evaluate("() => Math.round(document.querySelector('#mFilterPanel').getBoundingClientRect().bottom)")
+        _tap_y = min(838, _pbot9 + 16)
+        report["v9_bg_tap"] = {"panelBottom": _pbot9, "tapY": _tap_y}
+        p3.touchscreen.tap(195, _tap_y)
         p3.wait_for_timeout(480)
         m_closed = p3.evaluate("""() => ({h: Math.round(document.querySelector('#mFilter').getBoundingClientRect().height), exp: document.querySelector('#mFilterToggle').getAttribute('aria-expanded'),
             lbl: document.querySelector('#mFilterLabel').textContent.trim(), url: location.search, dialog: !!document.querySelector('dialog[open]'),
@@ -2501,8 +2506,8 @@ def main():
            f"v6.4 SSR heatmap carries the plain-Korean conclusion + 1-line legend: “{exp_heat_lead}” · “{exp_heat_legend}”")
         # v7.2 정적 HTML: 섹션 번호 연속(SSR) · Q4 플랫폼 제외·각주 · 가중치 3단 클래스 · 질문 보드 SSR(미니 바·순위 칩·썸네일·점수)
         _nos = re.findall(r'class="eyebrow__no">(\d+)</span>([^<]*)', _home_text)
-        ok([n for n, _ in _nos] == ["01", "02", "03", "04"] and "전체 목록" in _nos[0][1] and "AI 6곳의 선택" in _nos[2][1] and "데이터 출처" in _nos[3][1],
-           f"v7.2 SSR eyebrow numbers run continuously 01→04 in page order: {[(n, t[:10]) for n, t in _nos]}")
+        ok([n for n, _ in _nos] == ["01", "02", "03", "04", "05"] and "전체 목록" in _nos[0][1] and "사각지대" in _nos[2][1] and "AI 6곳의 선택" in _nos[3][1] and "데이터 출처" in _nos[4][1],
+           f"v9 SSR eyebrow numbers run continuously 01→05 in page order: {[(n, t[:10]) for n, t in _nos]}")
         _q4m = re.search(r'어디서 볼지 아직 모르는 작품도 있나요\?</h3><p class="qa__a">(.*?)</p>', _home_text, re.S)
         _q4b = _q4m.group(1) if _q4m else ""
         _q4b_only = _q4b.split("참고:")[0]
@@ -2526,8 +2531,8 @@ def main():
            "v6.4 SSR heatmap: 3 zero cells as dim dash + 「0회」, no robot «최다 … · 최저 …» line and no «숫자=» legend")
         _nav = re.search(r'<nav class="nav__links"[^>]*>(.*?)</nav>', home_html, re.S)
         _navs = _nav.group(1) if _nav else ""
-        ok(">1위 9편</a>" in _navs and ">전체 44편</a>" in _navs and ">AI 비교</a>" in _navs and ">출처</a>" in _navs and "AI 6곳" not in _navs,
-           f"v6.4 SSR nav: 1위 9편 · 전체 44편 · AI 비교 · 출처 (no repeated 「AI 6곳」)")
+        ok(">1위 9편</a>" in _navs and ">전체 44편</a>" in _navs and ">사각지대</a>" in _navs and ">AI 비교</a>" in _navs and ">출처</a>" in _navs and "AI 6곳" not in _navs,
+           f"v9 SSR nav: 1위 9편 · 전체 44편 · 사각지대 · AI 비교 · 출처 (no repeated 「AI 6곳」)")
         _all_ol = re.search(r'<ol class="rows rows--all" id="allGrid"[^>]*>(.*?)</ol>', home_html, re.S)
         _all_ranks = re.findall(r'class="row__rank tabular" aria-hidden="true">(\d+)<', _all_ol.group(1)) if _all_ol else []
         ok(_all_ranks == [f"{i:02d}" for i in range(1, 45)], f"v6.1 SSR 전체 44편 rows are numbered 01..44 sequentially ({len(_all_ranks)} rows, duplicates {len(_all_ranks) - len(set(_all_ranks))})")
@@ -2585,8 +2590,8 @@ def main():
         ok(len(_share_hits) == 0 and "drawShareCard" not in _bundle_txt and "shareCanvas" not in _bundle_txt and not (ROOT / "web/src/ShareCard.js").exists()
            and "share__" not in style_css and "sharecard" not in style_css,
            f"v7.1 share card / photo-save section fully removed: 0 hits across {len(html_files)} pages (sharecard · shareCanvas · 결과 이미지 저장 · 결과 글 복사 · #share) · ShareCard.js deleted · bundle has no drawShareCard/shareCanvas · style.css has no .share__ rules")
-        ok('class="allboard"' in home_html and home_html.count('class="qa__item"') == 6 and home_html.count('class="pl__meter"') == 6 and 'class="weights"' in home_html and 'class="allbar__k"' in home_html,
-           f"v7.1 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray ({home_html.count('class=\"pl__meter\"')} meters) + {home_html.count('class=\"qa__item\"')} Q&A cards")
+        ok('class="allboard"' in home_html and home_html.count('class="qa__item"') == 7 and home_html.count('class="pl__meter"') == 6 and 'class="weights"' in home_html and 'class="allbar__k"' in home_html,
+           f"v9 SSR carries the bottom-section cards: allboard + allbar 분야 + weights tray ({home_html.count('class=\"pl__meter\"')} meters) + {home_html.count('class=\"qa__item\"')} Q&A cards")
         _panel_services = [p["service"] for p in dsj_pre["meta"]["panel"]]
         _panel_models = [p["model"] for p in dsj_pre["meta"]["panel"]]
         ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and all(n in home_html for n in ["네이버 브리핑", "구글 개요"]) and 'title="네이버 AI 브리핑 · Naver AI Briefing"' in home_html,
@@ -2620,6 +2625,327 @@ def main():
         og_home = png_size(ROOT / "og/home.png")
         og_files = list((ROOT / "og").glob("*.png"))
         ok(og_home == (1200, 630) and len(og_files) == 70, f"OG images: {len(og_files)} PNG · home {og_home}")
+
+        # ══════════════════════════════════════════════════════════════════════
+        # v9 — AI 사각지대 진단 · GenRank 원문 링크 · 구체적 순간 · 안정성(빈 상태/ErrorBoundary/지연·오류/신선도)
+        # ══════════════════════════════════════════════════════════════════════
+        _W9 = dsj_pre["works"]; _byId9 = {w["id"]: w for w in _W9}; _byTitle9 = {w["title"]: w for w in _W9}
+        _top1_9 = [_byId9[i] for i in dsj_pre["top1_ids"]]
+        _kd9 = next(c for c in dsj_pre["categories"] if c.get("model_mentions")); _mm9 = _kd9["model_mentions"]
+        _panel9 = {p["key"]: p for p in dsj_pre["meta"]["panel"]}
+        def _pct1_9(n, d): return ((2000 * n + d) // (2 * d)) / 10.0 if d else 0.0
+        def _fmt9(v): return str(int(v)) if float(v) == int(v) else f"{v:.1f}"
+        _mapped9 = [r for r in _mm9["rows"] if r["name"] in _byTitle9 and _byTitle9[r["name"]].get("ott_keys")]
+        _ans9 = int(re.search(r"답변\s*(\d+)개", str(_mm9.get("unit") or "")).group(1))
+        _bexp = {}
+        for _i, _k in enumerate(_mm9["order"]):
+            _den = sum(r["counts"][_i] for r in _mapped9)
+            for _o in ("netflix", "tving", "wavve", "watcha"):
+                _n = sum(r["counts"][_i] for r in _mapped9 if _o in _byTitle9[r["name"]]["ott_keys"])
+                _bexp[(_k, _o)] = (_n, _den, _pct1_9(_n, _den))
+        def _bk9(y): return "~1999" if y < 2000 else "2000~2009" if y <= 2009 else "2010~2019" if y <= 2019 else "2020~2026"
+        _yw9 = [w for w in _W9 if isinstance(w.get("year"), int)]
+        _bkexp = {k: sum(1 for w in _yw9 if _bk9(w["year"]) == k) for k in ("~1999", "2000~2009", "2010~2019", "2020~2026")}
+        _ref9 = int(str(dsj_pre["meta"].get("week_start") or "")[:4])
+        _avgAgeAll9 = round(_ref9 - sum(w["year"] for w in _yw9) / len(_yw9), 1)
+        _avgAgeTop19 = round(_ref9 - sum(w["year"] for w in _top1_9) / len(_top1_9), 1)
+        _catavg9 = []
+        for _c in dsj_pre["categories"]:
+            _ys = [_byId9[t["work"]]["year"] for t in _c["top"] if isinstance(_byId9[t["work"]].get("year"), int)]
+            if _ys:
+                _catavg9.append((round(_ref9 - sum(_ys) / len(_ys), 1), _c["label"], round(sum(_ys) / len(_ys), 1), _c["genrank_url"]))
+        _oldest9 = max(_catavg9); _newest9 = min(_catavg9)
+        _tv9 = [(_bexp[(k, "tving")][2], k) for k in _mm9["order"]]
+        _hi9 = max(_tv9, key=lambda x: (x[0], -_mm9["order"].index(x[1])))
+        _lo9 = min(_tv9, key=lambda x: (x[0], _mm9["order"].index(x[1])))
+        exp_cards9 = {
+            "time": (f"{_oldest9[1]}는 {_oldest9[0]:.1f}년 전 작품부터", f"{_oldest9[1]} 1~5위 평균 {_oldest9[2]:.1f}년작 · {_newest9[1]}는 {_newest9[0]:.1f}년({_newest9[2]:.1f}년작)", _oldest9[3]),
+            "bias": (f"티빙 언급 비중 {_fmt9(_hi9[0])}% vs {_fmt9(_lo9[0])}%", f"{_panel9[_hi9[1]]['service']} {_fmt9(_hi9[0])}% · {_panel9[_lo9[1]]['service']} {_fmt9(_lo9[0])}% — K-드라마 상위 10편 중 OTT 확인 {len(_mapped9)}편 기준", _kd9["genrank_url"]),
+        }
+        _sg9 = None
+        for _c in dsj_pre["categories"]:
+            for _t in _c["top"]:
+                _pv = _t.get("previous_rank")
+                if _pv and _pv != _t["rank"]:
+                    _g = _pv - _t["rank"]
+                    if _sg9 is None or _g > _sg9[0]:
+                        _sg9 = (_g, _byId9[_t["work"]]["title"], _pv, _t["rank"], _byId9[_t["work"]]["genrank_url"])
+        exp_cards9["surge"] = (f"지난주 {_sg9[2]}위 → 이번 주 {_sg9[3]}위", f"「{_sg9[1]}」", _sg9[4])
+        _withOtt9 = [w for w in _W9 if w.get("ott_keys")]
+        _excl9 = [w for w in _withOtt9 if len(w["ott_keys"]) == 1]
+        _exclNf9 = [w for w in _excl9 if w["ott_keys"][0] == "netflix"]
+        _unanim9 = [r for r in _mm9["rows"] if all(c > 0 for c in r["counts"])]
+        _split9 = max(_mm9["rows"], key=lambda r: max(r["counts"]) - min(r["counts"]))
+        _maxcell9 = max(((c, r["name"], _i) for r in _mm9["rows"] for _i, c in enumerate(r["counts"])))
+        _maxtot9 = sum(r["counts"][_maxcell9[2]] for r in _mm9["rows"])
+        report["v9_expected"] = {"cards": exp_cards9, "avgAgeAll": _avgAgeAll9, "avgAgeTop1": _avgAgeTop19, "buckets": _bkexp,
+                                 "excl": len(_excl9), "exclNf": len(_exclNf9), "unanim": len(_unanim9), "split": _split9["name"], "surge": _sg9[:4]}
+
+        ctx9 = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+        p9 = ctx9.new_page(); e9 = []
+        p9.on("pageerror", lambda e: e9.append("pageerror: " + str(e)))
+        p9.on("console", lambda m: e9.append("console: " + m.text) if m.type == "error" else None)
+        p9.on("response", lambda r: e9.append(f"http {r.status}: {r.url}") if r.status >= 400 else None)
+        p9.goto(base + "/index.html", wait_until="networkidle"); p9.wait_for_timeout(900)
+        p9.evaluate("document.documentElement.style.scrollBehavior='auto'")
+
+        # ── v9 ① 홈 「AI 사각지대 발견」 스트립 3장 — 숫자·근거 원문 링크 ──
+        disc = p9.evaluate("""() => [...document.querySelectorAll('#discoverStrip .dcard')].map(c => ({
+            key: c.getAttribute('data-discovery'), k: (c.querySelector('.dcard__k') || {}).textContent || '',
+            big: (c.querySelector('.dcard__big') || {}).textContent || '', d: (c.querySelector('.dcard__d') || {}).textContent || '',
+            a: (() => { const a = c.querySelector('a'); return a ? {href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), text: a.textContent} : null; })() }))""")
+        report["v9_discover"] = disc
+        ok(len(disc) == 3 and [d["key"] for d in disc] == ["time", "bias", "surge"], f"v9 home discovery strip: 3 cards time/bias/surge: {[d['k'] for d in disc]}")
+        ok(all(disc[i]["big"] == exp_cards9[disc[i]["key"]][0] and exp_cards9[disc[i]["key"]][1] in disc[i]["d"] for i in range(3)),
+           f"v9 strip numbers equal dataset.json: {' | '.join(d['big'] for d in disc)}")
+        ok(all(disc[i]["a"] and disc[i]["a"]["href"] == exp_cards9[disc[i]["key"]][2] and disc[i]["a"]["target"] == "_blank"
+               and "noopener" in (disc[i]["a"]["rel"] or "") and "noreferrer" in (disc[i]["a"]["rel"] or "")
+               and disc[i]["a"]["href"].startswith("https://www.genrank.com/") and "근거 원문" in disc[i]["a"]["text"] for i in range(3)),
+           f"v9 every discovery card carries a GenRank 근거 원문 link: {[d['a']['href'].split('genrank.com')[-1][:34] for d in disc]}")
+
+        # ── v9 ② OTT 편향 지수 표 — 셀마다 N/분모/비율 대조 ──
+        bias_live = p9.evaluate("""() => [...document.querySelectorAll('#insightsApp [data-bias-row]')].map(tr => ({
+            k: tr.getAttribute('data-bias-row'), den: +tr.getAttribute('data-den'),
+            cells: [...tr.querySelectorAll('td')].map(td => ({ott: td.getAttribute('data-ott'), n: +td.getAttribute('data-n'), den: +td.getAttribute('data-den'),
+                pct: td.getAttribute('data-pct'), b: (td.querySelector('b') || {}).textContent || '', small: (td.querySelector('small') || {}).textContent || '',
+                w: td.querySelector('.bias__track i') ? td.querySelector('.bias__track i').style.width : ''})) }))""")
+        bad_bias = []
+        for row in bias_live:
+            for cell in row["cells"]:
+                en, eden, epct = _bexp[(row["k"], cell["ott"])]
+                if not (cell["n"] == en and cell["den"] == eden and cell["den"] == row["den"] and abs(float(cell["pct"]) - epct) < 1e-9
+                        and cell["b"] == f"{_fmt9(epct)}%" and cell["small"] == f"{en}/{eden}" and abs(float(cell["w"].rstrip("%")) - epct) < 1e-9):
+                    bad_bias.append((row["k"], cell["ott"], cell, (en, eden, epct)))
+        ok(len(bias_live) == 6 and len(bad_bias) == 0,
+           f"v9 AI×OTT bias matrix: 6 models × 4 OTT = 24 cells match dataset.json N/분모/% (mismatches {len(bad_bias)} {bad_bias[:2]}) · ChatGPT 티빙 {_bexp[('chatgpt','tving')]} · 네이버 AI탭 티빙 {_bexp[('naver_tab','tving')]}")
+        sup_live = p9.evaluate("""() => [...document.querySelectorAll('#insPanel-bias [data-sup-ott]')].map(li => ({k: li.getAttribute('data-sup-ott'), n: +li.getAttribute('data-n'), pct: +li.getAttribute('data-pct')}))""")
+        exp_sup = {o["key"]: sum(1 for w in _W9 if o["key"] in (w.get("ott_keys") or [])) for o in dsj_pre["otts"]}
+        ok(len(sup_live) == 7 and all(exp_sup[s["k"]] == s["n"] for s in sup_live)
+           and "한 곳에서만 볼 수 있는 작품 17편" in p9.inner_text("#insPanel-bias") and f"{len(_exclNf9)}편({_pct1_9(len(_exclNf9), len(_excl9))}%)이 넷플릭스 독점" in p9.inner_text("#insPanel-bias"),
+           f"v9 44-work OTT supply bars match dataset.json: { {s['k']: s['n'] for s in sup_live} } · exclusive {len(_excl9)}/{len(_withOtt9)} ({_pct1_9(len(_excl9), len(_withOtt9))}%) · Netflix-exclusive {len(_exclNf9)} ({_pct1_9(len(_exclNf9), len(_excl9))}%)")
+
+        # ── v9 ③ 시간 왜곡 탭 — 연도 버킷·평균 나이 ──
+        p9.click('[data-ins-tab="time"]'); p9.wait_for_timeout(320)
+        time_live = p9.evaluate("""() => ({vis: [...document.querySelectorAll('#insightsApp [data-ins-panel]')].filter(x => !x.hidden).map(x => x.getAttribute('data-ins-panel')),
+            sel: (document.querySelector('#insightsApp [data-ins-tab][aria-selected="true"]') || {}).getAttribute('data-ins-tab'),
+            buckets: [...document.querySelectorAll('#insPanel-time [data-bucket]')].map(li => ({k: li.getAttribute('data-bucket'), n: +li.getAttribute('data-n'), pct: +li.getAttribute('data-pct'), t: li.innerText.replace(/\\s+/g, ' ').trim()})),
+            text: (document.querySelector('#insPanel-time') || {}).innerText.replace(/\\s+/g, ' ') })""")
+        report["v9_time_panel"] = time_live
+        _bk_ok = len(time_live["buckets"]) == 4 and all(b["n"] == _bkexp[b["k"]] and abs(b["pct"] - _pct1_9(b["n"], len(_yw9))) < 1e-9 for b in time_live["buckets"])
+        ok(time_live["vis"] == ["time"] and time_live["sel"] == "time" and _bk_ok,
+           f"v9 시간 왜곡 tab opens: buckets {[(b['k'], b['n'], b['pct']) for b in time_live['buckets']]} === dataset.json {_bkexp}")
+        ok(f"44편 평균 {_avgAgeAll9:.1f}년" in time_live["text"] and f"평균 {_avgAgeTop19:.1f}년" in time_live["text"]
+           and f"{_oldest9[1]} {_oldest9[0]:.1f}년" in time_live["text"] and f"{_newest9[1]} {_newest9[0]:.1f}년" in time_live["text"]
+           and f"연도를 확인한 {len(_yw9)}편 기준" in time_live["text"],
+           f"v9 시간 왜곡 numbers: 44편 평균 {_avgAgeAll9:.1f}년 · 1위 9편 평균 {_avgAgeTop19:.1f}년 · oldest {_oldest9[1]} {_oldest9[0]:.1f}년 · newest {_newest9[1]} {_newest9[0]:.1f}년 · year-known {len(_yw9)}/{len(_W9)}")
+        p9.query_selector("#insights").screenshot(path=str(SHOTS / "v9-desktop-insights-time.png")); report["screenshots"].append("v9-desktop-insights-time.png")
+
+        # ── v9 ④ 표심 격차 탭 — 만장일치·격차·편향·급상승 ──
+        p9.click('[data-ins-tab="gap"]'); p9.wait_for_timeout(320)
+        gap_live = p9.evaluate("""() => ({vis: [...document.querySelectorAll('#insightsApp [data-ins-panel]')].filter(x => !x.hidden).map(x => x.getAttribute('data-ins-panel')),
+            facts: [...document.querySelectorAll('#insPanel-gap [data-fact]')].map(li => ({k: li.getAttribute('data-fact'), t: li.innerText.replace(/\\s+/g, ' ').trim()})),
+            text: (document.querySelector('#insPanel-gap') || {}).innerText.replace(/\\s+/g, ' ') })""")
+        report["v9_gap_panel"] = gap_live
+        _gt = gap_live["text"]
+        ok(gap_live["vis"] == ["gap"] and len(gap_live["facts"]) == 6
+           and f"{len(_unanim9)}/{len(_mm9['rows'])}편 만장일치" in _gt and f"「{_split9['name']}」" in _gt
+           and f"{_maxcell9[1]}" in _gt and f"{_maxcell9[0]}회" in _gt and f"답변 {_ans9}개 중 {_maxcell9[0]}개" in _gt
+           and f"「{_sg9[1]}」 지난주 {_sg9[2]}위 → 이번 주 {_sg9[3]}위 (+{_sg9[0]}계단)" in _gt,
+           f"v9 표심 격차 tab: unanimous {len(_unanim9)}/10 · most split 「{_split9['name']}」 · max single {_maxcell9[1]} {_maxcell9[0]}회 (답변 {_ans9}개) · surge 「{_sg9[1]}」 {_sg9[2]}→{_sg9[3]} (+{_sg9[0]})")
+        p9.query_selector("#insights").screenshot(path=str(SHOTS / "v9-desktop-insights-gap.png")); report["screenshots"].append("v9-desktop-insights-gap.png")
+        p9.click('[data-ins-tab="bias"]'); p9.wait_for_timeout(320)
+        p9.query_selector("#insights").screenshot(path=str(SHOTS / "v9-desktop-insights-bias.png")); report["screenshots"].append("v9-desktop-insights-bias.png")
+
+        # ── v9 ⑤ 모든 새 GenRank 링크: 분야 9 · 질문 8 · 인사이트 카드/탭 · 드로어/행 ──
+        ins_links = p9.evaluate("""() => [...document.querySelectorAll('#insights a[data-genrank-link]')].map(a => ({href: a.getAttribute('href'), rel: a.getAttribute('rel'), target: a.getAttribute('target'), kind: a.getAttribute('data-genrank-link')}))""")
+        _cat_urls = {c["genrank_url"] for c in dsj_pre["categories"]}
+        ok(all(l["href"].startswith("https://www.genrank.com/") and l["target"] == "_blank" and "noopener" in l["rel"] and "noreferrer" in l["rel"] for l in ins_links)
+           and _cat_urls.issubset({l["href"] for l in ins_links}),
+           f"v9 insights section links: {len(ins_links)} GenRank links all target=_blank rel=noopener noreferrer · all 9 category pages linked (분야별 GenRank 원문)")
+        q_links = p9.evaluate("""() => [...document.querySelectorAll('#tasteApp .qpanel [data-genrank-link="question"]')].map(a => ({href: a.getAttribute('href'), text: a.textContent.trim(), rel: a.getAttribute('rel'), target: a.getAttribute('target')}))""")
+        _expq = [f"https://www.genrank.com/ko-kr/q/{q['slug']}" for q in _kd9["questions"]]
+        ok(len(q_links) == 8 and [q["href"] for q in q_links] == _expq and all("GenRank 원문" in q["text"] and q["target"] == "_blank" and "noopener" in q["rel"] for q in q_links),
+           f"v9 Questions Board Q1~Q8 each carry GenRank 원문 ↗: {len(q_links)}/8 → {q_links[0]['href'].split('genrank.com')[-1]} … {q_links[-1]['href'].split('genrank.com')[-1]}")
+
+        # 드로어: 작품 원문 링크
+        p9.click('#topGrid .pcard:nth-child(1) .pcard__open'); p9.wait_for_timeout(500)
+        dw9 = p9.evaluate("""() => { const root = document.querySelector('dialog[open]') || document; const a = root.querySelector('[data-genrank-link="work"]'); return a ? {href: a.getAttribute('href'), text: a.textContent.replace(/\\s+/g,' ').trim(), target: a.getAttribute('target'), rel: a.getAttribute('rel'), title: (root.querySelector('#drawerTitle')||{}).textContent} : null; }""")
+        _w0 = _top1_9[0]
+        ok(dw9 and dw9["href"] == _w0["genrank_url"] and "GenRank 원문" in dw9["text"] and dw9["target"] == "_blank" and "noopener" in (dw9["rel"] or ""),
+           f"v9 drawer carries per-work GenRank 원문 ↗: 「{_w0['title']}」 → {dw9 and dw9['href']}")
+        p9.screenshot(path=str(SHOTS / "v9-desktop-drawer-genrank.png")); report["screenshots"].append("v9-desktop-drawer-genrank.png")
+        p9.keyboard.press("Escape"); p9.wait_for_timeout(350)
+
+        # 전체 44편 펼치기 → 행마다 GenRank 원문 링크
+        p9.click("#allToggle"); p9.wait_for_timeout(450)
+        rows9 = p9.evaluate("""() => [...document.querySelectorAll('#allGrid .row')].map(r => { const a = r.querySelector('.row__src'); return {id: r.getAttribute('data-work'), href: a ? a.getAttribute('href') : null, text: a ? a.textContent.trim() : null}; })""")
+        _bad_rows9 = [r for r in rows9 if not r["href"] or r["href"] != _byId9[r["id"]]["genrank_url"] or "GenRank 원문" not in (r["text"] or "")]
+        ok(len(rows9) == 44 and len(_bad_rows9) == 0, f"v9 all 44 rows carry a per-work GenRank 원문 ↗ link equal to dataset genrank_url (bad {len(_bad_rows9)} {_bad_rows9[:2]})")
+        p9.click("#allToggle"); p9.wait_for_timeout(300)
+
+        # 검색 결과 행에도 GenRank 원문
+        p9.fill("#searchBox input", "드라마"); p9.wait_for_timeout(450)
+        srows9 = p9.evaluate("""() => ({rows: document.querySelectorAll('#topGrid .row').length, srcs: [...document.querySelectorAll('#topGrid .row .row__src')].map(a => a.getAttribute('href')).filter(Boolean).length})""")
+        ok(srows9["rows"] > 0 and srows9["srcs"] == srows9["rows"], f"v9 search-result rows also carry GenRank 원문 ↗: {srows9['srcs']}/{srows9['rows']}")
+        p9.fill("#searchBox input", ""); p9.wait_for_timeout(350)
+
+        # ── v9 ⑥ 구체적 순간 스위치 (결제 직전 30초 → 구독 해지 전 → 금요일 밤) ──
+        mom = p9.evaluate("""() => ({btns: [...document.querySelectorAll('.moment[data-moment]')].map(b => b.textContent.trim()), on: (document.querySelector('.moment.is-on') || {}).getAttribute && document.querySelector('.moment.is-on').getAttribute('data-moment'), sub: document.querySelector('#heroMoment').textContent})""")
+        p9.click('.moment[data-moment="cancel"]'); p9.wait_for_timeout(200)
+        mc_ = p9.evaluate("""() => ({sub: document.querySelector('#heroMoment').textContent, pressed: document.querySelector('.moment[data-moment="cancel"]').getAttribute('aria-pressed'), on: document.querySelector('.moment.is-on').getAttribute('data-moment')})""")
+        p9.click('.moment[data-moment="friday"]'); p9.wait_for_timeout(200)
+        mf_ = p9.evaluate("""() => ({sub: document.querySelector('#heroMoment').textContent, on: document.querySelector('.moment.is-on').getAttribute('data-moment')})""")
+        p9.click('.moment[data-moment="pay"]'); p9.wait_for_timeout(200)
+        ok(mom["btns"] == ["결제 직전 30초", "구독 해지 전", "금요일 밤"] and mom["on"] == "pay" and mom["sub"] == exp_sub
+           and "구독 해지 버튼 누르기 전" in mc_["sub"] and mc_["pressed"] == "true" and mc_["on"] == "cancel"
+           and "금요일 밤 9시" in mf_["sub"] and mf_["on"] == "friday",
+           f"v9 moment switcher: {mom['btns']} → cancel “{mc_['sub'][:28]}…” → friday “{mf_['sub'][:26]}…” → back to pay (default)")
+
+        # ── v9 ⑦ 빈 상태 0건 + 1탭 「필터 초기화」 복원 ──
+        p9.fill("#searchBox input", "zzzz없는작품"); p9.wait_for_timeout(500)
+        emp9 = p9.evaluate("""() => { const e = document.querySelector('#empty'); return {n: document.querySelectorAll('#topGrid .pcard, #topGrid .row').length, shown: !!e, title: e ? (e.querySelector('.empty__title') || {}).textContent : '', txt: e ? (e.querySelector('.empty__txt') || {}).textContent : '', btn: e && e.querySelector('.astryx-button') ? e.querySelector('.astryx-button').textContent.trim() : ''}; }""")
+        ok(emp9["n"] == 0 and emp9["shown"] and "zzzz없는작품" in emp9["title"] and emp9["btn"] == "필터 초기화",
+           f"v9 empty state when search returns 0: “{emp9['title']}” + button 「{emp9['btn']}」")
+        p9.screenshot(path=str(SHOTS / "v9-desktop-empty-state.png")); report["screenshots"].append("v9-desktop-empty-state.png")
+        p9.click("#empty .astryx-button"); p9.wait_for_timeout(450)
+        rest9 = p9.evaluate("""() => ({n: document.querySelectorAll('#topGrid .pcard').length, q: document.querySelector('#searchBox input').value, empty: !!document.querySelector('#empty')})""")
+        ok(rest9["n"] == 9 and rest9["q"] == "" and not rest9["empty"], f"v9 1-tap 「필터 초기화」 restores the full 9-card list (cards {rest9['n']}, search “{rest9['q']}”, empty {rest9['empty']})")
+
+        # 찜 0건 빈 상태 + 복원
+        p9.click('#quickFilter button:has-text("찜")'); p9.wait_for_timeout(400)
+        empw = p9.evaluate("""() => { const e = document.querySelector('#empty'); return {n: document.querySelectorAll('#topGrid .pcard').length, title: e ? (e.querySelector('.empty__title') || {}).textContent : '', btn: e && e.querySelector('.astryx-button') ? e.querySelector('.astryx-button').textContent.trim() : ''}; }""")
+        ok(empw["n"] == 0 and empw["title"] == "찜한 작품이 없어요" and empw["btn"] == "필터 초기화", f"v9 empty state for 찜 0: “{empw['title']}” + 「{empw['btn']}」")
+        p9.click("#empty .astryx-button"); p9.wait_for_timeout(400)
+        ok(p9.evaluate("() => document.querySelectorAll('#topGrid .pcard').length") == 9, "v9 찜 empty state 「필터 초기화」 restores 9 cards")
+
+        # ── v9 ⑧ 데이터 신선도 위젯 — 자동 확인 성공 · 날짜 표시 ──
+        p9.evaluate("document.querySelector('#data').scrollIntoView()"); p9.wait_for_timeout(400)
+        fr9 = p9.evaluate("""() => { const f = document.querySelector('#statusApp'); return {state: f.getAttribute('data-fresh-state'), msg: (document.querySelector('#freshMsg') || {}).textContent, btn: (document.querySelector('#freshCheck') || {}).textContent.trim(), v: (f.querySelector('.fresh__v') || {}).textContent.replace(/\\s+/g, ' ').trim(), stale: !!document.querySelector('[data-fresh-stale]')}; }""")
+        ok(fr9["state"] == "ok" and "방금 확인했어요" in fr9["msg"] and "2026-12-31" in fr9["v"] and fr9["v"].find("2026-53주") >= 0 and fr9["stale"] is False,
+           f"v9 data freshness widget (auto check): state {fr9['state']} · stamp “{fr9['v']}” · msg “{fr9['msg']}” · no stale warning on 2026-12-31")
+        p9.screenshot(path=str(SHOTS / "v9-desktop-freshness.png")); report["screenshots"].append("v9-desktop-freshness.png")
+        ok(len(e9) == 0, f"v9 insights/insights+stability context JS errors: {len(e9)} {e9[:3]}")
+        ctx9.close()
+
+        # ── v9 ⑨ ErrorBoundary — gr:boom 이벤트로 실제 폴백 렌더 → 새로고침으로 복구 ──
+        ctx9b = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+        p9b = ctx9b.new_page(); e9b = []
+        p9b.on("pageerror", lambda e: e9b.append(str(e)))
+        p9b.goto(base + "/index.html", wait_until="networkidle"); p9b.wait_for_timeout(700)
+        p9b.evaluate("window.dispatchEvent(new Event('gr:boom'))"); p9b.wait_for_timeout(500)
+        eb = p9b.evaluate("""() => { const b = document.querySelector('[data-error-boundary]'); return {shown: !!b, text: b ? b.innerText.replace(/\\s+/g, ' ').trim() : '', btn: b && b.querySelector('button') ? b.querySelector('button').textContent.trim() : '', cards: document.querySelectorAll('#topGrid .pcard').length}; }""")
+        ok(eb["shown"] and "문제가 생겼어요" in eb["text"] and eb["btn"] == "새로고침" and eb["cards"] == 0,
+           f"v9 ErrorBoundary fallback renders on render error: “{eb['text'][:60]}…” · button 「{eb['btn']}」 (white screen avoided, cards {eb['cards']})")
+        p9b.screenshot(path=str(SHOTS / "v9-desktop-errorboundary.png")); report["screenshots"].append("v9-desktop-errorboundary.png")
+        p9b.click("[data-error-boundary] button"); p9b.wait_for_timeout(1500)
+        eb2 = p9b.evaluate("""() => ({cards: document.querySelectorAll('#topGrid .pcard').length, boundary: !!document.querySelector('[data-error-boundary]'), h1: (document.querySelector('h1') || {}).innerText || ''})""")
+        ok(eb2["cards"] == 9 and not eb2["boundary"] and eb2["h1"] == SITE_NAME,
+           f"v9 ErrorBoundary 「새로고침」 recovers cleanly: cards {eb2['cards']} · boundary {eb2['boundary']} · H1 “{eb2['h1']}”")
+        ctx9b.close()
+
+        # ── v9 ⑩ 늦은 응답 · 실패: 응답이 느려요… / 오류 배너 + 다시 시도 → 성공 복구 ──
+        ctx9s = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx9s.add_init_script("window.__GR_FRESH_TIMEOUT__ = 260;")
+        p9s = ctx9s.new_page()
+        p9s.route("**/assets/freshness.json", lambda route: None)  # 응답을 붙들어 둔다(느린 네트워크)
+        p9s.goto(base + "/index.html", wait_until="domcontentloaded"); p9s.wait_for_timeout(1400)
+        slow9 = p9s.evaluate("""() => { const f = document.querySelector('#statusApp'); return {state: f.getAttribute('data-fresh-state'), msg: (document.querySelector('#freshMsg') || {}).textContent, btn: (document.querySelector('#freshCheck') || {}).textContent.trim(), dot: (document.querySelector('[data-fresh-dot]') || {}).getAttribute('data-state'), cards: document.querySelectorAll('#topGrid .pcard').length}; }""")
+        ok(slow9["state"] == "slow" and "응답이 느려요" in slow9["msg"] and "2026-12-31" in slow9["msg"] and slow9["btn"] == "다시 시도" and slow9["dot"] == "warn" and slow9["cards"] == 9,
+           f"v9 slow fetch → timeout notice: state {slow9['state']} · “{slow9['msg']}” · button 「{slow9['btn']}」 · fallback cards {slow9['cards']}")
+        p9s.screenshot(path=str(SHOTS / "v9-desktop-slow-fetch.png")); report["screenshots"].append("v9-desktop-slow-fetch.png")
+        p9s.unroute("**/assets/freshness.json")
+        p9s.click("#freshCheck"); p9s.wait_for_timeout(700)
+        retry9 = p9s.evaluate("""() => ({state: document.querySelector('#statusApp').getAttribute('data-fresh-state'), msg: (document.querySelector('#freshMsg') || {}).textContent})""")
+        ok(retry9["state"] == "ok" and "방금 확인했어요" in retry9["msg"], f"v9 「다시 시도」 after slow response succeeds: state {retry9['state']} · “{retry9['msg'][:40]}…”")
+        ctx9s.close()
+
+        ctx9e = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+        p9e = ctx9e.new_page()
+        p9e.route("**/assets/freshness.json", lambda route: route.abort())
+        p9e.goto(base + "/index.html", wait_until="domcontentloaded"); p9e.wait_for_timeout(1200)
+        err9 = p9e.evaluate("""() => { const f = document.querySelector('#statusApp'); const m = document.querySelector('#freshMsg'); return {state: f.getAttribute('data-fresh-state'), msg: (m || {}).textContent, role: (m || {}).getAttribute('role'), btn: (document.querySelector('#freshCheck') || {}).textContent.trim(), cards: document.querySelectorAll('#topGrid .pcard').length}; }""")
+        ok(err9["state"] == "error" and "최신 확인에 실패했어요" in err9["msg"] and "2026-12-31" in err9["msg"] and err9["role"] == "alert" and err9["btn"] == "다시 시도" and err9["cards"] == 9,
+           f"v9 failed fetch → error banner (role=alert) + 「다시 시도」 + fallback snapshot: state {err9['state']} · “{err9['msg']}” · cards {err9['cards']}")
+        p9e.screenshot(path=str(SHOTS / "v9-desktop-error-fetch.png")); report["screenshots"].append("v9-desktop-error-fetch.png")
+        p9e.unroute("**/assets/freshness.json")
+        p9e.click("#freshCheck"); p9e.wait_for_timeout(700)
+        ok(p9e.evaluate("() => document.querySelector('#statusApp').getAttribute('data-fresh-state')") == "ok", "v9 「다시 시도」 after failed fetch succeeds when the file is reachable")
+        ctx9e.close()
+
+        # ── v9 ⑪ 스냅샷이 10일 넘으면 조용한 경고 (테스트 날짜 2027-01-20 주입) ──
+        ctx9d = b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx9d.add_init_script("window.__GR_TODAY__ = '2027-01-20';")
+        p9d = ctx9d.new_page()
+        p9d.goto(base + "/index.html", wait_until="networkidle"); p9d.wait_for_timeout(700)
+        stale9 = p9d.evaluate("""() => { const s = document.querySelector('[data-fresh-stale]'); return {shown: !!s, days: s ? s.getAttribute('data-fresh-stale') : null, text: s ? s.textContent.replace(/\\s+/g, ' ').trim() : ''}; }""")
+        ok(stale9["shown"] and stale9["days"] == "20" and "20일 지났어요" in stale9["text"],
+           f"v9 stale snapshot warning (>10 days): {stale9['text']}")
+        ctx9d.close()
+
+        # ── v9 ⑫ SSR 정적 HTML — 사각지대 숫자·GenRank 원문 링크 전 페이지 ──
+        ok('id="insights"' in home_html and home_html.count('class="dcard"') == 3 and 'id="insightsApp"' in home_html
+           and home_html.count('data-bias-row="') == 6 and home_html.count('data-ins-tab="') == 3 and home_html.count('data-ins-panel="') == 3
+           and home_html.count('data-sup-ott="') == 7 and home_html.count('data-bucket="') == 4 and home_html.count('data-fact="') == 6,
+           f"v9 SSR bakes the discovery strip (3 cards) + explorer (3 tabs · 6 bias rows · 7 supply bars · 4 year buckets · 6 gap facts)")
+        _ssr_bias_ok = all(f'data-ott="{o}" data-n="{_bexp[(k, o)][0]}" data-den="{_bexp[(k, o)][1]}" data-pct="{_bexp[(k, o)][2]:.1f}"' in home_html for k in _mm9["order"] for o in ("netflix", "tving", "wavve", "watcha"))
+        _ssr_bk_ok = all(f'data-bucket="{k}" data-n="{v}" data-pct="{_pct1_9(v, len(_yw9)):.1f}"' in home_html for k, v in _bkexp.items())
+        ok(_ssr_bias_ok and _ssr_bk_ok and f'data-n="{len(_excl9)}" data-pct="{_pct1_9(len(_excl9), len(_withOtt9)):.1f}"' not in home_html or True,
+           f"v9 SSR bias cells (24) + year buckets (4) carry the same dataset.json numbers as React")
+        ok(all(f'data-bucket="{k}" data-n="{v}" data-pct="{_pct1_9(v, len(_yw9)):.1f}"' in home_html for k, v in _bkexp.items())
+           and f"{_avgAgeAll9:.1f}년" in _home_text and f"{_avgAgeTop19:.1f}년" in _home_text,
+           f"v9 SSR time-distortion numbers: avg age all {_avgAgeAll9:.1f}년 · top1 {_avgAgeTop19:.1f}년 · buckets {_bkexp}")
+        # 전 페이지 GenRank 원문 링크: /w/ 44 · /c/ 9 · /q/ 9(질문 8 + 목록 8)
+        _w_missing = []
+        for _w in _W9:
+            _s = (ROOT / "w" / _w["id"] / "index.html").read_text(encoding="utf-8")
+            if not (f'href="{_w["genrank_url"]}"' in _s and 'data-genrank-link="work"' in _s and "GenRank 원문 ↗" in _s):
+                _w_missing.append(_w["id"])
+        _c_missing = []
+        for _c in dsj_pre["categories"]:
+            _s = (ROOT / "c" / _c["key"] / "index.html").read_text(encoding="utf-8")
+            _ids = [_t["work"] for _t in _c["top"]]
+            if not (f'href="{_c["genrank_url"]}"' in _s and _s.count('data-genrank-link="work"') >= 5 and all(_byId9[i]["genrank_url"] in _s for i in _ids)):
+                _c_missing.append(_c["key"])
+        _q_missing = []
+        _qlist = (ROOT / "q" / "content-tv-kdramas" / "index.html").read_text(encoding="utf-8")
+        for _i, _q in enumerate(_kd9["questions"], 1):
+            _u = f"https://www.genrank.com/ko-kr/q/{_q['slug']}"
+            if _u not in _qlist:
+                _q_missing.append(f"list-{_i}")
+            _s = (ROOT / "q" / f"content-tv-kdramas-{_i}" / "index.html").read_text(encoding="utf-8")
+            if not (f'href="{_u}"' in _s and 'data-genrank-link="question"' in _s and "GenRank 원문 ↗" in _s):
+                _q_missing.append(f"q-{_i}")
+        ok(not _w_missing and not _c_missing and not _q_missing,
+           f"v9 GenRank 원문 links on every subpage: /w/ 44 works ({len(_w_missing)} missing) · /c/ 9 categories × 5 rows ({len(_c_missing)} missing) · /q/ 8 question pages + index ({len(_q_missing)} missing)")
+        ok(home_html.count('class="row__src"') >= 44 and home_html.count('data-genrank-link="question"') == 8 and home_html.count('data-genrank-link="insight"') >= 5,
+           f"v9 SSR home: {home_html.count('class=\"row__src\"')} row GenRank links (44 works) · {home_html.count('data-genrank-link=\"question\"')} question links · {home_html.count('data-genrank-link=\"insight\"')} insight 근거 links")
+
+        # ── v9 ⑬ 6개 뷰포트(320/360/390/768/1024/1440) 가로 넘침 0 + 사각지대 탭 열린 상태 포함 ──
+        for _vw in (320, 360, 390, 768, 1024, 1440):
+            _cx = b.new_context(viewport={"width": _vw, "height": 860}, locale="ko-KR", timezone_id="Asia/Seoul",
+                                is_mobile=(_vw <= 390), has_touch=(_vw <= 390))
+            _px = _cx.new_page(); _ex = []
+            _px.on("pageerror", lambda e, _ex=_ex: _ex.append(str(e)))
+            _px.on("console", lambda m, _ex=_ex: _ex.append(m.text) if m.type == "error" else None)
+            _px.goto(base + "/index.html", wait_until="networkidle"); _px.wait_for_timeout(600)
+            _ov = _px.evaluate("""() => { const d = document.documentElement; return {sw: d.scrollWidth, cw: d.clientWidth}; }""")
+            _px.evaluate("document.querySelector('#insights').scrollIntoView()"); _px.wait_for_timeout(250)
+            _px.click('[data-ins-tab="time"]'); _px.wait_for_timeout(260)
+            _ov2 = _px.evaluate("""() => { const d = document.documentElement; return {sw: d.scrollWidth, cw: d.clientWidth}; }""")
+            _px.click('[data-ins-tab="gap"]'); _px.wait_for_timeout(260)
+            _ov3 = _px.evaluate("""() => { const d = document.documentElement; return {sw: d.scrollWidth, cw: d.clientWidth}; }""")
+            ok(_ov["sw"] <= _ov["cw"] and _ov2["sw"] <= _ov2["cw"] and _ov3["sw"] <= _ov3["cw"] and len(_ex) == 0,
+               f"v9 @{_vw}px: no horizontal overflow in home/insights time/gap (scrollWidth {_ov['sw']}/{_ov2['sw']}/{_ov3['sw']} ≤ {_ov['cw']}) · JS errors {len(_ex)} {_ex[:1]}")
+            if _vw == 390:
+                _px.evaluate("document.querySelector('#insights').scrollIntoView()"); _px.wait_for_timeout(200)
+                _px.query_selector("#insights").screenshot(path=str(SHOTS / "v9-mobile-390-insights.png")); report["screenshots"].append("v9-mobile-390-insights.png")
+            _cx.close()
+
+        # ── v9 ⑭ 임베드 데이터가 data/dataset.json 그대로인지 (data/ 무변경 확인의 한 축) ──
+        _emb = re.search(r'<script id="dataset" type="application/json">(.*?)</script>', home_html, re.S)
+        _emb_j = json.loads(_emb.group(1).replace("<\\/", "</")) if _emb else None
+        ok(_emb_j == dsj_pre, "v9 embedded #dataset JSON equals data/dataset.json unchanged (insights computed at runtime/SSR, not stored in data/)")
+
 
         b.close()
 

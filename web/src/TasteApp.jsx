@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Table, proportional, pixel} from '@astryxdesign/core/Table';
 import {TabList, Tab} from '@astryxdesign/core/TabList';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
-import {heatLead} from './logic.js';
+import {heatLead, qUrl} from './logic.js';
 
 // v6.3 — 히트맵 컬럼 헤더는 한글 1줄 간결명만. 풀네임·영문 모델명은 title/aria-label 에만 둔다.
 const SHORT = {chatgpt: 'ChatGPT', naver_briefing: '네이버 브리핑', claude: 'Claude', gemini: 'Gemini', google_aio: '구글 개요', naver_tab: '네이버 AI탭'};
@@ -315,6 +315,15 @@ function Questions({cat, overall, worksByTitle}) {
               <div className="links">
                 <a className="btn btn--sm" href={`q/${esc(key)}-${n}/index.html`}>
                   이 질문의 답 보기 →
+                </a>
+                <a
+                  className="btn btn--sm btn--ghost"
+                  href={qUrl(q.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-genrank-link="question"
+                >
+                  GenRank 원문 ↗
                 </a>
               </div>
             </section>

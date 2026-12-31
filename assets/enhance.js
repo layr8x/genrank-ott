@@ -216,10 +216,48 @@
     });
   }
 
+  /* v9 — 사각지대 진단 탭 (React 가 마운트되지 않을 때의 SSR 폴백) + 상황 스위치 폴백 */
+  function initInsights() {
+    var tabs = $$('[data-ins-tab]');
+    var panels = $$('[data-ins-panel]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var k = t.getAttribute('data-ins-tab');
+        if (document.querySelector('#insightsApp [data-ins-tab].ins-tab') === null) return;
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-selected', on ? 'true' : 'false');
+          x.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        panels.forEach(function (p) { p.hidden = p.getAttribute('data-ins-panel') !== k; });
+      });
+    });
+    var mtext = document.getElementById('heroMoment');
+    var moments = $$('.moment[data-moment]');
+    var M = {
+      pay: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.',
+      cancel: '구독 해지 버튼 누르기 전 — 이 OTT로 AI 1위가 몇 편 볼 수 있는지 30초 만에 세어 보세요.',
+      friday: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'
+    };
+    moments.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-moment');
+        moments.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (mtext && M[k]) mtext.textContent = M[k];
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCopyUrl();
     initCardLinks();
     initHeat();
     initQBoard();
+    initInsights();
   });
 })();

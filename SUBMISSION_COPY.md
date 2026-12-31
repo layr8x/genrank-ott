@@ -1,8 +1,25 @@
-# 《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 — GenRank.com 개발·영상 공모전 2027 최종 제출 문안 (v8 · 2026-12-31)
+# 《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 — GenRank.com 개발·영상 공모전 2027 최종 제출 문안 (v9 · 2026-12-31)
 
 > **붙여넣을 곳** https://www.genrank.com/ko-kr/contest → 개발 트랙 → 작품 제출
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — **GenRank API v2 스냅샷**(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + **TMDB/JustWatch 국내(KR) OTT 제공 정보**(확인일 2026-12-31, `data/availability.json` `verified_at 2026-12-31`). 이 문서의 모든 수치는 지금 빌드된 `data/dataset.json` · `data/availability.json` 에서 뽑았다.
 > **제출 마감** 2027-01-11(월) 23:59 · 결과 발표 2027-01-19(화) · 인기상 집계 2027-01-15(금) 18:00
+
+> 🆕 **v9 — 심사 피드백 5축 정면돌파 (2026-12-31 · 커밋 `86b7ea6`, 라이브 https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success)**
+> - **독창성·데이터의 새 쓰임 → `03 AI 사각지대 진단` 신설.** GenRank.com 2026-53주 + TMDB 국내 OTT(2026-12-31 확인)만으로 직접 계산한 새 사실. 탭 3개: `OTT 편향 지수` · `시간 왜곡` · `표심 격차`.
+>   · **OTT 편향 지수** — AI 6곳 × OTT 4곳(넷플릭스·티빙·웨이브·왓챠) 언급 가중 비중 **24칸**(칸마다 N/분모/% + 막대). 분모 = K-드라마 상위 10편 중 국내 OTT 확인 5편(갯마을 차차차·오징어 게임·나의 아저씨·더 글로리·비밀의 숲)에 대한 그 AI의 언급 수 합계. ChatGPT 티빙 15/20(75%) · 네이버 AI 브리핑 21/28(75%) · Claude 12/25(48%) · Gemini 22/39(56.4%) · 구글 AI 개요 18/29(62.1%) · 네이버 AI탭 3/12(25%). 웨이브는 Gemini 10/39(25.6%) vs 네이버 AI탭 0/12(0%). 넷플릭스는 6곳 모두 100%(5편 모두 넷플릭스), 쿠팡플레이·디즈니+·라프텔은 6곳 모두 0%.
+>   · **44편 OTT 공급 편중** — 넷플릭스 25/44(56.8%) · 티빙 17/44(38.6%) · 왓챠 17/44(38.6%) · 웨이브 9/44(20.5%) · 쿠팡플레이 1/44(2.3%) · 디즈니+ 0 · 라프텔 0. 한 곳에서만 볼 수 있는 작품 **17편**(OTT 있는 36편의 47.2%), 그중 **13편(76.5%)이 넷플릭스 독점**. 국내 OTT도 유튜브도 없는 작품 3편(The Wire · 플래닛 어스 2 · KBS 〈인사이트 아시아 - 차마고도〉).
+>   · **시간 왜곡** — 연도 확인 42편(2편 연도 미상: 유 퀴즈 온 더 블록 · 넷플릭스): 1999년 이전 3(7.1%) · 2000~2009 10(23.8%) · 2010~2019 13(31.0%) · 2020년 이후 16(38.1%). 44편 평균 **12.0년**, 1위 9편 평균 **12.4년**. 가장 오래된 분야 **코미디 시리즈 27.6년**(평균 1998.4년작) ↔ 가장 최근 **리얼리티 TV 5.6년**(2020.4년작).
+>   · **표심 격차** — 6곳 만장일치 **7/10편**, 가장 갈린 **「비밀의 숲」 Gemini 10회 vs 네이버 AI탭 0회**, 최다 단일 **Gemini→「시그널」 11회**(답변 32개 중 11개·34.4%, Gemini 언급 65회의 16.9%), 네이버 AI탭 0회 3편(갯마을 차차차·비밀의 숲·사내맞선), 최대 편중 **네이버 AI탭→「오징어 게임」 29.2%**(전체 평균 12.5%의 2.3배), 이번 주 최대 급상승 **「슈츠」 204위→2위(+202계단)**.
+>   · 홈 스트립 `AI 사각지대 발견` 3장(시간 왜곡 · AI 6곳 편향 · 이번 주 급상승)이 각각 `근거 원문 · GenRank … ↗` 링크를 단다.
+> - **GenRank.com 연결 전면 배치.** 분야 9곳(`/ko-kr/c/{key}`) · 질문 Q1~Q8(`/ko-kr/q/{slug}`, 질문 보드 + /q/ 8쪽 + 질문 목록) · 작품 44편(드로어 · /w/ 44쪽 · /c/ 9쪽 각 5행 · /ott/ 7쪽 · 전체 44편·검색 결과 행) · 인사이트 카드·탭의 `근거 원문`. 실제 Chromium 으로 고유 URL **86개 전부 HTTP 200**(broken 0 · 대조군 없는 slug 404) — `docs/screenshots/genrank-link-audit.json`.
+> - **사용자와 문제 — 구체적인 순간.** 첫 줄 `OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.` + 상황 스위치 `결제 직전 30초 · 구독 해지 전 · 금요일 밤`(누르면 첫 줄이 바뀜). `#data` Q&A 에 「누가, 언제 쓰나요?」 추가(총 7장).
+> - **안정성.** React ErrorBoundary(`문제가 생겼어요 · 새로고침`) · 검색/필터/찜/안 본 것 0건 Empty State + 1탭 `필터 초기화` 복원 · 전체 44편 0건 카드 · 런타임 fetch(`assets/freshness.json`, AbortController 3.5초)로 `응답이 느려요…` / 오류 배너 + `다시 시도` / 실패해도 내장 데이터로 계속 · 데이터 신선도 표시(2026-53주 · 2026-12-31 확인)와 10일 초과 경고.
+> - **검증.** 자동 감사 **359/359 통과**(스크린샷 68장) · `python3 scripts/verify_insights.py` **57 checks · discrepancies 0** · `python3 scripts/verify_genrank_links.py` **86/86 HTTP 200 · broken 0** · `data/*.json`·`.github/workflows/weekly_refresh.yml` **0줄 변경** · 320/360/390/768/1024/1440 가로 넘침 0px · JS 오류 0.
+> - **라이브 캡처.** `docs/screenshots/v9-live-desktop.png` · `v9-live-discover.png` · `v9-live-bias-report.png` · `v9-live-time-distortion.png` · `v9-live-gap-report.png` · `v9-live-drawer-genrank.png` · `v9-live-empty-state.png` · `v9-live-freshness.png` · `v9-live-mobile.png` · `v9-live-mobile-insights.png` (사본 `docs/demo/v9-live-*.png`).
+> - **시연 영상:** 기존 60.8초 v8 영상(https://youtu.be/U5lJH3uP2yw)은 핵심 흐름(OTT 선택→8/9→카드→드로어→대안→히트맵)은 그대로 맞지만, 첫 줄 문구가 v8 그대로이고 `03 AI 사각지대 진단` 이 영상에 없다 → **v9 재녹화 권장(선택)**, 제출 자체에는 영향 없음.
+>
+> ⬇️ (아래는 v8 당시 기록 — 이력으로 남겨 둔다)
+
 
 > ✅ **v8 실측 연결·빌드 상태 (2026-12-31 · 커밋 `4dd5d9e`)**
 > 1. **GenRank API v2 연결 완료.** `data/snapshots/2026-12-27.json` (엔드포인트 27개 · `meta.genrank_source = "api-snapshot"`, `confirmed_at 2026-12-31T00:19:06+09:00`). 질문별 상위 3개·브랜드 수(57·58·51·36·81·55·68·49)와 K-드라마 상위 10편 × 6곳 언급 수를 GenRank.com 공개 페이지와 대조해 일치를 확인했다. 주간 갱신은 `scripts/fetch_genrank.py` → `build_dataset.py` → `build_site.py` 순으로 자동화되어 있다.
@@ -179,5 +196,14 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 | 11 | 소개 글 3곳(X·스레드, 디스콰이엇/브런치, 커뮤니티 1곳) 게시 → 제출란에 주소 최대 3개 | ☐ |
 | 12 | 공모전 폼에 작품 이름·설명·AI 도구·배포 URL·커밋 URL·시연 영상 URL·소개 글 URL 기입 → 제출 | ☐ |
 | 13 | 최종 제출은 마감 **2027-01-11 23:59** 3시간 전까지. 1차 심사평이 나오면 1/12~1/15 하루 1회 재제출 | ☐ |
+
+
+**v9 추가 확인 (2026-12-31 · 커밋 `86b7ea6`)**
+- [x] 자동 감사 `python3 scripts/screenshot_audit.py` → **359/359 통과** · 스크린샷 68장 · JS 오류 0
+- [x] 수치 독립 검증 `python3 scripts/verify_insights.py` → **57 checks · discrepancies 0** (data/dataset.json · data/availability.json 에서 재계산)
+- [x] GenRank 원문 링크 HTTP 감사 `python3 scripts/verify_genrank_links.py` → **86/86 HTTP 200 · broken 0** (대조군 없는 slug 404) → `docs/screenshots/genrank-link-audit.json`
+- [x] `git diff --stat -- data .github/workflows/weekly_refresh.yml` → **0줄 변경**
+- [x] 라이브 배포: https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success · 라이브 캡처 `v9-live-*.png` 10장
+- [ ] (선택) v9 재녹화 시연 영상 — 기존 YouTube v8 영상은 핵심 흐름은 맞지만 새 `03 AI 사각지대 진단` 과 새 첫 줄은 미포함
 
 **데이터가 새 주(2026-54주)로 바뀌면 이 문안에서 함께 고칠 숫자**: ① 9편 중 국내 OTT 없음 "1편(11%)"과 「핑계고」 ② 넷플릭스 "7편"과 7편 목록 ③ 한 곳에서만 볼 수 있는 1위 "3편"(Breaking Bad·프렌즈·Our Planet) ④ 최소 구독 조합 "2곳(넷플릭스·티빙)" ⑤ 유튜브 무료 "1편(「핑계고」)" ⑥ OTT별 1위 편수(넷플릭스 7·왓챠 4·티빙 3·웨이브 2·쿠팡플레이 1·디즈니+ 0·라프텔 0) ⑦ K-드라마 질문 8개·1위 8번·질문별 1위(기프트·사내맞선·옷소매 붉은 끝동·모래시계·더 글로리·괴물·갯마을 차차차·오징어 게임) ⑧ 표심 숫자(갯마을 차차차 5/6, 비밀의 숲 Gemini 10·네이버 AI탭 0, 시그널 Gemini 11, Gemini 합계 65·10편 모두) ⑨ 작품 44편·페이지 71쪽(70+404)·OG 70장 ⑩ 포스터 42/44·미등록 2편 ⑪ `최근작(2020~)` 1위 3편·전체 16편 ⑫ 대안 추천(디즈니+ → 핑계고·살롱드립 / 넷플릭스 → 진격의 거인·스파이×가족). 전부 `data/dataset.json`·`data/availability.json` 에서 다시 뽑을 수 있다.

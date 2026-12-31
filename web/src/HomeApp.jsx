@@ -578,7 +578,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false, watched = false, 
           </h2>
           {w.genrank_url ? (
             <a
-              className="dw__src"
+              className="dw__srclink"
               href={w.genrank_url}
               target="_blank"
               rel="noopener noreferrer"

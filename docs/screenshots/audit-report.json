@@ -26,7 +26,7 @@
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주) · 내 OTT에 있나?",
-   "bodyH": 2262
+   "bodyH": 2401
   },
   {
    "name": "category-1280",
@@ -89,7 +89,7 @@
    "url": "/w/hometown-cha-cha-cha/",
    "overflow_px": 0,
    "title": "갯마을 차차차 어디서 봐? — 넷플릭스 · 티빙에서 볼 수 있어요 (AI 6곳 K-드라마 1위, 2026-53주) · 내 OTT에 있나?",
-   "bodyH": 2735
+   "bodyH": 2874
   },
   {
    "name": "home-360",
@@ -140,7 +140,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02996 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
+   "msg": "v7.1 card hover: lift -3.0px · poster zoom ×1.02999 · card transitions [background, border-color, transform, box-shadow] 0.15s, 0.15s, 0.26s, 0.26s · [바로보기] active transition 0.15s, 0.15s, 0.15s, 0.16s"
   },
   {
    "ok": true,
@@ -460,7 +460,7 @@
   },
   {
    "ok": true,
-   "msg": "v8 봤어요/찜 toggle to ivory/amber active with aria-pressed true and save to localStorage: watched [\"hometown-cha-cha-cha\"] · wishlist [\"hometown-cha-cha-cha\"] · 봤어요 bg rgb(245, 245, 244) · 찜 bg rgb(232, 179, 106)"
+   "msg": "v8 봤어요/찜 toggle to ivory/amber active with aria-pressed true and save to localStorage: watched [\"hometown-cha-cha-cha\"] · wishlist [\"hometown-cha-cha-cha\"] · 봤어요 bg rgb(245, 245, 244) · 찜 bg rgba(232, 179, 106, 1)"
   },
   {
    "ok": true,
@@ -512,19 +512,19 @@
   },
   {
    "ok": true,
-   "msg": "v8 「오늘 뭐 보지?」 opens the drawer on an unwatched watchable work: 「Better Call Saul」 (better-call-saul) · 다시 뽑기 shown True"
+   "msg": "v8 「오늘 뭐 보지?」 opens the drawer on an unwatched watchable work: 「핑계고」 (pinggyego) · 다시 뽑기 shown True"
   },
   {
    "ok": true,
-   "msg": "v8 「다시 뽑기」 swaps the drawer to another eligible work: better-call-saul → stranger"
+   "msg": "v8 「다시 뽑기」 swaps the drawer to another eligible work: pinggyego → running-man"
   },
   {
    "ok": true,
-   "msg": "v8 「오늘 뭐 보지?」 skips works already marked 봤어요: only ['hometown-cha-cha-cha', 'squid-game'] left unwatched → picked squid-game"
+   "msg": "v8 「오늘 뭐 보지?」 skips works already marked 봤어요: only ['hometown-cha-cha-cha', 'squid-game'] left unwatched → picked hometown-cha-cha-cha"
   },
   {
    "ok": true,
-   "msg": "v8 all eligible works watched → toast “안 본 작품을 다 보셨네요! 전체에서 뽑았어요” then still picks from the full eligible pool (my-mister)"
+   "msg": "v8 all eligible works watched → toast “안 본 작품을 다 보셨네요! 전체에서 뽑았어요” then still picks from the full eligible pool (better-call-saul)"
   },
   {
    "ok": true,
@@ -620,7 +620,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:34637/index.html?ott=netflix,tving”"
+   "msg": "v7.2 「링크 복사」 copies the current combo URL: label “복사했어요” · clipboard “7.0.0.1:39037/index.html?ott=netflix,tving”"
   },
   {
    "ok": true,
@@ -744,7 +744,7 @@
   },
   {
    "ok": true,
-   "msg": "v7.2 @1440 all 6 weight meters share one baseline: meter tops [768]"
+   "msg": "v7.2 @1440 all 6 weight meters share one baseline: meter tops [729]"
   },
   {
    "ok": true,
@@ -2162,7 +2162,7 @@
  ],
  "hover_v71": {
   "card": "matrix(1, 0, 0, 1, 0, -3)",
-  "img": "matrix(1.02996, 0, 0, 1.02996, 0, 0)",
+  "img": "matrix(1.02999, 0, 0, 1.02999, 0, 0)",
   "cprop": "background, border-color, transform, box-shadow",
   "cdur": "0.15s, 0.15s, 0.26s, 0.26s",
   "idur": "0.5s, 0.36s, 0.36s",
@@ -2224,7 +2224,7 @@
    "AI 비교 → index.html#taste",
    "출처 → index.html#data"
   ],
-  "touchIcon": "http://127.0.0.1:34637/assets/apple-touch-icon.png",
+  "touchIcon": "http://127.0.0.1:39037/assets/apple-touch-icon.png",
   "favicon": "assets/favicon.svg"
  },
  "dash_1440": {
@@ -3554,7 +3554,7 @@
     "img": "linear-gradient(90deg, rgb(240, 220, 180), rgb(245, 245, 244))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.697,
-    "top": 768
+    "top": 729
    },
    {
     "name": "네이버 AI 브리핑",
@@ -3563,7 +3563,7 @@
     "img": "linear-gradient(90deg, rgb(240, 220, 180), rgb(245, 245, 244))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.697,
-    "top": 768
+    "top": 729
    },
    {
     "name": "Claude",
@@ -3572,7 +3572,7 @@
     "img": "linear-gradient(90deg, rgb(158, 116, 64), rgb(201, 164, 108))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.279,
-    "top": 768
+    "top": 729
    },
    {
     "name": "Gemini",
@@ -3581,7 +3581,7 @@
     "img": "linear-gradient(90deg, rgb(158, 116, 64), rgb(201, 164, 108))",
     "bg": "rgba(0, 0, 0, 0)",
     "lum": 0.279,
-    "top": 768
+    "top": 729
    },
    {
     "name": "구글 AI 개요",
@@ -3590,7 +3590,7 @@
     "img": "none",
     "bg": "rgb(74, 79, 90)",
     "lum": 0.078,
-    "top": 768
+    "top": 729
    },
    {
     "name": "네이버 AI탭",
@@ -3599,11 +3599,11 @@
     "img": "none",
     "bg": "rgb(74, 79, 90)",
     "lum": 0.078,
-    "top": 768
+    "top": 729
    }
   ],
   "tops": [
-   768
+   729
   ]
  },
  "qboard_q1_v72": {

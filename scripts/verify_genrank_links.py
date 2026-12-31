@@ -51,23 +51,40 @@ def main() -> int:
         return (3, u)
 
     urls = sorted(links, key=key)
-    results = []
+    prev = {}
+    if "--resume" in sys.argv and OUT.exists():
+        try:
+            for r in json.loads(OUT.read_text(encoding="utf-8")).get("results", []):
+                if r.get("status") == 200:
+                    prev[r["url"]] = r
+        except Exception:  # noqa: BLE001
+            prev = {}
+    todo = [u for u in urls if u not in prev]
+    print(f"resume: {len(prev)} already HTTP 200 · testing {len(todo)} remaining")
+    if prev and todo:
+        print("cooling down 25s before retrying the rate-limited links…")
+        time.sleep(25)
+    results = list(prev.values())
     UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     def navigate(page, url):
-        """Vercel Security Checkpoint(429) 는 JS 로 잠시 뒤 스스로 통과한다 — 통과한 뒤의 최종 상태를 돌려준다."""
-        resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
-        status = resp.status if resp else None
-        title = page.title()
-        if status in (429, 403) or "Checkpoint" in title:
-            for _ in range(6):
-                page.wait_for_timeout(2500)
-                title = page.title()
-                if "Checkpoint" not in title and title.strip():
-                    break
-            # 챌린지 통과 뒤 한 번 더 요청해 실제 HTTP 상태(200/404)를 받는다
+        """Vercel Security Checkpoint(429) 는 JS 로 잠시 뒤 스스로 통과한다 — 예의 있게 간격을 두고 몇 번까지 다시 확인한다."""
+        status = None
+        for attempt in range(5):
             resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
             status = resp.status if resp else None
+            if status in (200, 404):
+                return status
+            title = page.title()
+            if status in (429, 403) or "Checkpoint" in title:
+                # 챌린지가 스스로 통과하길 기다렸다가 다시 요청
+                for _ in range(4):
+                    page.wait_for_timeout(2000)
+                    if "Checkpoint" not in page.title() and page.title().strip():
+                        break
+                page.wait_for_timeout(1200 * (attempt + 1))
+                continue
+            break
         return status
 
     with sync_playwright() as p:
@@ -80,7 +97,7 @@ def main() -> int:
         # 대조군: 존재하지 않는 주소는 정말 404 로 판별되는지 먼저 확인
         control = navigate(page, "https://www.genrank.com/ko-kr/q/this-slug-does-not-exist-gr9")
         print("control (invalid slug):", control, page.title()[:40])
-        for i, u in enumerate(urls, 1):
+        for i, u in enumerate(todo, 1):
             t0 = time.time()
             try:
                 status = navigate(page, u)
@@ -89,7 +106,8 @@ def main() -> int:
                 status, final = f"ERR {type(e).__name__}", u
             results.append({"url": u, "status": status, "final": final, "secs": round(time.time() - t0, 1),
                             "where": links[u][:6], "n_refs": len(links[u])})
-            print(f"[{i:02d}/{len(urls)}] {status} {u.split('genrank.com')[-1]} ({len(links[u])} refs)")
+            print(f"[{i:02d}/{len(todo)}] {status} {u.split('genrank.com')[-1]} ({len(links[u])} refs)")
+            time.sleep(0.8)  # 사이트에 부담을 주지 않는 간격
         ctx.close()
         b.close()
     bad = [r for r in results if r["status"] != 200]

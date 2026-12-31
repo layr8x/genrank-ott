@@ -48,6 +48,17 @@ def topic(name: str) -> str:
     return "는"
 
 
+def eul(name: str) -> str:
+    """목적격 조사 을/를 — 받침 있으면 을, 없거나 '+' 등이면 를."""
+    s = str(name or "")
+    if not s:
+        return "를"
+    c = ord(s[-1])
+    if 0xAC00 <= c <= 0xD7A3:
+        return "을" if (c - 0xAC00) % 28 else "를"
+    return "를"
+
+
 def _free(w: dict) -> bool:
     if w.get("yt_free"):
         return True
@@ -196,6 +207,68 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
     }
 
 
+def compute_cancel_sim(dataset: dict, pricing: dict, st: dict, cancel_keys) -> dict | None:
+    """v13 — 원클릭 해지 시뮬레이션(실제 선택 st 는 그대로). web/src/receipt.js computeCancelSim 과 같은 규칙·문장."""
+    base = compute_receipt(dataset, pricing, st)
+    if base["mode"] != "selected":
+        return None
+    keys = [o["key"] for o in dataset["otts"]]
+    raw = list(cancel_keys or [])
+    cancel = [k for k in keys if k in base["otts"] and k in raw]
+    if not cancel:
+        return None
+    kept = [k for k in base["otts"] if k not in cancel]
+    works = dataset["works"]
+    by_id = {w["id"]: w for w in works}
+    top1 = [by_id[i] for i in dataset["top1_ids"] if i in by_id]
+    names = {p["key"]: p["name"] for p in dataset["providers"]}
+    fee = {it["key"]: it["fee"] for it in base["items"]}
+
+    def on(sel):
+        return {w["id"] for w in top1 if any(k in (w.get("ott_keys") or []) for k in sel)}
+
+    before_ids, after_ids = on(base["otts"]), on(kept)
+    lost = [w for w in top1 if w["id"] in before_ids and w["id"] not in after_ids]
+    covered_after = sum(1 for w in works if any(k in (w.get("ott_keys") or []) for k in kept))
+    saved_monthly = sum(fee[k] for k in cancel)
+    saved_yearly = saved_monthly * 12
+    after_monthly = base["monthly"] - saved_monthly
+    after_yearly = after_monthly * 12
+    cancel_names = [names.get(k, k) for k in cancel]
+    joined = "·".join(cancel_names)
+    if lost:
+        lost_line = " · ".join(w["title"] for w in lost[:2]) + (f" 외 {len(lost) - 2}편" if len(lost) > 2 else "")
+    else:
+        lost_line = "없음"
+    if covered_after == base["covered_all"]:
+        all_line = f'{base["covered_all"]}편 → {covered_after}편 (변화 없음)'
+    else:
+        all_line = f'{base["covered_all"]}편 → {covered_after}편 (-{base["covered_all"] - covered_after}편)'
+    return {
+        "cancel": cancel,
+        "cancel_names": cancel_names,
+        "cancel_joined": joined,
+        "what": f"{joined}{eul(cancel_names[-1])} 해지하면",
+        "kept": kept,
+        "saved_monthly": saved_monthly,
+        "saved_yearly": saved_yearly,
+        "lost_top1": len(lost),
+        "lost_titles": [w["title"] for w in lost],
+        "lost_line": lost_line,
+        "covered_before": base["covered_all"],
+        "covered_after": covered_after,
+        "all_total": base["all_total"],
+        "all_line": all_line,
+        "after_monthly": after_monthly,
+        "after_yearly": after_yearly,
+        "after_line": f"월 {won(after_monthly)} · 연 {won(after_yearly)}",
+        "top1_on_before": base["top1_on"],
+        "top1_on_after": len(after_ids),
+        "after_mode": "selected" if kept else "empty",
+        "headline": {"lead": "연", "value": won(saved_yearly), "tail": "절약"},
+    }
+
+
 # ─────────────────────────────────────────────────────────────
 # SSR — web/src/HomeApp.jsx 의 Receipt 컴포넌트와 같은 DOM·클래스
 # ─────────────────────────────────────────────────────────────
@@ -253,20 +326,54 @@ def _strip_html(m: dict) -> str:
     )
 
 
-def receipt_html(m: dict, pricing: dict | None = None) -> str:
-    """영수증 카드 SSR. 기본 상태(mode='empty')에서도 같은 카드가 보인다."""
+SIM_RESET_LABEL = "원래대로"
+SIM_APPLY_LABEL = "이 조합으로 확정"
+SIM_TOGGLE_LABEL = "해지해 보기"
+
+
+def sim_html(sim: dict) -> str:
+    """v13 — 해지 시뮬레이션 결과 강조 띠 SSR. web/src/HomeApp.jsx 의 SimBand 와 같은 DOM·문장."""
+    h = sim["headline"]
+    cancels = set(sim["cancel"])
+    return (
+        f'<div class="rcpt__sim" data-sim data-saved="{sim["saved_yearly"]}" data-lost="{sim["lost_top1"]}" role="status" aria-live="polite">'
+        '<p class="rcpt__simk"><span class="rcpt__simtag">해지 시뮬</span>'
+        f'<span data-sim-what>{_e(sim["what"])}</span></p>'
+        '<p class="rcpt__hl rcpt__simhl"><span class="rcpt__hlead">' + _e(h["lead"]) + '</span>'
+        f'<b class="rcpt__hval tabular" data-sim-saved>{_e(h["value"])}</b>'
+        f'<span class="rcpt__htail">{_e(h["tail"])}</span></p>'
+        '<dl class="rcpt__simdl">'
+        '<div class="rcpt__simrow"><dt>잃는 AI 1위</dt>'
+        f'<dd><b data-sim-lost>{sim["lost_top1"]}편</b> <span data-sim-titles>{_e(sim["lost_line"])}</span></dd></div>'
+        f'<div class="rcpt__simrow"><dt>전체 {sim["all_total"]}편</dt><dd data-sim-all>{_e(sim["all_line"])}</dd></div>'
+        f'<div class="rcpt__simrow"><dt>해지 후 요금</dt><dd data-sim-after>{_e(sim["after_line"])}</dd></div>'
+        '</dl>'
+        '<div class="rcpt__simbtns">'
+        f'<button type="button" class="rcpt__sbtn" data-sim-reset>{SIM_RESET_LABEL}</button>'
+        f'<button type="button" class="rcpt__sbtn rcpt__sbtn--go" data-sim-apply>{SIM_APPLY_LABEL}</button>'
+        '</div></div>'
+    )
+
+
+def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: dict | None = None) -> str:
+    """v13 — 영수증 카드 SSR. demo=True 면 「예시 미리보기」 띠가 붙고, sim 이 있으면 상단이 해지 시뮬 결과 띠로 바뀐다."""
     pricing = pricing or PRICING
     checked = pricing.get("checked_at", m.get("checked_at", ""))
     basis = pricing.get("basis", m.get("basis", ""))
     footnote = pricing.get("footnote", m.get("footnote", ""))
+    cancels = set((sim or {}).get("cancel") or [])
     head = (
         '<header class="rcpt__head">'
-        '<p class="rcpt__kicker"><svg class="rcpt__ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">'
+        '<p class="rcpt__kicker"><svg class="rcpt__ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">'
         '<path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>'
         '<path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-        f'이달의 OTT 판정 영수증</p>'
+        'OTT 해지 판정 영수증</p>'
         f'<p class="rcpt__meta">GenRank.com {_e(m["week_label"])} · AI 6곳 1위 {m["top1_total"]}편 기준 · {_e(checked)} 요금</p>'
         '</header>'
+    )
+    demo_note = (
+        '<p class="rcpt__demo" data-rcpt-demo><b>예시 미리보기</b> 티빙 + 디즈니+를 구독 중이라고 가정했어요. 위 OTT 칩을 누르면 내 영수증으로 바뀝니다.</p>'
+        if demo else ""
     )
     bars = '<div class="rcpt__bars" aria-hidden="true"></div>'
     copy_btn = (
@@ -276,11 +383,13 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
     foot = (
         '<footer class="rcpt__foot">'
         + bars
-        + f'<p class="rcpt__src">출처: GenRank.com · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
+        + f'<p class="rcpt__src">출처: GenRank.com {_e(m["week_label"])} · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
+        + '<p class="rcpt__refresh" data-rcpt-refresh><span class="rcpt__refreshk" aria-hidden="true">↻</span>매주 월요일 06:00 자동 갱신</p>'
         + copy_btn
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'
     )
+    demo_attr = ' data-demo="1"' if demo else ' data-demo="0"'
     if m["mode"] == "empty":
         body = (
             '<div class="rcpt__empty" data-rcpt-empty>'
@@ -290,22 +399,33 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
             '</div>'
         )
         return (
-            f'<aside class="rcpt" id="receipt" data-receipt data-mode="empty" aria-label="이달의 OTT 판정 영수증">'
-            f'<div class="rcpt__paper">{head}<div class="rcpt__rule" aria-hidden="true"></div>{body}'
+            f'<aside class="rcpt" id="receipt" data-receipt data-mode="empty"{demo_attr} aria-label="내 OTT 해지 영수증">'
+            f'<div class="rcpt__paper">{head}{demo_note}<div class="rcpt__rule" aria-hidden="true"></div>{body}'
             f'<div class="rcpt__rule" aria-hidden="true"></div>{foot}</div></aside>'
         )
 
     item_html = []
     for it in m["items"]:
-        stamp = '<span class="rcpt__stamp" data-rcpt-stamp aria-label="낭비 경고 — AI 추천 0편">낭비 경고</span>' if it["waste"] else ""
+        is_sim = it["key"] in cancels
+        if is_sim:
+            stamp = '<span class="rcpt__stamp rcpt__stamp--sim" data-sim-stamp aria-label="해지 시뮬레이션 중">해지 시뮬</span>'
+        elif it["waste"]:
+            stamp = '<span class="rcpt__stamp" data-rcpt-stamp aria-label="낭비 경고 — AI 추천 0편">낭비 경고</span>'
+        else:
+            stamp = ""
+        btn_label = "해지 해제" if is_sim else SIM_TOGGLE_LABEL
+        cls = "rcpt__item" + (" rcpt__item--waste" if it["waste"] else "") + (" rcpt__item--sim" if is_sim else "")
         item_html.append(
-            f'<li class="rcpt__item{" rcpt__item--waste" if it["waste"] else ""}" data-rcpt-item="{_e(it["key"])}" data-waste="{1 if it["waste"] else 0}">'
+            f'<li class="{cls}" data-rcpt-item="{_e(it["key"])}" data-waste="{1 if it["waste"] else 0}" data-sim="{1 if is_sim else 0}">'
             f'<div class="rcpt__itxt">'
             f'<div class="rcpt__r rcpt__r--top"><b class="rcpt__nm"><i class="chip__dot chip__dot--{_e(it["key"])}" aria-hidden="true"></i>{_e(it["name"])}</b>'
             f'<span class="rcpt__plan">{_e(it["plan"])}</span></div>'
             f'<div class="rcpt__r rcpt__r--sub"><span class="rcpt__fee tabular">{won(it["fee"])}<small>/월</small></span>'
             f'<span class="rcpt__cnt tabular">AI 1위 <b>{it["top1"]}</b>/{m["top1_total"]} · 전체 <b>{it["all"]}</b>/{m["all_total"]}</span></div>'
-            f'</div>{stamp}</li>'
+            f'</div>'
+            f'<div class="rcpt__act">{stamp}'
+            f'<button type="button" class="rcpt__simbtn{" is-on" if is_sim else ""}" data-sim-toggle="{_e(it["key"])}" aria-pressed="{"true" if is_sim else "false"}">{btn_label}</button></div>'
+            f'</li>'
         )
     none_note = (
         '<li class="rcpt__item rcpt__item--none" data-rcpt-item="none"><div class="rcpt__itxt"><div class="rcpt__r rcpt__r--top">'
@@ -324,14 +444,15 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
         '</div>'
     )
     rx = (
-        '<p class="rcpt__rx" data-rcpt-rx><span class="rcpt__rxk">처방</span>'
+        '<p class="rcpt__rx" data-rcpt-rx aria-live="polite"><span class="rcpt__rxk">처방</span>'
         f'<b>{_e(m["prescription"])}</b></p>'
     )
+    top_block = sim_html(sim) if sim else (_hero_html(m) + _strip_html(m))
     return (
-        f'<aside class="rcpt" id="receipt" data-receipt data-mode="{_e(m["mode"])}" aria-label="이달의 OTT 판정 영수증">'
-        f'<div class="rcpt__paper">{head}'
+        f'<aside class="rcpt" id="receipt" data-receipt data-mode="{_e(m["mode"])}"{demo_attr} aria-label="내 OTT 해지 영수증">'
+        f'<div class="rcpt__paper">{head}{demo_note}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'
-        f'{_hero_html(m)}{_strip_html(m)}'
+        f'{top_block}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'
         f'<ul class="rcpt__items" data-rcpt-items>{items_block}</ul>{totals}{rx}'
         '<div class="rcpt__rule rcpt__rule--dash" aria-hidden="true"></div>'

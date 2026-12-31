@@ -1,22 +1,21 @@
-# AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
+# 내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
 
-**v12.1 — AI 헛발질 · 손해 진단서 영수증 대수술 + AI 반전 퀴즈 + 이번 주 순위 급변(WoW).** AI 6곳이 1위로 뽑은 9편이 내 OTT에 있는지 30초 만에 세고, 고른 OTT 조합의 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방**을 감열지 영수증 한 장에 찍어 주는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
+**v13 — 🧾 감열지 영수증 주인공 + 원클릭 해지 시뮬레이터 + 부록 4탭.** 첫 화면은 아이보리 감열지 영수증 한 장뿐이다. 내 OTT를 누르면 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방**이 찍히고, 품목의 **「해지해 보기」**를 누르면 **연 ₩84,000 절약 · 잃는 AI 1위 0편 · 17편 → 17편 (변화 없음)**이 그 자리에서 계산된다. 순위 목록·AI 편향·주간 변동(WoW)·반전 퀴즈·데이터 출처는 접이식 **부록 4탭**으로 내렸다 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 **▶ 라이브 <https://layr8x.github.io/genrank-ott/>** — GitHub Pages · 로그인 없음 · 서버 0 · 브라우저에서 API 호출 0
 
-| 🧾 v12 홈 — 왼쪽 반전 퀴즈 · 오른쪽 손해 진단서 (1440×900) | 🧾 디즈니+ — 연 ₩84,000 전액 낭비 (1440×900) | 🧾 7곳 모두 — 연 ₩202,800 낭비 · AI 추천 0편 2곳 (1440×980) |
+| 🧾 v13 첫 화면 — 영수증이 유일한 주인공 (1440×900) | 🧾 [해지해 보기] 디즈니+ → 연 ₩84,000 절약 (1440×900) | 🧾 넷플릭스 해지 시뮬 — 잃는 AI 1위 7편 (1440×900) |
 |---|---|---|
-| ![v12 홈](docs/screenshots/home-desktop.png) | ![디즈니+ 전액 낭비](docs/screenshots/receipt-disney-waste.png) | ![전체 7개 영수증](docs/screenshots/receipt-all7.png) |
-| **AI 반전 퀴즈 — 답 보기 (1440×900)** | **이번 주 AI 순위 급변 WoW** | **모바일 390×844 — 영수증이 첫 화면에** |
-| ![반전 퀴즈 정답](docs/screenshots/quiz-revealed.png) | ![WoW 미니 보드](docs/screenshots/wow-board.png) | ![모바일 영수증](docs/screenshots/mobile-receipt.png) |
+| ![v13 홈](docs/screenshots/home-desktop.png) | ![디즈니+ 해지 시뮬](docs/screenshots/v13-sim-disney-desktop.png) | ![넷플릭스 해지 시뮬](docs/screenshots/v13-sim-netflix-desktop.png) |
+| **모바일 390×844 — 영수증이 첫 화면에 온전히** | **부록 ① 판정 근거 44편** | **부록 ③ 주간 변동·반전 퀴즈** |
+| ![모바일 영수증](docs/screenshots/mobile-receipt.png) | ![부록 판정 근거](docs/screenshots/v13-appendix-proof-desktop.png) | ![부록 주간](docs/screenshots/v13-appendix-weekly-desktop.png) |
 
-> **v12.1 핵심 변화 (2027-01-01)** — v12 재검수에서 육안으로 잡힌 결함 5건 수리 · `data/*.json`·`.github/workflows/weekly_refresh.yml` 0줄 변경, 계산은 전부 `data/dataset.json` 실측값에서만.
-> · **WoW 플랫폼명 오염 제외** — 작품이 아니라 OTT 서비스 이름인 「넷플릭스」(다큐멘터리 시리즈 4위)를 04 데이터 출처 Q4 필터 규칙과 같은 8개 이름(`PLATFORM_TITLES` = viral·build_site·insights·logic)으로 WoW 모집단에서 제외. 실제 작품 39편(8개 분야 1~5위) 중 **16편 변동**, 상승 TOP3(슈츠 +202 · Better Call Saul +6 · 유 퀴즈 온 더 블록 +2) · 하락 TOP3(오징어 게임 · The Wire · 짠한형 신동엽, 각 -1) **3:3 대칭**. 제목 `지난주보다 16편의 순위가 바뀌었어요`, 각주 `OTT 플랫폼명으로 잡힌 1건(넷플릭스)은 제외 · 일본 드라마는 지난주 순위 미제공`. **매주 월요일 06:00 자동 갱신**.
-> · **영수증 간격·띄어쓰기** — `연 ₩84,000 전액 낭비` · `연 ₩202,800 낭비` 숫자↔단어 간격 3.5px→8.3px(gap 0.52em, 값 음수 자간 보정 · tabular-nums 유지), 10.5px 작은 글씨 공백 1.9px→4.2px(word-spacing)로 `AI 추천 0편 OTT 2곳 해지 가능`·`… AI 추천 0편 — 해지하면 …` 띄어쓰기 복원.
-> · **모바일 카드 연도 잘림 0** — 390px 카드 9장 전부 `분야 · 연도` 말줄임 0건(모바일에서 「 시리즈」 접미만 감춤) · 연도 4자리 `flex:none` 분리로 320/360/390 모두 통째로 보이고 ↗ 원과 겹침 0건 · 05 「강철의 연금술사: BROTHERHOOD」 2줄 표시.
-> · **전체 7개 좌우 균형 · 외톨이 줄바꿈 0** — 품목 행 컴팩트(행 44.8→33.1px, 영수증 755→646px) + 퀴즈 아래 `이번 주 한눈에` 요약 바(1위 9편 평균 나이 12.4년 · 순위 변동 16편 · 요금 기준일 2027-01-01) + 데스크톱 sticky 왼쪽 열. 영수증 아래끝−왼쪽 아래끝 361→181px(전체 7개), 단일 OTT는 ±17px. 모바일 처방·출처 `text-wrap: balance` + nbsp로 `가장 가성비 / 좋음`·`부가세 / 포함` 외톨이 제거, 요금 확인일 `2027-01-01` 한 줄 유지.
-> · **v12 그대로** — 영수증 위계 역전(최상단 `연 ₩202,800 낭비` 빨간 잉크 / `편당 ₩280` 40px · 3칸 스트립 `AI 1위 7/9` · `편당 가격` · `1위 평균 나이 13.0년` · 가운데 중복 `.dash__score` 삭제) · AI 반전 퀴즈 3문항(27.6년 전 / ChatGPT 75% vs 네이버 AI탭 25% / 「슈츠」 +202계단).
-> · **검증** — `verify_receipt.py` 5796 checks/0 · `verify_insights.py` 57/0 · `verify_viral.py` 46/0 · `audit_v12.py` 413/413 · 16장 캡처 전수 육안 검수. 캡처 더 보기: [`quiz-card-revealed.png`](docs/screenshots/quiz-card-revealed.png) · [`quiz-bias-revealed.png`](docs/screenshots/quiz-bias-revealed.png) · [`quiz-wow-revealed.png`](docs/screenshots/quiz-wow-revealed.png) · [`receipt-tving-disney.png`](docs/screenshots/receipt-tving-disney.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`mobile-receipt-disney.png`](docs/screenshots/mobile-receipt-disney.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`mobile-quiz.png`](docs/screenshots/mobile-quiz.png) · [`mobile-wow.png`](docs/screenshots/mobile-wow.png)
+> **v13 핵심 변화 (2027-01-01)** — 심사위원이 감점한 「흔한 형식(순위 목록 필터 · 차트 · AI 편향 비교)」을 첫 화면에서 전부 내리고, `data/*.json`·`.github/workflows/weekly_refresh.yml` **0줄 변경(MD5 불변)**. 숫자는 전부 `data/dataset.json` + `web/src/ott_pricing.json` 실측값에서만 나온다.
+> · **① 첫 화면 = 영수증 하나** — 데스크톱 1440×900 · 모바일 390×844 모두 「내 OTT 해지 영수증」 한 줄 헤드라인 아래 7개 OTT 1탭 칩 → 정중앙 감열지 영수증(데스크톱 520px)이 폴드 안에 통째로. 최상단 메인 타이포 40~48px tabular-nums(`연 ₩84,000 낭비` 빨간 잉크 / `편당 ₩280` / `월 ₩0 · 무료 1편`) · 3칸 스트립(`AI 1위 3/9` · `편당 가격 ₩735` · `1위 평균 나이 10.0년`) · 1줄 처방 · 바코드 · `매주 월요일 06:00 자동 갱신` · `GenRank.com 2026-53주` 출처 · 「이 판정 링크 복사」. 순위 포스터 그리드·AI 편향·WoW 는 첫 화면에 없다.
+> · **② 원클릭 해지 시뮬레이터** — 품목 행 오른쪽 도장 톤 **[해지해 보기]**(모바일 터치 38px). 누르면 그 품목에 취소선 + 빨간 「해지 시뮬」 스탬프, 영수증 상단이 강조 띠로 바뀌어 **`연 ₩84,000 절약` · `잃는 AI 1위 0편 (없음)` · `전체 44편: 17편 → 17편 (변화 없음)` · `해지 후 월 ₩5,500 · 연 ₩66,000`** + **[원래대로] · [이 조합으로 확정]**. 실제 선택은 건드리지 않고(저장값 불변), 확정을 누르면 그 조합만 남아 `?ott=`·localStorage 에 반영된다. 넷플릭스 해지를 누르면 `잃는 AI 1위 7편 — 갯마을 차차차 · Breaking Bad 외 5편` · `25편 → 0편 (-25편)`.
+> · **③ 부록 4탭으로 이동** — 영수증 바로 아래 접이식 「부록 · 판정 근거 데이터 보기」(기본 닫힘). ① 판정 근거 44편(1위 9편 카드 · 전체 44편 · 분야 필터 · 드로어 `GenRank 원문 ↗` · 봤어요/찜 · 하나만 더) ② AI 편향·사각지대(OTT 편향 지수 · 시간 왜곡 · 표심 격차 · AI 비교 히트맵·질문 8) ③ 주간 변동·반전 퀴즈(WoW 3:3 · 반전 퀴즈 3문항 · 이번 주 한눈에) ④ 데이터 출처·API(Q&A 7 · GenRank 링크 · 신선도 · 기술 상세). 정적 HTML 70쪽 · `w/{id}` · `c/{cat}` · `o/{ott}` · `questions` · GenRank 출처 표기는 그대로.
+> · **기본 진입 = 예시 미리보기(티빙 + 디즈니+)** — 첫 방문은 저장값 없이 예시로 시작해 첫 화면에서 바로 빨간 `연 ₩84,000 낭비`와 [해지해 보기]를 보여 준다. 영수증 안 「예시 미리보기」 띠로 가정임을명시하고 **localStorage 에 저장하지 않는다** — 아무 칩이나 누르거나 「이 조합으로 확정」을 누르면 그때부터 실제 선택이다(재방문자는 자기 저장값·`?ott=` 그대로).
+> · **검증** — `verify_receipt.py` **117,712 checks/0** (129개 상태 + 해지 시뮬 2,059조합 Python·naive·Node 삼중 검산) · `verify_insights.py` 57/0 · `verify_viral.py` 46/0 · `audit_v13.py` **210/210** · 29장 캡처 전수 육안 검수. 캡처 더 보기: [`v13-sim-disney-mobile.png`](docs/screenshots/v13-sim-disney-mobile.png) · [`v13-applied-tving.png`](docs/screenshots/v13-applied-tving.png) · [`receipt-all7.png`](docs/screenshots/receipt-all7.png) · [`receipt-disney-waste.png`](docs/screenshots/receipt-disney-waste.png) · [`v13-none.png`](docs/screenshots/v13-none.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`v13-appendix-bias-desktop.png`](docs/screenshots/v13-appendix-bias-desktop.png) · [`v13-appendix-source-desktop.png`](docs/screenshots/v13-appendix-source-desktop.png) · [`v13-drawer-genrank.png`](docs/screenshots/v13-drawer-genrank.png) · [`v13-appendix-proof-mobile.png`](docs/screenshots/v13-appendix-proof-mobile.png) · [`v13-appendix-weekly-mobile.png`](docs/screenshots/v13-appendix-weekly-mobile.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`quiz-revealed.png`](docs/screenshots/quiz-revealed.png) · [`wow-board.png`](docs/screenshots/wow-board.png)
 
 ## 사용한 GenRank.com API 경로 (실제 코드 `scripts/fetch_genrank.py` 기준)
 
@@ -26,10 +25,10 @@
 |---|---|---|
 | `GET /runs?language=ko&weeks=2` | 새 주 측정이 `completed` 인지 확인 | `data/snapshots/2026-12-27.json` `meta.week_start` |
 | `GET /models?language=ko&scope=national` | AI 6곳 측정 패널 이름·가중치 | `meta.panel` — 편향 지수 표·히트맵 열 |
-| `GET /categories/{key}/rankings?language=ko&limit=10` | 9개 분야 1~5위 + 지난주 순위 | 홈 1위 9편 · `01 전체 44편` · **WoW 급변 보드** · 분야·OTT·작품 페이지 |
-| `GET /categories/{key}/questions?language=ko&limit=30` | 분야별 질문 목록 | `04 AI 6곳의 선택` 질문 8개 보드 |
+| `GET /categories/{key}/rankings?language=ko&limit=10` | 9개 분야 1~5위 + 지난주 순위 | 홈 1위 9편(부록 ①) · 전체 44편 · **부록 ③ WoW 급변 보드** · 분야·OTT·작품 페이지 |
+| `GET /categories/{key}/questions?language=ko&limit=30` | 분야별 질문 목록 | 부록 ② AI 6곳의 선택 — 질문 8개 보드 |
 | `GET /questions/{slug}/results?language=ko` | 질문별 상위 3편 · 답변에 나온 작품 수 | K-드라마 질문 8개 · `/q/` 페이지 |
-| `GET /categories/{key}/matrix?language=ko&limit=10` | K-드라마 상위 10편 × AI 6곳 언급 수 | `04 AI 6곳의 선택` 히트맵 · `03 AI 사각지대 진단` · **반전 퀴즈 2 (티빙 75% vs 25%)** |
+| `GET /categories/{key}/matrix?language=ko&limit=10` | K-드라마 상위 10편 × AI 6곳 언급 수 | 부록 ② AI 비교 히트맵 · AI 사각지대 진단 · **부록 ③ 반전 퀴즈 2 (티빙 75% vs 25%)** |
 | `GET /categories?language=ko&q=드라마` | `--discover` 모드: 분야 key 확인 | 터미널 출력 전용 |
 
 `{key}` 9개 — `content-tv-kdramas` · `content-tv-drama` · `content-tv-comedy` · `content-tv-jdramas` · `content-tv-anime` · `content-tv-reality` · `content-tv-talk` · `content-tv-docseries` · `content-tv-variety`. 근거 원문 링크: `https://www.genrank.com/ko-kr/c/{key}` · `https://www.genrank.com/ko-kr/e/{slug}`.
@@ -41,10 +40,10 @@ git clone https://github.com/layr8x/genrank-ott.git && cd genrank-ott
 python3 -m http.server 8000          # http://localhost:8000 — 사이트 자체는 의존성 0, 이 한 줄이면 전체 동작
 npm --prefix web run build           # (Node) React+Astryx 번들 → assets/bundle/
 python3 scripts/build_site.py        # dataset.json → HTML 70쪽 + og/*.png + sitemap
-python3 scripts/verify_receipt.py    # 5796 checks · 0 — 영수증 수학을 naive 구현·Node(receipt.js)와 129개 상태 삼중 검산 + 129개 상태 문구 간격
-python3 scripts/verify_insights.py   # 57 checks · 0 — 03 AI 사각지대 진단 수치 독립 재계산
+python3 scripts/verify_receipt.py    # 117,712 checks · 0 — 영수증 129개 상태 + 해지 시뮬 2,059조합을 naive·Node(receipt.js)와 삼중 검산
+python3 scripts/verify_insights.py   # 57 checks · 0 — AI 사각지대 진단 수치 독립 재계산
 python3 scripts/verify_viral.py      # 46 checks · 0 — 반전 퀴즈 3문항·WoW 실측값 Python↔JS 교차검산 · WoW 플랫폼명 0건
-python3 scripts/audit_v12.py         # 413/413 — 6해상도 넘침 0 · .dash__score 0 · 퀴즈 클릭 · WoW · 모바일 카드 연도·간격·균형 (playwright)
+python3 scripts/audit_v13.py         # 210/210 — 6해상도 넘침 0 · 첫 화면 영수증 주인공 · [해지해 보기] 실클릭 · 부록 4탭 (playwright)
 export GENRANK_API_KEY=grk_...       # 새 주 수집은 키가 있을 때만(한도 10회/분·100회/일): https://www.genrank.com/api-key
 python3 scripts/fetch_genrank.py && python3 scripts/fetch_tmdb.py   # 일요일 KST는 거부, --force 로만
 curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → HTTP/2 200
@@ -54,7 +53,7 @@ curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → H
 
 ## 다시 찾아오는 이유
 
-- **내 선택이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜). 다시 열면 그대로 복원되고 「안 본 것」「찜」 필터·카드의 `✓ 봤음`/`찜` 표시·**이달의 OTT 판정 영수증**에 바로 반영된다. 조합은 주소에도 남는다(`?ott=netflix,tving`) — 영수증의「이 판정 링크 복사」로 같은 판정을 그대로 보낼 수 있다.
+- **내 선택이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜). 다시 열면 그대로 복원되고 「안 본 것」「찜」 필터·카드의 `✓ 봤음`/`찜` 표시·**내 OTT 해지 영수증**에 바로 반영된다. 조합은 주소에도 남는다(`?ott=netflix,tving`) — 영수증의「이 판정 링크 복사」로 같은 판정을 그대로 보낼 수 있다.
 - **매주 월요일 06:00 KST, 새 주로 바뀐다** — GenRank 한국어 지수는 일요일 00:00 KST에 새 주가 시작된다. `weekly_refresh.yml`이 새 주 순위·질문·6곳 언급 수를 다시 읽어 1위 9편·**WoW 급변 보드**·`03 AI 사각지대 진단`·히트맵·영수증의 커버 편수를 다시 계산하고 GitHub Pages에 자동 배포한다(지금은 2026-53주, 2026-12-27 에디션).
 
 **출처: GenRank.com** — 한국어 지수 2026-53주(에디션 2026-12-27, 방법론 v7.3). OTT 제공 정보·포스터: TMDB API / JustWatch(2026-12-31 국내 KR 확인) · OTT 요금: 각 사 공식 요금 안내(2027-01-01 확인, 아래 v11 표) · *This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.*

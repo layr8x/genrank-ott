@@ -19,22 +19,13 @@ import {
   isRecentWork, altRecommendations,
 } from './logic.js';
 import {OttMark} from './Logos.jsx';
-import {computeReceipt, won, fmtPct} from './receipt.js';
-import {computeViral} from './viral.js';
-import PRICING from './ott_pricing.json';
+import {useStore, effective, select as selectOtts, addOttKey, removeOttKey} from './store.js';
 
 const SVG_PLAY = (
   <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
     <path d="M2 1l9 5-9 5z" />
   </svg>
 );
-
-/* v9 — 홈 첫 줄 + 상황 스위치 (scripts/build_site.py MOMENTS 와 같은 문장) */
-const MOMENTS = [
-  {key: 'pay', label: '결제 직전 30초', text: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.'},
-  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 버튼 누르기 전 — 이 OTT로 AI 1위가 몇 편 볼 수 있는지 30초 만에 세어 보세요.'},
-  {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
-];
 
 /* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=disneyplus · ?ott=none) → 상태. 쿼리가 있으면 저장값보다 우선. */
 function queryState(OTT) {
@@ -741,385 +732,17 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false, watched = false, 
   );
 }
 
-/* ── 홈 앱 ───────────────────────────────────────────────── */
-/* ── v11 시그니처 — 이달의 OTT 판정 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, pricing, copied, onCopy, onExample}) {
-  const checked = pricing.checked_at || m.checked_at || '';
-  const basis = pricing.basis || m.basis || '';
-  const footnote = pricing.footnote || m.footnote || '';
-  const head = (
-    <header className="rcpt__head">
-      <p className="rcpt__kicker">
-        <svg className="rcpt__ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
-          <path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-          <path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-        이달의 OTT 판정 영수증
-      </p>
-      <p className="rcpt__meta">
-        GenRank.com {m.week_label} · AI 6곳 1위 {m.top1_total}편 기준 · {checked} 요금
-      </p>
-    </header>
-  );
-  const foot = (
-    <footer className="rcpt__foot">
-      <div className="rcpt__bars" aria-hidden="true" />
-      <p className="rcpt__src">
-        출처: GenRank.com · 요금 확인 <span className="nw">{checked}</span> · {basis}
-      </p>
-      {m.mode !== 'empty' ? (
-        <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
-          {copied ? '복사했어요' : '이 판정 링크 복사'}
-        </button>
-      ) : null}
-      <p className="rcpt__fine">{footnote}</p>
-    </footer>
-  );
-
-  if (m.mode === 'empty') {
-    return (
-      <aside className="rcpt" id="receipt" data-receipt data-mode="empty" aria-label="이달의 OTT 판정 영수증">
-        <div className="rcpt__paper">
-          {head}
-          <div className="rcpt__rule" aria-hidden="true" />
-          <div className="rcpt__empty" data-rcpt-empty>
-            <p className="rcpt__empty-t">아직 고른 OTT가 없어요</p>
-            <p className="rcpt__empty-d">위 OTT 칩을 누르면 월 요금·AI 1위 커버율·편당 구독료·손해가 이 영수증에 바로 찍혀요.</p>
-            <button type="button" className="rcpt__example" data-rcpt-example onClick={onExample}>
-              예시로 보기 — 티빙 + 디즈니+
-            </button>
-          </div>
-          <div className="rcpt__rule" aria-hidden="true" />
-          {foot}
-        </div>
-      </aside>
-    );
-  }
-
-  const hl = m.headline;
-  const heroBlock = hl ? (
-    <div className="rcpt__hero" data-rcpt-headline data-kind={hl.kind} data-tone={hl.tone}>
-      <p className="rcpt__hl">
-        <span className="rcpt__hlead">{hl.lead}</span>
-        <b className="rcpt__hval tabular">{hl.value}</b>
-        {hl.tail ? <span className="rcpt__htail">{hl.tail}</span> : null}
-      </p>
-      <p className="rcpt__hsub">{hl.sub}</p>
-    </div>
-  ) : null;
-  const stripBlock = (
-    <div className="rcpt__strip">
-      <div className="rcpt__cell" data-rcpt-metric="coverage">
-        <span className="rcpt__cl">AI 1위</span>
-        <b className="rcpt__cv tabular">{m.coverage}/{m.top1_total}</b>
-        <small className="rcpt__cs">못 봄 {m.top1_miss}</small>
-      </div>
-      <div className="rcpt__cell" data-rcpt-metric="per-title">
-        <span className="rcpt__cl">편당 가격</span>
-        {m.mode === 'none' ? (
-          <>
-            <b className="rcpt__cv tabular">—</b>
-            <small className="rcpt__cs">구독료 ₩0</small>
-          </>
-        ) : m.cost_per_title == null ? (
-          <>
-            <b className="rcpt__cv rcpt__cv--inf tabular">∞</b>
-            <small className="rcpt__cs">전액 낭비</small>
-          </>
-        ) : (
-          <>
-            <b className="rcpt__cv tabular">{won(m.cost_per_title)}</b>
-            <small className="rcpt__cs">/편</small>
-          </>
-        )}
-      </div>
-      <div className="rcpt__cell" data-rcpt-metric="classic">
-        <span className="rcpt__cl">1위 평균 나이</span>
-        {m.classic ? (
-          <>
-            <b className="rcpt__cv tabular">{m.classic.avg_age.toFixed(1)}년</b>
-            <small className="rcpt__cs">신작 {m.classic.recent}편</small>
-          </>
-        ) : (
-          <>
-            <b className="rcpt__cv tabular">—</b>
-            <small className="rcpt__cs">1위 0편</small>
-          </>
-        )}
-      </div>
-    </div>
-  );
-
-  return (
-    <aside className="rcpt" id="receipt" data-receipt data-mode={m.mode} aria-label="이달의 OTT 판정 영수증">
-      <div className="rcpt__paper">
-        {head}
-        <div className="rcpt__rule" aria-hidden="true" />
-        {heroBlock}
-        {stripBlock}
-        <div className="rcpt__rule" aria-hidden="true" />
-        <ul className="rcpt__items" data-rcpt-items>
-          {m.mode === 'none' ? (
-            <li className="rcpt__item rcpt__item--none" data-rcpt-item="none">
-              <div className="rcpt__itxt">
-                <div className="rcpt__r rcpt__r--top">
-                  <b className="rcpt__nm">구독 없음</b>
-                  <span className="rcpt__plan">OTT 구독 0곳</span>
-                </div>
-                <div className="rcpt__r rcpt__r--sub">
-                  <span className="rcpt__fee tabular">
-                    ₩0<small>/월</small>
-                  </span>
-                  <span className="rcpt__cnt tabular">
-                    AI 1위 <b>0</b>/{m.top1_total} · 유튜브 무료 <b>{m.top1_free}</b>
-                  </span>
-                </div>
-              </div>
-            </li>
-          ) : null}
-          {m.items.map((it) => (
-            <li key={it.key} className={'rcpt__item' + (it.waste ? ' rcpt__item--waste' : '')} data-rcpt-item={it.key} data-waste={it.waste ? 1 : 0}>
-              <div className="rcpt__itxt">
-                <div className="rcpt__r rcpt__r--top">
-                  <b className="rcpt__nm">
-                    <i className={`chip__dot chip__dot--${it.key}`} aria-hidden="true" />
-                    {it.name}
-                  </b>
-                  <span className="rcpt__plan">{it.plan}</span>
-                </div>
-                <div className="rcpt__r rcpt__r--sub">
-                  <span className="rcpt__fee tabular">
-                    {won(it.fee)}
-                    <small>/월</small>
-                  </span>
-                  <span className="rcpt__cnt tabular">
-                    AI 1위 <b>{it.top1}</b>/{m.top1_total} · 전체 <b>{it.all}</b>/{m.all_total}
-                  </span>
-                </div>
-              </div>
-              {it.waste ? (
-                <span className="rcpt__stamp" data-rcpt-stamp aria-label="낭비 경고 — AI 추천 0편">
-                  낭비 경고
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        <div className="rcpt__totals">
-          <span className="rcpt__totk">합계</span>
-          <b className="rcpt__totm tabular" data-rcpt-monthly>
-            {won(m.monthly)}<small>/월</small>
-          </b>
-          <span className="rcpt__totsep" aria-hidden="true">·</span>
-          <span className="rcpt__toty">1년</span>
-          <b className="rcpt__totm rcpt__totm--year tabular" data-rcpt-yearly>
-            {won(m.yearly)}<small>/년</small>
-          </b>
-        </div>
-        <p className="rcpt__rx" data-rcpt-rx aria-live="polite">
-          <span className="rcpt__rxk">처방</span>
-          <b>{m.prescription}</b>
-        </p>
-        <div className="rcpt__rule rcpt__rule--dash" aria-hidden="true" />
-        {foot}
-      </div>
-    </aside>
-  );
-}
-
-/* ── v12 — AI 반전 퀴즈 (1탭 뒤집기 · 3문항 탭 전환) ─────────────────────── */
-function Quiz({items}) {
-  const [idx, setIdx] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const q = items[idx] || items[0];
-  const next = () => {
-    setIdx((i) => (i + 1) % items.length);
-    setRevealed(false);
-  };
-  const pick = (i) => {
-    setIdx(i);
-    setRevealed(false);
-  };
-  if (!q) return null;
-  const pad = (n) => String(n).padStart(2, '0');
-  return (
-    <aside className="quiz" id="quiz" data-quiz data-revealed={revealed ? 'true' : 'false'} aria-label="AI 반전 퀴즈">
-      <div className="quiz__top">
-        <p className="quiz__kicker">
-          <span className="quiz__spark" aria-hidden="true">!</span>
-          AI 반전 퀴즈
-          <span className="quiz__count tabular" data-quiz-count>{pad(idx + 1)} / {pad(items.length)}</span>
-        </p>
-        <div className="quiz__tabs" role="tablist" aria-label="반전 퀴즈 고르기">
-          {items.map((it, i) => (
-            <button
-              key={it.key}
-              type="button"
-              role="tab"
-              aria-selected={idx === i}
-              className={'quiz__tab' + (idx === i ? ' is-on' : '')}
-              data-quiz-tab={i}
-              onClick={() => pick(i)}
-            >
-              {it.tab}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="quiz__body" id="quizPanel" role="tabpanel" data-quiz-panel={idx} data-quiz-key={q.key}>
-        <p className="quiz__q" data-quiz-q>{q.question}</p>
-        {!revealed ? (
-          <div className="quiz__unrevealed" data-quiz-unrevealed>
-            <button type="button" className="quiz__btn quiz__btn--reveal" data-quiz-reveal onClick={() => setRevealed(true)}>
-              답 보기
-            </button>
-            <span className="quiz__hint">1탭이면 정답 공개</span>
-          </div>
-        ) : (
-          <div className="quiz__answer" data-quiz-answer>
-            <p className="quiz__a">
-              <b data-quiz-aval>{q.answer}</b>
-              <span className="quiz__asub" data-quiz-asub>{q.answer_sub}</span>
-            </p>
-            <p className="quiz__d" data-quiz-detail>{q.detail}</p>
-            <div className="quiz__row">
-              <a className="quiz__src" href={q.url} target="_blank" rel="noopener noreferrer" data-genrank-link="quiz" data-quiz-src>
-                {q.src_label}
-              </a>
-              <button type="button" className="quiz__btn quiz__btn--next" data-quiz-next onClick={next}>
-                다음 반전 →
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </aside>
-  );
-}
-
-/* ── v12.1 — 「이번 주 한눈에」 요약 바: 1위 평균 나이 · 지난주 대비 변동 편수 · 요금 기준일 ──
-   영수증이 길어질 때(예: 7곳 모두 선택) 왼쪽 퀴즈 아래가 비어 보이지 않도록,
-   이번 주 전체에 대해 변하지 않는 핵심 수치 3개를 퀴즈 바로 아래에 둔다. (scripts/build_site.py week_summary_ssr 과 같은 DOM) */
-function WeekSummary({s, checkedAt}) {
-  if (!s) return null;
-  return (
-    <div className="wsum" id="weekSummary" data-week-summary role="group" aria-label="이번 주 데이터 요약">
-      <p className="wsum__lead">
-        <b>이번 주 한눈에</b>
-        <span>GenRank.com {s.week}</span>
-      </p>
-      <div className="wsum__cell" data-wsum="age">
-        <span className="wsum__cl">1위 {s.top1_n}편 평균 나이</span>
-        <b className="wsum__cv tabular">{s.avg_age.toFixed(1)}년</b>
-        <small className="wsum__cs">평균 {s.avg_year.toFixed(1)}년작</small>
-      </div>
-      <div className="wsum__cell" data-wsum="changed">
-        <span className="wsum__cl">지난주 대비 순위 변동</span>
-        <b className="wsum__cv tabular">{s.changed}편</b>
-        <small className="wsum__cs">실제 작품 {s.tracked}편 중</small>
-      </div>
-      <div className="wsum__cell" data-wsum="checked">
-        <span className="wsum__cl">요금 기준일</span>
-        <b className="wsum__cv tabular">{checkedAt}</b>
-        <small className="wsum__cs">7곳 최저 유료</small>
-      </div>
-    </div>
-  );
-}
-
-/* ── v12 — 이번 주 AI 순위 급변 (WoW) 미니 보드 ───────────────────────────── */
-function WowBoard({wow}) {
-  if (!wow || (!wow.ups.length && !wow.downs.length)) return null;
-  const row = (x, kind) => {
-    const up = kind === 'up';
-    return (
-      <li
-        key={`${kind}-${x.id}`}
-        className={'wow__item wow__item--' + kind}
-        data-wow={kind}
-        data-work={x.id}
-        data-prev={x.prev}
-        data-rank={x.rank}
-        data-delta={x.delta}
-      >
-        <a className="wow__link" href={`w/${x.id}/index.html`}>
-          <span className="wow__pos tabular">
-            <b>{x.rank}</b>
-            <small>위</small>
-          </span>
-          <span className="wow__info">
-            <b className="wow__name">「{x.title}」</b>
-            <small className="wow__cat">{x.cat} · 지난주 {x.prev}위</small>
-          </span>
-          <span className={'wow__delta' + (up ? ' wow__delta--up' : ' wow__delta--down')}>
-            <b>{up ? '▲' : '▼'} {Math.abs(x.delta)}</b>
-            <small>계단</small>
-          </span>
-        </a>
-      </li>
-    );
-  };
-  return (
-    <section className="wow" id="wow" aria-labelledby="wowTitle">
-      <div className="wrap">
-        <div className="wow__box">
-          <div className="wow__head">
-            <p className="wow__k">
-              <span className="wow__dot" aria-hidden="true" />
-              이번 주 AI 순위 급변 · WoW
-            </p>
-            <h2 className="wow__t" id="wowTitle">
-              지난주보다 <b>{wow.changed}편</b>의 순위가 바뀌었어요
-            </h2>
-            <p className="wow__meta">
-              GenRank.com {wow.week} · 지난주와 비교 가능한 실제 작품 {wow.tracked}편({wow.cats}개 분야 1~5위) 중 {wow.changed}편 변동
-            </p>
-            {wow.excluded.length || (wow.no_prev_cats || []).length ? (
-              <p className="wow__note" data-wow-excluded>
-                {wow.excluded.length ? `작품이 아니라 OTT 플랫폼명으로 잡힌 ${wow.excluded.length}건(${wow.excluded.join(', ')})은 제외` : ''}
-                {wow.excluded.length && (wow.no_prev_cats || []).length ? ' · ' : ''}
-                {(wow.no_prev_cats || []).length ? `${wow.no_prev_cats.join(', ')}는 지난주 순위 미제공` : ''}
-              </p>
-            ) : null}
-          </div>
-          <div className="wow__cols">
-            <div className="wow__col">
-              <p className="wow__colk">상승 TOP {wow.ups.length}</p>
-              <ol className="wow__list">{wow.ups.map((x) => row(x, 'up'))}</ol>
-            </div>
-            <div className="wow__col">
-              <p className="wow__colk">하락 TOP {wow.downs.length}</p>
-              <ol className="wow__list">{wow.downs.map((x) => row(x, 'down'))}</ol>
-            </div>
-          </div>
-          <div className="wow__foot">
-            <p className="wow__refresh">
-              <span className="wow__clock" aria-hidden="true">↻</span>
-              {wow.refresh}
-            </p>
-            {wow.surge ? (
-              <a className="wow__src" href={wow.surge.url} target="_blank" rel="noopener noreferrer" data-genrank-link="wow">
-                {`GenRank 「${wow.surge.title}」 원문 ↗`}
-              </a>
-            ) : null}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default function HomeApp({ds}) {
+export default function ProofApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
-  const viral = useMemo(() => computeViral(ds), [ds]);
+  const store = useStore();
+  /* v13 — OTT 선택은 store.js 로 히어로(영수증)와 공유한다. 첫 방문이면 예시(티빙+디즈니+) 상태다. */
+  const st = useMemo(() => effective(store), [store]);
   const isMobile = useIsMobile(640);
-  const [st, setSt] = useState(() => loadState(ix.OTT));
   const [status, setStatus] = useState('all');
   const [group, setGroup] = useState('all');
   const [query, setQuery] = useState('');
   const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
-  const [copied, setCopied] = useState(false);
   /* v8 — 봤어요 / 찜 (localStorage) · 최근작(2020~) 토글 · 오늘 뭐 보지? 뽑기 · 토스트 */
   const [watched, setWatched] = useState(() => loadIds(WATCHED_KEY_STORE));
   const [wish, setWish] = useState(() => loadIds(WISH_KEY_STORE));
@@ -1130,28 +753,15 @@ export default function HomeApp({ds}) {
   /* v7.2.1 — 모바일(≤767px): 1줄 컴팩트 필터 바 + 접히는 패널(ott·빠른 필터) + 슬라이드 검색 */
   const [mOpen, setMOpen] = useState(false);
   const [mSearch, setMSearch] = useState(false);
-  /* v9 — 구체적인 순간 스위치 · ErrorBoundary 검증용 테스트 훅 */
-  const [moment, setMoment] = useState('pay');
+  /* ErrorBoundary 검증용 테스트 훅 */
   const [boom, setBoom] = useState(false);
   const mfilterRef = useRef(null);
-  const copiedTimer = useRef(null);
   const lastWork = useRef(null);
 
   const top1 = ix.top1;
   const workById = ix.workById;
 
-  /* v7.2 — 선택 조합을 localStorage 와 URL 쿼리(?ott=…)에 같이 저장한다. */
-  useEffect(() => {
-    try {
-      localStorage.setItem(OTT_KEY_STORE, JSON.stringify(st.none ? ['none'] : st.otts));
-    } catch (e) {
-      /* ignore */
-    }
-    syncUrl(st);
-  }, [st]);
-
   useEffect(() => () => {
-    clearTimeout(copiedTimer.current);
     clearTimeout(toastTimer.current);
   }, []);
 
@@ -1329,48 +939,9 @@ export default function HomeApp({ds}) {
     [allPool, statusOk, catIdx]
   );
 
-  /* ── 칩 값 ── */
-  const chipValues = st.none ? ['none'] : st.otts.length ? st.otts : ['all'];
-  /* v7.2 — 개별 OTT 는 켜고 끄기 토글(복수 선택), 「전체」·「구독 없음」은 전용 동작으로 되돌린다.
-     모두 꺼지면 자동으로 「전체」로 복귀. */
-  const onChips = useCallback(
-    (vals) => {
-      const arr = (Array.isArray(vals) ? vals : [vals]).filter(Boolean);
-      const rest = arr.filter((k) => k !== 'all' && k !== 'none');
-      const prevAll = !st.none && st.otts.length === 0;
-      const prevNone = st.none;
-      const wantAll = arr.indexOf('all') >= 0;
-      const wantNone = arr.indexOf('none') >= 0;
-      if (wantAll && !prevAll) {
-        setSt({otts: [], none: false});
-        return;
-      }
-      if (wantNone && !prevNone) {
-        setSt({otts: [], none: true});
-        return;
-      }
-      if (rest.length) {
-        setSt({otts: rest, none: false});
-        return;
-      }
-      if (wantNone && !prevAll) {
-        setSt({otts: [], none: true});
-        return;
-      }
-      setSt({otts: [], none: false});
-    },
-    [st]
-  );
-
-  const addOtt = useCallback((k) => {
-    setSt((prev) => {
-      const otts = prev.none ? [k] : prev.otts.indexOf(k) >= 0 ? prev.otts : [...prev.otts, k];
-      return {otts, none: false};
-    });
-  }, []);
-  const removeOtt = useCallback((k) => {
-    setSt((prev) => ({otts: prev.otts.filter((x) => x !== k), none: false}));
-  }, []);
+  /* v13 — 선택 변경은 모두 store.js 를 거친다(영수증·부록 목록이 같은 상태를 본다). */
+  const addOtt = useCallback((k) => addOttKey(k), []);
+  const removeOtt = useCallback((k) => removeOttKey(k), []);
 
   /* ── 화면 읽어 주기 ── */
   useEffect(() => {
@@ -1454,16 +1025,6 @@ export default function HomeApp({ds}) {
     return {big, total, scopeLabel, unit, summary, hint: dynamic};
   }, [countsTop1, st, top1, marginal, ix, heroStats]);
 
-  /* v11 — 구독 영수증·손해 계산기: 선택 조합이 바뀌면 즉시 다시 계산 */
-  const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
-  const applyExample = useCallback(() => setSt({otts: ['tving', 'disneyplus'], none: false}), []);
-
-  const dockHint = st.none
-    ? '구독 없음 선택 중'
-    : st.otts.length
-    ? st.otts.map((k) => ix.OTT_NAME[k]).join(' + ') + ' 선택 중'
-    : '내 OTT 선택';
-
   /* v7.2.1 — 모바일 컴팩트 바 1줄 요약: 「내 OTT · 전체」 / 「넷플릭스 + 티빙」 / 「구독 없음」 + 활성 빠른 필터 「· 못 봄」 */
   const mSummary = useMemo(() => {
     let base;
@@ -1481,23 +1042,14 @@ export default function HomeApp({ds}) {
 
   /* v7.2.1 — 모바일 패널 「초기화」: OTT 선택·빠른 필터·검색어를 모두 처음 상태로 */
   const resetAllFilters = () => {
-    setSt({otts: [], none: false});
+    selectOtts([], false);
     setStatus('all');
     setQuery('');
     setRecentOnly(false);
   };
 
-  /* v7.2 — 선택 조합이 「전체」가 아닐 때만 보이는 「링크 복사」: 현재 조합 URL 을 클립보드로 */
+  /* v7.2 — 선택 조합이 「전체」가 아닐 때만 보이는 카운트 분기: 현재 조합 반영 */
   const hasSel = st.none || st.otts.length > 0;
-  const copyLink = useCallback(() => {
-    const q = ottQuery(st);
-    const url = window.location.origin + window.location.pathname + (q ? `?ott=${q}` : '');
-    copyPlain(url, () => {
-      setCopied(true);
-      clearTimeout(copiedTimer.current);
-      copiedTimer.current = setTimeout(() => setCopied(false), 1500);
-    });
-  }, [st]);
 
   /* v7.2 — 전체 44편 우측 카운트: 선택 OTT·분야 필터·최근작까지 반영한 실시간 수치 */
   const allBaseCounts = useMemo(() => stateCounts(allPool, st, ix), [allPool, st, ix]);
@@ -1630,66 +1182,6 @@ export default function HomeApp({ds}) {
 
   return (
     <>
-      <section className="dash" id="top" aria-labelledby="h1">
-        <div className="wrap dash__in dash__in--v12">
-          <div className="dash__col">
-          <div className="dash__mast">
-            <p className="dash__eyebrow">
-              <span>
-                <b>{weekCompact}</b>
-              </span>
-              <span className="moments" role="group" aria-label="상황 골라 보기">
-                {MOMENTS.map((m) => (
-                  <button
-                    key={m.key}
-                    type="button"
-                    className={'moment' + (moment === m.key ? ' is-on' : '')}
-                    data-moment={m.key}
-                    aria-pressed={moment === m.key}
-                    onClick={() => setMoment(m.key)}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </span>
-            </p>
-            <h1 className="dash__h1" id="h1">
-              AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
-            </h1>
-            <p className="dash__sub" id="heroMoment">
-              {(MOMENTS.find((m) => m.key === moment) || MOMENTS[0]).text}
-            </p>
-          </div>
-          {/* v11 — 히어로 7개 OTT 1탭 토글 칩: 누르는 즉시 오른쪽 영수증이 다시 계산된다 */}
-          <div className="hero__ott" role="group" aria-label="내 OTT 선택 — 누르면 영수증이 바로 계산돼요">
-            <p className="hero__otth">
-              {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
-              {dockHint}
-            </p>
-            <div className="chips" id="ottChips">
-              <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
-                {ix.OTT.map((k) => (
-                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
-                    <span className="chip-in">
-                      <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
-                      <OttMark k={k} size={14} className="chip__logo" />
-                      <span>{ix.OTT_NAME[k]}</span>
-                    </span>
-                  </ToggleButton>
-                ))}
-                <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
-                  구독 없음
-                </ToggleButton>
-              </ToggleButtonGroup>
-            </div>
-          </div>
-          <Quiz items={viral.quiz} />
-          <WeekSummary s={viral.week_summary} checkedAt={PRICING.checked_at} />
-          </div>
-          <Receipt m={rcpt} pricing={PRICING} copied={copied} onCopy={copyLink} onExample={applyExample} />
-        </div>
-      </section>
-
       <section className="board" id="list" aria-labelledby="listScope">
         <div className="wrap">
           <div className={'mfilter' + (mOpen ? ' is-open' : '') + (mSearch ? ' is-search' : '')} id="mFilter" ref={mfilterRef}>
@@ -1846,8 +1338,6 @@ export default function HomeApp({ds}) {
           </div>
         </div>
       </section>
-
-      <WowBoard wow={viral.wow} />
 
       <section className="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle">
         <div className="wrap">

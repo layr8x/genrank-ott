@@ -236,8 +236,8 @@
     var mtext = document.getElementById('heroMoment');
     var moments = $$('.moment[data-moment]');
     var M = {
+      cancel: '구독 해지 버튼을 누르기 전 — 이 OTT로 AI 6곳 1위 9편 가운데 몇 편을 볼 수 있는지 30초 만에 영수증으로 뽑아 드려요.',
       pay: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.',
-      cancel: '구독 해지 버튼 누르기 전 — 이 OTT로 AI 1위가 몇 편 볼 수 있는지 30초 만에 세어 보세요.',
       friday: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'
     };
     moments.forEach(function (b) {
@@ -253,11 +253,65 @@
     });
   }
 
+  /* v13 — 부록(접이식) 토글 · 4탭 전환 · 해시(#list·#allworks·#insights·#taste·#data·#wow·#quiz…)로 들어오면 해당 탭을 펼친다 */
+  function initAppendix() {
+    var sec = document.getElementById('appendix');
+    if (!sec) return;
+    var body = document.getElementById('appxBody');
+    var btn = document.getElementById('appxToggle');
+    var tabs = $$('[data-appx-tab]', sec);
+    var panels = $$('[data-appx-panel]', sec);
+    if (!body || !btn) return;
+    function setOpen(on) {
+      body.hidden = !on;
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      sec.classList.toggle('is-open', on);
+      var k = btn.querySelector('.appx__togglek');
+      if (k) k.textContent = on ? '부록 접기' : '부록 펼치기';
+    }
+    function setTab(k) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-appx-tab') === k;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute('data-appx-panel') !== k;
+      });
+    }
+    btn.addEventListener('click', function () {
+      setOpen(body.hidden);
+    });
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        setTab(t.getAttribute('data-appx-tab'));
+      });
+    });
+    var HASH = {
+      list: 'proof', allworks: 'proof', addone: 'proof', insights: 'bias', taste: 'bias',
+      wow: 'weekly', quiz: 'weekly', weekSummary: 'weekly', data: 'source', appendix: 'proof'
+    };
+    function fromHash() {
+      var h = (window.location.hash || '').replace('#', '');
+      if (!h || h === 'receipt' || h === 'top') return;
+      var k = HASH[h];
+      if (!k) return;
+      setOpen(true);
+      setTab(k);
+      var el = document.getElementById(h);
+      if (el) setTimeout(function () { el.scrollIntoView({block: 'start'}); }, 40);
+    }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCopyUrl();
     initCardLinks();
     initHeat();
     initQBoard();
     initInsights();
+    initAppendix();
   });
 })();

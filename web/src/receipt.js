@@ -26,6 +26,15 @@ export function topicParticle(name) {
   return '는';
 }
 
+export function eulReul(name) {
+  /* 목적격 조사 을/를 — 받침 있으면 을, 없거나 '+' 등이면 를 */
+  const s = String(name || '');
+  if (!s) return '를';
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? '을' : '를';
+  return '를';
+}
+
 function isFree(w) {
   if (w.yt_free) return true;
   return (w.offers || []).some((o) => o.kind === 'free' || o.kind === 'ads');
@@ -176,5 +185,73 @@ export function computeReceipt(ds, pricing, st) {
     checked_at: pricing.checked_at || '',
     basis: pricing.basis || '',
     footnote: pricing.footnote || '',
+  };
+}
+
+/* v13 — 원클릭 해지 시뮬레이션. 실제 선택(st)은 그대로 두고, 선택된 OTT 가운데 cancelKeys 를
+   해지했을 때 「얼마 아끼고 · 1위 몇 편을 잃고 · 전체 몇 편이 줄어드는지」만 계산한다.
+   scripts/receipt.py compute_cancel_sim 과 같은 규칙·같은 문장. 다르면 verify_receipt.py 가 잡는다. */
+export function computeCancelSim(ds, pricing, st, cancelKeys) {
+  const base = computeReceipt(ds, pricing, st);
+  if (base.mode !== 'selected') return null;
+  const keys = ds.otts.map((o) => o.key);
+  const rawCancel = Array.isArray(cancelKeys) ? cancelKeys : [];
+  const cancel = keys.filter((k) => base.otts.indexOf(k) >= 0 && rawCancel.indexOf(k) >= 0);
+  if (!cancel.length) return null;
+  const kept = base.otts.filter((k) => cancel.indexOf(k) < 0);
+  const works = ds.works;
+  const byId = {};
+  works.forEach((w) => (byId[w.id] = w));
+  const top1 = ds.top1_ids.map((i) => byId[i]).filter(Boolean);
+  const names = {};
+  ds.providers.forEach((p) => (names[p.key] = p.name));
+  const fee = {};
+  base.items.forEach((it) => (fee[it.key] = it.fee));
+  const on = (sel) => {
+    const m = {};
+    top1.forEach((w) => {
+      if (sel.some((k) => (w.ott_keys || []).indexOf(k) >= 0)) m[w.id] = true;
+    });
+    return m;
+  };
+  const beforeOn = on(base.otts);
+  const afterOn = on(kept);
+  const lost = top1.filter((w) => beforeOn[w.id] && !afterOn[w.id]);
+  const coveredAfter = works.filter((w) => kept.some((k) => (w.ott_keys || []).indexOf(k) >= 0)).length;
+  const savedMonthly = cancel.reduce((s, k) => s + fee[k], 0);
+  const savedYearly = savedMonthly * 12;
+  const afterMonthly = base.monthly - savedMonthly;
+  const afterYearly = afterMonthly * 12;
+  const cancelNames = cancel.map((k) => names[k] || k);
+  const joined = cancelNames.join('·');
+  const lostLine = lost.length
+    ? lost.slice(0, 2).map((w) => w.title).join(' · ') + (lost.length > 2 ? ` 외 ${lost.length - 2}편` : '')
+    : '없음';
+  const allLine =
+    coveredAfter === base.covered_all
+      ? `${base.covered_all}편 → ${coveredAfter}편 (변화 없음)`
+      : `${base.covered_all}편 → ${coveredAfter}편 (-${base.covered_all - coveredAfter}편)`;
+  return {
+    cancel,
+    cancel_names: cancelNames,
+    cancel_joined: joined,
+    what: `${joined}${eulReul(cancelNames[cancelNames.length - 1])} 해지하면`,
+    kept,
+    saved_monthly: savedMonthly,
+    saved_yearly: savedYearly,
+    lost_top1: lost.length,
+    lost_titles: lost.map((w) => w.title),
+    lost_line: lostLine,
+    covered_before: base.covered_all,
+    covered_after: coveredAfter,
+    all_total: base.all_total,
+    all_line: allLine,
+    after_monthly: afterMonthly,
+    after_yearly: afterYearly,
+    after_line: `월 ${won(afterMonthly)} · 연 ${won(afterYearly)}`,
+    top1_on_before: base.top1_on,
+    top1_on_after: top1.filter((w) => afterOn[w.id]).length,
+    after_mode: kept.length ? 'selected' : 'empty',
+    headline: {lead: '연', value: won(savedYearly), tail: '절약'},
   };
 }

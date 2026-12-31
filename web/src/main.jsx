@@ -4,7 +4,10 @@ import '@astryxdesign/core/astryx.css';
 import './cinema.built.css'; // `astryx theme build` 결과 — @layer reset, astryx-base, astryx-theme
 import {Theme} from '@astryxdesign/core/theme';
 import {genrankCinemaTheme} from './genrank-cinema.js';
-import HomeApp from './HomeApp.jsx';
+import HeroApp, {loadInitialState} from './HeroApp.jsx';
+import ProofApp from './ProofApp.jsx';
+import WeeklyApp from './WeeklyApp.jsx';
+import {initState} from './store.js';
 import TasteApp from './TasteApp.jsx';
 import DataApp from './DataApp.jsx';
 import InsightsApp from './InsightsApp.jsx';
@@ -56,10 +59,8 @@ if (dsNode && heroApp) {
     ds = null;
   }
   if (ds) {
-    ['listSeg', 'listFilters', 'allGrid', 'emptySlot', 'addOneApp'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = '';
-    });
+    /* v13 — 첫 방문이면 예시 미리보기(티빙 + 디즈니+)로 시작한다. 쿼리·저장값이 있으면 그 선택을 그대로 쓴다. */
+    initState(loadInitialState(ds.otts.map((o) => o.key)));
     const tasteEl = document.getElementById('tasteApp');
     if (tasteEl) tasteEl.innerHTML = '';
     const insEl = document.getElementById('insightsApp');
@@ -85,7 +86,11 @@ if (dsNode && heroApp) {
           )}
         </ErrorBoundary>
       );
-    render(heroApp, <HomeApp ds={ds} />);
+    render(heroApp, <HeroApp ds={ds} />);
+    const proofEl = document.getElementById('proofApp');
+    if (proofEl) render(proofEl, <ProofApp ds={ds} />);
+    const weeklyEl = document.getElementById('weeklyApp');
+    if (weeklyEl) render(weeklyEl, <WeeklyApp ds={ds} />);
     if (insEl) render(insEl, <InsightsApp ds={ds} />);
     if (tasteEl) render(tasteEl, <TasteApp ds={ds} />);
     if (dataEl) render(dataEl, <DataApp techHtml={techHtml} />);

@@ -1,0 +1,513 @@
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
+
+import {OTT_KEY_STORE, makeIndex} from './logic.js';
+import {OttMark} from './Logos.jsx';
+import {computeReceipt, computeCancelSim, won} from './receipt.js';
+import PRICING from './ott_pricing.json';
+import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
+
+/* v13 — 첫 화면 = 「내 OTT 해지 영수증」 하나. 상황 스위치 문장(scripts/build_site.py MOMENTS 와 같은 문장) */
+const MOMENTS = [
+  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 버튼을 누르기 전 — 이 OTT로 AI 6곳 1위 9편 가운데 몇 편을 볼 수 있는지 30초 만에 영수증으로 뽑아 드려요.'},
+  {key: 'pay', label: '결제 직전 30초', text: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.'},
+  {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
+];
+
+/* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=disneyplus · ?ott=none) → 상태. 쿼리가 있으면 저장값보다 우선. */
+function queryState(OTT) {
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get('ott');
+    if (raw == null) return null;
+    const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return null;
+    if (parts.length === 1 && parts[0] === 'none') return {otts: [], none: true};
+    const valid = parts.filter((k) => OTT.indexOf(k) >= 0).filter((k, i, a) => a.indexOf(k) === i);
+    if (valid.length) return {otts: valid, none: false};
+  } catch (e) {
+    /* ignore */
+  }
+  return null;
+}
+
+function ottQuery(st) {
+  if (st.none) return 'none';
+  if (st.otts.length) return st.otts.join(',');
+  return '';
+}
+
+function syncUrl(st) {
+  try {
+    const url = new URL(window.location.href);
+    const q = ottQuery(st);
+    if (q) url.searchParams.set('ott', q);
+    else url.searchParams.delete('ott');
+    /* v7.2 — 사람이 읽는 ?ott=netflix,tving 그대로 (URLSearchParams 가 쉼표를 %2C 로 바꾸지 않게) */
+    const search = url.searchParams.toString().replace(/%2C/gi, ',');
+    const next = url.pathname + (search ? `?${search}` : '') + url.hash;
+    window.history.replaceState(null, '', next);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+/* v13 — 첫 방문(쿼리도 저장값도 없음)은 「예시 미리보기」(티빙 + 디즈니+)로 시작한다.
+   예시는 localStorage 에 저장하지 않고, 아무 칩이나 누르거나 「이 조합으로 확정」을 누르면 그때부터 실제 선택이다. */
+export function loadInitialState(OTT) {
+  const fromQuery = queryState(OTT);
+  if (fromQuery) return {otts: fromQuery.otts, none: fromQuery.none, demo: false, sim: []};
+  try {
+    const raw = localStorage.getItem(OTT_KEY_STORE);
+    if (raw != null) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved)) {
+        if (saved.indexOf('none') >= 0) return {otts: [], none: true, demo: false, sim: []};
+        const valid = saved.filter((k) => OTT.indexOf(k) >= 0);
+        return {otts: valid, none: false, demo: false, sim: []};
+      }
+    }
+  } catch (e) {
+    /* ignore */
+  }
+  return {otts: [], none: false, demo: true, sim: []};
+}
+
+function copyPlain(text, done) {
+  const fallback = () => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {
+      /* ignore */
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+/* ── v13 해지 시뮬레이션 결과 띠 (scripts/receipt.py sim_html 과 같은 DOM·문장) ── */
+function SimBand({sim, onReset, onApply}) {
+  const h = sim.headline;
+  return (
+    <div className="rcpt__sim" data-sim data-saved={sim.saved_yearly} data-lost={sim.lost_top1} role="status" aria-live="polite">
+      <p className="rcpt__simk">
+        <span className="rcpt__simtag">해지 시뮬</span>
+        <span data-sim-what>{sim.what}</span>
+      </p>
+      <p className="rcpt__hl rcpt__simhl">
+        <span className="rcpt__hlead">{h.lead}</span>
+        <b className="rcpt__hval tabular" data-sim-saved>{h.value}</b>
+        <span className="rcpt__htail">{h.tail}</span>
+      </p>
+      <dl className="rcpt__simdl">
+        <div className="rcpt__simrow">
+          <dt>잃는 AI 1위</dt>
+          <dd>
+            <b data-sim-lost>{sim.lost_top1}편</b> <span data-sim-titles>{sim.lost_line}</span>
+          </dd>
+        </div>
+        <div className="rcpt__simrow">
+          <dt>전체 {sim.all_total}편</dt>
+          <dd data-sim-all>{sim.all_line}</dd>
+        </div>
+        <div className="rcpt__simrow">
+          <dt>해지 후 요금</dt>
+          <dd data-sim-after>{sim.after_line}</dd>
+        </div>
+      </dl>
+      <div className="rcpt__simbtns">
+        <button type="button" className="rcpt__sbtn" data-sim-reset onClick={onReset}>
+          원래대로
+        </button>
+        <button type="button" className="rcpt__sbtn rcpt__sbtn--go" data-sim-apply onClick={onApply}>
+          이 조합으로 확정
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle, onSimReset, onSimApply}) {
+  const checked = pricing.checked_at || m.checked_at || '';
+  const basis = pricing.basis || m.basis || '';
+  const footnote = pricing.footnote || m.footnote || '';
+  const cancels = new Set(sim ? sim.cancel : []);
+  const head = (
+    <header className="rcpt__head">
+      <p className="rcpt__kicker">
+        <svg className="rcpt__ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+          <path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+        OTT 해지 판정 영수증
+      </p>
+      <p className="rcpt__meta">
+        GenRank.com {m.week_label} · AI 6곳 1위 {m.top1_total}편 기준 · {checked} 요금
+      </p>
+    </header>
+  );
+  const demoNote = demo ? (
+    <p className="rcpt__demo" data-rcpt-demo>
+      <b>예시 미리보기</b> 티빙 + 디즈니+를 구독 중이라고 가정했어요. 위 OTT 칩을 누르면 내 영수증으로 바뀝니다.
+    </p>
+  ) : null;
+  const foot = (
+    <footer className="rcpt__foot">
+      <div className="rcpt__bars" aria-hidden="true" />
+      <p className="rcpt__src">
+        출처: GenRank.com {m.week_label} · 요금 확인 <span className="nw">{checked}</span> · {basis}
+      </p>
+      <p className="rcpt__refresh" data-rcpt-refresh>
+        <span className="rcpt__refreshk" aria-hidden="true">↻</span>매주 월요일 06:00 자동 갱신
+      </p>
+      {m.mode !== 'empty' ? (
+        <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
+          {copied ? '복사했어요' : '이 판정 링크 복사'}
+        </button>
+      ) : null}
+      <p className="rcpt__fine">{footnote}</p>
+    </footer>
+  );
+
+  if (m.mode === 'empty') {
+    return (
+      <aside className="rcpt" id="receipt" data-receipt data-mode="empty" data-demo={demo ? '1' : '0'} aria-label="내 OTT 해지 영수증">
+        <div className="rcpt__paper">
+          {head}
+          {demoNote}
+          <div className="rcpt__rule" aria-hidden="true" />
+          <div className="rcpt__empty" data-rcpt-empty>
+            <p className="rcpt__empty-t">아직 고른 OTT가 없어요</p>
+            <p className="rcpt__empty-d">위 OTT 칩을 누르면 월 요금·AI 1위 커버율·편당 구독료·손해가 이 영수증에 바로 찍혀요.</p>
+            <button type="button" className="rcpt__example" data-rcpt-example onClick={onExample}>
+              예시로 보기 — 티빙 + 디즈니+
+            </button>
+          </div>
+          <div className="rcpt__rule" aria-hidden="true" />
+          {foot}
+        </div>
+      </aside>
+    );
+  }
+
+  const hl = m.headline;
+  const heroBlock = hl ? (
+    <div className="rcpt__hero" data-rcpt-headline data-kind={hl.kind} data-tone={hl.tone}>
+      <p className="rcpt__hl">
+        <span className="rcpt__hlead">{hl.lead}</span>
+        <b className="rcpt__hval tabular">{hl.value}</b>
+        {hl.tail ? <span className="rcpt__htail">{hl.tail}</span> : null}
+      </p>
+      <p className="rcpt__hsub">{hl.sub}</p>
+    </div>
+  ) : null;
+  const stripBlock = (
+    <div className="rcpt__strip">
+      <div className="rcpt__cell" data-rcpt-metric="coverage">
+        <span className="rcpt__cl">AI 1위</span>
+        <b className="rcpt__cv tabular">{m.coverage}/{m.top1_total}</b>
+        <small className="rcpt__cs">못 봄 {m.top1_miss}</small>
+      </div>
+      <div className="rcpt__cell" data-rcpt-metric="per-title">
+        <span className="rcpt__cl">편당 가격</span>
+        {m.mode === 'none' ? (
+          <>
+            <b className="rcpt__cv tabular">—</b>
+            <small className="rcpt__cs">구독료 ₩0</small>
+          </>
+        ) : m.cost_per_title == null ? (
+          <>
+            <b className="rcpt__cv rcpt__cv--inf tabular">∞</b>
+            <small className="rcpt__cs">전액 낭비</small>
+          </>
+        ) : (
+          <>
+            <b className="rcpt__cv tabular">{won(m.cost_per_title)}</b>
+            <small className="rcpt__cs">/편</small>
+          </>
+        )}
+      </div>
+      <div className="rcpt__cell" data-rcpt-metric="classic">
+        <span className="rcpt__cl">1위 평균 나이</span>
+        {m.classic ? (
+          <>
+            <b className="rcpt__cv tabular">{m.classic.avg_age.toFixed(1)}년</b>
+            <small className="rcpt__cs">신작 {m.classic.recent}편</small>
+          </>
+        ) : (
+          <>
+            <b className="rcpt__cv tabular">—</b>
+            <small className="rcpt__cs">1위 0편</small>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <aside className="rcpt" id="receipt" data-receipt data-mode={m.mode} data-demo={demo ? '1' : '0'} aria-label="내 OTT 해지 영수증">
+      <div className="rcpt__paper">
+        {head}
+        {demoNote}
+        <div className="rcpt__rule" aria-hidden="true" />
+        {sim ? <SimBand sim={sim} onReset={onSimReset} onApply={onSimApply} /> : (
+          <>
+            {heroBlock}
+            {stripBlock}
+          </>
+        )}
+        <div className="rcpt__rule" aria-hidden="true" />
+        <ul className="rcpt__items" data-rcpt-items>
+          {m.mode === 'none' ? (
+            <li className="rcpt__item rcpt__item--none" data-rcpt-item="none">
+              <div className="rcpt__itxt">
+                <div className="rcpt__r rcpt__r--top">
+                  <b className="rcpt__nm">구독 없음</b>
+                  <span className="rcpt__plan">OTT 구독 0곳</span>
+                </div>
+                <div className="rcpt__r rcpt__r--sub">
+                  <span className="rcpt__fee tabular">
+                    ₩0<small>/월</small>
+                  </span>
+                  <span className="rcpt__cnt tabular">
+                    AI 1위 <b>0</b>/{m.top1_total} · 유튜브 무료 <b>{m.top1_free}</b>
+                  </span>
+                </div>
+              </div>
+            </li>
+          ) : null}
+          {m.items.map((it) => {
+            const isSim = cancels.has(it.key);
+            const cls = 'rcpt__item' + (it.waste ? ' rcpt__item--waste' : '') + (isSim ? ' rcpt__item--sim' : '');
+            return (
+              <li key={it.key} className={cls} data-rcpt-item={it.key} data-waste={it.waste ? 1 : 0} data-sim={isSim ? 1 : 0}>
+                <div className="rcpt__itxt">
+                  <div className="rcpt__r rcpt__r--top">
+                    <b className="rcpt__nm">
+                      <i className={`chip__dot chip__dot--${it.key}`} aria-hidden="true" />
+                      {it.name}
+                    </b>
+                    <span className="rcpt__plan">{it.plan}</span>
+                  </div>
+                  <div className="rcpt__r rcpt__r--sub">
+                    <span className="rcpt__fee tabular">
+                      {won(it.fee)}
+                      <small>/월</small>
+                    </span>
+                    <span className="rcpt__cnt tabular">
+                      AI 1위 <b>{it.top1}</b>/{m.top1_total} · 전체 <b>{it.all}</b>/{m.all_total}
+                    </span>
+                  </div>
+                </div>
+                <div className="rcpt__act">
+                  {isSim ? (
+                    <span className="rcpt__stamp rcpt__stamp--sim" data-sim-stamp aria-label="해지 시뮬레이션 중">
+                      해지 시뮬
+                    </span>
+                  ) : it.waste ? (
+                    <span className="rcpt__stamp" data-rcpt-stamp aria-label="낭비 경고 — AI 추천 0편">
+                      낭비 경고
+                    </span>
+                  ) : null}
+                  <button
+                    type="button"
+                    className={'rcpt__simbtn' + (isSim ? ' is-on' : '')}
+                    data-sim-toggle={it.key}
+                    aria-pressed={isSim}
+                    aria-label={`${it.name} 해지해 보기 — 실제 구독 선택은 바뀌지 않아요`}
+                    onClick={() => onSimToggle(it.key)}
+                  >
+                    {isSim ? '해지 해제' : '해지해 보기'}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="rcpt__totals">
+          <span className="rcpt__totk">합계</span>
+          <b className="rcpt__totm tabular" data-rcpt-monthly>
+            {won(m.monthly)}<small>/월</small>
+          </b>
+          <span className="rcpt__totsep" aria-hidden="true">·</span>
+          <span className="rcpt__toty">1년</span>
+          <b className="rcpt__totm rcpt__totm--year tabular" data-rcpt-yearly>
+            {won(m.yearly)}<small>/년</small>
+          </b>
+        </div>
+        <p className="rcpt__rx" data-rcpt-rx aria-live="polite">
+          <span className="rcpt__rxk">처방</span>
+          <b>{m.prescription}</b>
+        </p>
+        <div className="rcpt__rule rcpt__rule--dash" aria-hidden="true" />
+        {foot}
+      </div>
+    </aside>
+  );
+}
+
+export default function HeroApp({ds}) {
+  const ix = useMemo(() => makeIndex(ds), [ds]);
+  const store = useStore();
+  const st = useMemo(() => effective(store), [store]);
+  const [moment, setMoment] = useState('cancel');
+  const [copied, setCopied] = useState(false);
+  const copiedTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+
+  /* 실제 선택(demo=false)일 때만 localStorage·?ott= 에 저장한다. 예시 미리보기는 저장하지 않는다. */
+  useEffect(() => {
+    if (store.demo) return;
+    try {
+      localStorage.setItem(OTT_KEY_STORE, JSON.stringify(store.none ? ['none'] : store.otts));
+    } catch (e) {
+      /* ignore */
+    }
+    syncUrl(store);
+  }, [store]);
+
+  const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
+  const sim = useMemo(() => computeCancelSim(ds, PRICING, st, store.sim), [ds, st, store.sim]);
+
+  const weekCompact = useMemo(() => {
+    const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
+    const e = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
+    const a = m ? `${m[1]} ${m[2]}주차` : ds.meta.week_label;
+    const b = e ? `${e[1]}.${e[2]}` : '';
+    return b ? `${a} · ${b}` : a;
+  }, [ds]);
+
+  const chipValues = store.demo ? ['all'] : store.none ? ['none'] : store.otts.length ? store.otts : ['all'];
+
+  const onChips = useCallback(
+    (vals) => {
+      const arr = (Array.isArray(vals) ? vals : [vals]).filter(Boolean);
+      const rest = arr.filter((k) => k !== 'all' && k !== 'none').filter((k, i, a) => a.indexOf(k) === i);
+      /* 예시 미리보기에서도 칩은 아무것도 눌리지 않은 상태(값 ['all'])라, 첫 클릭은 새 선택의 출발점이다. */
+      const prevAll = !store.none && store.otts.length === 0;
+      const prevNone = store.none;
+      const wantAll = arr.indexOf('all') >= 0;
+      const wantNone = arr.indexOf('none') >= 0;
+      if (wantAll && !prevAll) {
+        select([], false);
+        return;
+      }
+      if (wantNone && !prevNone) {
+        select([], true);
+        return;
+      }
+      if (rest.length) {
+        select(rest, false);
+        return;
+      }
+      if (wantNone && !prevAll) {
+        select([], true);
+        return;
+      }
+      select([], false);
+    },
+    [store]
+  );
+
+  const dockHint = store.demo
+    ? '내 OTT 고르기 — 지금은 예시(티빙 + 디즈니+)'
+    : store.none
+    ? '구독 없음 선택 중'
+    : store.otts.length
+    ? store.otts.map((k) => ix.OTT_NAME[k]).join(' + ') + ' 선택 중'
+    : '내 OTT 고르기';
+
+  const copyLink = useCallback(() => {
+    const q = ottQuery(st);
+    const url = window.location.origin + window.location.pathname + (q ? `?ott=${q}` : '');
+    copyPlain(url, () => {
+      setCopied(true);
+      clearTimeout(copiedTimer.current);
+      copiedTimer.current = setTimeout(() => setCopied(false), 1500);
+    });
+  }, [st]);
+
+  const onExample = useCallback(() => select(['tving', 'disneyplus'], false), []);
+  const onSimApply = useCallback(() => {
+    if (sim) applySim(sim.kept);
+  }, [sim]);
+
+  return (
+    <section className="hx" id="top" aria-labelledby="h1">
+      <div className="wrap hx__in">
+        <div className="hx__mast">
+          <p className="hx__eyebrow">
+            <span>
+              <b>{weekCompact}</b>
+            </span>
+            <span className="moments" role="group" aria-label="상황 골라 보기">
+              {MOMENTS.map((m) => (
+                <button
+                  key={m.key}
+                  type="button"
+                  className={'moment' + (moment === m.key ? ' is-on' : '')}
+                  data-moment={m.key}
+                  aria-pressed={moment === m.key}
+                  onClick={() => setMoment(m.key)}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </span>
+          </p>
+          <h1 className="hx__h1" id="h1">
+            내 OTT 해지 영수증
+          </h1>
+          <p className="hx__sub" id="heroMoment">
+            {(MOMENTS.find((m) => m.key === moment) || MOMENTS[0]).text}
+          </p>
+        </div>
+        <div className="hero__ott" role="group" aria-label="내 OTT 선택 — 누르면 영수증이 바로 계산돼요">
+          <p className="hero__otth">
+            {!store.demo && !store.otts.length && !store.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
+            {dockHint}
+          </p>
+          <div className="chips" id="ottChips">
+            <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
+              {ix.OTT.map((k) => (
+                <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
+                  <span className="chip-in">
+                    <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
+                    <OttMark k={k} size={14} className="chip__logo" />
+                    <span>{ix.OTT_NAME[k]}</span>
+                  </span>
+                </ToggleButton>
+              ))}
+              <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
+                구독 없음
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </div>
+        </div>
+        <Receipt
+          m={rcpt}
+          sim={sim}
+          pricing={PRICING}
+          copied={copied}
+          onCopy={copyLink}
+          onExample={onExample}
+          demo={store.demo}
+          onSimToggle={toggleSim}
+          onSimReset={resetSim}
+          onSimApply={onSimApply}
+        />
+      </div>
+    </section>
+  );
+}

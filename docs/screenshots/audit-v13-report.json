@@ -1,0 +1,1059 @@
+{
+ "version": "v13",
+ "generated_at": "2027-01-01T03:43:56+0900",
+ "passed": 210,
+ "total": 210,
+ "failed": [],
+ "results": [
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 320 ≤ 320)"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "영수증 렌더 284×579"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 360 ≤ 360)"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "영수증 렌더 324×552"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 390 ≤ 390)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "영수증 렌더 354×557"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 768 ≤ 768)"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "영수증 렌더 520×622"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 1024 ≤ 1024)"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "영수증 렌더 520×622"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 1440 ≤ 1440)"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "OTT 칩 8개(7곳 + 구독 없음) — 8"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "영수증 렌더 520×622"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": ".dash__score 0건 (0)"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "h1 「내 OTT 해지 영수증」 — '내 OTT 해지 영수증'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "첫 화면 헤드라인 「내 OTT 해지 영수증」"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 890 ≤ 900)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "영수증 top 268"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "영수증 폭 520px (데스크톱 480~540)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "헤드라인 kind/tone — partial_waste/danger"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "빨간 잉크 「연 ₩84,000 낭비」 — '연 ₩84,000 낭비 AI 추천 0편 OTT 1곳 해지 가능'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "메인 타이포 46.4px (40~48px tabular-nums)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "헤드라인이 감열지 안쪽에 머문다"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "기본 진입 = 예시 미리보기 (mode selected · demo 1)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "예시 띠 노출 — '예시 미리보기 티빙 + 디즈니+를 구독 중이라고 가정했어요. 위 OTT 칩을 누르면 내 영수증으로 바뀝니다.'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "부록은 닫힌 채 시작"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "부록이 폴드 아래 (top 917 ≥ 900)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "첫 화면에 순위 그리드·퀴즈·WoW 없음 (visible False/False/False/False)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "예시 상태에서 칩은 아무것도 눌리지 않음 (0)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "품목 2곳 모두 [해지해 보기] 버튼 — ['해지해 보기', '해지해 보기']"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "디즈니+에만 「낭비 경고」 스탬프 — ['낭비 경고']"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "품목 = 티빙·디즈니+ — ['tving', 'disneyplus']"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "3칸 스트립 AI 1위·편당 가격·1위 평균 나이 — ['AI 1위 3/9 못 봄 5', '편당 가격 ₩735 /편', '1위 평균 나이 10.0년 신작 1편']"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "「이 판정 링크 복사」 버튼 — '이 판정 링크 복사'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "「매주 월요일 06:00 자동 갱신」 — '↻ 매주 월요일 06:00 자동 갱신'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "출처 GenRank.com 2026-53주 · 요금 확인일 — '출처: GenRank.com 2026-53주 · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "첫 화면 헤드라인 「내 OTT 해지 영수증」"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 824 ≤ 844)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "영수증 top 267"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "영수증 폭 354px (데스크톱 480~540)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "헤드라인 kind/tone — partial_waste/danger"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "빨간 잉크 「연 ₩84,000 낭비」 — '연 ₩84,000 낭비 AI 추천 0편 OTT 1곳 해지 가능'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "메인 타이포 40px (40~48px tabular-nums)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "헤드라인이 감열지 안쪽에 머문다"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "기본 진입 = 예시 미리보기 (mode selected · demo 1)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "예시 띠 노출 — '예시 미리보기 티빙 + 디즈니+를 구독 중이라고 가정했어요. 위 OTT 칩을 누르면 내 영수증으로 바뀝니다.'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "부록은 닫힌 채 시작"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "부록이 폴드 아래 (top 847 ≥ 844)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "첫 화면에 순위 그리드·퀴즈·WoW 없음 (visible False/False/False/False)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "예시 상태에서 칩은 아무것도 눌리지 않음 (0)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "품목 2곳 모두 [해지해 보기] 버튼 — ['해지해 보기', '해지해 보기']"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "모바일 [해지해 보기] 터치 높이 ≥ 36px — [38, 38]"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "디즈니+에만 「낭비 경고」 스탬프 — ['낭비 경고']"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "품목 = 티빙·디즈니+ — ['tving', 'disneyplus']"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "3칸 스트립 AI 1위·편당 가격·1위 평균 나이 — ['AI 1위 3/9 못 봄 5', '편당 가격 ₩735 /편', '1위 평균 나이 10.0년 신작 1편']"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "「이 판정 링크 복사」 버튼 — '이 판정 링크 복사'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "「매주 월요일 06:00 자동 갱신」 — '↻ 매주 월요일 06:00 자동 갱신'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "출처 GenRank.com 2026-53주 · 요금 확인일 — '출처: GenRank.com 2026-53주 · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "시뮬레이션 결과 띠(.rcpt__sim[data-sim]) 등장"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "「연 ₩84,000 절약」 — 연 ₩84,000 절약"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "잃는 AI 1위 0편 · 없음 — 0편 / 없음"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "전체 44편: 17편 → 17편 (변화 없음) — '17편 → 17편 (변화 없음)'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "해지 후 요금 월 ₩5,500 · 연 ₩66,000 — '월 ₩5,500 · 연 ₩66,000'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "문구 「디즈니+를 해지하면」 — '디즈니+를 해지하면'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "버튼 [원래대로] · [이 조합으로 확정]"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "시뮬 띠 role=status aria-live (status)"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "표시값 == receipt.compute_cancel_sim 실측"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "전체 편수·해지 후 요금 == 실측"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "디즈니+ 품목 data-sim=1 · rcpt__item--sim"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "디즈니+ 이름 취소선 — 'line-through'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "빨간 「해지 시뮬」 스탬프 — '해지 시뮬'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "누른 버튼 aria-pressed=true · 「해지 해제」 — '해지 해제'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "티빙 품목은 그대로 (취소선 0)"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "시뮬 중에는 헤드라인 대신 시뮬 띠"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "시뮬은 실제 선택(localStorage)을 바꾸지 않는다"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "시뮬 중에도 칩 선택 불변"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "[원래대로] → 시뮬 띠 사라짐"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "[원래대로] → 헤드라인 복귀 — '연 ₩84,000 낭비 AI 추천 0편 OTT 1곳 해지 가능'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "원래대로 → 디즈니+ 「낭비 경고」 스탬프 · [해지해 보기]로 복귀"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "[이 조합으로 확정] → 실제 선택으로 전환 (demo 0 · mode selected)"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "확정 후 품목 = 티빙만 — ['tving']"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "확정 후 헤드라인 「편당 ₩324」 — '편당 ₩324 월 ₩5,500으로 전체 44편 중 17편(38.6%) 커버'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "URL ?ott=tving — '?ott=tving'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "localStorage gr-ott:otts == [\"tving\"] — '[\"tving\"]'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "칩은 티빙만 눌림 — ['티빙티빙']"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "처방이 티빙 기준으로 갱신 — '처방티빙 하나만으로 전체 44편 중 17편(38.6%) 커버 · 가장 가성비 좋음'"
+  },
+  {
+   "group": "C·디즈니+해지",
+   "ok": true,
+   "msg": "칩 안내가 실제 선택으로 갱신 — '티빙 선택 중'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "넷플릭스 단독 헤드라인 「편당 ₩280」"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "잃는 AI 1위 7편 — '7편'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "잃는 작품 1줄 — '갯마을 차차차 · Breaking Bad 외 5편'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "전체 44편: 25편 → 0편 (-25편) — '25편 → 0편 (-25편)'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "해지 후 요금 월 ₩0 · 연 ₩0 — '월 ₩0 · 연 ₩0'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "문구 — '넷플릭스를 해지하면'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "Python 실측 == 화면"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "넷플릭스 취소선 + 해지 시뮬 스탬프"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "같은 버튼을 다시 누르면 해지 시뮬 해제(토글)"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "전부 해지 확정 → 빈 상태(아직 고른 OTT 없음) — empty"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "URL·저장값 비움 — '' / '[]'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "빈 상태 예시 버튼 — '예시로 보기 — 티빙 + 디즈니+'"
+  },
+  {
+   "group": "C·넷플릭스해지",
+   "ok": true,
+   "msg": "예시 버튼 → 티빙+디즈니+ 실제 선택 (?ott=tving,disneyplus)"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "두 곳 해지 → 연 ₩150,000 절약 — '₩150,000'"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "잃는 AI 1위 3편 — '갯마을 차차차 · 언내추럴 외 1편'"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "전체 44편 17편 → 0편 (-17편) — '17편 → 0편 (-17편)'"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "문구 — '티빙·디즈니+를 해지하면'"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "두 품목 모두 해지 시뮬 상태"
+  },
+  {
+   "group": "C·다중해지",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "C·7곳중2곳해지",
+   "ok": true,
+   "msg": "연 ₩202,800 절약 — '₩202,800'"
+  },
+  {
+   "group": "C·7곳중2곳해지",
+   "ok": true,
+   "msg": "잃는 AI 1위 0편 — 0편 / 없음"
+  },
+  {
+   "group": "C·7곳중2곳해지",
+   "ok": true,
+   "msg": "전체 편수·요금 == 실측 — 36편 → 36편 (변화 없음) · 월 ₩33,790 · 연 ₩405,480"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "부록 펼침 — aria-expanded true · 버튼 「부록 접기」"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "탭 4개 · 첫 탭 판정 근거 44편 선택 — ['proof:true', 'bias:false', 'weekly:false', 'source:false']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "패널 4개 중 proof 만 보임 — ['proof:v', 'bias:h', 'source:h', 'weekly:h']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "탭 라벨 — ['01 판정 근거 44편', '02 AI 편향·사각지대', '03 주간 변동·반전 퀴즈', '04 데이터 출처·API']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "탭1 — 1위 9편 포스터 카드 9장 보임"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "전체 44편 행 44개"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "분야 필터(전체+4묶음) — ['전체 44', '한국드라마', '해외시리즈', '애니', '예능·다큐']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "44행 각각 봤어요·찜 버튼(44) · GenRank 원문 링크(44)"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "봤어요 1탭 → aria-pressed true · localStorage 저장 — [\"hometown-cha-cha-cha\"]"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "빠른 필터 카운트 연동 — ['전체 (9)', '볼 수 있음 (3)', '무료 (1)', '못 봄 (5)', '안 본 것 (8)', '찜 (0)']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "포스터 카드 클릭 → 드로어 「갯마을 차차차」"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "드로어 GenRank 원문 ↗ — {'txt': 'GenRank 원문 ↗', 'href': 'https://www.genrank.com/ko-kr/e/갯마을-차차차', 'blank': '_blank'}"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "드로어 봤어요·찜 버튼 2개"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "드로어 닫기"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "하나만 더 목록 5행 · 지금 내 OTT 「티빙 × 디즈니+ ×」"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "「오늘 뭐 보지?」 버튼 유지"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "탭 2 활성 — bias"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "OTT 편향 지수 표 6행 — 6"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "ChatGPT×티빙 75.0% — 75.0"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "공급 편중 막대 7곳 — 7"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "AI 비교(히트맵 10행 · 질문 보드 8탭)"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "GenRank 원문 링크 21개"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "사각지대 내부 탭 전환(시간 왜곡) — 'AI는 새 작품보다 옛 명작부터 꼽는다' · 4구간"
+  },
+  {
+   "group": "D·AI편향",
+   "ok": true,
+   "msg": "사각지대 내부 탭 전환(표심 격차) — 사실 6개"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "탭 3 활성 — 퀴즈·WoW·한눈에 보임 (True/True/True)"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "반전 퀴즈 첫 문항·답 숨김 — 'AI 6곳이 코미디 시리즈 1~5위로 꼽은 작품, 평균 몇 년 전 작품일까요?'"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "퀴즈 탭 3개 — ['시간 왜곡', 'AI 편향', '이번 주 급변']"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "답 보기 → 정답 「27.6년 전」 · 1998.4년작"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "근거 GenRank 원문 ↗ — {'t': 'GenRank 코미디 시리즈 원문 ↗', 'h': 'https://www.genrank.com/ko-kr/c/content-tv-comedy'}"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "2번째 문항 — ChatGPT 75% vs 네이버 AI탭 25% / 3배 차이"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "3번째 문항 — 「슈츠」 +202계단 (03 / 03)"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "다음 반전 → 첫 문항·답 숨김으로 순환"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 상승 3 · 하락 3 대칭 — 3/3"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 제목 — '지난주보다 16편의 순위가 바뀌었어요'"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 보드에 플랫폼명 항목 0건"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 각주 — 플랫폼명 1건 제외"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 모집단 39편 · 자동 갱신 문구"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "WoW 슈츠 204→2 +202"
+  },
+  {
+   "group": "D·주간퀴즈",
+   "ok": true,
+   "msg": "이번 주 한눈에 — '이번 주 한눈에 GenRank.com 2026-53주 1위 9편 평균 나이 12.4년 평균 2013.6년작 지난주 대비 순위 변동 16편 실제 '"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "탭 4 활성"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "데이터 출처 Q&A 7개 — 7"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "첫 Q&A — '누가, 언제 쓰나요?'"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "GenRank.com 딥링크 5개 — ['https://www.genrank.com/ko-kr', 'https://www.genrank.com/ko-kr/data', 'https://www.genrank.com/ko-kr/data']"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "데이터 신선도 · 최신 확인 버튼"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "데이터 출처·기술 상세 — '순위·질문·표심GenRank.com 한국어 지수 2026-53주 (2026년 12월 27일 에디션) · 방법'"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "섹션 제목·번호 — 04 데이터 출처 / 이 데이터는 어디서 왔나요?"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "부록 접기 → 다시 닫힘"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 1031})"
+  },
+  {
+   "group": "D·데이터출처",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR h1 「내 OTT 해지 영수증」"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 첫 화면 — 예시(티빙+디즈니+) · 부분 낭비(danger)"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 영수증 — 연 ₩84,000 낭비"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 예시 미리보기 띠"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 품목별 [해지해 보기] 버튼 (data-sim-toggle 2)"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 자동 갱신 · GenRank.com 2026-53주"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 접이식 부록(닫힘) · 탭 4 · 패널 4"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 부록 안 React 마운트 지점 5개"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 퀴즈·WoW·한눈에"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 히어로 v13 · 상황 문구 · 7개 OTT 칩"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR — .dash__score·download·사진 저장·공유 PNG 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "「라팔텔」 오타 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "DOM [download] 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "본문에 사진 저장·공유 PNG·이미지 저장 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "본문에 「라팔텔」 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "canvas(이미지 캡처) 0건"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "판정 링크 복사 버튼 유지"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "라이브 DOM 도 SSR 과 같은 예시 영수증 — {'hv': '₩84,000', 'demo': '1'}"
+  }
+ ]
+}

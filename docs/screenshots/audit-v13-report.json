@@ -1,8 +1,8 @@
 {
- "version": "v13.1",
- "generated_at": "2027-01-01T04:15:52+0900",
- "passed": 264,
- "total": 264,
+ "version": "v13.2",
+ "generated_at": "2027-01-01T05:22:58+0900",
+ "passed": 330,
+ "total": 330,
  "failed": [],
  "results": [
   {
@@ -33,7 +33,7 @@
   {
    "group": "A·320px",
    "ok": true,
-   "msg": "영수증 렌더 284×606"
+   "msg": "영수증 렌더 284×585"
   },
   {
    "group": "A·320px",
@@ -73,7 +73,7 @@
   {
    "group": "A·360px",
    "ok": true,
-   "msg": "영수증 렌더 324×554"
+   "msg": "영수증 렌더 324×547"
   },
   {
    "group": "A·360px",
@@ -113,7 +113,7 @@
   {
    "group": "A·390px",
    "ok": true,
-   "msg": "영수증 렌더 354×561"
+   "msg": "영수증 렌더 354×551"
   },
   {
    "group": "A·390px",
@@ -153,7 +153,7 @@
   {
    "group": "A·768px",
    "ok": true,
-   "msg": "영수증 렌더 520×629"
+   "msg": "영수증 렌더 520×609"
   },
   {
    "group": "A·768px",
@@ -193,7 +193,7 @@
   {
    "group": "A·1024px",
    "ok": true,
-   "msg": "영수증 렌더 520×629"
+   "msg": "영수증 렌더 520×609"
   },
   {
    "group": "A·1024px",
@@ -233,7 +233,7 @@
   {
    "group": "A·1440px",
    "ok": true,
-   "msg": "영수증 렌더 520×629"
+   "msg": "영수증 렌더 520×609"
   },
   {
    "group": "A·1440px",
@@ -253,17 +253,17 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 861 ≤ 900)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 834 ≤ 900)"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 899 ≤ 900)"
+   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 871 ≤ 900)"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "영수증 top 232"
+   "msg": "영수증 top 225"
   },
   {
    "group": "B·1440×900",
@@ -298,7 +298,37 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "예시 띠 노출 — '예시 미리보기 티빙+디즈니+ 구독 중 가정 — 위 칩 누르면 내 영수증'"
+   "msg": "예시 미리보기 · 저장 안 함 — '예시 미리보기 티빙+디즈니+ 구독 중 가정 — 저장 안 함'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 저장 상태 띠 = demo · 감열지 안 · 저장 행 없음 — {'save': 'demo', 'h': 50, 'inPaper': True}"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': True, 'h': 24}"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 내 OTT 변동 문장 — 이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 자동 갱신 문구 — 데스크톱 노출 · 모바일 변동 있을 때 숨김 (True)"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 영수증 머리 정체성 — 'OTT 구독 해지·교체 영수증 시뮬레이터'"
+  },
+  {
+   "group": "B·1440×900",
+   "ok": true,
+   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
   },
   {
    "group": "B·1440×900",
@@ -308,12 +338,12 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? · GenRank.com 2026년 53주차 AI 6곳 1위 9편'"
+   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 672, 'bottom': 714, 'width': 476}, 'btnH': 30}"
+   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 669, 'bottom': 711, 'width': 476}, 'btnH': 30}"
   },
   {
    "group": "B·1440×900",
@@ -343,7 +373,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 922 ≥ 900)"
+   "msg": "부록이 폴드 아래 (top 904 ≥ 900)"
   },
   {
    "group": "B·1440×900",
@@ -398,17 +428,17 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 800 ≤ 844)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 784 ≤ 844)"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 840 ≤ 844)"
+   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 823 ≤ 844)"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "영수증 top 240"
+   "msg": "영수증 top 233"
   },
   {
    "group": "B·390×844",
@@ -443,7 +473,37 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "예시 띠 노출 — '예시 미리보기 티빙+디즈니+ 구독 중 가정 — 위 칩 누르면 내 영수증'"
+   "msg": "예시 미리보기 · 저장 안 함 — '예시 미리보기 티빙+디즈니+ 구독 중 가정 — 저장 안 함'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 저장 상태 띠 = demo · 감열지 안 · 저장 행 없음 — {'save': 'demo', 'h': 41, 'inPaper': True}"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': False, 'h': 19}"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 내 OTT 변동 문장 — 이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 자동 갱신 문구 — 데스크톱 노출 · 모바일 변동 있을 때 숨김 (False)"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 영수증 머리 정체성 — 'OTT 구독 해지·교체 영수증 시뮬레이터'"
+  },
+  {
+   "group": "B·390×844",
+   "ok": true,
+   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
   },
   {
    "group": "B·390×844",
@@ -453,12 +513,12 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? · GenRank.com 2026년 53주차 AI 6곳 1위 9편'"
+   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 607, 'bottom': 651, 'width': 328}, 'btnH': 34}"
+   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 611, 'bottom': 651, 'width': 328}, 'btnH': 32}"
   },
   {
    "group": "B·390×844",
@@ -488,7 +548,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 859 ≥ 844)"
+   "msg": "부록이 폴드 아래 (top 848 ≥ 844)"
   },
   {
    "group": "B·390×844",
@@ -843,12 +903,17 @@
   {
    "group": "C2·교체처방적용",
    "ok": true,
-   "msg": "파레토 6단계 · 연결 문장 — ₩0 무료 1편 → ₩5,500 17편 → ₩7,000 25편 → ₩12,500 33편 → ₩18,000 35편 → ₩25,900 36편"
+   "msg": "파레토 6단계 · 연결 문장(무료 AI 1위 vs 전체 N/44편) — ₩0 무료 AI 1위 1편 → ₩5,500 전체 17/44편 → ₩7,000 전체 25/44편 → ₩12,500 전체 33/44편 → ₩18,000 전체 35/44편 → ₩25,900 전체 36/44편"
   },
   {
    "group": "C2·교체처방적용",
    "ok": true,
-   "msg": "파레토 단계 값 실측 일치 — [('free', '₩0', '무료', '무료 1편', 'AI 1위 무료 1편'), ('tving', '₩5,500', '티빙', '17편', 'AI 1위 3/9'), ('netflix', '₩7,000', '넷플릭스', '25편', 'AI 1위 7/9'), ('netflix,tving', '₩12,500', '넷플릭스+티빙', '33편', 'AI 1위 8/9'), ('netflix,tving,wavve', '₩18,000', '넷플릭스+티빙+웨이브', '35편', 'AI 1위 8/9'), ('netflix,tving,wavve,watcha', '₩25,900', '넷플릭스+티빙+웨이브+왓챠', '36편', 'AI 1위 8/9')]"
+   "msg": "파레토 단계 값 실측 일치(무료 AI 1위 1편 · 전체 N/44편) — [('free', '₩0', '무료', '무료 AI 1위 1편', '전체 0/44편'), ('tving', '₩5,500', '티빙', '전체 17/44편', 'AI 1위 3/9'), ('netflix', '₩7,000', '넷플릭스', '전체 25/44편', 'AI 1위 7/9'), ('netflix,tving', '₩12,500', '넷플릭스+티빙', '전체 33/44편', 'AI 1위 8/9'), ('netflix,tving,wavve', '₩18,000', '넷플릭스+티빙+웨이브', '전체 35/44편', 'AI 1위 8/9'), ('netflix,tving,wavve,watcha', '₩25,900', '넷플릭스+티빙+웨이브+왓챠', '전체 36/44편', 'AI 1위 8/9')]"
+  },
+  {
+   "group": "C2·교체처방적용",
+   "ok": true,
+   "msg": "파레토 카드 — 무료는 「무료 AI 1위 1편」, 유료는 전부 「전체 N/44편」으로 지표 분리"
   },
   {
    "group": "C2·교체처방적용",
@@ -938,7 +1003,7 @@
   {
    "group": "C2·전체7곳",
    "ok": true,
-   "msg": "전체 7곳은 파레토 단계 없음이 아니라 단계는 6개 · 현재 없음 — {'step': 'netflix,tving,wavve,watcha', 'pressed': 'false', 'cur': False, 'cost': '₩25,900', 'name': '넷플릭스+티빙+웨이브+왓챠', 'count': '36편', 'meta': 'AI 1위 8/9'}"
+   "msg": "전체 7곳은 파레토 단계 없음이 아니라 단계는 6개 · 현재 없음 — {'step': 'netflix,tving,wavve,watcha', 'pressed': 'false', 'cur': False, 'cost': '₩25,900', 'name': '넷플릭스+티빙+웨이브+왓챠', 'count': '전체 36/44편', 'meta': 'AI 1위 8/9'}"
   },
   {
    "group": "C2·전체7곳",
@@ -963,7 +1028,12 @@
   {
    "group": "D·부록열기",
    "ok": true,
-   "msg": "탭 라벨 — ['01 판정 근거 44편', '02 AI 편향·사각지대', '03 주간 변동·반전 퀴즈', '04 데이터 출처·API']"
+   "msg": "v13.2 탭 라벨 — ['01 판정 근거 44편 (영수증 커버 원천)', '02 AI 6곳 산출 내역', '03 주간 변동 데이터 (WoW)', '04 데이터 출처 · API']"
+  },
+  {
+   "group": "D·부록열기",
+   "ok": true,
+   "msg": "v13.2 부록 제목·톤 — {'h': '판정 근거 데이터 (심사·검증용 원본)', 'eb': '부록 원본 검증용', 'sum': '영수증 숫자의 감사 근거 — 1위 9편 → 전체 44편 커버 원천 · AI 6곳 산출 내역 · 주간 변동 데이터(WoW) 16편 · 데이터 출처·API — 4개 탭', 'tv': '영수증 숫자의 감사 근거 · 원본 검증용'}"
   },
   {
    "group": "D·부록열기",
@@ -1183,10 +1253,225 @@
   {
    "group": "D·데이터출처",
    "ok": true,
-   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 1036})"
+   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 1017})"
   },
   {
    "group": "D·데이터출처",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "첫 방문 예시는 localStorage 에 아무것도 저장하지 않는다 (gr-ott:otts · gr-ott:last_receipt null)"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "띠 상태 demo · 저장 행 없음"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': 159, 'y': 1152, 'flash': None, 'rowVis': None, 'expanded': 'true'}"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "#wow 보드로 스크롤 (y 0→1152 · wowTop 159)"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "대표 이동 작품 「지구마불 세계여행」은 WoW 보드 TOP3(슈츠 · Better Call Saul · 유 퀴즈) 밖 — 강조 없음이 정상 (flash None)"
+  },
+  {
+   "group": "F·저장·WoW",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "실제 선택 — 예시 띠 없음 · 첫 저장 안내 — {'demo': '0', 'save': 'first', 'cmp': 'first', 'txt': '✓ 이 브라우저에 저장됨 조합을 바꾸면 지난 판정과 비교해 드려요', 'k': '✓ 이 브라우저에 저장됨', 'hasDemo': False}"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "「✓ 이 브라우저에 저장됨」 + 첫 저장 안내 — '✓ 이 브라우저에 저장됨 조합을 바꾸면 지난 판정과 비교해 드려요'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "gr-ott:last_receipt 스냅샷 실측 — {'otts': ['tving', 'disneyplus'], 'none': False, 'monthly': 12500, 'waste_yearly': 84000, 'covered': 17, 'core': '연 ₩84,000 낭비'}"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "조합 변경 → 「지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적」 — '✓ 이 브라우저에 저장됨 지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "선택·URL 갱신 — '?ott=tving' / '[\"tving\"]'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "스냅샷이 새 판정으로 갱신 — {'otts': ['tving'], 'none': False, 'monthly': 5500, 'waste_yearly': 0, 'covered': 17, 'core': '연 ₩0 최적'}"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "티빙 단독 내 OTT 변동 — '이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2 ↻ 매주 월요일 06:00 자동 갱신 ›'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "재방문 → 「지난번과 같은 판정 — 연 ₩0 최적 · 17편」 — '✓ 이 브라우저에 저장됨 지난번과 같은 판정 — 연 ₩0 최적 · 17편'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "재방문 URL 복원 — '?ott=tving'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "커버 변화 비교 — '✓ 이 브라우저에 저장됨 지난번 연 ₩0 최적 (커버 17편) → 지금 33편'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "URL·저장값 — '?ott=tving,netflix' / '[\"tving\",\"netflix\"]'"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "티빙+넷플릭스 내 OTT 변동 — {'count': '10', 'work': 'suits', 'delta': '202', 'txt': '이번 주 내 OTT 변동: 10편 순위 이동 · ▲ 슈츠 +202 ↻ 매주 월요일 06:00 자동 갱신 ›'}"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 1119}"
+  },
+  {
+   "group": "F·저장비교",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·0편·쿠팡플레이",
+   "ok": true,
+   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
+  },
+  {
+   "group": "F·0편·쿠팡플레이",
+   "ok": true,
+   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 ›'"
+  },
+  {
+   "group": "F·0편·쿠팡플레이",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·0편·구독 없음",
+   "ok": true,
+   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
+  },
+  {
+   "group": "F·0편·구독 없음",
+   "ok": true,
+   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 ›'"
+  },
+  {
+   "group": "F·0편·구독 없음",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·해지절약우선",
+   "ok": true,
+   "msg": "해지 절약 우선 — '해지 절약 우선 쿠팡플레이·디즈니+·라프텔 해지 → 월 ₩25,900 · 같은 36편 · 연 ₩297,480 절약'"
+  },
+  {
+   "group": "F·해지절약우선",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·해지절약우선",
+   "ok": true,
+   "msg": "해지 절약 우선 — '해지 절약 우선 디즈니+ 해지 → 월 ₩25,900 · 같은 36편 · 연 ₩84,000 절약'"
+  },
+  {
+   "group": "F·해지절약우선",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "시뮬 중에는 교체 처방·파레토 ✓·해지 절약 우선 숨김 (띠는 유지) — {'sim': True, 'has': False, 'swap': False, 'pok': False, 'sf': False, 'band': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "[원래대로] → 안내 복귀 — {'sim': False, 'has': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "시뮬 중에는 교체 처방·파레토 ✓·해지 절약 우선 숨김 (띠는 유지) — {'sim': True, 'has': False, 'swap': False, 'pok': False, 'sf': False, 'band': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "[원래대로] → 안내 복귀 — {'sim': False, 'has': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "시뮬 중에는 교체 처방·파레토 ✓·해지 절약 우선 숨김 (띠는 유지) — {'sim': True, 'has': False, 'swap': False, 'pok': False, 'sf': False, 'band': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "[원래대로] → 안내 복귀 — {'sim': False, 'has': True}"
+  },
+  {
+   "group": "F·시뮬중복제거",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "F·파레토라벨",
+   "ok": true,
+   "msg": "펼침 연결 문장 — ₩0 무료 AI 1위 1편 → ₩5,500 전체 17/44편 → ₩7,000 전체 25/44편 → ₩12,500 전체 33/44편 → ₩18,000 전체 35/44편 → ₩25,900 전체 36/44편"
+  },
+  {
+   "group": "F·파레토라벨",
+   "ok": true,
+   "msg": "첫 단계 카드 — {'step': 'free', 'pressed': 'false', 'cur': False, 'cost': '₩0', 'name': '무료', 'count': '무료 AI 1위 1편', 'meta': '전체 0/44편'}"
+  },
+  {
+   "group": "F·파레토라벨",
+   "ok": true,
+   "msg": "유료 5단계 — 편수는 전부 「전체 N/44편」 · 메타는 「AI 1위 N/9」"
+  },
+  {
+   "group": "F·파레토라벨",
    "ok": true,
    "msg": "JS 오류 0건 (발견 [])"
   },
@@ -1208,7 +1493,32 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR 예시 미리보기 띠"
+   "msg": "SSR v13.2 저장 상태 띠 — 예시 미리보기 · 저장 안 함"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 예시에는 저장 행 없음"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR v13.2 내 OTT 변동 띠 — 4편 순위 이동 · ▲ 지구마불 세계여행 +2"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR v13.2 자동 갱신 — 띠 안으로 이동(발바닥 별도 줄 0)"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR v13.2 영수증 머리 — OTT 구독 해지·교체 영수증 시뮬레이터"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 예시에는 해지 절약 우선 없음(교체 처방이 있으므로)"
   },
   {
    "group": "E·정적",
@@ -1243,12 +1553,27 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR <title> 에 「AI 6곳」"
+   "msg": "SSR <title> — 정체성(OTT 구독 해지·교체 영수증 시뮬레이터) + AI 6곳 1위 9편"
   },
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR meta description 에 「AI 6곳」"
+   "msg": "SSR meta description — 정체성 + AI 6곳"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 헤더 워드마크·og:site_name — 해지 영수증 정체성"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR v13.2 부록 탭 라벨 4개"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR v13.2 부록 제목·요약 — 심사·검증용 원본"
   },
   {
    "group": "E·정적",
@@ -1273,7 +1598,12 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR 파레토 최적 조합 6단계 · 체인 (steps 6)"
+   "msg": "SSR 파레토 최적 조합 6단계 · 체인 — 무료 AI 1위 1편 vs 전체 N/44편 (steps 6)"
+  },
+  {
+   "group": "E·정적",
+   "ok": true,
+   "msg": "SSR 파레토 카드 라벨 — 지표 분리(무료 AI 1위 1편 · 전체 N/44편)"
   },
   {
    "group": "E·정적",

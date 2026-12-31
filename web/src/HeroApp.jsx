@@ -3,9 +3,96 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 
 import {OTT_KEY_STORE, makeIndex} from './logic.js';
 import {OttMark} from './Logos.jsx';
-import {computeReceipt, computeCancelSim, won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL} from './receipt.js';
+import {
+  computeReceipt, computeCancelSim, compareSnapshot, snapshotOf,
+  won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER,
+} from './receipt.js';
 import PRICING from './ott_pricing.json';
 import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
+
+/* v13.2 — 직전 저장 판정 스냅샷(localStorage gr-ott:last_receipt). 월 요금·연 낭비액·커버 수·요약만 남긴다. */
+export const SNAP_KEY_STORE = 'gr-ott:last_receipt';
+
+function loadLastSnapshot() {
+  try {
+    const raw = localStorage.getItem(SNAP_KEY_STORE);
+    if (raw == null) return null;
+    const s = JSON.parse(raw);
+    if (s && typeof s === 'object' && typeof s.monthly === 'number' && typeof s.waste_yearly === 'number' && typeof s.covered === 'number' && typeof s.core === 'string') return s;
+  } catch (e) {
+    /* ignore */
+  }
+  return null;
+}
+
+function saveSnapshot(snap) {
+  try {
+    localStorage.setItem(SNAP_KEY_STORE, JSON.stringify(snap));
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+/* ── v13.2 「이번 주 내 OTT 변동」 줄 — 누르면 부록 주간 탭 #wow 로 이동(enhance.js 위임 클릭) ── */
+function WoWRow({w}) {
+  const n = (w && w.count) || 0;
+  const lead = w && w.lead;
+  if (n > 0 && lead) {
+    const up = w.dir === 'up';
+    const signed = lead.delta > 0 ? `+${lead.delta}` : String(lead.delta);
+    return (
+      <button
+        type="button"
+        className="rcpt__wow"
+        data-rcpt-wow
+        data-count={n}
+        data-jump="weekly"
+        data-work={lead.id}
+        data-dir={w.dir}
+        data-delta={lead.delta}
+        aria-label={`이번 주 내 OTT 변동 ${w.label} — ${w.move}. 부록 주간 변동 근거 보기`}
+      >
+        <span className="rcpt__wowk">이번 주 내 OTT 변동:</span>{' '}
+        <b className="rcpt__wowc tabular">{n}편 순위 이동</b>{' '}
+        <span className="rcpt__sep" aria-hidden="true">·</span>{' '}
+        <span className="rcpt__wowm">
+          <b className={'rcpt__wowv rcpt__wowv--' + (up ? 'up' : 'down')} aria-hidden="true">{up ? '▲' : '▼'}</b> {lead.title}{' '}
+          <b className="rcpt__wowd tabular">{signed}</b>
+        </span>{' '}
+        <span className="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>
+        <span className="rcpt__wowgo" aria-hidden="true">›</span>
+      </button>
+    );
+  }
+  return (
+    <button type="button" className="rcpt__wow" data-rcpt-wow data-count="0" data-jump="weekly" aria-label="이번 주 내 OTT 변동 0편 — 부록 주간 변동 근거 보기">
+      <span className="rcpt__wowk">이번 주 내 OTT 변동</span>{' '}
+      <b className="rcpt__wowc tabular">0편</b>{' '}
+      <span className="rcpt__sep" aria-hidden="true">·</span>{' '}
+      <span className="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>
+      <span className="rcpt__wowgo" aria-hidden="true">›</span>
+    </button>
+  );
+}
+
+/* ── v13.2 「저장 상태 & 지난주 대비 변동」 띠 (scripts/receipt.py status_html 과 같은 DOM·문장) ── */
+function StatusBand({demo, cmp, wow}) {
+  const c = cmp || {kind: 'first', detail: '조합을 바꾸면 지난 판정과 비교해 드려요'};
+  return (
+    <div className="rcpt__status" data-rcpt-status data-save={demo ? 'demo' : c.kind}>
+      {demo ? (
+        <p className="rcpt__saved rcpt__saved--demo" data-rcpt-demo>
+          <b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 저장 안 함
+        </p>
+      ) : (
+        <p className="rcpt__saved" data-rcpt-saved data-cmp={c.kind}>
+          <b className="rcpt__savedk">✓ 이 브라우저에 저장됨</b> <span data-saved-cmp>{c.detail}</span>
+        </p>
+      )}
+      <WoWRow w={wow} />
+    </div>
+  );
+}
 
 /* v13 — 첫 화면 = 「내 OTT 해지 영수증」 하나. 상황 스위치 문장(scripts/build_site.py MOMENTS 와 같은 문장) */
 const MOMENTS = [
@@ -192,7 +279,7 @@ function ParetoStrip({m, onApply}) {
 }
 
 /* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle, onSimReset, onSimApply, onSwapApply}) {
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply}) {
   const checked = pricing.checked_at || m.checked_at || '';
   const basis = pricing.basis || m.basis || '';
   const footnote = pricing.footnote || m.footnote || '';
@@ -204,26 +291,19 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
           <path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
           <path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
-        OTT 해지 판정 영수증
+        {RECEIPT_KICKER}
       </p>
       <p className="rcpt__meta">
         GenRank.com {m.week_label} · AI 6곳 1위 {m.top1_total}편 기준 · {checked} 요금
       </p>
     </header>
   );
-  const demoNote = demo ? (
-    <p className="rcpt__demo" data-rcpt-demo>
-      <b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 위 칩 누르면 내 영수증
-    </p>
-  ) : null;
+  const status = <StatusBand demo={demo} cmp={cmp} wow={m.my_wow} />;
   const foot = (
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
       <p className="rcpt__src">
         출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span className="nw">{checked}</span> · {basis}
-      </p>
-      <p className="rcpt__refresh" data-rcpt-refresh>
-        <span className="rcpt__refreshk" aria-hidden="true">↻</span>매주 월요일 06:00 자동 갱신
       </p>
       {m.mode !== 'empty' ? (
         <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
@@ -239,7 +319,7 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
       <aside className="rcpt" id="receipt" data-receipt data-mode="empty" data-demo={demo ? '1' : '0'} aria-label="내 OTT 해지 영수증">
         <div className="rcpt__paper">
           {head}
-          {demoNote}
+          {status}
           <div className="rcpt__rule" aria-hidden="true" />
           <div className="rcpt__empty" data-rcpt-empty>
             <p className="rcpt__empty-t">아직 고른 OTT가 없어요</p>
@@ -313,7 +393,7 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
     <aside className="rcpt" id="receipt" data-receipt data-mode={m.mode} data-demo={demo ? '1' : '0'} aria-label="내 OTT 해지 영수증">
       <div className="rcpt__paper">
         {head}
-        {demoNote}
+        {status}
         <div className="rcpt__rule" aria-hidden="true" />
         {sim ? <SimBand sim={sim} onReset={onSimReset} onApply={onSimApply} /> : (
           <>
@@ -404,10 +484,15 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
           <span className="rcpt__rxk">처방</span>
           <b>{m.prescription}</b>
         </p>
-        {m.mode === 'selected' && m.swap ? <SwapBlock swap={m.swap} onApply={onSwapApply} /> : null}
-        {m.mode === 'selected' && m.pareto_optimal ? (
+        {!sim && m.mode === 'selected' && m.swap ? <SwapBlock swap={m.swap} onApply={onSwapApply} /> : null}
+        {!sim && m.mode === 'selected' && !m.swap && m.pareto_optimal ? (
           <p className="rcpt__pareto-ok" data-rcpt-pareto-ok>
             <b>{m.pareto_text}</b> <span>월 {won(m.monthly)} 이하에서 {m.covered_all}편보다 많이 보는 조합이 없어요</span>
+          </p>
+        ) : null}
+        {!sim && m.mode === 'selected' && !m.swap && !m.pareto_optimal && m.save_first ? (
+          <p className="rcpt__savefirst" data-rcpt-savefirst>
+            <b>{m.save_first.label}</b> <span>{m.save_first.text}</span>
           </p>
         ) : null}
         <div className="rcpt__rule rcpt__rule--dash" aria-hidden="true" />
@@ -427,6 +512,14 @@ export default function HeroApp({ds}) {
 
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
+  /* v13.2 — 직전 저장 스냅샷(gr-ott:last_receipt). 실제 선택일 때만 비교 문구를 갱신하고 새 스냅샷을 남긴다. */
+  const lastSnapRef = useRef(undefined);
+  if (lastSnapRef.current === undefined) lastSnapRef.current = loadLastSnapshot();
+  const [cmp, setCmp] = useState(null);
+
+  const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
+  const sim = useMemo(() => computeCancelSim(ds, PRICING, st, store.sim), [ds, st, store.sim]);
+
   /* 실제 선택(demo=false)일 때만 localStorage·?ott= 에 저장한다. 예시 미리보기는 저장하지 않는다. */
   useEffect(() => {
     if (store.demo) return;
@@ -436,10 +529,12 @@ export default function HeroApp({ds}) {
       /* ignore */
     }
     syncUrl(store);
-  }, [store]);
-
-  const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
-  const sim = useMemo(() => computeCancelSim(ds, PRICING, st, store.sim), [ds, st, store.sim]);
+    const cur = snapshotOf(rcpt);
+    setCmp(compareSnapshot(lastSnapRef.current, rcpt));
+    lastSnapRef.current = cur;
+    saveSnapshot(cur);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [store.demo, store.none, store.otts]);
 
   const weekCompact = useMemo(() => {
     const m = String(ds.meta.week_label || '').match(/(\d{4})-(\d+)주/);
@@ -571,6 +666,7 @@ export default function HeroApp({ds}) {
           onCopy={copyLink}
           onExample={onExample}
           demo={store.demo}
+          cmp={cmp}
           onSimToggle={toggleSim}
           onSimReset={resetSim}
           onSimApply={onSimApply}

@@ -1969,6 +1969,12 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
 .wow__list { list-style: none; display: grid; gap: 5px; padding: 0; margin: 0; }
 .wow__item { border: 1px solid rgba(245, 245, 244, 0.08); border-radius: 9px; background: rgba(0, 0, 0, 0.22); transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .wow__item:hover { background: rgba(245, 245, 244, 0.05); border-color: rgba(245, 245, 244, 0.18); }
+.wow__item.is-flash { animation: wowFlash 2.6s ease-out 1; }
+@keyframes wowFlash {
+  0% { background: rgba(244, 197, 106, 0.34); border-color: #F4C56A; box-shadow: 0 0 0 2px rgba(244, 197, 106, 0.35); }
+  55% { background: rgba(244, 197, 106, 0.24); border-color: #F4C56A; box-shadow: 0 0 0 1px rgba(244, 197, 106, 0.25); }
+  100% { background: rgba(0, 0, 0, 0.22); border-color: rgba(245, 245, 244, 0.08); box-shadow: none; }
+}
 .wow__link { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 11px 6px 8px; text-decoration: none; color: inherit; }
 .wow__link:hover { text-decoration: none; }
 .wow__pos { display: flex; align-items: baseline; justify-content: center; gap: 1px; height: 30px; line-height: 30px; border-radius: 6px; background: rgba(245, 245, 244, 0.06); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
@@ -1991,6 +1997,10 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
 @media (prefers-reduced-motion: reduce) {
   .quiz__answer { animation: none; }
   .quiz__tab, .quiz__btn { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* v13.2 — 애니메이션을 끄는 환경에서도 「내 OTT 변동」이 가리킨 WoW 행이 정적으로 강조되게 */
+  .wow__item.is-flash { animation: none; background: rgba(244, 197, 106, 0.24); border-color: #F4C56A; box-shadow: 0 0 0 1px rgba(244, 197, 106, 0.3); }
 }
 
 /* 태블릿 — 왼쪽에 제목·칩·반전 퀴즈, 오른쪽에 영수증 */
@@ -2210,12 +2220,43 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
 .hx .rcpt__head { text-align: center; }
 .hx .rcpt__kicker { justify-content: center; font-size: 12.5px; letter-spacing: 0.16em; font-weight: 800; color: #2A2C30; }
 .hx .rcpt__meta { margin-top: 5px; font-size: 9.5px; letter-spacing: 0.02em; color: #5B5E64; }
-.hx .rcpt__demo {
-  margin-top: 9px; padding: 7px 10px; border: 1px dashed rgba(20, 20, 22, 0.5); border-radius: 4px;
-  background: rgba(20, 20, 22, 0.055); text-align: left; font-size: 10.5px; line-height: 1.5; font-weight: 600;
+/* ── v13.2 저장 상태 & 지난주 대비 변동 띠 (영수증 머리 아래) ── */
+.hx .rcpt__status {
+  margin-top: 9px; border: 1px dashed rgba(20, 20, 22, 0.5); border-radius: 4px;
+  background: rgba(20, 20, 22, 0.055); text-align: left; overflow: hidden;
+}
+.hx .rcpt__saved {
+  margin: 0; padding: 6px 10px 5px; font-size: 10.5px; line-height: 1.42; font-weight: 600;
   color: #3A3C41; letter-spacing: -0.005em; word-break: keep-all;
 }
-.hx .rcpt__demo b { margin-right: 4px; padding: 1px 5px; border-radius: 2px; background: #141416; color: #F3EFE6; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; }
+.hx .rcpt__saved b { margin-right: 4px; font-weight: 800; }
+.hx .rcpt__saved--demo b { display: inline-block; padding: 1px 5px; border-radius: 2px; background: #141416; color: #F3EFE6; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; }
+.hx .rcpt__savedk { color: #14532D; letter-spacing: -0.01em; white-space: nowrap; }
+.hx .rcpt__saved[data-cmp="diff"] .rcpt__savedk, .hx .rcpt__saved[data-cmp="same"] .rcpt__savedk { color: #14532D; }
+.hx .rcpt__wow {
+  position: relative; display: block; width: 100%; margin: 0; padding: 5px 18px 6px 10px;
+  border: 0; border-top: 1px dashed rgba(20, 20, 22, 0.34); background: transparent;
+  text-align: left; cursor: pointer; font-family: "Pretendard", sans-serif;
+  font-size: 10px; line-height: 1.38; font-weight: 600; color: #2E3034; letter-spacing: -0.005em; word-break: keep-all;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+.hx .rcpt__wow:hover { background: rgba(20, 20, 22, 0.07); }
+.hx .rcpt__wow:focus-visible { outline: 2px solid #141416; outline-offset: -2px; }
+.hx .rcpt__wowk { font-weight: 800; color: #141416; }
+.hx .rcpt__wowc { font-weight: 800; color: #141416; }
+.hx .rcpt__sep { color: #8A8D92; }
+.hx .rcpt__wowm { color: #2E3034; font-weight: 700; }
+.hx .rcpt__wowv { font-weight: 800; }
+.hx .rcpt__wowv--up { color: #146C43; }
+.hx .rcpt__wowv--down { color: #B3261E; }
+.hx .rcpt__wowd { font-weight: 800; color: #141416; }
+.hx .rcpt__wowref { color: #6A6D73; font-size: 8.5px; font-weight: 600; white-space: nowrap; }
+.hx .rcpt__wowgo { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 14px; line-height: 1; color: #5B5E64; }
+
+/* v13.2 — 해지 절약 우선 요약 (교체 처방·파레토 ✓ 가 없을 때 빈칸 대신) */
+.hx .rcpt__savefirst { margin: 6px 0 0; padding: 6px 9px 7px; border: 1px solid rgba(20, 20, 22, 0.32); border-radius: 4px; font-size: 10.5px; line-height: 1.45; color: #2A2C30; letter-spacing: -0.01em; word-break: keep-all; }
+.hx .rcpt__savefirst b { display: inline-block; margin-right: 4px; padding: 1px 5px; border-radius: 2px; background: #141416; color: #F3EFE6; font-size: 8.5px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
+.hx .rcpt__savefirst span { font-weight: 700; }
 
 /* 최상단 압도적 메인 타이포 (40~48px) */
 .hx .rcpt__hero { padding: 3px 0 10px; }
@@ -2360,7 +2401,13 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .hx .rcpt__paper { padding: 12px 13px 10px; }
   .hx .rcpt__kicker { font-size: 11px; letter-spacing: 0.12em; }
   .hx .rcpt__meta { margin-top: 3px; font-size: 8px; }
-  .hx .rcpt__demo { margin-top: 6px; font-size: 9.5px; line-height: 1.42; padding: 5px 7px; }
+  .hx .rcpt__status { margin-top: 6px; }
+  .hx .rcpt__saved { padding: 4px 7px 3px; font-size: 9.5px; line-height: 1.4; }
+  .hx .rcpt__saved--demo b { padding: 1px 4px; font-size: 8.5px; }
+  .hx .rcpt__wow { padding: 3px 16px 4px 7px; font-size: 9px; line-height: 1.35; }
+  .hx .rcpt__wowref { font-size: 8px; }
+  .hx .rcpt__wow[data-count]:not([data-count="0"]) .rcpt__wowref { display: none; }
+  .hx .rcpt__wowgo { right: 6px; font-size: 13px; }
   .hx .rcpt__rule { margin: 5px 0; }
   .hx .rcpt__hero { padding: 1px 0 5px; }
   .hx .rcpt__hlead, .hx .rcpt__simhl .rcpt__hlead { font-size: 13px; }
@@ -2391,9 +2438,8 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .hx .rcpt__rx { margin-top: 4px; padding: 5px 8px 6px; font-size: 10px; }
   .hx .rcpt__bars { height: 13px; margin-bottom: 4px; }
   .hx .rcpt__src { font-size: 8px; }
-  .hx .rcpt__refresh { margin-top: 2px; font-size: 8px; }
   .hx .rcpt__copy { height: 40px; margin-top: 6px; font-size: 12px; }
-  .hx .rcpt__fine { margin-top: 4px; font-size: 8px; line-height: 1.4; }
+  .hx .rcpt__fine { margin-top: 4px; font-size: 8.5px; line-height: 1.4; }
   .appx__bar { padding-block: 18px 16px; }
   .appx__toggle { width: 100%; justify-content: center; height: 46px; }
   .appx__togglev { display: none; }
@@ -2486,7 +2532,9 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .hx .rcpt { margin-top: 7px; }
   .hx .rcpt__paper { padding: 15px 22px 12px; }
   .hx .rcpt__pareto { margin-top: 6px; }
-  .hx .rcpt__demo { margin-top: 6px; padding: 6px 9px; }
+  .hx .rcpt__status { margin-top: 7px; }
+  .hx .rcpt__saved { padding: 5px 9px 4px; }
+  .hx .rcpt__wow { padding: 4px 18px 5px 9px; }
   .hx .rcpt__hero { padding: 2px 0 7px; }
   .hx .rcpt__rule { margin: 6px 0; }
   .hx .rcpt__bars { height: 14px; margin-bottom: 5px; }
@@ -2503,7 +2551,9 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .hx .hero__ott #ottChips .astryx-toggle-button, .hx .hero__ott #ottChips .chip { height: 36px; min-height: 36px; }
   .hx .rcpt { margin-top: 4px; }
   .hx .rcpt__paper { padding: 10px 13px 9px; }
-  .hx .rcpt__demo { margin-top: 5px; padding: 4px 7px; line-height: 1.38; }
+  .hx .rcpt__status { margin-top: 5px; }
+  .hx .rcpt__saved { padding: 3px 7px 2px; }
+  .hx .rcpt__wow { padding: 3px 16px 3px 7px; }
   .hx .rcpt__rule { margin: 4px 0; }
   .hx .rcpt__hero { padding: 0 0 4px; }
   .hx .rcpt__item { padding: 3px 0 3px; }
@@ -2524,4 +2574,50 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
 }
 @media (max-width: 360px) {
   .hx .rcpt__swapbtn { height: 32px; padding: 0 6px; font-size: 9.5px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v13.2 — 저장·주간 변동 띠가 들어와도 첫 화면 폴드(1440×900 · 390×844) 안에
+   영수증 전체 + 파레토 알약이 들어오도록 여백·타이포를 정교하게 조인다.
+   (fine 각주는 모바일에서도 8.5px 유지)
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+  .hx__in { padding-block: 5px 32px; }
+  .hx__sub { margin-top: 2px; }
+  .hx .hero__ott { margin-top: 6px; }
+  .hx .rcpt { margin-top: 5px; }
+  .hx .rcpt__paper { padding: 14px 22px 12px; }
+  .hx .rcpt__status { margin-top: 6px; }
+  .hx .rcpt__rule { margin: 5px 0; }
+  .hx .rcpt__hero { padding: 2px 0 6px; }
+  .hx .rcpt__cell { padding: 8px 8px 7px; }
+  .hx .rcpt__item { padding: 4px 0 4px; }
+  .hx .rcpt__rx { margin-top: 6px; padding: 7px 10px 8px; }
+  .hx .rcpt__swap, .hx .rcpt__pareto-ok, .hx .rcpt__savefirst { margin-top: 5px; }
+  .hx .rcpt__bars { height: 12px; margin-bottom: 4px; }
+  .hx .rcpt__copy { height: 36px; margin-top: 6px; }
+  .hx .rcpt__fine { margin-top: 3px; font-size: 8.5px; }
+  .hx .rcpt__pareto { margin-top: 5px; }
+}
+@media (max-width: 767px) {
+  .hx__in { padding-block: 4px 24px; }
+  .hx__h1 { margin-top: 2px; }
+  .hx__sub { margin-top: 2px; }
+  .hx .hero__ott { margin-top: 4px; }
+  .hx .hero__otth { margin-bottom: 2px; }
+  .hx .rcpt { margin-top: 3px; }
+  .hx .rcpt__paper { padding: 10px 13px 9px; }
+  .hx .rcpt__status { margin-top: 4px; }
+  .hx .rcpt__rule { margin: 3px 0; }
+  .hx .rcpt__hero { padding: 0 0 4px; }
+  .hx .rcpt__item { padding: 3px 0 3px; }
+  .hx .rcpt__rx { margin-top: 2px; padding: 4px 8px 4px; }
+  .hx .rcpt__swap { margin-top: 3px; padding: 4px 6px 4px 7px; }
+  .hx .rcpt__swapbtn { height: 32px; }
+  .hx .rcpt__pareto-ok { margin-top: 3px; padding: 4px 8px 5px; }
+  .hx .rcpt__savefirst { margin-top: 4px; padding: 5px 7px 6px; font-size: 10px; }
+  .hx .rcpt__bars { height: 11px; margin-bottom: 2px; }
+  .hx .rcpt__copy { margin-top: 5px; }
+  .hx .rcpt__fine { margin-top: 2px; font-size: 8.5px; line-height: 1.4; }
+  .hx .rcpt__pareto { margin-top: 5px; }
 }

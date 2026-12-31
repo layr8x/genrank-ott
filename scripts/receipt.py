@@ -67,6 +67,124 @@ def _free(w: dict) -> bool:
 
 SWAP_APPLY_LABEL = "이 조합 적용하기"
 GENRANK_SOURCE_URL = "https://www.genrank.com/ko-kr"  # 2027-01-01 브라우저 확인 HTTP 200 (GenRank.com 한국어 지수 홈)
+SAVE_FIRST_LABEL = "해지 절약 우선"
+REFRESH_LABEL = "매주 월요일 06:00 자동 갱신"
+
+# v13.2 — viral.PLATFORM_TITLES 와 같은 집합. GenRank 원본이 OTT 서비스 이름을 작품 엔티티로 잡은 경우를 WoW 에서 제외한다.
+PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")
+_WOW_CACHE: dict = {}
+
+
+def wow_items(dataset: dict) -> list[dict]:
+    """v13.2 — viral.py 의 WoW 모집단과 같은 규칙: previous_rank 가 있는 분야 1~5위 가운데 실제 작품만(플랫폼명 제외).
+    data/dataset.json 은 읽기만 한다."""
+    key = id(dataset)
+    cached = _WOW_CACHE.get(key)
+    if cached is not None:
+        return cached
+    by_id = {w["id"]: w for w in dataset["works"]}
+    items = []
+    for ci, c in enumerate(dataset["categories"]):
+        for ti, t in enumerate(c["top"]):
+            prev = t.get("previous_rank")
+            if prev is None:
+                continue
+            w = by_id.get(t["work"])
+            if not w:
+                continue
+            if str(w.get("title") or "").strip() in PLATFORM_TITLES:
+                continue
+            items.append({
+                "id": w["id"], "title": w["title"], "cat": c["label"],
+                "prev": int(prev), "rank": int(t["rank"]), "delta": int(prev) - int(t["rank"]),
+                "url": w.get("genrank_url") or c["genrank_url"], "caturl": c["genrank_url"],
+                "ci": ci, "ti": ti, "otts": list(w.get("ott_keys") or []),
+            })
+    _WOW_CACHE[key] = items
+    return items
+
+
+def compute_my_wow(dataset: dict, st: dict) -> dict:
+    """v13.2 — 「이번 주 내 OTT 변동」: 현재 선택한 OTT 에서 볼 수 있는 작품 중 지난주 대비 순위가 바뀐 것만 센다.
+    모든 값은 data/dataset.json 실측(categories[].top[].previous_rank)에서만 나온다. web/src/receipt.js computeMyWow 와 같은 규칙·문장."""
+    none = bool(st.get("none"))
+    keys = [o["key"] for o in dataset["otts"]]
+    raw = list(st.get("otts") or [])
+    sel = [] if none else [k for k in keys if k in raw]
+    selset = set(sel)
+    mine = [x for x in wow_items(dataset) if selset and (set(x["otts"]) & selset)]
+    changed = [x for x in mine if x["delta"] != 0]
+    ups = sorted([x for x in changed if x["delta"] > 0], key=lambda x: (-x["delta"], x["rank"], x["ci"], x["ti"]))
+    downs = sorted([x for x in changed if x["delta"] < 0], key=lambda x: (x["delta"], x["rank"], x["ci"], x["ti"]))
+    lead = None
+    direction = None
+    if ups or downs:
+        cands = []
+        if ups:
+            cands.append((0, ups[0]))
+        if downs:
+            cands.append((1, downs[0]))
+        cands.sort(key=lambda p: (-abs(p[1]["delta"]), p[0], p[1]["rank"], p[1]["ci"], p[1]["ti"]))
+        direction = "up" if cands[0][0] == 0 else "down"
+        d = cands[0][1]
+        lead = {k: d[k] for k in ("id", "title", "cat", "prev", "rank", "delta", "url")}
+    count = len(changed)
+    if lead:
+        arrow = "▲" if direction == "up" else "▼"
+        signed = f"+{lead['delta']}" if lead["delta"] > 0 else str(lead["delta"])
+        move = f"{arrow} {lead['title']} {signed}"
+        label = f"{count}편 순위 이동"
+        text = f"이번 주 내 OTT 변동: {label} · {move}"
+    else:
+        move = ""
+        label = "0편"
+        text = f"이번 주 내 OTT 변동 0편 · {REFRESH_LABEL}"
+    return {
+        "count": count, "tracked": len(mine), "lead": lead, "dir": direction,
+        "move": move, "label": label, "text": text, "refresh": REFRESH_LABEL, "empty": count == 0,
+    }
+
+
+def verdict_core(m: dict) -> str:
+    """v13.2 — 영수증 판정 한 줄 요약(저장 스냅샷 비교용). 실측 값에서만 만든다."""
+    if m["mode"] == "empty":
+        return "아직 선택 없음"
+    if m["mode"] == "none":
+        return f"연 {won(0)} · 무료 {m['top1_free']}편"
+    if m["waste_yearly"] > 0:
+        return f"연 {won(m['waste_yearly'])} 낭비"
+    return f"연 {won(0)} 최적"
+
+
+def snapshot_of(m: dict) -> dict:
+    """v13.2 — localStorage gr-ott:last_receipt 에 남기는 직전 판정 스냅샷(월 요금·연 낭비액·커버 수·요약)."""
+    return {
+        "otts": list(m["otts"]), "none": bool(m["none"]),
+        "monthly": m["monthly"], "waste_yearly": m["waste_yearly"], "covered": m["covered_all"],
+        "core": verdict_core(m),
+    }
+
+
+def compare_snapshot(prev, m: dict) -> dict:
+    """v13.2 — 직전 저장 스냅샷(prev)과 지금 영수증(m)을 1줄로 비교. prev 가 없거나 깨졌으면 첫 저장 안내."""
+    cur = snapshot_of(m)
+    ok_prev = isinstance(prev, dict) and all(k in prev for k in ("monthly", "waste_yearly", "covered", "core"))
+    if not ok_prev:
+        detail = "조합을 바꾸면 지난 판정과 비교해 드려요"
+        return {"kind": "first", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
+    same = (
+        int(prev["monthly"]) == cur["monthly"] and int(prev["waste_yearly"]) == cur["waste_yearly"]
+        and int(prev["covered"]) == cur["covered"] and str(prev["core"]) == cur["core"]
+    )
+    if same:
+        extra = f" · {cur['covered']}편" if m["mode"] == "selected" else ""
+        detail = f"지난번과 같은 판정 — {cur['core']}{extra}"
+        return {"kind": "same", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
+    if str(prev["core"]) == cur["core"]:
+        detail = f"지난번 {prev['core']} (커버 {int(prev['covered'])}편) → 지금 {cur['covered']}편"
+    else:
+        detail = f"지난번 {prev['core']} → 지금 {cur['core']}"
+    return {"kind": "diff", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
 
 
 # v13.1 — 127조합(2^7-1) 실측 표. dataset·pricing 은 읽기만 하며, 같은 객체면 한 번만 계산한다.
@@ -100,25 +218,32 @@ def combo_table(dataset: dict, pricing: dict) -> list[dict]:
     return rows
 
 
-def compute_swap(model: dict, rows: list[dict], names: dict, keys: list[str], top1_free_all: int, top1_total: int) -> tuple[dict | None, bool, list[dict]]:
+def _free_step(top1_free_all: int, all_total: int, current: bool) -> dict:
+    """v13.2 — 파레토 첫 단계(₩0). 지표 혼동 방지: 이 칸의 편수는 「무료 AI 1위 N편」이고 전체 커버는 0/44편이다."""
+    return {
+        "keys": [], "free": True, "label": "무료", "cost": 0, "cost_label": won(0),
+        "covered_all": 0, "top1": top1_free_all, "count_label": f"무료 AI 1위 {top1_free_all}편",
+        "meta": f"전체 0/{all_total}편", "current": current,
+    }
+
+
+def compute_swap(model: dict, rows: list[dict], names: dict, keys: list[str], top1_free_all: int, top1_total: int, all_total: int) -> tuple[dict | None, bool, list[dict], dict | None]:
     """v13.1 — 127조합 안에서 「더 싸거나 같은 비용으로 더 많이(> N)」 또는 「같은 이상 커버(>= N)하면서 더 싼(< C)」
     대체 조합을 찾아 최고 효율 1개(연 절약액 → 추가 커버 → 1위 커버 → 적은 OTT 수 → 낮은 요금 → 키 순서)를 고른다.
-    후보가 없으면 파레토 최적(pareto_optimal=True). 파레토 대표 단계(무료 + 예산별 최다 커버)도 함께 만든다."""
+    후보가 없으면 파레토 최적(pareto_optimal=True). 파레토 대표 단계(무료 + 예산별 최다 커버)도 함께 만든다.
+    v13.2 — 교체 후보 없이 단순 해지만이 답인 상태(예: 전체 7곳)에는 「해지 절약 우선」 요약(save_first)을 만든다."""
     mode = model["mode"]
     swap = None
     pareto_optimal = False
+    save_first = None
     pareto: list[dict] = []
     if mode != "selected":
         if mode == "none":
-            pareto = [{
-                "keys": [], "free": True, "label": "무료", "cost": 0, "cost_label": won(0),
-                "covered_all": 0, "top1": top1_free_all, "count_label": f"무료 {top1_free_all}편",
-                "meta": f"AI 1위 무료 {top1_free_all}편", "current": True,
-            }]
-            for st in _pareto_frontier(rows, names, keys, top1_total):
+            pareto = [_free_step(top1_free_all, all_total, True)]
+            for st in _pareto_frontier(rows, names, keys, top1_total, all_total):
                 st["current"] = False
                 pareto.append(st)
-        return swap, pareto_optimal, pareto
+        return swap, pareto_optimal, pareto, save_first
 
     C = model["monthly"]
     N = model["covered_all"]
@@ -175,19 +300,59 @@ def compute_swap(model: dict, rows: list[dict], names: dict, keys: list[str], to
             "route": route, "save_text": save_text, "add_text": add_text, "top1_text": top1_text, "text": text,
         }
 
-    pareto = [{
-        "keys": [], "free": True, "label": "무료", "cost": 0, "cost_label": won(0),
-        "covered_all": 0, "top1": top1_free_all, "count_label": f"무료 {top1_free_all}편",
-        "meta": f"AI 1위 무료 {top1_free_all}편", "current": False,
-    }]
-    for st in _pareto_frontier(rows, names, keys, top1_total):
+    # v13.2 — 교체 처방도 파레토 최적도 아닌 상태 = 단순 해지(부분집합)만이 절약책. 가장 많이 아끼는 부분집합 1개를 요약한다.
+    if swap is None and not pareto_optimal:
+        sub_cands = []
+        for r in rows:
+            ks = set(r["keys"])
+            if not (ks < cur):
+                continue
+            if not ((r["cost"] <= C and r["covered"] > N) or (r["covered"] >= N and r["cost"] < C)):
+                continue
+            add = r["covered"] - N
+            add_top1 = r["top1"] - model["top1_on"]
+            save = (C - r["cost"]) * 12
+            idx = tuple(keys.index(k) for k in r["keys"])
+            score = (-save, -add, -r["top1"], len(r["keys"]), r["cost"], idx)
+            sub_cands.append((score, r, add_top1))
+        safe_sub = [c for c in sub_cands if c[2] >= 0]
+        pool = safe_sub if safe_sub else sub_cands
+        if pool:
+            pool.sort(key=lambda x: x[0])
+            r, add_top1 = pool[0][1], pool[0][2]
+            keep = set(r["keys"])
+            drop_keys = [k for k in model["otts"] if k not in keep]
+            drop_names = [names.get(k, k) for k in drop_keys]
+            save_monthly = C - r["cost"]
+            save_yearly = save_monthly * 12
+            add_covered = r["covered"] - N
+            save_text = f"연 {won(save_yearly)} 절약" if save_yearly > 0 else "요금 그대로"
+            add_text = f"+{add_covered}편" if add_covered > 0 else f"같은 {N}편"
+            if add_top1 > 0:
+                top1_text = f" · AI 1위 +{add_top1}편"
+            elif add_top1 < 0:
+                top1_text = f" · AI 1위 {add_top1}편"
+            else:
+                top1_text = ""
+            text = f"{'·'.join(drop_names)} 해지 → 월 {won(r['cost'])} · {add_text} · {save_text}{top1_text}"
+            save_first = {
+                "drop_keys": drop_keys, "drop_names": drop_names, "keep_keys": list(r["keys"]),
+                "after_cost": r["cost"], "after_yearly": r["cost"] * 12,
+                "covered_before": N, "covered_after": r["covered"], "add_covered": add_covered,
+                "save_monthly": save_monthly, "save_yearly": save_yearly, "add_top1": add_top1,
+                "text": text, "label": SAVE_FIRST_LABEL,
+            }
+
+    pareto = [_free_step(top1_free_all, all_total, False)]
+    for st in _pareto_frontier(rows, names, keys, top1_total, all_total):
         st["current"] = set(st["keys"]) == cur
         pareto.append(st)
-    return swap, pareto_optimal, pareto
+    return swap, pareto_optimal, pareto, save_first
 
 
-def _pareto_frontier(rows: list[dict], names: dict, keys: list[str], top1_total: int) -> list[dict]:
-    """예산(월 요금)별 최다 커버 대표 단계 — 요금 오름차순에서 커버 편수가 처음 늘어나는 조합만 남긴다."""
+def _pareto_frontier(rows: list[dict], names: dict, keys: list[str], top1_total: int, all_total: int) -> list[dict]:
+    """예산(월 요금)별 최다 커버 대표 단계 — 요금 오름차순에서 커버 편수가 처음 늘어나는 조합만 남긴다.
+    v13.2 — 편수 라벨은 「전체 N/44편」으로 명시(무료 단계의 「무료 AI 1위 N편」과 섞이지 않게)."""
     best_at: dict[int, dict] = {}
     for r in rows:
         c = r["cost"]
@@ -205,7 +370,7 @@ def _pareto_frontier(rows: list[dict], names: dict, keys: list[str], top1_total:
             out.append({
                 "keys": list(r["keys"]), "free": False, "label": "+".join(names.get(k, k) for k in r["keys"]),
                 "cost": c, "cost_label": won(c), "covered_all": r["covered"], "top1": r["top1"],
-                "count_label": f"{r['covered']}편", "meta": f"AI 1위 {r['top1']}/{top1_total}",
+                "count_label": f"전체 {r['covered']}/{all_total}편", "meta": f"AI 1위 {r['top1']}/{top1_total}",
                 "current": False,
             })
     return out
@@ -353,12 +518,16 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
     }
     # v13.1 — 127조합 교체 처방 · 파레토 최적 조합
     top1_free_all = sum(1 for w in top1 if _free(w))
-    swap, pareto_optimal, pareto = compute_swap(result, combo_table(dataset, pricing), names, keys, top1_free_all, len(top1))
+    swap, pareto_optimal, pareto, save_first = compute_swap(result, combo_table(dataset, pricing), names, keys, top1_free_all, len(top1), len(works))
     result["swap"] = swap
     result["pareto_optimal"] = pareto_optimal
     result["pareto_text"] = "동일 예산 최강 조합 ✓" if pareto_optimal else ""
     result["pareto"] = pareto
     result["swap_apply_label"] = SWAP_APPLY_LABEL
+    result["save_first"] = save_first
+    # v13.2 — 이번 주 내 OTT 변동(WoW 실측) · 저장 스냅샷
+    result["my_wow"] = compute_my_wow(dataset, st)
+    result["snapshot"] = snapshot_of(result)
     return result
 
 
@@ -510,8 +679,78 @@ def sim_html(sim: dict) -> str:
     )
 
 
-def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: dict | None = None) -> str:
-    """v13 — 영수증 카드 SSR. demo=True 면 「예시 미리보기」 띠가 붙고, sim 이 있으면 상단이 해지 시뮬 결과 띠로 바뀐다."""
+RECEIPT_KICKER = "OTT 구독 해지·교체 영수증 시뮬레이터"
+
+
+def status_html(m: dict, demo: bool = False, cmp: dict | None = None) -> str:
+    """v13.2 — 영수증 맨 위 「저장 상태 & 지난주 대비 변동」 띠 (web/src/HeroApp.jsx StatusBand 와 같은 DOM·문장).
+    · 예시 미리보기(demo)면 「예시 미리보기 — 저장 안 함」 (localStorage 에 쓰지 않는다)
+    · 실제 선택이면 「✓ 이 브라우저에 저장됨 · 지난번 … → 지금 …」 (gr-ott:last_receipt 비교)
+    · 두 번째 줄 = 이번 주 내 OTT 변동(WoW) — 누르면 부록 주간 탭 #wow 로 이동"""
+    if demo:
+        saved = (
+            '<p class="rcpt__saved rcpt__saved--demo" data-rcpt-demo>'
+            '<b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 저장 안 함</p>'
+        )
+        kind = "demo"
+    else:
+        c = cmp if cmp is not None else compare_snapshot(None, m)
+        saved = (
+            f'<p class="rcpt__saved" data-rcpt-saved data-cmp="{_e(c["kind"])}">'
+            '<b class="rcpt__savedk">✓ 이 브라우저에 저장됨</b> '
+            f'<span data-saved-cmp>{_e(c["detail"])}</span></p>'
+        )
+        kind = c["kind"]
+    w = m.get("my_wow") or compute_my_wow_none()
+    return (
+        f'<div class="rcpt__status" data-rcpt-status data-save="{_e(kind)}">'
+        + saved + wow_html(w) + '</div>'
+    )
+
+
+def compute_my_wow_none() -> dict:
+    return {
+        "count": 0, "tracked": 0, "lead": None, "dir": None, "move": "", "label": "0편",
+        "text": f"이번 주 내 OTT 변동 0편 · {REFRESH_LABEL}", "refresh": REFRESH_LABEL, "empty": True,
+    }
+
+
+def wow_html(w: dict) -> str:
+    """v13.2 — 「이번 주 내 OTT 변동」 줄. 변동 있으면 「N편 순위 이동 · ▲ 제목 +K」, 없으면 「0편 · 매주 월요일 06:00 자동 갱신」."""
+    n = int(w.get("count") or 0)
+    lead = w.get("lead")
+    if n > 0 and lead:
+        up = w.get("dir") == "up"
+        arrow = "▲" if up else "▼"
+        signed = f"+{lead['delta']}" if lead["delta"] > 0 else str(lead["delta"])
+        inner = (
+            '<span class="rcpt__wowk">이번 주 내 OTT 변동:</span> '
+            f'<b class="rcpt__wowc tabular">{n}편 순위 이동</b> '
+            '<span class="rcpt__sep" aria-hidden="true">·</span> '
+            f'<span class="rcpt__wowm"><b class="rcpt__wowv rcpt__wowv--{"up" if up else "down"}" aria-hidden="true">{arrow}</b> {_e(lead["title"])} <b class="rcpt__wowd tabular">{_e(signed)}</b></span>'
+            f' <span class="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>'
+        )
+        attrs = (
+            f'data-rcpt-wow data-count="{n}" data-jump="weekly" data-work="{_e(lead["id"])}" '
+            f'data-dir="{_e(w.get("dir") or "")}" data-delta="{lead["delta"]}"'
+        )
+    else:
+        inner = (
+            '<span class="rcpt__wowk">이번 주 내 OTT 변동</span> '
+            '<b class="rcpt__wowc tabular">0편</b> '
+            '<span class="rcpt__sep" aria-hidden="true">·</span> '
+            f'<span class="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>'
+        )
+        attrs = 'data-rcpt-wow data-count="0" data-jump="weekly"'
+    return (
+        f'<button type="button" class="rcpt__wow" {attrs}>{inner}'
+        '<span class="rcpt__wowgo" aria-hidden="true">›</span></button>'
+    )
+
+
+def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: dict | None = None, cmp: dict | None = None) -> str:
+    """v13 — 영수증 카드 SSR. demo=True 면 「예시 미리보기」 띠가 붙고, sim 이 있으면 상단이 해지 시뮬 결과 띠로 바뀐다.
+    v13.2 — 헤더 아래 「저장 상태 & 지난주 대비 변동」 띠(status_html) · sim 중에는 교체 처방·파레토 ✓ 를 숨긴다."""
     pricing = pricing or PRICING
     checked = pricing.get("checked_at", m.get("checked_at", ""))
     basis = pricing.get("basis", m.get("basis", ""))
@@ -522,14 +761,11 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         '<p class="rcpt__kicker"><svg class="rcpt__ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">'
         '<path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>'
         '<path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-        'OTT 해지 판정 영수증</p>'
+        f'{RECEIPT_KICKER}</p>'
         f'<p class="rcpt__meta">GenRank.com {_e(m["week_label"])} · AI 6곳 1위 {m["top1_total"]}편 기준 · {_e(checked)} 요금</p>'
         '</header>'
     )
-    demo_note = (
-        '<p class="rcpt__demo" data-rcpt-demo><b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 위 칩 누르면 내 영수증</p>'
-        if demo else ""
-    )
+    status = status_html(m, demo=demo, cmp=cmp)
     bars = '<div class="rcpt__bars" aria-hidden="true"></div>'
     copy_btn = (
         '<button type="button" class="rcpt__copy" id="copyOttLink" data-receipt-copy>이 판정 링크 복사</button>'
@@ -539,7 +775,6 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         '<footer class="rcpt__foot">'
         + bars
         + f'<p class="rcpt__src">출처: <a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
-        + '<p class="rcpt__refresh" data-rcpt-refresh><span class="rcpt__refreshk" aria-hidden="true">↻</span>매주 월요일 06:00 자동 갱신</p>'
         + copy_btn
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'
@@ -555,7 +790,7 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         )
         return (
             f'<aside class="rcpt" id="receipt" data-receipt data-mode="empty"{demo_attr} aria-label="내 OTT 해지 영수증">'
-            f'<div class="rcpt__paper">{head}{demo_note}<div class="rcpt__rule" aria-hidden="true"></div>{body}'
+            f'<div class="rcpt__paper">{head}{status}<div class="rcpt__rule" aria-hidden="true"></div>{body}'
             f'<div class="rcpt__rule" aria-hidden="true"></div>{foot}</div></aside>'
         )
 
@@ -604,8 +839,9 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
     )
     top_block = sim_html(sim) if sim else (_hero_html(m) + _strip_html(m))
     swap = m.get("swap")
+    save_first = m.get("save_first")
     swap_block = ""
-    if m["mode"] == "selected" and swap:
+    if not sim and m["mode"] == "selected" and swap:
         top1_part = f' · <span data-swap-top1>{_e(swap["top1_text"])}</span>' if swap.get("top1_text") else ""
         swap_block = (
             f'<div class="rcpt__swap" data-rcpt-swap data-to="{_e(",".join(swap["to_keys"]))}">'
@@ -616,14 +852,19 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
             f'<button type="button" class="rcpt__swapbtn" data-swap-apply>{_e(SWAP_APPLY_LABEL)}</button>'
             '</div>'
         )
-    elif m["mode"] == "selected" and m.get("pareto_optimal"):
+    elif not sim and m["mode"] == "selected" and m.get("pareto_optimal"):
         swap_block = (
             f'<p class="rcpt__pareto-ok" data-rcpt-pareto-ok><b>{_e(m["pareto_text"])}</b> '
             f'<span>월 {won(m["monthly"])} 이하에서 {m["covered_all"]}편보다 많이 보는 조합이 없어요</span></p>'
         )
+    elif not sim and m["mode"] == "selected" and save_first:
+        swap_block = (
+            f'<p class="rcpt__savefirst" data-rcpt-savefirst><b>{_e(save_first["label"])}</b> '
+            f'<span>{_e(save_first["text"])}</span></p>'
+        )
     return (
         f'<aside class="rcpt" id="receipt" data-receipt data-mode="{_e(m["mode"])}"{demo_attr} aria-label="내 OTT 해지 영수증">'
-        f'<div class="rcpt__paper">{head}{demo_note}'
+        f'<div class="rcpt__paper">{head}{status}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'
         f'{top_block}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'

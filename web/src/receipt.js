@@ -36,7 +36,118 @@ export function eulReul(name) {
 }
 
 export const SWAP_APPLY_LABEL = '이 조합 적용하기';
+export const SAVE_FIRST_LABEL = '해지 절약 우선';
+export const REFRESH_LABEL = '매주 월요일 06:00 자동 갱신';
+export const RECEIPT_KICKER = 'OTT 구독 해지·교체 영수증 시뮬레이터';
 export const GENRANK_SOURCE_URL = 'https://www.genrank.com/ko-kr'; // 2027-01-01 브라우저 확인 HTTP 200
+
+// v13.2 — viral.js PLATFORM_TITLES 와 같은 집합. OTT 서비스 이름을 작품 엔티티로 잡은 경우를 WoW 에서 제외한다.
+export const PLATFORM_TITLES = ['넷플릭스', '티빙', '디즈니+', '쿠팡플레이', '웨이브', '왓챠', '라프텔', '유튜브'];
+
+/* v13.2 — 이번 주 내 OTT 변동(WoW). scripts/receipt.py compute_my_wow 와 같은 규칙·문장.
+   후보 = categories[].top[] 가운데 previous_rank 가 있고 플랫폼명이 아닌 실제 작품 중, 내가 고른 OTT 에서 볼 수 있는 것. */
+export function computeMyWow(ds, st) {
+  const byId = {};
+  ds.works.forEach((w) => (byId[w.id] = w));
+  const none = !!(st && st.none);
+  const keys = ds.otts.map((o) => o.key);
+  const raw = (st && st.otts) || [];
+  const sel = none ? [] : keys.filter((k) => raw.indexOf(k) >= 0);
+  const selset = new Set(sel);
+  const items = [];
+  ds.categories.forEach((c, ci) => {
+    (c.top || []).forEach((t, ti) => {
+      if (t.previous_rank == null) return;
+      const w = byId[t.work];
+      if (!w) return;
+      if (PLATFORM_TITLES.indexOf(String(w.title || '').trim()) >= 0) return;
+      items.push({
+        id: w.id, title: w.title, cat: c.label,
+        prev: Number(t.previous_rank), rank: Number(t.rank), delta: Number(t.previous_rank) - Number(t.rank),
+        url: w.genrank_url || c.genrank_url, caturl: c.genrank_url, ci, ti, otts: w.ott_keys || [],
+      });
+    });
+  });
+  const mine = items.filter((x) => selset.size > 0 && x.otts.some((k) => selset.has(k)));
+  const changed = mine.filter((x) => x.delta !== 0);
+  const ups = changed.filter((x) => x.delta > 0).slice().sort((a, b) => {
+    if (b.delta !== a.delta) return b.delta - a.delta;
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    if (a.ci !== b.ci) return a.ci - b.ci;
+    return a.ti - b.ti;
+  });
+  const downs = changed.filter((x) => x.delta < 0).slice().sort((a, b) => {
+    if (a.delta !== b.delta) return a.delta - b.delta;
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    if (a.ci !== b.ci) return a.ci - b.ci;
+    return a.ti - b.ti;
+  });
+  let lead = null;
+  let dir = null;
+  if (ups.length || downs.length) {
+    const cands = [];
+    if (ups.length) cands.push([0, ups[0]]);
+    if (downs.length) cands.push([1, downs[0]]);
+    cands.sort((a, b) => {
+      const da = Math.abs(a[1].delta);
+      const db = Math.abs(b[1].delta);
+      if (db !== da) return db - da;
+      if (a[0] !== b[0]) return a[0] - b[0];
+      if (a[1].rank !== b[1].rank) return a[1].rank - b[1].rank;
+      if (a[1].ci !== b[1].ci) return a[1].ci - b[1].ci;
+      return a[1].ti - b[1].ti;
+    });
+    dir = cands[0][0] === 0 ? 'up' : 'down';
+    const d = cands[0][1];
+    lead = {id: d.id, title: d.title, cat: d.cat, prev: d.prev, rank: d.rank, delta: d.delta, url: d.url};
+  }
+  const count = changed.length;
+  let move = '';
+  let label = '0편';
+  let text = `이번 주 내 OTT 변동 0편 · ${REFRESH_LABEL}`;
+  if (lead) {
+    const arrow = dir === 'up' ? '▲' : '▼';
+    const signed = lead.delta > 0 ? `+${lead.delta}` : String(lead.delta);
+    move = `${arrow} ${lead.title} ${signed}`;
+    label = `${count}편 순위 이동`;
+    text = `이번 주 내 OTT 변동: ${label} · ${move}`;
+  }
+  return {count, tracked: mine.length, lead, dir, move, label, text, refresh: REFRESH_LABEL, empty: count === 0};
+}
+
+/* v13.2 — 저장 스냅샷(localStorage gr-ott:last_receipt) 비교. scripts/receipt.py verdict_core·snapshot_of·compare_snapshot 과 같은 문장. */
+export function verdictCore(m) {
+  if (m.mode === 'empty') return '아직 선택 없음';
+  if (m.mode === 'none') return `연 ${won(0)} · 무료 ${m.top1_free}편`;
+  if (m.waste_yearly > 0) return `연 ${won(m.waste_yearly)} 낭비`;
+  return `연 ${won(0)} 최적`;
+}
+
+export function snapshotOf(m) {
+  return {otts: m.otts.slice(), none: !!m.none, monthly: m.monthly, waste_yearly: m.waste_yearly, covered: m.covered_all, core: verdictCore(m)};
+}
+
+export function compareSnapshot(prev, m) {
+  const cur = snapshotOf(m);
+  const okPrev =
+    prev && typeof prev === 'object' && ['monthly', 'waste_yearly', 'covered', 'core'].every((k) => prev[k] !== undefined && prev[k] !== null);
+  if (!okPrev) {
+    const detail = '조합을 바꾸면 지난 판정과 비교해 드려요';
+    return {kind: 'first', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+  }
+  const same =
+    Number(prev.monthly) === cur.monthly && Number(prev.waste_yearly) === cur.waste_yearly &&
+    Number(prev.covered) === cur.covered && String(prev.core) === cur.core;
+  if (same) {
+    const extra = m.mode === 'selected' ? ` · ${cur.covered}편` : '';
+    const detail = `지난번과 같은 판정 — ${cur.core}${extra}`;
+    return {kind: 'same', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+  }
+  const detail = String(prev.core) === cur.core
+    ? `지난번 ${prev.core} (커버 ${Number(prev.covered)}편) → 지금 ${cur.covered}편`
+    : `지난번 ${prev.core} → 지금 ${cur.core}`;
+  return {kind: 'diff', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+}
 
 export function isFree(w) {
   if (w.yt_free) return true;
@@ -191,12 +302,16 @@ export function computeReceipt(ds, pricing, st) {
   };
   // v13.1 — 127조합 교체 처방 · 파레토 최적 조합 (scripts/receipt.py 와 같은 규칙·같은 문장)
   const top1FreeAll = top1.filter((w) => isFree(w)).length;
-  const sw = computeSwap(result, comboTable(ds, pricing), names, keys, top1FreeAll, top1.length);
+  const sw = computeSwap(result, comboTable(ds, pricing), names, keys, top1FreeAll, top1.length, works.length);
   result.swap = sw.swap;
   result.pareto_optimal = sw.pareto_optimal;
   result.pareto_text = sw.pareto_optimal ? '동일 예산 최강 조합 ✓' : '';
   result.pareto = sw.pareto;
   result.swap_apply_label = SWAP_APPLY_LABEL;
+  result.save_first = sw.save_first;
+  // v13.2 — 이번 주 내 OTT 변동(WoW 실측) · 저장 스냅샷
+  result.my_wow = computeMyWow(ds, st);
+  result.snapshot = snapshotOf(result);
   return result;
 }
 
@@ -238,7 +353,15 @@ function cmpTuple(a, b) {
   return 0;
 }
 
-function paretoFrontier(rows, names, keys, top1Total) {
+function freeStep(top1FreeAll, allTotal, current) {
+  return {
+    keys: [], free: true, label: '무료', cost: 0, cost_label: won(0),
+    covered_all: 0, top1: top1FreeAll, count_label: `무료 AI 1위 ${top1FreeAll}편`,
+    meta: `전체 0/${allTotal}편`, current,
+  };
+}
+
+function paretoFrontier(rows, names, keys, top1Total, allTotal) {
   const bestAt = {};
   rows.forEach((r) => {
     const c = r.cost;
@@ -272,7 +395,7 @@ function paretoFrontier(rows, names, keys, top1Total) {
         cost_label: won(c),
         covered_all: r.covered,
         top1: r.top1,
-        count_label: `${r.covered}편`,
+        count_label: `전체 ${r.covered}/${allTotal}편`,
         meta: `AI 1위 ${r.top1}/${top1Total}`,
         current: false,
       });
@@ -281,22 +404,19 @@ function paretoFrontier(rows, names, keys, top1Total) {
   return out;
 }
 
-export function computeSwap(model, rows, names, keys, top1FreeAll, top1Total) {
+export function computeSwap(model, rows, names, keys, top1FreeAll, top1Total, allTotal) {
   const mode = model.mode;
   let swap = null;
   let paretoOptimal = false;
+  let saveFirst = null;
   let pareto = [];
-  const freeStep = {
-    keys: [], free: true, label: '무료', cost: 0, cost_label: won(0),
-    covered_all: 0, top1: top1FreeAll, count_label: `무료 ${top1FreeAll}편`,
-    meta: `AI 1위 무료 ${top1FreeAll}편`, current: false,
-  };
+  const freeStepData = freeStep(top1FreeAll, allTotal, false);
   if (mode !== 'selected') {
     if (mode === 'none') {
-      freeStep.current = true;
-      pareto = [freeStep].concat(paretoFrontier(rows, names, keys, top1Total));
+      freeStepData.current = true;
+      pareto = [freeStepData].concat(paretoFrontier(rows, names, keys, top1Total, allTotal));
     }
-    return {swap, pareto_optimal: paretoOptimal, pareto};
+    return {swap, pareto_optimal: paretoOptimal, pareto, save_first: saveFirst};
   }
   const C = model.monthly;
   const N = model.covered_all;
@@ -346,11 +466,51 @@ export function computeSwap(model, rows, names, keys, top1FreeAll, top1Total) {
       route, save_text: saveText, add_text: addText, top1_text: top1Text, text,
     };
   }
-  pareto = [Object.assign({}, freeStep)].concat(paretoFrontier(rows, names, keys, top1Total)).map((s) => ({
+  // v13.2 — 교체 처방도 파레토 최적도 아닌 상태 = 단순 해지만이 절약책. 가장 많이 아끼는 부분집합 1개를 요약한다.
+  if (!swap && !paretoOptimal) {
+    const sub = [];
+    rows.forEach((r) => {
+      const ks = r.keys;
+      const proper = ks.length < cur.length && isSubset(ks);
+      if (!proper) return;
+      if (!((r.cost <= C && r.covered > N) || (r.covered >= N && r.cost < C))) return;
+      const add = r.covered - N;
+      const addTop1 = r.top1 - model.top1_on;
+      const save = (C - r.cost) * 12;
+      const idx = ks.map((k) => String(keys.indexOf(k))).join('');
+      const score = [-save, -add, -r.top1, ks.length, r.cost];
+      sub.push({score, idx, r, addTop1});
+    });
+    const safeSub = sub.filter((c) => c.addTop1 >= 0);
+    const pool = safeSub.length ? safeSub : sub;
+    if (pool.length) {
+      pool.sort((a, b) => cmpTuple(a.score, b.score) || (a.idx < b.idx ? -1 : a.idx > b.idx ? 1 : 0));
+      const r = pool[0].r;
+      const addTop1 = pool[0].addTop1;
+      const keep = new Set(r.keys);
+      const dropKeys = model.otts.filter((k) => !keep.has(k));
+      const dropNames = dropKeys.map((k) => names[k] || k);
+      const saveMonthly = C - r.cost;
+      const saveYearly = saveMonthly * 12;
+      const addCovered = r.covered - N;
+      const saveText = saveYearly > 0 ? `연 ${won(saveYearly)} 절약` : '요금 그대로';
+      const addText = addCovered > 0 ? `+${addCovered}편` : `같은 ${N}편`;
+      const top1Text = addTop1 > 0 ? ` · AI 1위 +${addTop1}편` : addTop1 < 0 ? ` · AI 1위 ${addTop1}편` : '';
+      saveFirst = {
+        drop_keys: dropKeys, drop_names: dropNames, keep_keys: r.keys.slice(),
+        after_cost: r.cost, after_yearly: r.cost * 12,
+        covered_before: N, covered_after: r.covered, add_covered: addCovered,
+        save_monthly: saveMonthly, save_yearly: saveYearly, add_top1: addTop1,
+        text: `${dropNames.join('·')} 해지 → 월 ${won(r.cost)} · ${addText} · ${saveText}${top1Text}`,
+        label: SAVE_FIRST_LABEL,
+      };
+    }
+  }
+  pareto = [freeStepData].concat(paretoFrontier(rows, names, keys, top1Total, allTotal)).map((s) => ({
     ...s,
     current: !s.free && s.keys.length === cur.length && s.keys.every((k) => cur.indexOf(k) >= 0),
   }));
-  return {swap, pareto_optimal: paretoOptimal, pareto};
+  return {swap, pareto_optimal: paretoOptimal, pareto, save_first: saveFirst};
 }
 
 /* v13 — 원클릭 해지 시뮬레이션. 실제 선택(st)은 그대로 두고, 선택된 OTT 가운데 cancelKeys 를

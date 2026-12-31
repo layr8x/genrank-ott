@@ -306,6 +306,25 @@
     fromHash();
   }
 
+  /* v13.2 — 영수증 「이번 주 내 OTT 변동」 띠 → 부록 주간 탭 #wow 로 이동 + 대표 이동 작품 행 강조 */
+  function initReceiptWow() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-rcpt-wow]') : null;
+      if (!btn) return;
+      if (window.location.hash !== '#wow') window.location.hash = '#wow';
+      else window.dispatchEvent(new HashChangeEvent('hashchange'));
+      var work = btn.getAttribute('data-work');
+      if (!work) return;
+      setTimeout(function () {
+        var row = document.querySelector('#wow [data-work="' + work + '"]');
+        if (!row) return;
+        row.classList.remove('is-flash');
+        void row.offsetWidth;
+        row.classList.add('is-flash');
+      }, 500);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCopyUrl();
     initCardLinks();
@@ -313,5 +332,6 @@
     initQBoard();
     initInsights();
     initAppendix();
+    initReceiptWow();
   });
 })();

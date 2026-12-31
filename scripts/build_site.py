@@ -49,8 +49,8 @@ CAT_TAG = {
 
 SITE = DATA["site"]
 # v8 — 서비스명 전면 교체 (data/ 는 건드리지 않고 사이트 문구만 새 이름으로)
-SITE_NAME = "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?"
-SITE_SHORT = "내 OTT에 있나?"
+SITE_NAME = "내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터"
+SITE_SHORT = "내 OTT 해지 영수증"
 META = DATA["meta"]
 OTTS = DATA["otts"]
 PROVIDERS = DATA["providers"]
@@ -138,7 +138,7 @@ SVG_MARK = (
     f'<circle class="brand__dot" cx="{BRAND_DOT[0]}" cy="{BRAND_DOT[1]}" r="{BRAND_DOT[2]}" fill="currentColor"/>'
     "</svg>"
 )
-BRAND_WORD = '<b class="brand__strong">내 OTT에 있나?</b>'
+BRAND_WORD = '<b class="brand__strong">OTT 해지 영수증</b>'
 BRAND_WORD_FULL = f'<b class="brand__strong">{SITE_NAME}</b>'
 
 # OTT 미니 마크 — v4: 배경 없는 단일 컬러 벡터 심볼(인라인 SVG, currentColor).
@@ -1348,7 +1348,7 @@ def insights_section() -> str:
     ins = INSIGHTS
     return (
         '<section class="sec sec--rule insights" id="insights" aria-labelledby="insightsTitle"><div class="wrap">'
-        '<p class="eyebrow"><span class="eyebrow__no">02</span>AI 사각지대 진단</p>'
+        '<p class="eyebrow"><span class="eyebrow__no">02</span>AI 6곳 산출 내역 · 사각지대</p>'
         '<h2 class="sec__title" id="insightsTitle">AI가 고른 작품, 데이터를 맞대 보면 새 사실이 보여요</h2>'
         f'<p class="sec__lede">GenRank.com {esc(ins["week"])} 순위에 TMDB 국내 OTT 정보({esc(ins["verified"])} 확인)를 겹쳐, 검색만으로는 알기 어려운 사실을 직접 세었어요.</p>'
         + discover_strip_html()
@@ -1431,10 +1431,10 @@ def appendix_ssr(proof: str, bias: str, weekly: str, source: str) -> str:
     """v13 — 영수증 아래 접이식 부록. 기본은 요약 1줄 + 펼치기 버튼, 펼치면 4개 탭.
     DOM 은 전부 정적으로 들어 있고(탭 패널은 hidden) enhance.js 가 토글·탭 전환·해시 이동을 맡는다."""
     tabs = [
-        ("proof", "01", "판정 근거 44편"),
-        ("bias", "02", "AI 편향·사각지대"),
-        ("weekly", "03", "주간 변동·반전 퀴즈"),
-        ("source", "04", "데이터 출처·API"),
+        ("proof", "01", "판정 근거 44편 (영수증 커버 원천)"),
+        ("bias", "02", "AI 6곳 산출 내역"),
+        ("weekly", "03", "주간 변동 데이터 (WoW)"),
+        ("source", "04", "데이터 출처 · API"),
     ]
     tab_html = "".join(
         f'<button type="button" role="tab" class="appx__tab{" is-on" if i == 0 else ""}" id="appxTab-{k}" '
@@ -1454,13 +1454,13 @@ def appendix_ssr(proof: str, bias: str, weekly: str, source: str) -> str:
         '<section class="appx" id="appendix" aria-labelledby="appxTitle">'
         '<div class="wrap appx__bar">'
         '<div class="appx__lead">'
-        '<p class="eyebrow appx__eyebrow"><span class="eyebrow__no">부록</span>판정 근거</p>'
-        '<h2 class="appx__h" id="appxTitle">부록 · 판정 근거 데이터 보기</h2>'
-        f'<p class="appx__sum" id="appxSum">1위 {len(TOP1)}편 → 전체 {len(WORKS)}편 순위 근거 · AI 6곳 편향·사각지대 · 주간 변동 {WOW["changed"]}편 · 데이터 출처·API — 4개 탭</p>'
+        '<p class="eyebrow appx__eyebrow"><span class="eyebrow__no">부록</span>원본 검증용</p>'
+        '<h2 class="appx__h" id="appxTitle">판정 근거 데이터 (심사·검증용 원본)</h2>'
+        f'<p class="appx__sum" id="appxSum">영수증 숫자의 감사 근거 — 1위 {len(TOP1)}편 → 전체 {len(WORKS)}편 커버 원천 · AI 6곳 산출 내역 · 주간 변동 데이터(WoW) {WOW["changed"]}편 · 데이터 출처·API — 4개 탭</p>'
         '</div>'
         '<button type="button" class="appx__toggle" id="appxToggle" data-appx-toggle aria-expanded="false" aria-controls="appxBody">'
         '<span class="appx__togglek">부록 펼치기</span>'
-        f'<span class="appx__togglev">판정 근거 {len(WORKS)}편 · AI 편향 · 주간 변동 · 출처</span>'
+        '<span class="appx__togglev">영수증 숫자의 감사 근거 · 원본 검증용</span>'
         '<svg class="appx__chev" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
         '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         '</button>'
@@ -1477,11 +1477,11 @@ def build_home():
     watch, free, miss = default_counts()
     hh = hero_hook()
     yt_n = len(STATS.get("top1_yt_free") or [])
-    title = f"내 OTT 해지 영수증 — {SITE_NAME} · GenRank.com {week_human()} AI 6곳 1위 {len(TOP1)}편"
+    title = f"내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 {len(TOP1)}편 · GenRank.com {week_human()}"
     desc = (
-        f"내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? 내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 요금·편당 구독료·낭비 경고가 바로 찍히고, "
+        "내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터. AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? 내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 요금·편당 구독료·연 낭비액이 바로 찍히고, "
         "「해지해 보기」를 누르면 연 얼마를 아끼고 AI 1위 몇 편을 잃는지 그 자리에서 시뮬레이션해 줘요. "
-        f"AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편이 내 OTT에 있는지, 봤어요·찜, 못 봄 대안 추천, 오늘 뭐 보지?, AI 사각지대 진단까지. GenRank.com 한국어 지수 "
+        f"교체 처방·파레토 최적 조합·지난주 대비 내 OTT 순위 변동·저장 판정 비교까지. AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편이 내 OTT에 있는지, 봤어요·찜, 못 봄 대안 추천까지. GenRank.com 한국어 지수 "
         f"{WEEK} 기준이에요."
     )
     ld = {
@@ -1584,7 +1584,7 @@ def build_home():
     allsec = (
         '<section class="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle"><div class="wrap">'
         '<div class="allhead"><div>'
-        '<p class="eyebrow"><span class="eyebrow__no">01</span>전체 목록</p>'
+        '<p class="eyebrow"><span class="eyebrow__no">01</span>커버 원천 · 전체 목록</p>'
         f'<h2 class="sec__title" id="allTitle">9개 분야 1~5위, {len(WORKS)}편</h2>'
         f'<p class="sec__lede">위 {len(TOP1)}편 말고 {len(WORKS) - len(TOP1)}편이 더 있어요. 펼치면 분야별로 찾아 바로 볼 수 있어요.</p>'
         '</div>'
@@ -1603,7 +1603,7 @@ def build_home():
     proof = '<div id="proofApp" class="proof">' + board + allsec + marginal_html() + '</div>'
     bias = insights_section() + taste_section("")
     weekly = ('<div id="weeklyApp" class="weekly"><div class="wrap wk__top">'
-              '<p class="eyebrow wk__eyebrow"><span class="eyebrow__no">03</span>주간 변동 · AI 반전 퀴즈</p>'
+              '<p class="eyebrow wk__eyebrow"><span class="eyebrow__no">03</span>주간 변동 데이터 (WoW) · AI 반전 퀴즈</p>'
               + quiz_ssr() + week_summary_ssr() + '</div>' + wow_ssr() + '</div>')
     source = data_section()
     body = (

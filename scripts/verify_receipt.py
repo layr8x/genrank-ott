@@ -184,16 +184,17 @@ def naive_swap(st, m, combos):
     def W(n):
         return f"₩{int(n):,}"
 
+    n_all = len(WORKS)
+    free_all0 = len([w for w in TOP1 if w.get("yt_free")])
     if m["mode"] not in ("selected", "none"):
-        return None, False, "", []
+        return None, False, "", [], None
     if m["mode"] == "none":
-        free_all = len([w for w in TOP1 if w.get("yt_free")])
         steps = [{
             "keys": [], "free": True, "label": "무료", "cost": 0, "cost_label": W(0), "covered_all": 0,
-            "top1": free_all, "count_label": f"무료 {free_all}편", "meta": f"AI 1위 무료 {free_all}편", "current": True,
+            "top1": free_all0, "count_label": f"무료 AI 1위 {free_all0}편", "meta": f"전체 0/{n_all}편", "current": True,
         }]
         steps += [dict(s, current=False) for s in _naive_frontier(combos)]
-        return None, False, "", steps
+        return None, False, "", steps, None
     cur = set(st["otts"])
     C, N, T = m["monthly"], m["covered_all"], m["top1_on"]
     dominated = False
@@ -237,14 +238,50 @@ def naive_swap(st, m, combos):
             "route": route, "save_text": stxt, "add_text": atxt, "top1_text": ttxt,
             "text": " · ".join([x for x in (route, stxt, atxt, ttxt) if x]),
         }
+    # v13.2 — 교체 처방·파레토 최적 어느 쪽도 아니면 단순 해지 부분집합 중 최고 절약 요약
+    save_first = None
+    if swap is None and not pareto_optimal:
+        subs = []
+        for r in combos:
+            ks = set(r["keys"])
+            if not (ks < cur):
+                continue
+            if not ((r["cost"] <= C and r["cov"] > N) or (r["cov"] >= N and r["cost"] < C)):
+                continue
+            add = r["cov"] - N
+            dt = r["t1"] - T
+            save = (C - r["cost"]) * 12
+            rank = (-save, -add, -r["t1"], len(r["keys"]), r["cost"], r["idx"])
+            subs.append((rank, r, dt))
+        safe_sub = [x for x in subs if x[2] >= 0]
+        sub_pool = sorted(safe_sub if safe_sub else subs, key=lambda x: x[0])
+        if sub_pool:
+            r = sub_pool[0][1]
+            dt = sub_pool[0][2]
+            keep = set(r["keys"])
+            drop = [k for k in KEYS if k in cur and k not in keep]
+            drop_names = [NAMES[k] for k in drop]
+            sm = C - r["cost"]
+            sy = sm * 12
+            add = r["cov"] - N
+            stxt = f"연 {W(sy)} 절약" if sy > 0 else "요금 그대로"
+            atxt = f"+{add}편" if add > 0 else f"같은 {N}편"
+            ttxt = f" · AI 1위 +{dt}편" if dt > 0 else (f" · AI 1위 {dt}편" if dt < 0 else "")
+            save_first = {
+                "drop_keys": drop, "drop_names": drop_names, "keep_keys": r["keys"],
+                "after_cost": r["cost"], "after_yearly": r["cost"] * 12,
+                "covered_before": N, "covered_after": r["cov"], "add_covered": add,
+                "save_monthly": sm, "save_yearly": sy, "add_top1": dt,
+                "text": f"{'·'.join(drop_names)} 해지 → 월 {W(r['cost'])} · {atxt} · {stxt}{ttxt}",
+                "label": "해지 절약 우선",
+            }
     steps = [{
         "keys": [], "free": True, "label": "무료", "cost": 0, "cost_label": W(0), "covered_all": 0,
-        "top1": len([w for w in TOP1 if w.get("yt_free")]), "count_label": f"무료 {len([w for w in TOP1 if w.get('yt_free')])}편",
-        "meta": f"AI 1위 무료 {len([w for w in TOP1 if w.get('yt_free')])}편", "current": False,
+        "top1": free_all0, "count_label": f"무료 AI 1위 {free_all0}편", "meta": f"전체 0/{n_all}편", "current": False,
     }]
     for s in _naive_frontier(combos):
         steps.append(dict(s, current=set(s["keys"]) == cur))
-    return swap, pareto_optimal, ("동일 예산 최강 조합 ✓" if pareto_optimal else ""), steps
+    return swap, pareto_optimal, ("동일 예산 최강 조합 ✓" if pareto_optimal else ""), steps, save_first
 
 
 def _naive_frontier(combos):
@@ -265,9 +302,90 @@ def _naive_frontier(combos):
             out.append({
                 "keys": r["keys"], "free": False, "label": "+".join(NAMES[k] for k in r["keys"]),
                 "cost": c, "cost_label": W(c), "covered_all": r["cov"], "top1": r["t1"],
-                "count_label": f"{r['cov']}편", "meta": f"AI 1위 {r['t1']}/{len(TOP1)}", "current": False,
+                "count_label": f"전체 {r['cov']}/{len(WORKS)}편", "meta": f"AI 1위 {r['t1']}/{len(TOP1)}", "current": False,
             })
     return out
+
+
+# ───── v13.2 — 「이번 주 내 OTT 변동(WoW)」 · 저장 스냅샷 · 비교 독립 구현 ─────
+PLATFORM_NAMES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")
+REFRESH_TEXT = "매주 월요일 06:00 자동 갱신"
+
+
+def naive_my_wow(st):
+    sel = set() if st["none"] else set(k for k in KEYS if k in st["otts"])
+    mine = []
+    for ci, c in enumerate(DS["categories"]):
+        for ti, t in enumerate(c["top"]):
+            if t.get("previous_rank") is None:
+                continue
+            w = BY_ID[t["work"]]
+            if str(w["title"]).strip() in PLATFORM_NAMES:
+                continue
+            if not (set(w.get("ott_keys") or []) & sel):
+                continue
+            mine.append({
+                "id": w["id"], "title": w["title"], "cat": c["label"],
+                "prev": int(t["previous_rank"]), "rank": int(t["rank"]), "delta": int(t["previous_rank"]) - int(t["rank"]),
+                "url": w.get("genrank_url") or c["genrank_url"], "ci": ci, "ti": ti,
+            })
+    changed = [x for x in mine if x["delta"] != 0]
+    ups = sorted([x for x in changed if x["delta"] > 0], key=lambda x: (-x["delta"], x["rank"], x["ci"], x["ti"]))
+    downs = sorted([x for x in changed if x["delta"] < 0], key=lambda x: (x["delta"], x["rank"], x["ci"], x["ti"]))
+    lead = None
+    dirn = None
+    if ups or downs:
+        cands = []
+        if ups:
+            cands.append((0, ups[0]))
+        if downs:
+            cands.append((1, downs[0]))
+        cands.sort(key=lambda p: (-abs(p[1]["delta"]), p[0], p[1]["rank"], p[1]["ci"], p[1]["ti"]))
+        dirn = "up" if cands[0][0] == 0 else "down"
+        lead = {k: cands[0][1][k] for k in ("id", "title", "cat", "prev", "rank", "delta", "url")}
+    n = len(changed)
+    if lead:
+        arrow = "▲" if dirn == "up" else "▼"
+        signed = f"+{lead['delta']}" if lead["delta"] > 0 else str(lead["delta"])
+        move = f"{arrow} {lead['title']} {signed}"
+        label = f"{n}편 순위 이동"
+        text = f"이번 주 내 OTT 변동: {label} · {move}"
+    else:
+        move, label = "", "0편"
+        text = f"이번 주 내 OTT 변동 0편 · {REFRESH_TEXT}"
+    return {"count": n, "tracked": len(mine), "lead": lead, "dir": dirn, "move": move, "label": label,
+            "text": text, "refresh": REFRESH_TEXT, "empty": n == 0}
+
+
+def naive_core(m):
+    if m["mode"] == "empty":
+        return "아직 선택 없음"
+    if m["mode"] == "none":
+        return f"연 ₩0 · 무료 {m['top1_free']}편"
+    if m["waste_yearly"] > 0:
+        return f"연 ₩{m['waste_yearly']:,} 낭비"
+    return "연 ₩0 최적"
+
+
+def naive_snapshot(m):
+    return {"otts": list(m["otts"]), "none": bool(m["none"]), "monthly": m["monthly"],
+            "waste_yearly": m["waste_yearly"], "covered": m["covered_all"], "core": naive_core(m)}
+
+
+def naive_cmp(prev, m):
+    cur = naive_snapshot(m)
+    if not isinstance(prev, dict) or any(k not in prev for k in ("monthly", "waste_yearly", "covered", "core")):
+        d = "조합을 바꾸면 지난 판정과 비교해 드려요"
+        return {"kind": "first", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
+    if int(prev["monthly"]) == cur["monthly"] and int(prev["waste_yearly"]) == cur["waste_yearly"] and int(prev["covered"]) == cur["covered"] and str(prev["core"]) == cur["core"]:
+        extra = f" · {cur['covered']}편" if m["mode"] == "selected" else ""
+        d = f"지난번과 같은 판정 — {cur['core']}{extra}"
+        return {"kind": "same", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
+    if str(prev["core"]) == cur["core"]:
+        d = f"지난번 {prev['core']} (커버 {int(prev['covered'])}편) → 지금 {cur['covered']}편"
+    else:
+        d = f"지난번 {prev['core']} → 지금 {cur['core']}"
+    return {"kind": "diff", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
 
 
 def main() -> int:
@@ -291,6 +409,8 @@ def main() -> int:
     ok(len({tuple(c["keys"]) for c in combos}) == 127, "v13.1 127조합 키 중복")
     swap_count = 0
     pareto_count = 0
+    save_first_count = 0
+    my_wow_changed_states = 0
     for st in states:
         m = rc.compute_receipt(DS, PRICING, st)
         py_models.append(m)
@@ -298,12 +418,36 @@ def main() -> int:
         tag = f"{st}"
         for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline"):
             ok(m[fld] == n[fld], f"{tag} · {fld}: receipt.py={m[fld]!r} naive={n[fld]!r}")
+        # v13.2 — 이번 주 내 OTT 변동(WoW) · 저장 스냅샷 독립 재계산 일치
+        ew = naive_my_wow(st)
+        ok(m["my_wow"] == ew, f"{tag} · my_wow: receipt.py={m['my_wow']!r} naive={ew!r}")
+        ok(m["snapshot"] == naive_snapshot(m), f"{tag} · snapshot 불일치 — {m['snapshot']!r}")
+        if m["my_wow"]["count"] > 0:
+            my_wow_changed_states += 1
+            ok(m["my_wow"]["lead"] is not None and m["my_wow"]["dir"] in ("up", "down"), f"{tag} · my_wow lead/dir 누락")
+            ok("이번 주 내 OTT 변동: " in m["my_wow"]["text"] and "편 순위 이동 · " in m["my_wow"]["text"], f"{tag} · my_wow 문장 — {m['my_wow']['text']}")
+            ok("  " not in m["my_wow"]["text"], f"{tag} · my_wow 이중 공백")
+            ld = m["my_wow"]["lead"]
+            ok(ld["title"] in m["my_wow"]["move"] and ("▲" if m["my_wow"]["dir"] == "up" else "▼") in m["my_wow"]["move"], f"{tag} · my_wow 대표 이동")
+        else:
+            ok(m["my_wow"]["text"] == "이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신" and m["my_wow"]["lead"] is None, f"{tag} · my_wow 0편 문장 — {m['my_wow']['text']}")
         # v13.1 — 교체 처방 · 파레토 독립 재계산 일치
-        es, eo, et, ep = naive_swap(st, m, combos)
+        es, eo, et, ep, esf = naive_swap(st, m, combos)
         ok(m["swap"] == es, f"{tag} · swap: receipt.py={m['swap']!r} naive={es!r}")
         ok(m["pareto_optimal"] == eo, f"{tag} · pareto_optimal: {m['pareto_optimal']} != {eo}")
         ok(m["pareto_text"] == et, f"{tag} · pareto_text: {m['pareto_text']!r} != {et!r}")
         ok(m["pareto"] == ep, f"{tag} · pareto 단계 불일치")
+        ok(m["save_first"] == esf, f"{tag} · save_first: receipt.py={m['save_first']!r} naive={esf!r}")
+        if m["save_first"]:
+            save_first_count += 1
+            sf = m["save_first"]
+            ok(m["mode"] == "selected" and m["swap"] is None and m["pareto_optimal"] is False, f"{tag} · save_first 는 교체·파레토 모두 없을 때만")
+            ok(set(sf["drop_keys"]) < set(m["otts"]) and sf["drop_keys"], f"{tag} · save_first 는 진부분집합 해지")
+            ok(sf["after_cost"] == sum(int(PRICING["otts"][k]["price"]) for k in sf["keep_keys"]), f"{tag} · save_first 해지 후 요금 재계산")
+            ok(sf["covered_after"] >= m["covered_all"], f"{tag} · save_first 커버는 줄지 않는다")
+            ok(sf["save_yearly"] == (m["monthly"] - sf["after_cost"]) * 12 and sf["save_yearly"] > 0, f"{tag} · save_first 절약액")
+            ok(sf["text"].startswith("·".join(sf["drop_names"]) + " 해지 → 월 ") and "  " not in sf["text"], f"{tag} · save_first 문장 — {sf['text']}")
+            ok(sf["label"] == "해지 절약 우선" and f"월 ₩{sf['after_cost']:,}" in sf["text"], f"{tag} · save_first 라벨·요금")
         if m["swap"]:
             swap_count += 1
             sw = m["swap"]
@@ -330,6 +474,7 @@ def main() -> int:
             ok(isinstance(m["pareto"], list) and len(m["pareto"]) >= 2, f"{tag} · 파레토 단계 누락")
             steps = m["pareto"]
             ok(steps[0]["free"] is True and steps[0]["cost"] == 0 and steps[0]["keys"] == [], f"{tag} · 파레토 첫 단계 무료 ₩0")
+            ok(steps[0]["count_label"] == f"무료 AI 1위 {steps[0]['top1']}편" and steps[0]["meta"] == f"전체 0/{len(WORKS)}편", f"{tag} · 파레토 무료 단계 라벨 — {steps[0]}")
             for a, b in zip(steps, steps[1:]):
                 ok(a["cost"] < b["cost"] and a["covered_all"] < b["covered_all"], f"{tag} · 파레토 단계 단조 증가 {a['cost_label']}→{b['cost_label']}")
             for s in steps[1:]:
@@ -337,7 +482,7 @@ def main() -> int:
                 ok(s["cost"] == sum(int(PRICING["otts"][k]["price"]) for k in s["keys"]), f"{tag} · 파레토 단계 요금 재계산")
                 ok(s["covered_all"] == len([w for w in WORKS if set(w.get("ott_keys") or []) & ks]), f"{tag} · 파레토 단계 커버 재계산")
                 ok(s["top1"] == len([w for w in TOP1 if set(w.get("ott_keys") or []) & ks]), f"{tag} · 파레토 단계 1위 재계산")
-                ok(s["count_label"] == f"{s['covered_all']}편" and s["cost_label"] == f"₩{s['cost']:,}", f"{tag} · 파레토 라벨")
+                ok(s["count_label"] == f"전체 {s['covered_all']}/{len(WORKS)}편" and s["cost_label"] == f"₩{s['cost']:,}", f"{tag} · 파레토 라벨 — {s['count_label']}")
                 ok(s["meta"] == f"AI 1위 {s['top1']}/{len(TOP1)}", f"{tag} · 파레토 메타")
                 # 이 예산 이하의 어떤 조합도 이 단계보다 많이 보지 못한다
                 ok(not any(c["cost"] <= s["cost"] and c["cov"] > s["covered_all"] for c in combos), f"{tag} · 파레토 단계 최적성")
@@ -377,6 +522,25 @@ def main() -> int:
     # 1a) v13.1 — 교체 처방 · 파레토 집계 핀(실측) + 대표 사례
     ok(swap_count == 120, f"v13.1 교체 처방 있는 선택 상태 {swap_count} != 120")
     ok(pareto_count == 5, f"v13.1 파레토 최적 조합 {pareto_count} != 5")
+    ok(save_first_count == 2, f"v13.2 해지 절약 우선 상태 {save_first_count} != 2 (전체 7곳 · 넷플릭스+티빙+웨이브+디즈니++왓챠)")
+    ok(my_wow_changed_states == 120, f"v13.2 내 OTT 변동 있는 선택 상태 {my_wow_changed_states} != 120 (0편 9상태 = 미선택·구독없음·디즈니+/라프텔/쿠팡플레이만 고른 조합)")
+
+    # 1a-2) v13.2 — 129×129 저장 스냅샷 비교 전수 (prev 상태 i × 지금 상태 j) Python vs naive
+    cmp_pairs = 0
+    cmp_kinds = {"first": 0, "same": 0, "diff": 0}
+    for i, prev_m in enumerate(py_models):
+        prev_snap = prev_m["snapshot"]
+        for j, cur_m in enumerate(py_models):
+            got = rc.compare_snapshot(prev_snap, cur_m)
+            exp = naive_cmp(prev_snap, cur_m)
+            cmp_pairs += 1
+            cmp_kinds[got["kind"]] = cmp_kinds.get(got["kind"], 0) + 1
+            ok(got == exp, f"cmp[{i}→{j}] {got!r} != {exp!r}")
+            ok(got["text"].startswith("✓ 이 브라우저에 저장됨 · ") and "  " not in got["text"], f"cmp[{i}→{j}] 문장 — {got['text']}")
+    ok(cmp_pairs == 129 * 129, f"v13.2 비교 쌍 수 {cmp_pairs} != 16641")
+    ok(rc.compare_snapshot(None, py_models[0])["kind"] == "first" and "지난 판정과 비교" in rc.compare_snapshot(None, py_models[0])["text"], "prev 없음 = 첫 저장 안내")
+    ok(rc.compare_snapshot({"broken": 1}, py_models[0])["kind"] == "first", "깨진 스냅샷 = 첫 저장 안내")
+    ok(rc.compare_snapshot({"monthly": 0, "waste_yearly": 0, "covered": 0, "core": "x"}, py_models[0])["kind"] == "diff", "다른 스냅샷 = diff")
 
     def _m(keys):
         return rc.compute_receipt(DS, PRICING, {"otts": keys, "none": False})
@@ -398,16 +562,35 @@ def main() -> int:
     ok(fx_all["swap"] is None and fx_all["pareto_optimal"] is False and fx_all["pareto_text"] == "", "fixture 전체 7곳: 교체 후보 없음(해지로만 줄어듦) · 파레토 최적 아님 표시 없음")
     ok(fx_all["pareto"][-1]["keys"] == ["netflix", "tving", "wavve", "watcha"] and fx_all["pareto"][-1]["cost"] == 25900 and fx_all["pareto"][-1]["covered_all"] == 36, f"fixture 파레토 최상단 25,900 · 36편 — {fx_all['pareto'][-1]}")
     exp_chain = [
-        (0, "₩0", "무료", "무료 1편", "AI 1위 무료 1편"),
-        (1, "₩5,500", "티빙", "17편", "AI 1위 3/9"),
-        (2, "₩7,000", "넷플릭스", "25편", "AI 1위 7/9"),
-        (3, "₩12,500", "넷플릭스+티빙", "33편", "AI 1위 8/9"),
-        (4, "₩18,000", "넷플릭스+티빙+웨이브", "35편", "AI 1위 8/9"),
-        (5, "₩25,900", "넷플릭스+티빙+웨이브+왓챠", "36편", "AI 1위 8/9"),
+        (0, "₩0", "무료", "무료 AI 1위 1편", "전체 0/44편"),
+        (1, "₩5,500", "티빙", "전체 17/44편", "AI 1위 3/9"),
+        (2, "₩7,000", "넷플릭스", "전체 25/44편", "AI 1위 7/9"),
+        (3, "₩12,500", "넷플릭스+티빙", "전체 33/44편", "AI 1위 8/9"),
+        (4, "₩18,000", "넷플릭스+티빙+웨이브", "전체 35/44편", "AI 1위 8/9"),
+        (5, "₩25,900", "넷플릭스+티빙+웨이브+왓챠", "전체 36/44편", "AI 1위 8/9"),
     ]
     got_chain = [(i, s["cost_label"], s["label"], s["count_label"], s["meta"]) for i, s in enumerate(fx_all["pareto"])]
     ok(got_chain == exp_chain, f"fixture 파레토 6단계 체인 — {got_chain}")
     ok(sum(1 for s in fx_n["pareto"] if s["current"]) == 1 and [s["label"] for s in fx_n["pareto"] if s["current"]] == ["넷플릭스"], "fixture 파레토 현재 단계 = 넷플릭스")
+    # v13.2 — 「해지 절약 우선」 대표 사례 2개
+    ok(fx_all["save_first"] is not None and fx_all["save_first"]["text"] == "쿠팡플레이·디즈니+·라프텔 해지 → 월 ₩25,900 · 같은 36편 · 연 ₩297,480 절약", f"fixture 전체 7곳 해지 절약 우선 — {fx_all['save_first']}")
+    ok(fx_all["save_first"]["drop_keys"] == ["coupangplay", "disneyplus", "laftel"] and fx_all["save_first"]["keep_keys"] == ["netflix", "tving", "wavve", "watcha"] and fx_all["save_first"]["covered_after"] == 36, "fixture 전체 7곳 해지 절약 우선 세부")
+    fx_5 = _m(["netflix", "tving", "wavve", "disneyplus", "watcha"])
+    ok(fx_5["save_first"] is not None and fx_5["save_first"]["text"] == "디즈니+ 해지 → 월 ₩25,900 · 같은 36편 · 연 ₩84,000 절약", f"fixture 5곳 해지 절약 우선 — {fx_5['save_first']}")
+    ok(fx_td["save_first"] is None and fx_n["save_first"] is None and fx_d["save_first"] is None, "fixture 교체 처방·파레토 최적 상태에는 해지 절약 우선 없음")
+    # v13.2 — 내 OTT 변동 대표 사례
+    fx_td_w = fx_td["my_wow"]
+    ok(fx_td_w["count"] == 4 and fx_td_w["text"] == "이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2" and fx_td_w["lead"]["id"] == "earth-arcade" and fx_td_w["dir"] == "up", f"fixture 티빙+디즈니+ 내 OTT 변동 — {fx_td_w['text']}")
+    fx_n_w = fx_n["my_wow"]
+    ok(fx_n_w["count"] == 10 and fx_n_w["text"] == "이번 주 내 OTT 변동: 10편 순위 이동 · ▲ 슈츠 +202" and fx_n_w["lead"]["id"] == "suits", f"fixture 넷플릭스 내 OTT 변동 — {fx_n_w['text']}")
+    ok(_m([])["my_wow"]["text"] == "이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신", "fixture 미선택 0편")
+    ok(rc.compute_receipt(DS, PRICING, {"otts": [], "none": True})["my_wow"]["text"] == "이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신", "fixture 구독 없음 0편")
+    ok(_m(["coupangplay"])["my_wow"]["count"] == 0 and _m(["coupangplay"])["my_wow"]["text"] == "이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신", "fixture 쿠팡플레이 단독 0편")
+    ok(_m(["wavve"])["my_wow"]["count"] == 3 and _m(["wavve"])["my_wow"]["lead"]["id"] == "earth-arcade", f"fixture 웨이브 내 OTT 변동 — {_m(['wavve'])['my_wow']['text']}")
+    # 129개 상태의 my_wow 모집단은 viral.WoW 규칙(플랫폼명 제외)과 같은 39편 추적에서 나온다
+    all_tracked = [t for c in DS["categories"] for t in c["top"] if t.get("previous_rank") is not None and BY_ID[t["work"]]["title"].strip() not in PLATFORM_NAMES]
+    ok(len(all_tracked) == 39, f"v13.2 WoW 추적 모집단 {len(all_tracked)} != 39")
+    ok(max(_m([k])["my_wow"]["count"] for k in KEYS) <= len(all_tracked), "v13.2 내 OTT 변동은 추적 모집단을 넘지 않는다")
 
     # 1b) v13 — 해지 시뮬레이션 전수: 모든 선택 상태 × 그 선택의 비어 있지 않은 모든 해지 부분집합 (3^7 - 2^7 = 2059)
     sim_combos = 0
@@ -464,12 +647,17 @@ def main() -> int:
         proc = subprocess.run([node, str(HERE / "verify_receipt_js.mjs")], capture_output=True, text=True, cwd=str(ROOT))
         ok(proc.returncode == 0, f"node runner 실패: {proc.stderr[:400]}")
         if proc.returncode == 0:
-            js_out = json.loads(proc.stdout)
+            payload = json.loads(proc.stdout)
+            js_out = payload["states"]
+            js_cmps = payload["cmps"]
             ok(len(js_out) == len(states), f"JS 상태 수 {len(js_out)} != {len(states)}")
             for i, (py, jso) in enumerate(zip(py_models, js_out)):
                 jm = jso["model"]
-                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline", "best_value_key", "prescription", "swap", "pareto_optimal", "pareto_text", "pareto", "swap_apply_label"):
+                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline", "best_value_key", "prescription", "swap", "pareto_optimal", "pareto_text", "pareto", "swap_apply_label", "save_first", "my_wow", "snapshot"):
                     ok(py[fld] == jm[fld], f"state#{i} {jso['state']} · {fld}: py={py[fld]!r} js={jm[fld]!r}")
+                # v13.2 — 129×129 저장 스냅샷 비교 JS 교차
+                for j, row in enumerate(py_models):
+                    ok(rc.compare_snapshot(py["snapshot"], row) == js_cmps[i][j], f"state#{i}→#{j} · compareSnapshot JS 불일치 — {js_cmps[i][j]!r}")
                 ok([(it["key"], it["top1"], it["all"], it["fee"], it["waste"]) for it in py["items"]] == [(it["key"], it["top1"], it["all"], it["fee"], it["waste"]) for it in jm["items"]], f"state#{i} · 품목 불일치")
                 # v13 — 해지 시뮬 JS(receipt.js computeCancelSim) 교차
                 sel = [] if jso["state"].get("none") else [k for k in KEYS if k in jso["state"]["otts"]]
@@ -508,6 +696,30 @@ def main() -> int:
     h_td = rc.receipt_html(m_td, demo=False, sim=sim_d)
     ok('data-sim ' in h_td and 'data-sim="1"' in h_td and "data-sim-stamp" in h_td and 'aria-pressed="true"' in h_td, "sim 인자를 주면 SSR 에도 시뮬 띠·해지 시뮬 스탬프")
     ok("data-rcpt-headline" not in h_td, "시뮬 중에는 헤드라인 대신 시뮬 띠")
+    ok("data-rcpt-swap" not in h_td and "data-rcpt-pareto-ok" not in h_td and "data-rcpt-savefirst" not in h_td, "v13.2 시뮬 중에는 교체 처방·파레토 ✓·해지 절약 우선을 숨긴다")
+    # v13.2 — 저장 상태 & 지난주 대비 변동 띠 SSR
+    status_demo = rc.status_html(m_td, demo=True)
+    ok('data-rcpt-status data-save="demo"' in status_demo and 'data-rcpt-demo' in status_demo and "예시 미리보기" in status_demo and "저장 안 함" in status_demo, "v13.2 SSR 띠 — 예시 미리보기 · 저장 안 함")
+    ok('data-rcpt-wow data-count="4" data-jump="weekly" data-work="earth-arcade" data-dir="up" data-delta="2"' in status_demo, "v13.2 SSR 띠 — 내 OTT 변동 4편 · 지구마불 +2")
+    ok(">이번 주 내 OTT 변동:</span> <b class=\"rcpt__wowc tabular\">4편 순위 이동</b>" in status_demo and "<b class=\"rcpt__wowv rcpt__wowv--up\" aria-hidden=\"true\">▲</b> 지구마불 세계여행 <b class=\"rcpt__wowd tabular\">+2</b>" in status_demo, "v13.2 SSR 띠 — 「이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2」")
+    ok('data-rcpt-refresh' in status_demo and "↻ 매주 월요일 06:00 자동 갱신" in status_demo, "v13.2 SSR 띠 — 자동 갱신 문구")
+    st_first = rc.status_html(m_td, demo=False)
+    ok('data-save="first"' in st_first and 'data-rcpt-saved data-cmp="first"' in st_first and "✓ 이 브라우저에 저장됨" in st_first and "조합을 바꾸면 지난 판정과 비교해 드려요" in st_first, "v13.2 SSR 저장 상태 — 첫 저장 안내")
+    st_diff = rc.status_html(fx_td, demo=False, cmp=rc.compare_snapshot(m_td["snapshot"], fx_n))
+    ok('data-save="diff"' in st_diff and 'data-saved-cmp>지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적<' in st_diff, f"v13.2 SSR 저장 비교 — 지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적")
+    st_same = rc.status_html(fx_td, demo=False, cmp=rc.compare_snapshot(m_td["snapshot"], m_td))
+    ok('data-save="same"' in st_same and "지난번과 같은 판정 — 연 ₩84,000 낭비 · 17편" in st_same, "v13.2 SSR 저장 비교 — 같은 판정")
+    st_zero = rc.status_html(_m(["coupangplay"]), demo=False)
+    ok('data-rcpt-wow data-count="0" data-jump="weekly"' in st_zero and "이번 주 내 OTT 변동</span> <b class=\"rcpt__wowc tabular\">0편</b>" in st_zero and ">매주 월요일 06:00 자동 갱신</span>" in st_zero and "data-work" not in st_zero and "rcpt__wowv" not in st_zero, "v13.2 SSR 띠 — 변동 0편 · 매주 월요일 06:00 자동 갱신")
+    ok("data-rcpt-status" in h_demo and "data-rcpt-wow" in h_demo and h_demo.count("data-rcpt-refresh") == 1 and 'class="rcpt__refresh"' not in h_demo, "v13.2 SSR — 자동 갱신 줄은 띠 안으로 이동(발바닥 별도 줄 없음)")
+    ok("rcpt__status" in rc.receipt_html(rc.compute_receipt(DS, PRICING, {"otts": [], "none": False})) and "data-rcpt-wow data-count=\"0\"" in rc.receipt_html(rc.compute_receipt(DS, PRICING, {"otts": [], "none": False})), "v13.2 SSR 빈 상태에도 띠(변동 0편)")
+    ok("OTT 구독 해지·교체 영수증 시뮬레이터</p>" in h_demo, "v13.2 SSR 영수증 머리 — OTT 구독 해지·교체 영수증 시뮬레이터")
+    # v13.2 — 해지 절약 우선 SSR
+    h_sf = rc.receipt_html(fx_all, demo=False)
+    ok('data-rcpt-savefirst' in h_sf and "<b>해지 절약 우선</b>" in h_sf and "쿠팡플레이·디즈니+·라프텔 해지 → 월 ₩25,900 · 같은 36편 · 연 ₩297,480 절약" in h_sf, "v13.2 SSR 해지 절약 우선 — 전체 7곳")
+    ok('data-rcpt-savefirst' not in rc.receipt_html(fx_td) and 'data-rcpt-savefirst' not in rc.receipt_html(fx_n), "v13.2 SSR 교체 처방·파레토 최적에는 해지 절약 우선 없음")
+    h_sf_sim = rc.receipt_html(fx_all, demo=False, sim=rc.compute_cancel_sim(DS, PRICING, {"otts": KEYS, "none": False}, ["laftel"]))
+    ok('data-rcpt-savefirst' not in h_sf_sim, "v13.2 SSR 전체 7곳 해지 시뮬 중에는 해지 절약 우선 숨김")
     h_emp = rc.receipt_html(rc.compute_receipt(DS, PRICING, {"otts": [], "none": False}))
     ok("data-sim-toggle" not in h_emp and "예시로 보기" in h_emp, "빈 상태에는 시뮬 버튼 없음")
     h_none = rc.receipt_html(rc.compute_receipt(DS, PRICING, {"otts": [], "none": True}))
@@ -527,7 +739,10 @@ def main() -> int:
     p_td = rc.pareto_html(fx_td)
     ok("data-rcpt-pareto" in p_td and p_td.count('data-pareto-step="') == 6, f"SSR 파레토 단계 6개 — {p_td.count('data-pareto-step=')}")
     ok('data-pareto-step="free"' in p_td and 'data-pareto-step="tving"' in p_td and 'data-pareto-step="netflix"' in p_td and 'data-pareto-step="netflix,tving"' in p_td, "SSR 파레토 단계 data 속성")
-    ok("₩0 무료 1편 → ₩5,500 17편 → ₩7,000 25편 → ₩12,500 33편 → ₩18,000 35편 → ₩25,900 36편" in p_td, "SSR 파레토 연결 문장")
+    exp_chain_line = "₩0 무료 AI 1위 1편 → ₩5,500 전체 17/44편 → ₩7,000 전체 25/44편 → ₩12,500 전체 33/44편 → ₩18,000 전체 35/44편 → ₩25,900 전체 36/44편"
+    ok(exp_chain_line in p_td, f"SSR 파레토 연결 문장 — 무료 AI 1위 vs 전체 N/44편")
+    ok('>무료 AI 1위 1편</span>' in p_td and '>전체 0/44편</span>' in p_td and '>전체 17/44편</span>' in p_td and '>AI 1위 3/9</span>' in p_td, "SSR 파레토 카드 라벨 — 무료 AI 1위 1편 · 전체 N/44편")
+    ok('>17편</span>' not in p_td and '>25편</span>' not in p_td and '무료 1편' not in p_td, "SSR 파레토 카드에 지표 불명 「17편」「무료 1편」 없음")
     ok("파레토 최적 조합" in p_td and "예산별 최다 커버 6단계" in p_td and 'aria-pressed="false"' in p_td, "SSR 파레토 요약")
     p_n = rc.pareto_html(fx_n)
     ok("is-cur" in p_n and 'aria-pressed="true"' in p_n, "SSR 파레토 현재 단계 강조")
@@ -585,6 +800,13 @@ def main() -> int:
     print(f"전수 {n_states}개 상태 (OTT 7곳 선택 조합 2^7-1={2 ** len(KEYS) - 1} + 전체 미선택 + 구독 없음) — Python vs naive vs JS (receipt.js) 오차 0원 / 0편")
     print(f"v13 해지 시뮬레이션 전수 {sim_combos}조합 (선택 127조합 × 그 안의 모든 해지 부분집합, 단일 해지 {single_combos} 포함) — Python vs naive vs JS 오차 0원 / 0편")
     print(f"v13.1 교체 처방·파레토 전수 127조합 — 교체 처방 {swap_count}상태 · 파레토 최적 {pareto_count}조합(넷플릭스·티빙·넷플릭스+티빙·넷플릭스+티빙+웨이브·넷플릭스+티빙+웨이브+왓챠) — Python vs naive vs JS 삼중 검산")
+    print(f"v13.2 이번 주 내 OTT 변동(WoW) 전수 129상태 — 변동 있는 상태 {my_wow_changed_states} · 0편 상태 {129 - my_wow_changed_states} · 추적 모집단 실제 작품 39편(플랫폼명 1건 제외) — Python vs naive vs JS 삼중 검산")
+    print(f"v13.2 저장 스냅샷 비교 전수 {cmp_pairs}쌍(129×129) — first {cmp_kinds.get('first', 0)} · same {cmp_kinds.get('same', 0)} · diff {cmp_kinds.get('diff', 0)} — Python vs naive vs JS 삼중 검산")
+    print(f"v13.2 해지 절약 우선 {save_first_count}상태 — 전체 7곳: {fx_all['save_first']['text']} · 5곳: {fx_5['save_first']['text']}")
+    print("v13.2 대표 내 OTT 변동 — 티빙+디즈니+:", fx_td["my_wow"]["text"])
+    print("v13.2 대표 내 OTT 변동 — 넷플릭스:", fx_n["my_wow"]["text"])
+    print("v13.2 대표 내 OTT 변동 — 쿠팡플레이(0편):", _m(["coupangplay"])["my_wow"]["text"])
+    print("v13.2 대표 저장 비교 — 티빙+디즈니+ → 넷플릭스:", rc.compare_snapshot(m_td["snapshot"], fx_n)["text"])
     print("v13.1 파레토 6단계:", " → ".join(f"{s['cost_label']} {s['label']} {s['count_label']}" for s in fx_all["pareto"]))
     print("v13.1 대표 교체 처방 — 디즈니+:", fx_d["swap"]["text"])
     print("v13.1 대표 교체 처방 — 티빙+디즈니+:", fx_td["swap"]["text"])

@@ -1,14 +1,75 @@
 # AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
 
-> **AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?**
-> GenRank.com 한국어 지수에서 AI 6곳이 1위로 뽑은 드라마·애니·예능을, 내가 가진 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·와챠·라프텔)에서 **지금 볼 수 있는지** 가려 주고, 볼 수 있으면 **바로 보기**로 잇는 정적 웹 서비스. GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
+**새 OTT 결제 직전 30초.** AI 6곳이 1위로 뽑은 드라마·애니·예능 9편이 지금 내 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·왓챠·라프텔)에 있는지 30초 만에 가려 주고, 없으면 내 OTT에서 대신 볼 작품을 추천하는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
-- 라이브: `https://layr8x.github.io/genrank-ott/` (GitHub Pages · HTTP 200 · 2026-12-30 확인)
+**▶ 라이브 <https://layr8x.github.io/genrank-ott/>** — GitHub Pages · 로그인 없음 · 서버 0 · 브라우저에서 API 호출 0
+
+| 홈 — 1440×900 · 히어로 + 1위 9편 3×3 그리드 | 03 AI 사각지대 진단 — OTT 편향 지수 (1440) |
+|---|---|
+| ![홈 — 히어로와 3×3 포스터 그리드](docs/screenshots/home-desktop.png) | ![03 AI 사각지대 진단](docs/screenshots/ai-blindspot.png) |
+| **디즈니+만 고르면 0 / 9 — 못 봄 8편** (1440×900) | **모바일 390×844 — 접힌 필터 바 48px** |
+| ![디즈니+ 선택 — 못 봄 8편](docs/screenshots/disney-alt.png) | ![모바일 — 접힌 필터 바](docs/screenshots/mobile-collapsed.png) |
+
+> 같은 상태에서 「갯마을 차차차」를 열면 — 「내 OTT에서 대신 볼 작품」 대안 추천 · `GenRank 원문 ↗` · `검색 열기 ↗` · `봤어요/찜`: [`docs/screenshots/drawer-alt.png`](docs/screenshots/drawer-alt.png) · `03 AI 사각지대 진단` 나머지 탭: [`ai-blindspot-time.png`](docs/screenshots/ai-blindspot-time.png) · [`ai-blindspot-gap.png`](docs/screenshots/ai-blindspot-gap.png)
+
+## 사용한 GenRank.com API 경로 (실제 코드 `scripts/fetch_genrank.py` 기준)
+
+베이스 URL **`https://www.genrank.com/api/v2`** — 전부 `GET`, `language=ko`. 호출은 빌드할 때 Python으로만 하고 브라우저는 GenRank.com을 부르지 않는다(키 노출 0). 수집 주기: **매주 월요일 06:00 KST** — `.github/workflows/weekly_refresh.yml`(`cron: "0 21 * * 0"` UTC)이 `/runs`로 새 주를 확인하고 아래 경로를 다시 읽어 `data/snapshots/` → `data/dataset.json` → `scripts/build_site.py` → GitHub Pages 자동 배포.
+
+| 메서드 · 경로 | 용도 | 결과가 쓰이는 곳 |
+|---|---|---|
+| `GET /runs?language=ko&weeks=2` | 새 주 측정이 `completed` 인지 확인 | `data/snapshots/2026-12-27.json` `meta.week_start` |
+| `GET /models?language=ko&scope=national` | AI 6곳 측정 패널 이름·가중치 | `meta.panel` — 편향 지수 표·히트맵 열 |
+| `GET /categories/{key}/rankings?language=ko&limit=10` | 9개 분야 1~5위 + 지난주 순위 | 홈 1위 9편 · `01 전체 44편` · 분야·OTT·작품 페이지 |
+| `GET /categories/{key}/questions?language=ko&limit=30` | 분야별 질문 목록 | `04 AI 6곳의 선택` 질문 8개 보드 |
+| `GET /questions/{slug}/results?language=ko` | 질문별 상위 3편 · 답변에 나온 작품 수 | K-드라마 질문 8개 · `/q/` 페이지 |
+| `GET /categories/{key}/matrix?language=ko&limit=10` | K-드라마 상위 10편 × AI 6곳 언급 수 | `04 AI 6곳의 선택` 히트맵 · `03 AI 사각지대 진단`(OTT 편향 지수·표심 격차) |
+| `GET /categories?language=ko&q=드라마` | `--discover` 모드: 분야 key 확인 | 터미널 출력 전용 |
+
+`{key}` 9개 — `content-tv-kdramas` · `content-tv-drama` · `content-tv-comedy` · `content-tv-jdramas` · `content-tv-anime` · `content-tv-reality` · `content-tv-talk` · `content-tv-docseries` · `content-tv-variety`. 근거 원문 링크: `https://www.genrank.com/ko-kr/c/{key}` · `https://www.genrank.com/ko-kr/e/{slug}` (사이트에 86개 URL, 전부 HTTP 200 — `docs/screenshots/genrank-link-audit.json`).
+
+## 로컬에서 실행 (복사-붙여넣기)
+
+```bash
+git clone https://github.com/layr8x/genrank-ott.git && cd genrank-ott
+python3 -m http.server 8000          # http://localhost:8000 — 사이트 자체는 의존성 0, 이 한 줄이면 전체 동작
+python3 scripts/verify_insights.py   # 57 checks · discrepancies 0 — 03 AI 사각지대 진단 수치를 데이터에서 독립 재계산
+python3 scripts/build_dataset.py && python3 scripts/build_site.py   # 스냅샷·TMDB → dataset.json → HTML 70쪽 + og/*.png + sitemap
+export GENRANK_API_KEY=grk_...       # 새 주 수집은 키가 있을 때만(한도 10회/분·100회/일): https://www.genrank.com/api-key
+python3 scripts/fetch_genrank.py && python3 scripts/fetch_tmdb.py   # 일요일 KST는 거부, --force 로만
+curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → HTTP/2 200
+```
+
+의존성: 사이트 0(React/Astryx 번들은 `assets/bundle/`에 커밋) · 빌드 `pillow` · 자동 감사(선택) `playwright`.
+
+## 다시 찾아오는 이유
+
+- **내 선택이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜). 다시 열면 그대로 복원되고 「안 본 것」「찜」 필터·카드의 `✓ 봤음`/`찜` 표시에 바로 반영된다. 조합은 주소에도 남는다(`?ott=netflix,tving`).
+- **매주 월요일 06:00 KST, 새 주로 바뀐다** — GenRank 한국어 지수는 일요일 00:00 KST에 새 주가 시작된다. `weekly_refresh.yml`이 새 주 순위·질문·6곳 언급 수를 다시 읽어 1위 9편·`03 AI 사각지대 진단`·히트맵을 다시 계산하고 GitHub Pages에 자동 배포한다(지금은 2026-53주, 2026-12-27 에디션).
+
+**출처: GenRank.com** — 한국어 지수 2026-53주(에디션 2026-12-27, 방법론 v7.3). OTT 제공 정보·포스터: TMDB API / JustWatch(2026-12-31 국내 KR 확인) · *This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.*
+
+---
+
+<details><summary>문서·캡처 아카이브 (v4~v8 라이브 캡처 · 브랜드 검수 시트 · 제출 문안)</summary>
+
 - 스크린샷: [`docs/screenshots/`](docs/screenshots) — **v7.1 라이브 캡처**(`v71-live-desktop.png` · `v71-live-all44.png` · `v71-live-taste.png` · `v71-live-data.png` · `v71-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 1440/390/360/320 가로 넘침 0) · **v7 라이브 캡처**(`v7-live-desktop.png` · `v7-live-disney.png` · `v7-live-category-heat.png` · `v7-live-drawer.png` · `v7-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 1440·390 가로 넘침 0) · **v6.4 라이브 캡처**(`v64-live-desktop.png` · `v64-live-disney.png` · `v64-live-category-heat.png` · `v64-live-drawer.png` · `v64-live-mobile.png`, GitHub Pages HTTP 200 · JS 오류 0 · 1440·390 가로 넘침 0) · **v6.3 라이브 캡처**(`v63-live-desktop.png` · `v63-live-disney.png` · `v63-live-category-heat.png` · `v63-live-drawer.png` · `v63-live-mobile.png`) · **v6.2 라이브 캡처**(`v62-live-desktop.png` · `v62-live-disney.png` · `v62-live-taste.png` · `v62-live-category-heat.png` · `v62-live-share-card.png` · `v62-live-mobile.png`) · **v6 라이브 캡처**(`v6-live-desktop.png` · `v6-live-netflix.png` · `v6-live-search.png` · `v6-live-all44.png` · `v6-live-mobile.png` · `v6-live-mobile-netflix.png` · `v6-live-drawer.png` · `v6-live-work.png` · `v6-live-share-card.png`) · **v6 감사 캡처 42장**(1440×900 홈·빠른 필터 무료/빈 상태·검색·HoverCard·Popover·드로어·넷플릭스·디즈니+·구독 없음·전체 44편·하나 더 고르면·공유·Toast·AI 6곳의 선택·질문·데이터 / 1280×800 홈·하나 더 고르면·작품·카테고리·OTT별·404·질문 2종 / 390×844 홈·검색·넷플릭스·BottomSheet·전체 44편·표심·데이터·카테고리·작품) + 내려받은 공유 PNG + 200% 크롭(`40-brand-200pct.png` · `41-ott-filter-200pct.png` · `42-row-avail-200pct.png`) + `audit-report.json` · v5/v4 라이브 캡처(v5-live-*.png · v4-live-*.png) 보존
+
 - 브랜드 검수 시트: [`docs/brand/brand-audit-sheet.png`](docs/brand/brand-audit-sheet.png) — 심볼을 16px · 28px · 200% 확대 · 앱 아이콘 · 탭 컨텍스트로 한 장에 비교
+
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
-![홈 — 1440×900](docs/screenshots/01-desktop-1440-home.png)
+</details>
+
+## v10 — README 최상단 보강 · 실제 화면 캡처 Git 포함 · 60초 시연 영상 (2026-12-31)
+
+> v9 심사 피드백(안정성 "README에서 실행 방법과 호출하는 API 주소를 찾을 수 없음" · 디자인 "확인 가능한 화면에 새 분석 결과가 없음" · 사용자와 문제 "다시 올 이유가 확인되지 않음")을 해소한 문서·영상 보강. **데이터(`data/`)·`.github/` 0줄 변경**, 사이트 코드 변경 0 — 이미 배포된 v9 라이브를 그대로 화면 자료로 쓴다.
+
+- **README 최상단**: 라이브 링크 · 여는 순간("새 OTT 결제 직전 30초") · 실제 화면 미리보기 4장 + 3장 · 실제 코드 기준 GenRank.com API 경로 표 · 로컬 실행 명령어 · 다시 찾아오는 이유(`localStorage` 3키 + 매주 자동 갱신) · `출처: GenRank.com`.
+- **실제 화면 캡처 — Git 추적(`docs/screenshots/`)**: `home-desktop.png`(1440×900) · `ai-blindspot.png`(1440×1447, `03 AI 사각지대 진단` 전체) · `ai-blindspot-time.png`(1440×940) · `ai-blindspot-gap.png`(1440×1025) · `disney-alt.png`(1440×900, 디즈니+만 → 0/9 · 못 봄 8) · `drawer-alt.png`(1440×900, 대안 추천 + `GenRank 원문 ↗` + `검색 열기 ↗`) · `mobile-collapsed.png`(390×844 @2x, 접힌 필터 바 48px). 라이브 페이지에서 Playwright로 새로 촬영 · JS 오류 0 · 가로 넘침 0px.
+- **v9에서 화면에 올라간 것(이미 배포됨)**: `03 AI 사각지대 진단` — ① OTT 편향 지수(24칸: AI 6곳 × OTT 4곳, 분모는 국내 OTT 확인 K-드라마 상위 5편에 대한 그 AI의 언급 수) ② 시간 왜곡(44편 평균 12.0년 · 코미디 시리즈 27.6년 ↔ 리얼리티 TV 5.6년) ③ 표심 격차(6곳 만장일치 7/10 · 「비밀의 숲」 Gemini 10회 vs 네이버 AI탭 0회 · 「슈츠」 204위→2위) + 카드·분야·질문·표마다 `GenRank 원문 ↗` · ErrorBoundary·빈 상태·데이터 신선도. 자동 감사 359/359 · `verify_insights.py` 57 checks · `verify_genrank_links.py` 86/86 HTTP 200.
+- **60초 시연 영상 v10**: `docs/demo/genrank_v10_demo_1080p.mp4` — 1920×1080 · 30fps · H.264 High · 59.5초 · 11.8MB. 실제 라이브 화면을 CDP로 녹화하고 자막은 화면 아래 132px 전용 밴드에만 배치해 **섹션 제목·수치를 가리지 않는다**(v8의 하단 스크림 겹침 해소). `03 AI 사각지대 진단` 14초(편향 지수 표 + 5편 각주 → 시간 왜곡 → 표심 격차) · 드로어 `GenRank 원문 ↗`·`검색 열기 ↗` · 모바일 48px 접힘/펼침 · 마무리 카드(매주 자동 갱신). 12프레임 컨택트 시트 `docs/demo/_demo_v10_contact.jpg`. YouTube 전체 공개 업로드는 사용자 승인 후 별도 진행.
+- **제출 문안**: `SUBMISSION_COPY.md` · `docs/demo/_form_desc.txt` · `docs/demo/_form_tools.txt` 최신화.
 
 ## v8 — 서비스명 전면 교체·유저 가치 4종 승격·모바일 05 여백 보정 (2026-12-31)
 

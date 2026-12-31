@@ -10,7 +10,7 @@
 > 3. **v8 서비스명 전면 교체 + 유저 가치 4종.** 서비스 이름을 **`AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?`**(상단 바 `내 OTT에 있나?`)로 바꿨다(이전 이름 《1위인데, 못 봅니다》). ① `봤어요`/`찜` 1탭 로컬 체크(`localStorage` `gr-ott:watched` · `gr-ott:wishlist`) ② `못 봄` 작품의 「내 OTT에서 대신 볼 작품」 추천 ③ `최근작(2020~)` 필터 + `오늘 뭐 보지?` 1편 뽑기 ④ `검색 열기 ↗` 정직 표기. 여기에 v7.2의 **복수 OTT 선택 + `?ott=netflix,tving` 조합 URL · `localStorage` `gr-ott:otts` 기억 · `링크 복사`**, v7.2.1의 **모바일 48px 접힘 필터 바**가 있다. 결과를 이미지 파일로 저장하는 기능은 두지 않았고(v7.1에서 제거), 화면 안에서 `검색 열기 ↗`와 `봤어요`·`찜`으로 끝난다.
 > 4. **디자인 — 다크 시네마 3단 표면 + 3×3 포스터 카드.** 캔버스 `#06070A` < 섹션·컨트롤 `#101218` < 카드·버튼 `#181B24`(호버 `#212531`), 홈 1위 9편은 **3×3 16:10 포스터 카드 그리드**(데스크톱 3열 · 모바일 2열), 상태는 그림으로 먼저 말한다(볼 수 있음 풀컬러+초록 점 · 유튜브 무료 빨간 `무료` 배지 · 못 봄 흑백 `opacity .28` + `못 봄` 배지). Astryx(`@astryxdesign/core@0.7.36` · `@astryxdesign/theme-gothic@0.7.36`, 테마 `genrank-cinema`) 컴포넌트 19종을 실제 마운트해 쓴다.
 > 5. **저장소·GitHub Pages 배포·검증 완료.** https://layr8x.github.io/genrank-ott/ (HTTP 200) · 최신 커밋 **`4dd5d9e`** (https://github.com/layr8x/genrank-ott/commit/4dd5d9e) · 자동 감사 **320/320 통과** · JS 오류 0 · 1440/1280/390/360/320 가로 넘침 0px. 라이브 캡처: `docs/screenshots/v8-live-desktop.png` · `v8-live-mobile-collapsed.png` · `v8-live-drawer-alt.png` · `v8-live-recent-watched.png` · `v8-live-drawer-watched.png`.
-> 6. **시연 영상 (v8 실제 라이브 화면 녹화, 1920×1080 · 30fps · 60.8초 · H.264 MP4).** `docs/demo/genrank_v8_demo_1080p.mp4` (로컬, git 미포함) · 미리보기용 Google Drive 사본 https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view (비공개) · 컨택트 시트 `docs/demo/_demo_contact.jpg`. **YouTube 공개 업로드와 공모전 제출은 사용자 승인 뒤에 한다.**
+> 6. **시연 영상 (v8 실제 라이브 화면 녹화, 1920×1080 · 30fps · 60.8초 · H.264 MP4).** `docs/demo/genrank_v8_demo_1080p.mp4` (로컬, git 미포함) · 미리보기용 Google Drive 사본 https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view (비공개) · 컨택트 시트 `docs/demo/_demo_contact.jpg`. · **YouTube 전체 공개 업로드 완료 (2026-12-31): https://youtu.be/U5lJH3uP2yw** (`layr8x` 채널 · 제목 `AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? (60초 시연) | GenRank 2027` · 전체 공개 · 아동용 아님 · AI 사용 안 함 · oEmbed HTTP 200 확인 · 공개 증빙 `docs/demo/_youtube_published.png`). 공모전 제출은 사용자 승인 뒤에 한다.
 
 ---
 
@@ -116,13 +116,13 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 - **Website**: https://layr8x.github.io/genrank-ott/ (GitHub Pages 배포 완료 · HTTP 200 · 2026-12-31 확인)
 - **Topics**: `genrank` `genrank-2027` `ott` `korea` `kdrama` `netflix` `tving` `coupangplay` `wavve` `static-site` `python` `accessibility`
 - **README 첫 화면**: 라이브 링크 · 스크린샷(`docs/screenshots/`) · 실행 방법 · 쓴 API 경로 표 · AI 도구 범위 · 데이터 출처·고지 — 현재 `README.md` 그대로.
-- **시연 영상**: `docs/demo/genrank_v8_demo_1080p.mp4` (1920×1080 · 30fps · 60.8초 · H.264 yuv420p · faststart · 무음 · 16,738,440 bytes · md5 `9f0702a03811bb7769053b3c72f3739b`) · 컨택트 시트 `docs/demo/_demo_contact.jpg`. 대용량이라 git에는 넣지 않고 Google Drive 미리보기 사본(비공개)으로 둔다: https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view — **YouTube 공개 업로드 후 그 주소를 제출란에 적는다.**
+- **시연 영상**: `docs/demo/genrank_v8_demo_1080p.mp4` (1920×1080 · 30fps · 60.8초 · H.264 yuv420p · faststart · 무음 · 16,738,440 bytes · md5 `9f0702a03811bb7769053b3c72f3739b`) · 컨택트 시트 `docs/demo/_demo_contact.jpg`. 대용량이라 git에는 넣지 않는다. **YouTube 전체 공개(2026-12-31): https://youtu.be/U5lJH3uP2yw** (oEmbed HTTP 200 · 제목 일치 확인) · Google Drive 미리보기 사본(비공개): https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view. **제출란에는 YouTube 공개 주소 https://youtu.be/U5lJH3uP2yw 를 적는다.**
 
 ---
 
 ## 8. 소셜 게시 원고 (인기상 · 확산 20점)
 
-> 인기상 집계는 **2027-01-15 18:00**. 소개 글과 영상에 **GenRank.com 과 API** 가 나와야 하고, 조회·스타·좋아요를 사거나 조작하면 심사에서 빠진다. 사이트 주소는 https://layr8x.github.io/genrank-ott/ · 첨부 이미지는 `docs/screenshots/v8-live-desktop.png`(홈) · `v8-live-drawer-alt.png`(못 봄 대안 추천) · `v8-live-recent-watched.png`(최근작·봤음) · `v8-live-mobile-collapsed.png`(모바일) · 시연 영상은 YouTube 업로드 후 링크를 붙인다.
+> 인기상 집계는 **2027-01-15 18:00**. 소개 글과 영상에 **GenRank.com 과 API** 가 나와야 하고, 조회·스타·좋아요를 사거나 조작하면 심사에서 빠진다. 사이트 주소는 https://layr8x.github.io/genrank-ott/ · 첨부 이미지는 `docs/screenshots/v8-live-desktop.png`(홈) · `v8-live-drawer-alt.png`(못 봄 대안 추천) · `v8-live-recent-watched.png`(최근작·봤음) · `v8-live-mobile-collapsed.png`(모바일) · 시연 영상은 YouTube 공개 링크 https://youtu.be/U5lJH3uP2yw 를 붙인다.
 
 ### X (단문 · 이미지 1장 첨부: `docs/screenshots/v8-live-desktop.png`)
 
@@ -145,7 +145,7 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 
 > 금요일 밤 "뭐 보지" 하고 AI에게 물었는데, 1위로 뽑은 그게 내 넷플릭스에 없는 거 알았을 때.
 > GenRank.com 한국어 지수 2026-53주로 확인하니 AI 6곳이 1위로 뽑은 9편 중 1편(「핑계고」)은 국내 OTT에는 없고 YouTube에서만 무료로 공개돼요. 넷플릭스 하나로는 7편, 「강철의 연금술사: BROTHERHOOD」는 티빙·쿠팡플레이·왓챠에만 있습니다.
-> 내 OTT를 고르면 9편을 볼 수 있는지 없는지 바로 가려 주고, 못 보면 그 OTT에서 대신 볼 작품(「핑계고」·「살롱드립」)을 추천해 줍니다. 봤어요·찜, "오늘 뭐 보지?" 뽑기도 있어요. GenRank.com API를 씁니다. (공모전 2027 개발 트랙 출품작) [시연 영상 YouTube 링크]
+> 내 OTT를 고르면 9편을 볼 수 있는지 없는지 바로 가려 주고, 못 보면 그 OTT에서 대신 볼 작품(「핑계고」·「살롱드립」)을 추천해 줍니다. 봤어요·찜, "오늘 뭐 보지?" 뽑기도 있어요. GenRank.com API를 씁니다. (공모전 2027 개발 트랙 출품작) https://youtu.be/U5lJH3uP2yw
 > https://layr8x.github.io/genrank-ott/
 > 당신이 가진 OTT에는 이번 주 1위가 몇 편 있나요? #젠랭크 #GenRank
 
@@ -157,7 +157,7 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 >
 > 화면에서 보려고 만든 것만 적으면 — ① 내 OTT 칩 한 번으로 9편 판정과 9칸 게이지, 여러 OTT를 함께 고르면 조합 URL(?ott=netflix,tving)·기기 기억·링크 복사 ② "1곳 더 구독하면 새로 열리는 1위" 계산 ③ 봤어요·찜 1탭 체크(로그인 없이 이 기기에만) ④ 못 보는 작품의 대안 추천(디즈니+ → 「갯마을 차차차」 → 「핑계고」·「살롱드립」) ⑤ 최근작(2020~) 필터와 오늘 뭐 보지? 1편 뽑기 ⑥ K-드라마 질문 8개에서 1위가 8번 바뀌는 질문 보드 ⑦ AI 6곳의 표심 히트맵(갯마을 차차차는 6곳 중 5곳, 네이버 AI탭은 0회). 70쪽 정적 페이지 + 모바일 48px 접힘 필터 바.
 >
-> https://layr8x.github.io/genrank-ott/ · [시연 영상 YouTube 링크]
+> https://layr8x.github.io/genrank-ott/ · https://youtu.be/U5lJH3uP2yw
 > #젠랭크 #GenRank #GenRank2027 #OTT #데이터 #프로덕트디자인
 
 ---
@@ -175,7 +175,7 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 | 7 | **TMDB 키 연결** → OTT 실측 + 포스터(w500)·배경(w1280) 수집(42편 확보 / 2편 타이포그래피 프레임, 2026-12-31) · YouTube 무료 3편 별도 표시 · 라프텔 0편 한계 고지 | ☑ |
 | 8 | GitHub 공개 저장소 `layr8x/genrank-ott` 푸시 → **커밋 주소** https://github.com/layr8x/genrank-ott/commit/4dd5d9e | ☑ |
 | 9 | GitHub Pages 배포 → 라이브 URL HTTP 200 확인 (https://layr8x.github.io/genrank-ott/) · v8 라이브 캡처 `v8-live-desktop.png` · `v8-live-mobile-collapsed.png` · `v8-live-drawer-alt.png` · `v8-live-recent-watched.png` · `v8-live-drawer-watched.png` | ☑ |
-| 10 | **시연 영상 v8 (1920×1080 · 30fps · 60.8초)** 제작 → `docs/demo/genrank_v8_demo_1080p.mp4` · Drive 미리보기 https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view → **YouTube 공개 업로드 후 주소 기입** | ☐ (영상 완성 · 업로드 대기) |
+| 10 | **시연 영상 v8 (1920×1080 · 30fps · 60.8초)** 제작 → `docs/demo/genrank_v8_demo_1080p.mp4` · **YouTube 전체 공개 업로드 완료 (2026-12-31) https://youtu.be/U5lJH3uP2yw** (oEmbed HTTP 200 · 제목 일치 · 공개 증빙 `docs/demo/_youtube_published.png`) · Drive 미리보기 https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view | ☑ |
 | 11 | 소개 글 3곳(X·스레드, 디스콰이엇/브런치, 커뮤니티 1곳) 게시 → 제출란에 주소 최대 3개 | ☐ |
 | 12 | 공모전 폼에 작품 이름·설명·AI 도구·배포 URL·커밋 URL·시연 영상 URL·소개 글 URL 기입 → 제출 | ☐ |
 | 13 | 최종 제출은 마감 **2027-01-11 23:59** 3시간 전까지. 1차 심사평이 나오면 1/12~1/15 하루 1회 재제출 | ☐ |

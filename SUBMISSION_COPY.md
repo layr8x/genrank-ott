@@ -1,8 +1,15 @@
-# 《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 — GenRank.com 개발·영상 공모전 2027 최종 제출 문안 (v9 · 2026-12-31)
+# 《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 — GenRank.com 개발·영상 공모전 2027 최종 제출 문안 (v10 · 2026-12-31)
 
 > **붙여넣을 곳** https://www.genrank.com/ko-kr/contest → 개발 트랙 → 작품 제출
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — **GenRank API v2 스냅샷**(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + **TMDB/JustWatch 국내(KR) OTT 제공 정보**(확인일 2026-12-31, `data/availability.json` `verified_at 2026-12-31`). 이 문서의 모든 수치는 지금 빌드된 `data/dataset.json` · `data/availability.json` 에서 뽑았다.
 > **제출 마감** 2027-01-11(월) 23:59 · 결과 발표 2027-01-19(화) · 인기상 집계 2027-01-15(금) 18:00
+
+> 🆕 **v10 — 심사 피드백 3축(안정성·디자인·재방문) 문서·영상 보강 (2026-12-31 · 커밋 `e338795`, 라이브 https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success)**
+> - **README 최상단(첫 50줄)** — 라이브 링크 · 여는 순간("새 OTT 결제 직전 30초") · 실제 화면 미리보기 4장(+3장) · **실제 코드 기준 GenRank.com API 경로 표**(베이스 `https://www.genrank.com/api/v2`, `/runs` · `/models` · `/categories/{key}/rankings|questions|matrix` · `/questions/{slug}/results`, 전부 GET · `language=ko`, 매주 월요일 06:00 KST `weekly_refresh.yml` 자동 갱신) · 로컬 실행 명령어(`python3 -m http.server 8000` · `verify_insights.py` 57 checks · `build_dataset.py && build_site.py` · `fetch_genrank.py`) · 다시 찾아오는 이유(`localStorage` `gr-ott:otts` · `gr-ott:watched` · `gr-ott:wishlist` + 주간 자동 갱신) · `출처: GenRank.com`.
+> - **실제 화면 캡처를 Git에 포함(`docs/screenshots/`)** — `home-desktop.png`(1440×900) · `ai-blindspot.png`(1440×1447, `03 AI 사각지대 진단` 편향 지수 전체 + 시간 왜곡 카드 + 5편 각주) · `ai-blindspot-time.png`(1440×940) · `ai-blindspot-gap.png`(1440×1025) · `disney-alt.png`(1440×900, 디즈니+만 → 0/9 · 못 봄 8) · `drawer-alt.png`(1440×900, 대안 추천 「핑계고」·「살롱드립」 + `GenRank 원문 ↗` + `검색 열기 ↗` + 봤어요/찜) · `mobile-collapsed.png`(390×844 @2x, 접힌 필터 바 48px). 라이브에서 Playwright로 새로 촬영 · JS 오류 0 · 가로 넘침 0px.
+> - **새 60초 시연 영상 v10** — `docs/demo/genrank_v10_demo_1080p.mp4` (1920×1080 · 30fps · H.264 High · 59.5초 · 11,840,626 bytes · md5 `c6b81b9892f7ad3d9af83090deac5454`). 실제 라이브 화면 CDP 녹화 + 화면 아래 132px 전용 자막 밴드(섹션 제목·수치를 가리지 않음 — v8 하단 스크림 겹침 해소). `03 AI 사각지대 진단` 14초(편향 지수 24칸 표 + 분모 5편 각주 → 시간 왜곡 → 표심 격차) · 드로어 `GenRank 원문 ↗`·`검색 열기 ↗` · 모바일 48px 접힘/펼침 · 마무리 카드(매주 자동 갱신). ffprobe 스펙 일치 · 12프레임 컨택트 시트 `docs/demo/_demo_v10_contact.jpg` · 초당 평균 휘도 최저 11.6(검은 화면 0). Google Drive 비공개 미리보기 https://drive.google.com/file/d/1HbfBQ66j2BuivjY8X_xe0GYpQd9ksmNA/view (폴더 `GenRank_v10_시연영상_20261231`). **YouTube 전체 공개 업로드는 사용자 승인 후 별도 진행** — 공개 전까지 제출란 영상 URL은 기존 `https://youtu.be/U5lJH3uP2yw`(v8) 또는 새 영상 공개 후 그 주소로 교체.
+> - **제출 문안** — `docs/demo/_form_desc.txt`(2,000자 이하) · `docs/demo/_form_tools.txt`(500자 이하) v10 기준 갱신. **`genrank.com/ko-kr/contest` 제출 버튼은 누르지 않았다**(오늘 재심사 1회 소진 → 내일 2027-01-01 00:00 KST 이후 재제출).
+> - **불변 확인** — `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경**(`data/`·`.github/` 61개 파일 md5 동일 · `git show --stat e338795` = README 1 + 신규 PNG 7뿐). 사이트 코드 변경 0.
 
 > 🆕 **v9 — 심사 피드백 5축 정면돌파 (2026-12-31 · 커밋 `86b7ea6`, 라이브 https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success)**
 > - **독창성·데이터의 새 쓰임 → `03 AI 사각지대 진단` 신설.** GenRank.com 2026-53주 + TMDB 국내 OTT(2026-12-31 확인)만으로 직접 계산한 새 사실. 탭 3개: `OTT 편향 지수` · `시간 왜곡` · `표심 격차`.
@@ -127,12 +134,13 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 ## 7. GitHub 저장소
 
 - **저장소 이름**: `layr8x/genrank-ott` → https://github.com/layr8x/genrank-ott
-- **최신 커밋**: https://github.com/layr8x/genrank-ott/commit/4dd5d9e
+- **최신 커밋**: https://github.com/layr8x/genrank-ott/commits/main — v10 README·실화면 캡처 `e338795`(사이트 코드는 v9 `2464dd7` 그대로, 이 문서 갱신은 뒤이은 docs 커밋) · 이전: `2464dd7`(v9) · `4dd5d9e`(v8)
 - **About (설명, 복사해서 붙여넣기)**
   > AI 6곳이 1위로 뽑은 드라마·애니·예능 9편, 내 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·왓챠·라프텔)에서 지금 볼 수 있는지 가려 주고, 검색 열기 ↗와 봤어요·찜·못 봄 대안 추천으로 잇는 정적 웹 서비스. GenRank.com 한국어 지수 2026-53주 API v2 + TMDB/JustWatch 국내 실측. 70쪽 정적 페이지 + OG 70장.
 - **Website**: https://layr8x.github.io/genrank-ott/ (GitHub Pages 배포 완료 · HTTP 200 · 2026-12-31 확인)
 - **Topics**: `genrank` `genrank-2027` `ott` `korea` `kdrama` `netflix` `tving` `coupangplay` `wavve` `static-site` `python` `accessibility`
-- **README 첫 화면**: 라이브 링크 · 스크린샷(`docs/screenshots/`) · 실행 방법 · 쓴 API 경로 표 · AI 도구 범위 · 데이터 출처·고지 — 현재 `README.md` 그대로.
+- **README 첫 화면(첫 50줄, v10)**: 라이브 링크 · 여는 순간 · 실제 화면 미리보기 4장(`home-desktop.png` · `ai-blindspot.png` · `disney-alt.png` · `mobile-collapsed.png`, + `drawer-alt.png` · `ai-blindspot-time.png` · `ai-blindspot-gap.png`) · **실제 코드 기준 GenRank.com API 경로 표** · 로컬 실행 명령어 · 다시 찾아오는 이유(`localStorage` 3키 + 매주 월요일 06:00 KST 자동 갱신) · `출처: GenRank.com` — GitHub https://github.com/layr8x/genrank-ott#readme
+- **시연 영상 (v10 — 최신)**: `docs/demo/genrank_v10_demo_1080p.mp4` (1920×1080 · 30fps · 59.5초 · H.264 High yuv420p · faststart · 무음 · 11,840,626 bytes · md5 `c6b81b9892f7ad3d9af83090deac5454`) · 컨택트 시트 `docs/demo/_demo_v10_contact.jpg`. git 미포함(`docs/demo/` gitignore). **Google Drive 비공개 미리보기: https://drive.google.com/file/d/1HbfBQ66j2BuivjY8X_xe0GYpQd9ksmNA/view** · **YouTube 전체 공개 업로드: 대기(사용자 승인 후 별도 진행)** — 그 전까지 제출란 영상 URL은 아래 v8 YouTube 주소를 그대로 쓴다.
 - **시연 영상**: `docs/demo/genrank_v8_demo_1080p.mp4` (1920×1080 · 30fps · 60.8초 · H.264 yuv420p · faststart · 무음 · 16,738,440 bytes · md5 `9f0702a03811bb7769053b3c72f3739b`) · 컨택트 시트 `docs/demo/_demo_contact.jpg`. 대용량이라 git에는 넣지 않는다. **YouTube 전체 공개(2026-12-31): https://youtu.be/U5lJH3uP2yw** (oEmbed HTTP 200 · 제목 일치 확인) · Google Drive 미리보기 사본(비공개): https://drive.google.com/file/d/1j6BGEajwx32_uzCThtrr4ihJ6PTBfXpi/view. **제출란에는 YouTube 공개 주소 https://youtu.be/U5lJH3uP2yw 를 적는다.**
 
 ---
@@ -205,5 +213,16 @@ AI 6곳이 1위로 뽑은 9편 가운데 「핑계고」(토크쇼 1위)는 TMDB
 - [x] `git diff --stat -- data .github/workflows/weekly_refresh.yml` → **0줄 변경**
 - [x] 라이브 배포: https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success · 라이브 캡처 `v9-live-*.png` 10장
 - [ ] (선택) v9 재녹화 시연 영상 — 기존 YouTube v8 영상은 핵심 흐름은 맞지만 새 `03 AI 사각지대 진단` 과 새 첫 줄은 미포함
+
+**v10 추가 확인 (2026-12-31 · 커밋 `e338795` · 사이트 코드 변경 0 · `data/`·`.github/` 0줄)**
+- [x] README 최상단 50줄 보강 — 실제 화면 미리보기 4장+3장 · GenRank.com API 경로 표(베이스 `https://www.genrank.com/api/v2`, 7개 경로) · 로컬 실행 명령어 · 다시 찾아오는 이유(`localStorage` `gr-ott:otts`·`gr-ott:watched`·`gr-ott:wishlist` + 주간 자동 갱신) · `출처: GenRank.com`
+- [x] `docs/screenshots/` 신규 PNG 7장 Git 추적: `home-desktop.png`(1440×900) · `ai-blindspot.png`(1440×1447) · `ai-blindspot-time.png`(1440×940) · `ai-blindspot-gap.png`(1440×1025) · `disney-alt.png`(1440×900) · `drawer-alt.png`(1440×900) · `mobile-collapsed.png`(780×1688 = 390×844 @2x) — Playwright 새 촬영 · JS 오류 0 · 가로 넘침 0px · 공개 URL HTTP 200
+- [x] `python3 scripts/verify_insights.py` → **57 checks · discrepancies 0** (변경 없음 확인)
+- [x] `data/`·`.github/` 61개 파일 md5 전후 동일 · `git show --stat e338795` = README 1 + PNG 7
+- [x] 시연 영상 v10 `docs/demo/genrank_v10_demo_1080p.mp4` — ffprobe 1920×1080 · 30fps · H.264 High · yuv420p · 59.5초 · 1785프레임 · 11.8MB · 컨택트 시트 `_demo_v10_contact.jpg` 육안 검수(겹침·잘림·검은 화면 0) · Drive 비공개 업로드 완료
+- [x] `docs/demo/_form_desc.txt` · `docs/demo/_form_tools.txt` v10 갱신 (글자 수 확인)
+- [x] 라이브 배포: https://layr8x.github.io/genrank-ott/ HTTP 200 · Deploy GitHub Pages success (run 52949369983)
+- [ ] **내일(2027-01-01 00:00 KST 이후) `genrank.com/ko-kr/contest` 재제출** — 오늘 제출 버튼은 누르지 않았다
+- [ ] (사용자 승인 후) v10 영상 YouTube 전체 공개 업로드 → 제출란 영상 URL 교체
 
 **데이터가 새 주(2026-54주)로 바뀌면 이 문안에서 함께 고칠 숫자**: ① 9편 중 국내 OTT 없음 "1편(11%)"과 「핑계고」 ② 넷플릭스 "7편"과 7편 목록 ③ 한 곳에서만 볼 수 있는 1위 "3편"(Breaking Bad·프렌즈·Our Planet) ④ 최소 구독 조합 "2곳(넷플릭스·티빙)" ⑤ 유튜브 무료 "1편(「핑계고」)" ⑥ OTT별 1위 편수(넷플릭스 7·왓챠 4·티빙 3·웨이브 2·쿠팡플레이 1·디즈니+ 0·라프텔 0) ⑦ K-드라마 질문 8개·1위 8번·질문별 1위(기프트·사내맞선·옷소매 붉은 끝동·모래시계·더 글로리·괴물·갯마을 차차차·오징어 게임) ⑧ 표심 숫자(갯마을 차차차 5/6, 비밀의 숲 Gemini 10·네이버 AI탭 0, 시그널 Gemini 11, Gemini 합계 65·10편 모두) ⑨ 작품 44편·페이지 71쪽(70+404)·OG 70장 ⑩ 포스터 42/44·미등록 2편 ⑪ `최근작(2020~)` 1위 3편·전체 16편 ⑫ 대안 추천(디즈니+ → 핑계고·살롱드립 / 넷플릭스 → 진격의 거인·스파이×가족). 전부 `data/dataset.json`·`data/availability.json` 에서 다시 뽑을 수 있다.

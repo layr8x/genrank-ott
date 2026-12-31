@@ -1,8 +1,8 @@
 {
- "version": "v12",
- "generated_at": "2027-01-01T01:42:44+0900",
- "passed": 302,
- "total": 302,
+ "version": "v12.1",
+ "generated_at": "2027-01-01T02:45:06+0900",
+ "passed": 413,
+ "total": 413,
  "failed": [],
  "results": [
   {
@@ -51,6 +51,21 @@
    "msg": "영수증 헤드라인이 감열지 안쪽에 머문다"
   },
   {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "모바일 카드 9장 (발견 9)"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "카드 9장 전부 연도 4자리 통째로 보임 — 잘림 [] · [('1', '2021'), ('1', '2008'), ('1', '1994'), ('1', '2018'), ('1', '2009'), ('1', '2021'), ('1', '2022'), ('1', '2019'), ('1', '2010')]"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "카드 9장 전부 ↗ 원과 제목·분야·연도 BoundingBox 겹침 0건 — 겹침 []"
+  },
+  {
    "group": "A·360px",
    "ok": true,
    "msg": "가로 넘침 0px (scrollWidth 360 ≤ 360)"
@@ -94,6 +109,21 @@
    "group": "A·360px",
    "ok": true,
    "msg": "영수증 헤드라인이 감열지 안쪽에 머문다"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "모바일 카드 9장 (발견 9)"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "카드 9장 전부 연도 4자리 통째로 보임 — 잘림 [] · [('1', '2021'), ('1', '2008'), ('1', '1994'), ('1', '2018'), ('1', '2009'), ('1', '2021'), ('1', '2022'), ('1', '2019'), ('1', '2010')]"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "카드 9장 전부 ↗ 원과 제목·분야·연도 BoundingBox 겹침 0건 — 겹침 []"
   },
   {
    "group": "A·390px",
@@ -143,17 +173,42 @@
   {
    "group": "A·390px",
    "ok": true,
-   "msg": "390×844 첫 화면에 영수증 전체가 들어옴 (bottom 818 ≤ 844)"
+   "msg": "390×844 첫 화면에 영수증 전체가 들어옴 (bottom 805 ≤ 844)"
   },
   {
    "group": "A·390px",
    "ok": true,
-   "msg": "모바일 순서: 제목·칩 → 영수증(818) → 반전 퀴즈(828)"
+   "msg": "모바일 순서: 제목·칩 → 영수증(805) → 반전 퀴즈(815)"
   },
   {
    "group": "A·390px",
    "ok": true,
    "msg": "모바일 48px 접힘 필터 바 (display flex · 높이 48)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "모바일 카드 9장 (발견 9)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "카드 9장 전부 연도 4자리 통째로 보임 — 잘림 [] · [('1', '2021'), ('1', '2008'), ('1', '1994'), ('1', '2018'), ('1', '2009'), ('1', '2021'), ('1', '2022'), ('1', '2019'), ('1', '2010')]"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "카드 9장 전부 ↗ 원과 제목·분야·연도 BoundingBox 겹침 0건 — 겹침 []"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "390px 카드 9장 분야·연도 말줄임 0건 — 잘린 카드 [] · ['K-드라마·2021', '드라마 시리즈·2008', '코미디 시리즈·1994', '일본 드라마·2018', '애니메이션 시리즈·2009', '리얼리티 TV·2021', '토크쇼·2022', '다큐멘터리 시리즈·2019', '예능 프로그램·2010']"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "390px 카드 9장 제목 잘림 0건 — 잘린 카드 []"
   },
   {
    "group": "A·768px",
@@ -368,6 +423,31 @@
   {
    "group": "B·netflix",
    "ok": true,
+   "msg": "부제 원문 공백 — 「월 ₩7,000으로 전체 44편 중 25편(56.8%) 커버」"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 6개)"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "헤드라인 「편당 ↔ ₩280」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
    "msg": "무낭비 헤드라인 짙은 잉크 rgb(20, 20, 22)"
   },
   {
@@ -473,6 +553,41 @@
   {
    "group": "B·disneyplus",
    "ok": true,
+   "msg": "부제 원문 공백 — 「볼 수 있는 44편 = 0편 · AI 추천 0편 OTT 1곳」"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 11개)"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "헤드라인 「연 ↔ ₩84,000」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "헤드라인 「₩84,000 ↔ 전액 낭비」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "헤드라인 숫자 끝↔단어 첫 글자 사이 8.31px ≥ 4.5 (겹침 0)"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
    "msg": "낭비 헤드라인 빨간 잉크 rgb(179, 38, 30)"
   },
   {
@@ -574,6 +689,41 @@
    "group": "B·tving+disneyplus",
    "ok": true,
    "msg": "헤드라인 부제 — AI 추천 0편 OTT 1곳 해지 가능"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "부제 원문 공백 — 「AI 추천 0편 OTT 1곳 해지 가능」"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 6개)"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "헤드라인 「연 ↔ ₩84,000」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "헤드라인 「₩84,000 ↔ 낭비」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "헤드라인 숫자 끝↔단어 첫 글자 사이 8.31px ≥ 4.5 (겹침 0)"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
   },
   {
    "group": "B·tving+disneyplus",
@@ -688,6 +838,31 @@
   {
    "group": "B·netflix+tving",
    "ok": true,
+   "msg": "부제 원문 공백 — 「월 ₩12,500으로 전체 44편 중 33편(75%) 커버」"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 6개)"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "헤드라인 「편당 ↔ ₩379」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
    "msg": "무낭비 헤드라인 짙은 잉크 rgb(20, 20, 22)"
   },
   {
@@ -794,6 +969,41 @@
    "group": "B·all7",
    "ok": true,
    "msg": "헤드라인 부제 — AI 추천 0편 OTT 2곳 해지 가능"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "부제 원문 공백 — 「AI 추천 0편 OTT 2곳 해지 가능」"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 6개)"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "헤드라인 「연 ↔ ₩202,800」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "헤드라인 「₩202,800 ↔ 낭비」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "헤드라인 숫자 끝↔단어 첫 글자 사이 8.31px ≥ 4.5 (겹침 0)"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 디즈니+·라프텔은 AI 추천 0편 — 해지하면 연 ₩202,800 절약"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
   },
   {
    "group": "B·all7",
@@ -929,6 +1139,41 @@
    "group": "B·none",
    "ok": true,
    "msg": "헤드라인 부제 — 구독 없이 유튜브 무료작만 시청"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "부제 원문 공백 — 「구독 없이 유튜브 무료작만 시청」"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "부제 공백 실제 폭 4.16px ≥ 3.0 (공백 4개)"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "헤드라인 「월 ↔ ₩0」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "헤드라인 「₩0 ↔ · 무료 1편」 간격 8.31px ≥ 6.5"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "헤드라인 숫자 끝↔단어 첫 글자 사이 8.31px ≥ 4.5 (겹침 0)"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "처방 원문 그대로(줄바꿈 방지 nbsp 포함) — 구독 없음 — 유튜브 무료 1편 · 못 봄 8편, 넷플릭스 하나면 7편이 열려요"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "처방 문장 공백 실제 폭 3.69px ≥ 2.8"
   },
   {
    "group": "B·none",
@@ -1178,12 +1423,27 @@
   {
    "group": "D·WoW",
    "ok": true,
-   "msg": "제목 — 지난주보다 17편이 순위가 바뀌었어요"
+   "msg": "제목 — 지난주보다 16편의 순위가 바뀌었어요"
   },
   {
    "group": "D·WoW",
    "ok": true,
-   "msg": "메타 — GenRank.com 2026-53주 · 지난주와 비교 가능한 40편 중 · 9개 분야 1~5위 지난주 순위 기준"
+   "msg": "제목 조사 「편의」 — 지난주보다 16편의 순위가 바뀌었어요"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "메타 — GenRank.com 2026-53주 · 지난주와 비교 가능한 실제 작품 39편(8개 분야 1~5위) 중 16편 변동"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "변동 편수 정직 표기 — 실제 작품 39편 중 16편"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "플랫폼명 1건 제외 각주 — 작품이 아니라 OTT 플랫폼명으로 잡힌 1건(넷플릭스)은 제외 · 일본 드라마는 지난주 순위 미제공"
   },
   {
    "group": "D·WoW",
@@ -1193,7 +1453,7 @@
   {
    "group": "D·WoW",
    "ok": true,
-   "msg": "상승 3 + 하락 2 = 5줄 카드 (5)"
+   "msg": "상승 3 + 하락 3 = 6줄 카드 (6)"
   },
   {
    "group": "D·WoW",
@@ -1208,22 +1468,22 @@
   {
    "group": "D·WoW",
    "ok": true,
-   "msg": "WoW up 넷플릭스 11→4 (+7)"
-  },
-  {
-   "group": "D·WoW",
-   "ok": true,
-   "msg": "WoW 카드 문구 — 4위「넷플릭스」다큐멘터리 시리즈 · 지난주 11위▲ 7계단"
-  },
-  {
-   "group": "D·WoW",
-   "ok": true,
    "msg": "WoW up Better Call Saul 11→5 (+6)"
   },
   {
    "group": "D·WoW",
    "ok": true,
    "msg": "WoW 카드 문구 — 5위「Better Call Saul」드라마 시리즈 · 지난주 11위▲ 6계단"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "WoW up 유 퀴즈 온 더 블록 6→4 (+2)"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "WoW 카드 문구 — 4위「유 퀴즈 온 더 블록」예능 프로그램 · 지난주 6위▲ 2계단"
   },
   {
    "group": "D·WoW",
@@ -1248,7 +1508,27 @@
   {
    "group": "D·WoW",
    "ok": true,
+   "msg": "WoW down 짠한형 신동엽 2→3 (-1)"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "WoW 카드 문구 — 3위「짠한형 신동엽」토크쇼 · 지난주 2위▼ 1계단"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
    "msg": "최대 급상승 「슈츠」 204→2 (+202계단)"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "상승 2위 「Better Call Saul」 11→5 (+6계단)"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "상승 3위 「유 퀴즈 온 더 블록」 6→4 (+2계단)"
   },
   {
    "group": "D·WoW",
@@ -1258,12 +1538,47 @@
   {
    "group": "D·WoW",
    "ok": true,
+   "msg": "하락 2위 The Wire -1계단"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "하락 3위 짠한형 신동엽 -1계단"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "WoW 목록에 플랫폼명 0건 (발견 [])"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "WoW 카드에 「넷플릭스」 작품 0건 (각주에만 등장)"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "상승·하락 열 3:3 대칭 — [('상승 TOP 3', 3), ('하락 TOP 3', 3)]"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "두 열 폭·높이 같음 — [(563, 173.6), (563, 173.6)]"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
+   "msg": "상승(왼)·하락(오른) 나란한 2열 · 오른쪽 빈 구멍 없음"
+  },
+  {
+   "group": "D·WoW",
+   "ok": true,
    "msg": "WoW GenRank 원문 링크 — {'text': 'GenRank 「슈츠」 원문 ↗', 'href': 'https://www.genrank.com/ko-kr/e/%EC%8A%88%EC%B8%A0'}"
   },
   {
    "group": "D·WoW",
    "ok": true,
-   "msg": "배치: 1위 그리드 아래 · 01 전체 목록 바로 위 ({'wowBottom': 1720.96875, 'allTop': 1720.96875, 'wowTop': 1384.28125, 'boardBottom': 1384.28125})"
+   "msg": "배치: 1위 그리드 아래 · 01 전체 목록 바로 위 ({'wowBottom': 1813.859375, 'allTop': 1813.859375, 'wowTop': 1455.421875, 'boardBottom': 1455.421875})"
   },
   {
    "group": "D·WoW",
@@ -1328,7 +1643,7 @@
   {
    "group": "E·기존강점·상호작용",
    "ok": true,
-   "msg": "클립보드 ?ott=netflix — http://127.0.0.1:42209/?ott=netflix"
+   "msg": "클립보드 ?ott=netflix — http://127.0.0.1:42943/?ott=netflix"
   },
   {
    "group": "E·기존강점·상호작용",
@@ -1461,6 +1776,221 @@
    "msg": "모바일 오류 0 (errs [] · bad [])"
   },
   {
+   "group": "H·390·empty",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·empty",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·empty",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·390·?ott=netflix",
+   "ok": true,
+   "msg": "처방 마지막 줄 외톨이 없음 — 「25편(56.8%) 커버 · 가장 가성비 좋음」 (20자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=netflix",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=netflix",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·?ott=netflix",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·390·?ott=disneyplus",
+   "ok": true,
+   "msg": "처방 마지막 줄 외톨이 없음 — 「디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약」 (26자 · 1줄)"
+  },
+  {
+   "group": "H·390·?ott=disneyplus",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=disneyplus",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·?ott=disneyplus",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·390·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "처방 마지막 줄 외톨이 없음 — 「디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약」 (26자 · 1줄)"
+  },
+  {
+   "group": "H·390·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·390·?ott=none",
+   "ok": true,
+   "msg": "처방 마지막 줄 외톨이 없음 — 「못 봄 8편, 넷플릭스 하나면 7편이 열려요」 (18자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=none",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=none",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·?ott=none",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·390·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "처방 마지막 줄 외톨이 없음 — 「해지하면 연 ₩202,800 절약」 (15자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "출처 마지막 줄 외톨이 없음 — 「최저 유료 요금제 · 웹 월간 결제 · 부가세 포함」 (19자 · 2줄)"
+  },
+  {
+   "group": "H·390·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect 1개)"
+  },
+  {
+   "group": "H·390·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·1440·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = 181px (허용 ±220)"
+  },
+  {
+   "group": "H·1440·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 59px"
+  },
+  {
+   "group": "H·1440·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "요약 3칸 잘림 0 — [('1위 9편 평균 나이', '12.4년'), ('지난주 대비 순위 변동', '16편'), ('요금 기준일', '2027-01-01')]"
+  },
+  {
+   "group": "H·1440·?ott=netflix,tving,coupangplay,wavve,disneyplus,watcha,laftel",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·1440·?ott=netflix",
+   "ok": true,
+   "msg": "히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = -15px (허용 ±40)"
+  },
+  {
+   "group": "H·1440·?ott=netflix",
+   "ok": true,
+   "msg": "「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 59px"
+  },
+  {
+   "group": "H·1440·?ott=netflix",
+   "ok": true,
+   "msg": "요약 3칸 잘림 0 — [('1위 9편 평균 나이', '12.4년'), ('지난주 대비 순위 변동', '16편'), ('요금 기준일', '2027-01-01')]"
+  },
+  {
+   "group": "H·1440·?ott=netflix",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·1440·?ott=disneyplus",
+   "ok": true,
+   "msg": "히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = -13px (허용 ±40)"
+  },
+  {
+   "group": "H·1440·?ott=disneyplus",
+   "ok": true,
+   "msg": "「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 59px"
+  },
+  {
+   "group": "H·1440·?ott=disneyplus",
+   "ok": true,
+   "msg": "요약 3칸 잘림 0 — [('1위 9편 평균 나이', '12.4년'), ('지난주 대비 순위 변동', '16편'), ('요금 기준일', '2027-01-01')]"
+  },
+  {
+   "group": "H·1440·?ott=disneyplus",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·1440·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = 16px (허용 ±40)"
+  },
+  {
+   "group": "H·1440·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 59px"
+  },
+  {
+   "group": "H·1440·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "요약 3칸 잘림 0 — [('1위 9편 평균 나이', '12.4년'), ('지난주 대비 순위 변동', '16편'), ('요금 기준일', '2027-01-01')]"
+  },
+  {
+   "group": "H·1440·?ott=tving,disneyplus",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "H·1440·?ott=none",
+   "ok": true,
+   "msg": "히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = -17px (허용 ±40)"
+  },
+  {
+   "group": "H·1440·?ott=none",
+   "ok": true,
+   "msg": "「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 59px"
+  },
+  {
+   "group": "H·1440·?ott=none",
+   "ok": true,
+   "msg": "요약 3칸 잘림 0 — [('1위 9편 평균 나이', '12.4년'), ('지난주 대비 순위 변동', '16편'), ('요금 기준일', '2027-01-01')]"
+  },
+  {
+   "group": "H·1440·?ott=none",
+   "ok": true,
+   "msg": "오류 0 (errs [] · bad [])"
+  },
+  {
    "group": "G·정적",
    "ok": true,
    "msg": "라프텔 표기 오타 0건 — 빌드 HTML·JS·CSS·소스 전수 (발견 [])"
@@ -1499,6 +2029,31 @@
    "group": "G·정적",
    "ok": true,
    "msg": "SSR 에 주간 갱신(재방문 이유) 문구"
+  },
+  {
+   "group": "G·정적",
+   "ok": true,
+   "msg": "SSR index.html 에 「이번 주 한눈에」 요약 바(1위 평균 나이 · 순위 변동 · 요금 기준일)"
+  },
+  {
+   "group": "G·정적",
+   "ok": true,
+   "msg": "SSR WoW — 「16편의」 · 플랫폼명 제외 각주"
+  },
+  {
+   "group": "G·정적",
+   "ok": true,
+   "msg": "SSR WoW — 플랫폼명 항목 0건 · 상승 3/하락 3"
+  },
+  {
+   "group": "G·정적",
+   "ok": true,
+   "msg": "SSR 포스터 카드 — 분야 접미/연도 분리 마크업"
+  },
+  {
+   "group": "G·정적",
+   "ok": true,
+   "msg": "SSR 출처 — 요금 확인일 nowrap"
   },
   {
    "group": "G·정적",

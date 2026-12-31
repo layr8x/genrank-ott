@@ -1,6 +1,6 @@
 # AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
 
-**v12 — AI 헛발질 · 손해 진단서 영수증 대수술 + AI 반전 퀴즈 + 이번 주 순위 급변(WoW).** AI 6곳이 1위로 뽑은 9편이 내 OTT에 있는지 30초 만에 세고, 고른 OTT 조합의 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방**을 감열지 영수증 한 장에 찍어 주는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
+**v12.1 — AI 헛발질 · 손해 진단서 영수증 대수술 + AI 반전 퀴즈 + 이번 주 순위 급변(WoW).** AI 6곳이 1위로 뽑은 9편이 내 OTT에 있는지 30초 만에 세고, 고른 OTT 조합의 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방**을 감열지 영수증 한 장에 찍어 주는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 **▶ 라이브 <https://layr8x.github.io/genrank-ott/>** — GitHub Pages · 로그인 없음 · 서버 0 · 브라우저에서 API 호출 0
 
@@ -10,11 +10,13 @@
 | **AI 반전 퀴즈 — 답 보기 (1440×900)** | **이번 주 AI 순위 급변 WoW** | **모바일 390×844 — 영수증이 첫 화면에** |
 | ![반전 퀴즈 정답](docs/screenshots/quiz-revealed.png) | ![WoW 미니 보드](docs/screenshots/wow-board.png) | ![모바일 영수증](docs/screenshots/mobile-receipt.png) |
 
-> **v12 핵심 변화 (2027-01-01)** — `data/*.json`·`.github/workflows/weekly_refresh.yml` 0줄 변경, 계산은 전부 `data/dataset.json` 실측값에서만.
-> · **영수증 위계 역전** — 최상단에 `연 ₩202,800 낭비`(빨간 잉크) / `편당 ₩280`을 40px 모노스페이스로 찍고, 아래 3칸에 `AI 1위 7/9 · 못 봄 1` · `편당 가격` · `1위 평균 나이 13.0년 · 신작 2편`. 요금제·월 요금·합계는 한 단계 작고 차분하게 내림. 가운데 중복 `7/9` 블록(`.dash__score`)은 완전 삭제.
-> · **AI 반전 퀴즈 3문항** — `코미디 1~5위 평균 27.6년 전(1998.4년작) vs 리얼리티 5.6년` · `티빙 언급 ChatGPT 75% vs 네이버 AI탭 25%(3배)` · `지난주 204위 → 이번 주 2위 「슈츠」 +202계단`. 답 보기 → 근거·`GenRank 원문 ↗` → 다음 반전.
-> · **주간 급변(WoW)** — 지난주와 비교 가능한 40편 중 17편 순위 변동, 상승 TOP3(슈츠·넷플릭스·Better Call Saul) · 하락 TOP2(오징어 게임·The Wire). **매주 월요일 06:00 자동 갱신**으로 다시 찾아오는 이유를 못 박음.
-> · **검증** — `verify_receipt.py` 4842 checks/0 · `verify_insights.py` 57/0 · `verify_viral.py` 29/0 · `audit_v12.py` 302/302. 캡처 더 보기: [`quiz-card-revealed.png`](docs/screenshots/quiz-card-revealed.png) · [`quiz-bias-revealed.png`](docs/screenshots/quiz-bias-revealed.png) · [`quiz-wow-revealed.png`](docs/screenshots/quiz-wow-revealed.png) · [`receipt-tving-disney.png`](docs/screenshots/receipt-tving-disney.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`mobile-receipt-disney.png`](docs/screenshots/mobile-receipt-disney.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`mobile-quiz.png`](docs/screenshots/mobile-quiz.png) · [`mobile-wow.png`](docs/screenshots/mobile-wow.png)
+> **v12.1 핵심 변화 (2027-01-01)** — v12 재검수에서 육안으로 잡힌 결함 5건 수리 · `data/*.json`·`.github/workflows/weekly_refresh.yml` 0줄 변경, 계산은 전부 `data/dataset.json` 실측값에서만.
+> · **WoW 플랫폼명 오염 제외** — 작품이 아니라 OTT 서비스 이름인 「넷플릭스」(다큐멘터리 시리즈 4위)를 04 데이터 출처 Q4 필터 규칙과 같은 8개 이름(`PLATFORM_TITLES` = viral·build_site·insights·logic)으로 WoW 모집단에서 제외. 실제 작품 39편(8개 분야 1~5위) 중 **16편 변동**, 상승 TOP3(슈츠 +202 · Better Call Saul +6 · 유 퀴즈 온 더 블록 +2) · 하락 TOP3(오징어 게임 · The Wire · 짠한형 신동엽, 각 -1) **3:3 대칭**. 제목 `지난주보다 16편의 순위가 바뀌었어요`, 각주 `OTT 플랫폼명으로 잡힌 1건(넷플릭스)은 제외 · 일본 드라마는 지난주 순위 미제공`. **매주 월요일 06:00 자동 갱신**.
+> · **영수증 간격·띄어쓰기** — `연 ₩84,000 전액 낭비` · `연 ₩202,800 낭비` 숫자↔단어 간격 3.5px→8.3px(gap 0.52em, 값 음수 자간 보정 · tabular-nums 유지), 10.5px 작은 글씨 공백 1.9px→4.2px(word-spacing)로 `AI 추천 0편 OTT 2곳 해지 가능`·`… AI 추천 0편 — 해지하면 …` 띄어쓰기 복원.
+> · **모바일 카드 연도 잘림 0** — 390px 카드 9장 전부 `분야 · 연도` 말줄임 0건(모바일에서 「 시리즈」 접미만 감춤) · 연도 4자리 `flex:none` 분리로 320/360/390 모두 통째로 보이고 ↗ 원과 겹침 0건 · 05 「강철의 연금술사: BROTHERHOOD」 2줄 표시.
+> · **전체 7개 좌우 균형 · 외톨이 줄바꿈 0** — 품목 행 컴팩트(행 44.8→33.1px, 영수증 755→646px) + 퀴즈 아래 `이번 주 한눈에` 요약 바(1위 9편 평균 나이 12.4년 · 순위 변동 16편 · 요금 기준일 2027-01-01) + 데스크톱 sticky 왼쪽 열. 영수증 아래끝−왼쪽 아래끝 361→181px(전체 7개), 단일 OTT는 ±17px. 모바일 처방·출처 `text-wrap: balance` + nbsp로 `가장 가성비 / 좋음`·`부가세 / 포함` 외톨이 제거, 요금 확인일 `2027-01-01` 한 줄 유지.
+> · **v12 그대로** — 영수증 위계 역전(최상단 `연 ₩202,800 낭비` 빨간 잉크 / `편당 ₩280` 40px · 3칸 스트립 `AI 1위 7/9` · `편당 가격` · `1위 평균 나이 13.0년` · 가운데 중복 `.dash__score` 삭제) · AI 반전 퀴즈 3문항(27.6년 전 / ChatGPT 75% vs 네이버 AI탭 25% / 「슈츠」 +202계단).
+> · **검증** — `verify_receipt.py` 4842 checks/0 · `verify_insights.py` 57/0 · `verify_viral.py` 46/0 · `audit_v12.py` 413/413 · 16장 캡처 전수 육안 검수. 캡처 더 보기: [`quiz-card-revealed.png`](docs/screenshots/quiz-card-revealed.png) · [`quiz-bias-revealed.png`](docs/screenshots/quiz-bias-revealed.png) · [`quiz-wow-revealed.png`](docs/screenshots/quiz-wow-revealed.png) · [`receipt-tving-disney.png`](docs/screenshots/receipt-tving-disney.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`mobile-receipt-disney.png`](docs/screenshots/mobile-receipt-disney.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`mobile-quiz.png`](docs/screenshots/mobile-quiz.png) · [`mobile-wow.png`](docs/screenshots/mobile-wow.png)
 
 ## 사용한 GenRank.com API 경로 (실제 코드 `scripts/fetch_genrank.py` 기준)
 
@@ -41,8 +43,8 @@ npm --prefix web run build           # (Node) React+Astryx 번들 → assets/bun
 python3 scripts/build_site.py        # dataset.json → HTML 70쪽 + og/*.png + sitemap
 python3 scripts/verify_receipt.py    # 4842 checks · 0 — 영수증 수학을 naive 구현·Node(receipt.js)와 129개 상태 삼중 검산
 python3 scripts/verify_insights.py   # 57 checks · 0 — 03 AI 사각지대 진단 수치 독립 재계산
-python3 scripts/verify_viral.py      # 29 checks · 0 — 반전 퀴즈 3문항·WoW 실측값 Python↔JS 교차검산
-python3 scripts/audit_v12.py         # 302/302 — 6해상도 넘침 0 · .dash__score 0 · 퀴즈 클릭 · WoW · 모바일 (playwright)
+python3 scripts/verify_viral.py      # 46 checks · 0 — 반전 퀴즈 3문항·WoW 실측값 Python↔JS 교차검산 · WoW 플랫폼명 0건
+python3 scripts/audit_v12.py         # 413/413 — 6해상도 넘침 0 · .dash__score 0 · 퀴즈 클릭 · WoW · 모바일 카드 연도·간격·균형 (playwright)
 export GENRANK_API_KEY=grk_...       # 새 주 수집은 키가 있을 때만(한도 10회/분·100회/일): https://www.genrank.com/api-key
 python3 scripts/fetch_genrank.py && python3 scripts/fetch_tmdb.py   # 일요일 KST는 거부, --force 로만
 curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → HTTP/2 200

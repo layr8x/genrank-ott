@@ -2069,3 +2069,104 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .quiz__tab { padding-inline: 7px; font-size: 9.5px; }
   .quiz__kicker { font-size: 10px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v12.1 — 재검수 결함 5건 수리 (v12 규칙 뒤에 덧붙여 덮어쓴다)
+   ① WoW 플랫폼명 제외 · 하락 TOP 3 좌우 대칭      ② 영수증 헤드라인 숫자↔단어 간격 · 띄어쓰기
+   ③ 모바일 카드 연도 4자리 잘림·겹침 0            ④ WoW 제목 「편의」 · 이번 주 한눈에 요약 바
+   ⑤ 전체 7개 좌측 빈 구멍 · 모바일 외톨이 줄바꿈
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ② 영수증: 헤드라인 숫자와 단어 사이 명확한 간격 (tabular-nums 유지) ──
+   v12 의 gap 0.22em(3.5px)은 값의 음수 자간(-0.065em ≈ -2.6px)에 먹혀 「₩84,000전액」처럼 붙었다.
+   gap 을 0.52em 로 넓히고, 작은 글씨(10.5px)의 공백(1.9px)은 word-spacing 으로 「AI 추천」「곳 해지」가 붙지 않게 한다. */
+.rcpt__hl { gap: 0 0.52em; }
+.rcpt__hlead, .rcpt__hval, .rcpt__htail { flex: none; }
+.rcpt__hval { white-space: nowrap; }
+.rcpt__hsub { letter-spacing: 0.004em; word-spacing: 0.2em; }
+.rcpt__rx { letter-spacing: 0; word-spacing: 0.16em; text-wrap: balance; }
+
+/* ── ⑤ 영수증: 품목 행을 조금 더 컴팩트하게 (전체 7개일 때 영수증이 덜 길어진다) ── */
+.rcpt__rule { margin: 6px 0; }
+.rcpt__hero { padding-bottom: 8px; }
+.rcpt__cell { padding: 6px 8px 6px; }
+.rcpt__item { padding: 3px 0 2px; }
+.rcpt__nm { line-height: 1.2; }
+.rcpt__r--sub { margin-top: 0; }
+.rcpt__fee { line-height: 1.2; }
+.rcpt__cnt { line-height: 1.2; }
+.rcpt__totals { margin-top: 4px; padding-top: 5px; }
+.rcpt__rx { margin-top: 6px; padding: 6px 9px 7px; }
+.rcpt__rule--dash { margin-top: 8px; }
+.rcpt__bars { height: 16px; margin-bottom: 5px; }
+.rcpt__copy { height: 32px; margin-top: 7px; }
+.rcpt__fine { margin-top: 5px; line-height: 1.46; }
+
+/* ── ⑤ 출처·처방 문장의 2글자 외톨이 줄바꿈 제거 ──
+   body 에 이미 word-break: keep-all 이 걸려 있어 「…부가세 / 포함」처럼 낱말 중간에서 끊기지는 않는다.
+   남는 것은 공백에서 끊겨 마지막 줄에 2글자만 남는 경우 → text-wrap: balance 로 두 줄을 고르게 나눈다. */
+.rcpt__src { text-wrap: balance; }
+.rcpt__rx b { text-wrap: balance; }
+@media (max-width: 767px) {
+  .rcpt__src { text-wrap: balance; }
+  .rcpt__rx { text-wrap: balance; }
+}
+
+/* ── ③ 모바일 포스터 카드: 「분야 · 연도」가 우하단 ↗ 원에 닿지 않고 연도 4자리가 통째로 보인다 ──
+   · .pcard__meta 는 flex — 분야만 줄어들고(말줄임) 연도(.pcard__year)는 flex:none 으로 절대 잘리지 않는다.
+   · 모바일에서는 「 시리즈」 접미(.pcard__catsuf)만 감춰 「다큐멘터리 · 2019」「애니메이션 · 2009」가 폭 안에 들어온다.
+   · 05 「강철의 연금술사: BROTHERHOOD」는 모바일에서만 2줄(clamp)로 보여 준다. */
+.pcard__cat { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard__sep, .pcard__year { flex: none; }
+@media (max-width: 767px) {
+  .pcard__catsuf { display: none; }
+  .pcard__meta { gap: 0 4px; }
+  .pcard__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow: hidden; font-size: 12.5px; line-height: 1.18; }
+}
+@media (max-width: 360px) {
+  .pcard__meta { font-size: 9.5px; gap: 0 3px; }
+}
+@media (max-width: 335px) {
+  .pcard__meta { font-size: 9px; gap: 0 2px; }
+}
+
+/* ── ①④ WoW 보드: 상승 3 · 하락 3 같은 폭 2열 대칭 + 플랫폼명 제외 각주 ── */
+.wow__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wow__note { margin-top: 2px; font-size: 10.5px; line-height: 1.5; font-weight: 500; color: #7F858E; letter-spacing: -0.005em; text-wrap: balance; }
+@media (max-width: 767px) {
+  .wow__cols { grid-template-columns: 1fr; gap: 12px; }
+  .wow__note { font-size: 9.5px; }
+}
+
+/* ── ⑤ 이번 주 한눈에 — 퀴즈 아래 3칸 요약 바 (데스크톱·태블릿) ──
+   영수증이 길어질 때(전체 7개) 퀴즈 아래가 비어 보이지 않도록,
+   선택과 무관한 주간 수치 3개(1위 평균 나이 · 순위 변동 · 요금 기준일)를 둔다. 모바일은 영수증이 먼저라 숨긴다. */
+.wsum {
+  display: grid; grid-template-columns: auto minmax(0, 0.88fr) minmax(0, 1fr) minmax(0, 1.32fr); align-items: center; gap: 0 18px;
+  width: 100%; max-width: 720px; margin-top: 12px; padding: 10px 15px 11px;
+  border: 1px solid rgba(245, 245, 244, 0.12); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(245, 245, 244, 0.05), rgba(245, 245, 244, 0.018));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.wsum__lead { display: flex; flex-direction: column; gap: 2px; padding-right: 18px; border-right: 1px solid rgba(245, 245, 244, 0.1); white-space: nowrap; }
+.wsum__lead b { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: #F5F5F4; }
+.wsum__lead span { font-size: 9.5px; font-weight: 600; color: #7F858E; }
+.wsum__cell { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: baseline; min-width: 0; padding-left: 2px; }
+.wsum__cl { grid-column: 1 / -1; font-size: 10px; font-weight: 700; color: #8E949D; letter-spacing: 0.01em; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wsum__cv { font-size: 1.18rem; font-weight: 800; color: #F5F5F4; letter-spacing: -0.03em; line-height: 1.2; white-space: nowrap; }
+.wsum__cs { font-size: 9.5px; font-weight: 500; color: #8E949D; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1120px) and (min-width: 768px) {
+  .wsum { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; padding: 9px 12px 10px; }
+  .wsum__lead { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding: 0 0 5px; margin-bottom: 6px; border-right: 0; border-bottom: 1px solid rgba(245, 245, 244, 0.1); }
+  .wsum__cs { display: none; }
+}
+
+/* ── ⑤ 데스크톱: 영수증이 길어도 왼쪽(제목·칩·퀴즈·요약)이 따라오도록 sticky ──
+   .dash 의 overflow:hidden 이 sticky 를 막으므로, 같은 모양의 overflow:clip 으로 바꾼다(구형 브라우저는 hidden 유지). */
+.dash { overflow: hidden; overflow: clip; }
+@media (min-width: 768px) {
+  .dash__col { position: sticky; top: calc(var(--nav-h) + 14px); }
+}
+@media (max-width: 767px) {
+  .wsum { display: none; }
+}

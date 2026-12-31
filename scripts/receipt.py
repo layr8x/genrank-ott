@@ -151,13 +151,13 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
         cnt = {k: sum(1 for w in top1 if k in (w.get("ott_keys") or [])) for k in keys}
         best_k = sorted(keys, key=lambda k: (-cnt[k], keys.index(k)))[0]
         prescription = (
-            f"구독 없음 — 유튜브 무료 {top1_free}편 · 못 봄 {top1_miss}편, "
+            f"구독 없음\u00A0— 유튜브 무료 {top1_free}편 · 못 봄 {top1_miss}편, "
             f"{names.get(best_k, best_k)} 하나면 {cnt[best_k]}편이 열려요"
         )
     elif waste_items:
         last_name = waste_items[-1]["name"]
         joined = "·".join(it["name"] for it in waste_items)
-        prescription = f"{joined}{topic(last_name)} AI 추천 0편 — 해지하면 연 {won(waste_yearly)} 절약"
+        prescription = f"{joined}{topic(last_name)} AI\u00A0추천\u00A00편\u00A0— 해지하면 연 {won(waste_yearly)} 절약"
     else:
         best = sorted(items, key=lambda it: (it["fee"] / it["all"], -it["top1"], it["fee"], keys.index(it["key"])))[0]
         best_value_key = best["key"]
@@ -276,7 +276,7 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
     foot = (
         '<footer class="rcpt__foot">'
         + bars
-        + f'<p class="rcpt__src">출처: GenRank.com · 요금 확인 {_e(checked)} · {_e(basis)}</p>'
+        + f'<p class="rcpt__src">출처: GenRank.com · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
         + copy_btn
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'

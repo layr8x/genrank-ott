@@ -166,6 +166,14 @@ const POSTER_POS = {
 };
 const posterPos = (w) => POSTER_POS[w.id] || '50% 25%';
 
+/* v12.1 — 모바일 카드(2열 · 170px 이하)에서 「시리즈」 접미만 숨겨 「분야 · 연도」가 우하단 ↗ 원에 닿지 않게 한다.
+   DOM 텍스트는 데스크톱과 똑같이 「애니메이션 시리즈」 그대로 두고, CSS(.pcard__catsuf)가 모바일에서만 접미를 감춘다. */
+function catLabelParts(label) {
+  const s = String(label || '');
+  const m = /^(.*)(\s시리즈)$/.exec(s);
+  return m ? {base: m[1], suffix: m[2]} : {base: s, suffix: ''};
+}
+
 function PosterCard({w, rank, st, ix, onOpen, eager = false, watched = false, wished = false}) {
   const p = primaryApp(w);
   const wi = watchInfo(w, st, ix);
@@ -239,14 +247,15 @@ function PosterCard({w, rank, st, ix, onOpen, eager = false, watched = false, wi
           <p className="pcard__title">{w.title}</p>
           <p className="pcard__meta">
             <a className="pcard__cat" href={`c/${p.category}/index.html`}>
-              {p.category_label}
+              {catLabelParts(p.category_label).base}
+              {catLabelParts(p.category_label).suffix ? <span className="pcard__catsuf">{catLabelParts(p.category_label).suffix}</span> : null}
             </a>
             {w.year ? (
               <>
                 <i className="pcard__sep" aria-hidden="true">
                   ·
                 </i>
-                <span>{w.year}</span>
+                <span className="pcard__year">{w.year}</span>
               </>
             ) : null}
             {w.note ? (
@@ -756,7 +765,7 @@ function Receipt({m, pricing, copied, onCopy, onExample}) {
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
       <p className="rcpt__src">
-        출처: GenRank.com · 요금 확인 {checked} · {basis}
+        출처: GenRank.com · 요금 확인 <span className="nw">{checked}</span> · {basis}
       </p>
       {m.mode !== 'empty' ? (
         <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
@@ -988,6 +997,36 @@ function Quiz({items}) {
   );
 }
 
+/* ── v12.1 — 「이번 주 한눈에」 요약 바: 1위 평균 나이 · 지난주 대비 변동 편수 · 요금 기준일 ──
+   영수증이 길어질 때(예: 7곳 모두 선택) 왼쪽 퀴즈 아래가 비어 보이지 않도록,
+   이번 주 전체에 대해 변하지 않는 핵심 수치 3개를 퀴즈 바로 아래에 둔다. (scripts/build_site.py week_summary_ssr 과 같은 DOM) */
+function WeekSummary({s, checkedAt}) {
+  if (!s) return null;
+  return (
+    <div className="wsum" id="weekSummary" data-week-summary role="group" aria-label="이번 주 데이터 요약">
+      <p className="wsum__lead">
+        <b>이번 주 한눈에</b>
+        <span>GenRank.com {s.week}</span>
+      </p>
+      <div className="wsum__cell" data-wsum="age">
+        <span className="wsum__cl">1위 {s.top1_n}편 평균 나이</span>
+        <b className="wsum__cv tabular">{s.avg_age.toFixed(1)}년</b>
+        <small className="wsum__cs">평균 {s.avg_year.toFixed(1)}년작</small>
+      </div>
+      <div className="wsum__cell" data-wsum="changed">
+        <span className="wsum__cl">지난주 대비 순위 변동</span>
+        <b className="wsum__cv tabular">{s.changed}편</b>
+        <small className="wsum__cs">실제 작품 {s.tracked}편 중</small>
+      </div>
+      <div className="wsum__cell" data-wsum="checked">
+        <span className="wsum__cl">요금 기준일</span>
+        <b className="wsum__cv tabular">{checkedAt}</b>
+        <small className="wsum__cs">7곳 최저 유료</small>
+      </div>
+    </div>
+  );
+}
+
 /* ── v12 — 이번 주 AI 순위 급변 (WoW) 미니 보드 ───────────────────────────── */
 function WowBoard({wow}) {
   if (!wow || (!wow.ups.length && !wow.downs.length)) return null;
@@ -1030,11 +1069,18 @@ function WowBoard({wow}) {
               이번 주 AI 순위 급변 · WoW
             </p>
             <h2 className="wow__t" id="wowTitle">
-              지난주보다 <b>{wow.changed}편</b>이 순위가 바뀌었어요
+              지난주보다 <b>{wow.changed}편</b>의 순위가 바뀌었어요
             </h2>
             <p className="wow__meta">
-              GenRank.com {wow.week} · 지난주와 비교 가능한 {wow.tracked}편 중 · 9개 분야 1~5위 지난주 순위 기준
+              GenRank.com {wow.week} · 지난주와 비교 가능한 실제 작품 {wow.tracked}편({wow.cats}개 분야 1~5위) 중 {wow.changed}편 변동
             </p>
+            {wow.excluded.length || (wow.no_prev_cats || []).length ? (
+              <p className="wow__note" data-wow-excluded>
+                {wow.excluded.length ? `작품이 아니라 OTT 플랫폼명으로 잡힌 ${wow.excluded.length}건(${wow.excluded.join(', ')})은 제외` : ''}
+                {wow.excluded.length && (wow.no_prev_cats || []).length ? ' · ' : ''}
+                {(wow.no_prev_cats || []).length ? `${wow.no_prev_cats.join(', ')}는 지난주 순위 미제공` : ''}
+              </p>
+            ) : null}
           </div>
           <div className="wow__cols">
             <div className="wow__col">
@@ -1638,6 +1684,7 @@ export default function HomeApp({ds}) {
             </div>
           </div>
           <Quiz items={viral.quiz} />
+          <WeekSummary s={viral.week_summary} checkedAt={PRICING.checked_at} />
           </div>
           <Receipt m={rcpt} pricing={PRICING} copied={copied} onCopy={copyLink} onExample={applyExample} />
         </div>

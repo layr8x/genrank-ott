@@ -1,6 +1,14 @@
 /* v12 — AI 반전 퀴즈 3문항 + 이번 주 순위 급변(WoW) 미니 보드 (React·Node 공용, 의존성 0)
    scripts/viral.py 의 compute_viral(ds) 와 같은 규칙·같은 반올림. data/*.json 은 읽기만 한다. */
 
+/* v12.1 — 04 데이터 출처 Q4 와 같은 플랫폼명(작품이 아니라 OTT 서비스 이름) 목록.
+   scripts/viral.py PLATFORM_TITLES 와 같은 집합. */
+export const PLATFORM_TITLES = ['넷플릭스', '티빙', '디즈니+', '쿠팡플레이', '웨이브', '왓챠', '라프텔', '유튜브'];
+
+export function isPlatformTitle(title) {
+  return PLATFORM_TITLES.indexOf(String(title || '').trim()) >= 0;
+}
+
 export function pct1(n, d) {
   if (!d) return 0;
   return Math.floor((n * 1000) / d + 0.5) / 10;
@@ -67,18 +75,27 @@ export function computeViral(ds) {
   const lo = biasRows.slice().sort((a, b) => cmp(a.pct, b.pct) || cmp(a.idx, b.idx))[0];
   const ratio = lo.pct > 0 ? r1(hi.pct / lo.pct) : 0;
 
-  // ── 3. 이번 주 급변(WoW) — previous_rank 가 있는 분야 1~5위 ──
+  // ── 3. 이번 주 급변(WoW) — previous_rank 가 있는 분야 1~5위 가운데 실제 작품만 ──
   let tracked = 0;
   let changed = 0;
+  const trackedCats = [];
+  const excluded = [];
   const ups = [];
   const downs = [];
   let seq = 0;
   cats.forEach((c, ci) => {
+    let catHasPrev = false;
     (c.top || []).forEach((t, ti) => {
       const prev = t.previous_rank;
       if (prev == null) return;
-      tracked += 1;
+      catHasPrev = true;
       const w = byId[t.work];
+      // v12.1 — 플랫폼명(예: 「넷플릭스」)은 작품이 아니므로 WoW 모집단에서 뺀다.
+      if (isPlatformTitle(w.title)) {
+        if (excluded.indexOf(w.title) < 0) excluded.push(w.title);
+        return;
+      }
+      tracked += 1;
       const item = {
         id: w.id, title: w.title, cat: c.label,
         prev: Number(prev), rank: Number(t.rank), delta: Number(prev) - Number(t.rank),
@@ -94,11 +111,12 @@ export function computeViral(ds) {
         downs.push(item);
       }
     });
+    if (catHasPrev) trackedCats.push(c.label);
   });
   ups.sort((a, b) => cmp(-a.delta, -b.delta) || cmp(a.rank, b.rank) || cmp(a.ci, b.ci) || cmp(a.ti, b.ti));
   downs.sort((a, b) => cmp(a.delta, b.delta) || cmp(a.rank, b.rank) || cmp(a.ci, b.ci) || cmp(a.ti, b.ti));
   const topUps = ups.slice(0, 3);
-  const topDowns = downs.slice(0, 2);
+  const topDowns = downs.slice(0, 3);
   const surge = ups[0] || null;
 
   const pub = (x) => ({
@@ -143,14 +161,32 @@ export function computeViral(ds) {
     });
   }
 
+  const noPrevCats = cats.filter((c) => trackedCats.indexOf(c.label) < 0).map((c) => c.label);
+  // v12.1 — 히어로 왼쪽 「이번 주 한눈에」 요약 — 1위 평균 나이 · 지난주 대비 변동 편수.
+  const top1Years = (ds.top1_ids || [])
+    .map((id) => byId[id])
+    .filter((w) => w && typeof w.year === 'number')
+    .map((w) => w.year);
+  const top1AvgYear = top1Years.length ? top1Years.reduce((a, b) => a + b, 0) / top1Years.length : 0;
+  const weekSummary = {
+    week,
+    top1_n: top1Years.length,
+    avg_year: r1(top1AvgYear),
+    avg_age: r1(refYear - top1AvgYear),
+    changed,
+    tracked,
+  };
   const wow = {
     week,
     tracked,
     changed,
+    cats: trackedCats.length,
+    excluded,
+    no_prev_cats: noPrevCats,
     ups: topUps.map(pub),
     downs: topDowns.map(pub),
     surge: surge ? pub(surge) : null,
     refresh: '매주 월요일 06:00 자동 갱신 — 다음 주 순위 변동도 확인하세요',
   };
-  return {quiz, wow};
+  return {quiz, wow, week_summary: weekSummary};
 }

@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""v12 — 영수증 위계 역전 + AI 반전 퀴즈 + 주간 급변(WoW) Playwright 감사.
+"""v12.1 — 영수증 위계 역전 + AI 반전 퀴즈 + 주간 급변(WoW) Playwright 감사.
 
 로컬 HTTP 서버(contests/genrank-ott)로 실제 빌드 번들(assets/bundle/genrank.js)과
 index.html 을 검사한다.
 
   A. 6해상도(320/360/390/768/1024/1440): 가로 넘침 0px · JS 오류 0 · 실패 요청 0
      · .dash__score 중복 DOM 0건 · 히어로 2단(좌: 퀴즈 / 우: 영수증)
-  B. 영수증 v12: 헤드라인 위계 역전(낭비 빨간 잉크 · 무낭비 편당 가격 · 구독 없음)
-     · 3칸 스트립 · 품목/합계/처방/출처/복사 버튼이 receipt.py 실측값과 일치 (7개 상태)
+     · v12.1 모바일 320/360/390 카드 9장: 연도 4자리 통째로 보임 · ↗ 원과 BoundingBox 겹침 0건
+  B. 영수증 v12.1: 헤드라인 위계 역전 · 3칸 스트립 · 품목/합계/처방/출처/복사 버튼이 receipt.py 실측값과 일치 (7개 상태)
+     · v12.1 헤드라인 lead↔value↔tail 간격(숫자·단어 붙음 0) · 부제·처방 공백 실제 폭 · 원문 공백 그대로
   C. AI 반전 퀴즈 3문항 실제 클릭: 답 보기 → 정답·근거·GenRank 원문 ↗ → 다음 반전 →
      탭 전환 → 3문항 모두 실측값(viral.py)과 일치 · 답 숨김 초기 상태
-  D. WoW 미니 보드: 17편/40편 · 상승 3/하락 2 실측 항목 · 매주 월요일 06:00 자동 갱신
+  D. WoW 미니 보드: 16편의 순위가 바뀌었어요 · 실제 작품 39편(8개 분야) · 플랫폼명 0건 · 상승 3/하락 3 대칭 · 매주 월요일 06:00 자동 갱신
   E. 기존 강점 유지: 3×3 그리드 · 01~04 섹션 · 드로어 · 봤어요/찜 · 칩 토글/예시/URL/localStorage/복사
   F. 모바일 390: 영수증 폴드 안 · 48px 접힘 필터 바 · 패널 열기
-  G. 정적: 사진 저장/공유 PNG/다운로드 0건 · 라프텔 오타 0건 · SSR에 퀴즈·WoW·헤드라인 ·
+  H. v12.1: 모바일 390 외톨이 줄바꿈 0건 · 요금 확인일 한 줄 · 데스크톱 히어로 좌우 균형 · 「이번 주 한눈에」 요약 바
+  G. 정적: 사진 저장/공유 PNG/다운로드 0건 · 라프텔 오타 0건 · SSR에 퀴즈·WoW·헤드라인·요약 바 ·
      .dash__score 0건
 결과: docs/screenshots/audit-v12-report.json · 실패 시 exit 1.
 """
@@ -94,12 +96,54 @@ def dom_receipt(pg) -> dict:
           const e = q('[data-rcpt-metric="' + k + '"]');
           return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null;
         };
+        // v12.1 — 글자 단위 Range 로 실제 공백 폭·헤드라인 간격을 잰다
+        const textRects = (el) => {
+          const out = [];
+          if (!el) return out;
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = walker.nextNode())) {
+            for (let i = 0; i < n.textContent.length; i++) {
+              const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1);
+              const b = rg.getBoundingClientRect();
+              out.push({ch: n.textContent[i], l: b.left, r: b.right, t: b.top, w: b.width});
+            }
+          }
+          return out;
+        };
+        const minSpace = (el) => {
+          const sp = textRects(el).filter((x) => x.ch === ' ' || x.ch === '\\u00a0');
+          if (!sp.length) return null;
+          return +Math.min(...sp.map((x) => x.w)).toFixed(2);
+        };
+        const spaceCount = (el) => { if (!el) return null; const t = el.textContent; return (t.match(/ /g) || []).length; };
+        const hlGaps = (() => {
+          const lead = q('.rcpt__hlead'), val = q('.rcpt__hval'), tail = q('.rcpt__htail');
+          if (!val) return null;
+          const box = (e) => e.getBoundingClientRect();
+          const lastCharRight = (e) => { const tr = textRects(e); return tr.length ? +tr[tr.length - 1].r.toFixed(2) : null; };
+          const firstCharLeft = (e) => { const tr = textRects(e); return tr.length ? +tr[0].l.toFixed(2) : null; };
+          return {
+            leadValBox: lead ? +(box(val).left - box(lead).right).toFixed(2) : null,
+            valTailBox: tail ? +(box(tail).left - box(val).right).toFixed(2) : null,
+            leadValGlyph: lead ? +(firstCharLeft(val) - lastCharRight(lead)).toFixed(2) : null,
+            valTailGlyph: tail ? +(firstCharLeft(tail) - lastCharRight(val)).toFixed(2) : null,
+          };
+        })();
         return {
           mode: r ? r.dataset.mode : null,
           kind: hero ? hero.dataset.kind : null,
           tone: hero ? hero.dataset.tone : null,
           head: q('.rcpt__hl') ? Array.from(q('.rcpt__hl').children).map((e) => e.textContent.trim()).filter(Boolean).join(' ') : null,
           headSub: txt('.rcpt__hsub'),
+          rawSub: q('.rcpt__hsub') ? q('.rcpt__hsub').textContent : null,
+          rawRx: q('[data-rcpt-rx] b') ? q('[data-rcpt-rx] b').textContent : null,
+          rawSrc: q('.rcpt__src') ? q('.rcpt__src').textContent : null,
+          hlGaps,
+          subMinSpace: minSpace(q('.rcpt__hsub')),
+          rxMinSpace: minSpace(q('[data-rcpt-rx] b')),
+          subSpaces: spaceCount(q('.rcpt__hsub')),
+          rxSpaces: spaceCount(q('[data-rcpt-rx] b')),
           headline: hero ? hero.textContent.replace(/\\s+/g, ' ').trim() : null,
           coverage: cell('coverage'),
           perTitle: cell('per-title'),
@@ -152,10 +196,16 @@ def dom_wow(pg) -> dict:
         const box = document.querySelector('#wow');
         if (!box) return null;
         const txt = (e) => e ? e.textContent.replace(/\\s+/g, ' ').trim() : null;
+        const cols = Array.from(box.querySelectorAll('.wow__col')).map((c) => {
+          const b = c.getBoundingClientRect();
+          return {w: +b.width.toFixed(1), l: +b.left.toFixed(1), r: +b.right.toFixed(1), t: +b.top.toFixed(1), b: +b.bottom.toFixed(1), n: c.querySelectorAll('.wow__item').length, k: txt(c.querySelector('.wow__colk'))};
+        });
         return {
           title: txt(box.querySelector('#wowTitle')),
           meta: txt(box.querySelector('.wow__meta')),
+          note: txt(box.querySelector('.wow__note')),
           refresh: txt(box.querySelector('.wow__refresh')),
+          cols,
           src: box.querySelector('.wow__src') ? {text: txt(box.querySelector('.wow__src')), href: box.querySelector('.wow__src').href} : null,
           items: Array.from(box.querySelectorAll('.wow__item')).map((li) => ({
             kind: li.dataset.wow, work: li.dataset.work, prev: li.dataset.prev, rank: li.dataset.rank, delta: li.dataset.delta,
@@ -218,6 +268,46 @@ def main() -> int:
                 ok(m["rcpt"]["bottom"] <= m["quiz"]["top"], g, f"모바일 순서: 제목·칩 → 영수증({m['rcpt']['bottom']}) → 반전 퀴즈({m['quiz']['top']})")
                 mbar = pg.evaluate("() => { const e = document.querySelector('.mbar'); const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return {h: Math.round(r.height), disp: cs.display}; }")
                 ok(mbar["disp"] != "none" and 46 <= mbar["h"] <= 50, g, f"모바일 48px 접힘 필터 바 (display {mbar['disp']} · 높이 {mbar['h']})")
+            if w <= 390:
+                # v12.1 ③ — 모바일 포스터 카드 9장: 연도 4자리 통째로 보임 · ↗ 원과 제목/분야·연도 BoundingBox 겹침 0건
+                cards = pg.evaluate(
+                    """() => {
+                    const overlap = (a, b) => !(a.r <= b.left || a.l >= b.right || a.b <= b.top || a.t >= b.bottom);
+                    const rangeRects = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return Array.from(rg.getClientRects()).map((b) => ({l: b.left, r: b.right, t: b.top, b: b.bottom})); };
+                    return Array.from(document.querySelectorAll('#topGrid .pcard')).map((c) => {
+                      const q2 = (s) => c.querySelector(s);
+                      const go = q2('.pcard__go');
+                      const meta = q2('.pcard__meta');
+                      const year = q2('.pcard__year');
+                      const title = q2('.pcard__title');
+                      const gr = go ? go.getBoundingClientRect() : null;
+                      const mr = meta.getBoundingClientRect();
+                      const yr = year ? year.getBoundingClientRect() : null;
+                      const yearText = year ? year.textContent.trim() : null;
+                      const tR = rangeRects(title), mR = rangeRects(meta);
+                      const goBox = gr ? {left: gr.left, right: gr.right, top: gr.top, bottom: gr.bottom} : null;
+                      return {
+                        rank: c.dataset.rank, work: c.dataset.work,
+                        yearText, yearOk: /^\\d{4}$/.test(yearText || ''),
+                        yearInMeta: yr ? (yr.width > 0 && yr.right <= mr.right + 0.5 && yr.left >= mr.left - 0.5) : false,
+                        yearOverlapGo: gr && yr ? overlap({l: yr.left, r: yr.right, t: yr.top, b: yr.bottom}, goBox) : false,
+                        metaOverlapGo: gr ? mR.some((x) => overlap(x, goBox)) : false,
+                        titleOverlapGo: gr ? tR.some((x) => overlap(x, goBox)) : false,
+                        titleText: title.textContent, metaText: meta.textContent.replace(/\\s+/g, ' ').trim(),
+                        metaClipped: meta.scrollWidth > meta.clientWidth + 0.5,
+                        titleClipped: title.scrollWidth > title.clientWidth + 1,
+                      };
+                    });
+                  }"""
+                )
+                ok(len(cards) == 9, g, f"모바일 카드 9장 (발견 {len(cards)})")
+                bad_year = [c["rank"] for c in cards if not (c["yearOk"] and c["yearInMeta"])]
+                ok(len(bad_year) == 0, g, f"카드 9장 전부 연도 4자리 통째로 보임 — 잘림 {bad_year} · {[(c['rank'], c['yearText']) for c in cards]}")
+                bad_ov = [c["rank"] for c in cards if c["yearOverlapGo"] or c["metaOverlapGo"] or c["titleOverlapGo"]]
+                ok(len(bad_ov) == 0, g, f"카드 9장 전부 ↗ 원과 제목·분야·연도 BoundingBox 겹침 0건 — 겹침 {bad_ov}")
+                if w == 390:
+                    ok(all(not c["metaClipped"] for c in cards), g, f"390px 카드 9장 분야·연도 말줄임 0건 — 잘린 카드 {[c['rank'] for c in cards if c['metaClipped']]} · {[c['metaText'] for c in cards]}")
+                    ok(all(not c["titleClipped"] for c in cards), g, f"390px 카드 9장 제목 잘림 0건 — 잘린 카드 {[c['rank'] for c in cards if c['titleClipped']]}")
             ctx.close()
 
         # ── B. 영수증 v12 — 7개 상태 × receipt.py 대조 + 위계/색 ──
@@ -247,6 +337,19 @@ def main() -> int:
                 ok(d["kind"] == hl["kind"] and d["tone"] == hl["tone"], g, f"헤드라인 kind/tone {d['kind']}/{d['tone']} == {hl['kind']}/{hl['tone']}")
                 ok(hl["lead"] in (d["head"] or "") and hl["value"] in (d["head"] or ""), g, f"헤드라인 문구 — {d['head']}")
                 ok(hl["sub"] == d["headSub"], g, f"헤드라인 부제 — {d['headSub']}")
+                # v12.1 ② — 부제 원문 공백 그대로 · 실제 공백 폭 ≥ 3px (10.5px 글씨에서 1.9px 공백이 사라지지 않게 word-spacing)
+                ok(d["rawSub"] == hl["sub"] and d["subSpaces"] == hl["sub"].count(" "), g, f"부제 원문 공백 — 「{d['rawSub']}」")
+                ok(d["subMinSpace"] is not None and d["subMinSpace"] >= 3.0, g, f"부제 공백 실제 폭 {d['subMinSpace']}px ≥ 3.0 (공백 {d['subSpaces']}개)")
+                # v12.1 ② — 헤드라인 lead ↔ value ↔ tail 사이 명확한 간격 (숫자·단어 붙음 0)
+                gaps = d["hlGaps"] or {}
+                if hl["lead"]:
+                    ok(gaps.get("leadValBox") is not None and gaps["leadValBox"] >= 6.5, g, f"헤드라인 「{hl['lead']} ↔ {hl['value']}」 간격 {gaps.get('leadValBox')}px ≥ 6.5")
+                if hl["tail"]:
+                    ok(gaps.get("valTailBox") is not None and gaps["valTailBox"] >= 6.5, g, f"헤드라인 「{hl['value']} ↔ {hl['tail']}」 간격 {gaps.get('valTailBox')}px ≥ 6.5")
+                    ok(gaps.get("valTailGlyph") is not None and gaps["valTailGlyph"] >= 4.5, g, f"헤드라인 숫자 끝↔단어 첫 글자 사이 {gaps.get('valTailGlyph')}px ≥ 4.5 (겹침 0)")
+                # v12.1 — 작은 글씨 공백이 붙어 보이지 않게 (처방 박스)
+                ok(d["rawRx"] == exp["prescription"], g, f"처방 원문 그대로(줄바꿈 방지 nbsp 포함) — {d['rawRx']}")
+                ok(d["rxMinSpace"] is None or d["rxMinSpace"] >= 2.8, g, f"처방 문장 공백 실제 폭 {d['rxMinSpace']}px ≥ 2.8")
                 if hl["tone"] == "danger":
                     rgb = (d["hvalColor"] or "").replace(" ", "")
                     ok(rgb == "rgb(179,38,30)", g, f"낭비 헤드라인 빨간 잉크 {d['hvalColor']}")
@@ -272,7 +375,7 @@ def main() -> int:
                 # 금액·품목·처방·스탬프
                 ok(f"{exp['monthly']:,}" in (d["monthly"] or ""), g, f"월 합계 ₩{exp['monthly']:,} — {d['monthly']}")
                 ok(f"{exp['yearly']:,}" in (d["yearly"] or ""), g, f"연 합계 ₩{exp['yearly']:,} — {d['yearly']}")
-                ok(d["rx"] == exp["prescription"], g, f"처방 1줄 — {d['rx']}")
+                ok(d["rx"] == exp["prescription"].replace("\u00a0", " "), g, f"처방 1줄 — {d['rx']}")
                 ok(d["stamps"] == len(exp["waste_keys"]), g, f"낭비 경고 스탬프 {d['stamps']} == {len(exp['waste_keys'])}")
                 ok(len(d["items"]) == (1 if exp["mode"] == "none" else len(exp["items"])), g, f"품목 {len(d['items'])}개")
                 for it in exp["items"]:
@@ -344,16 +447,33 @@ def main() -> int:
         w = dom_wow(pg)
         ok(w is not None, g, "#wow 미니 보드 렌더")
         if w:
-            ok(w["title"] == f'지난주보다 {WOW["changed"]}편이 순위가 바뀌었어요', g, f"제목 — {w['title']}")
-            ok(f"비교 가능한 {WOW['tracked']}편" in w["meta"] and WOW["week"] in w["meta"], g, f"메타 — {w['meta']}")
+            ok(w["title"] == f'지난주보다 {WOW["changed"]}편의 순위가 바뀌었어요', g, f"제목 — {w['title']}")
+            ok("편이 순위" not in (w["title"] or "") and "16편의" in (w["title"] or ""), g, f"제목 조사 「편의」 — {w['title']}")
+            ok(f"지난주와 비교 가능한 실제 작품 {WOW['tracked']}편({WOW['cats']}개 분야 1~5위) 중 {WOW['changed']}편 변동" in w["meta"] and WOW["week"] in w["meta"], g, f"메타 — {w['meta']}")
+            ok(WOW["tracked"] == 39 and WOW["changed"] == 16 and "40편" not in w["meta"] and "17편" not in (w["title"] or ""), g, f"변동 편수 정직 표기 — 실제 작품 39편 중 16편")
+            ok(w["note"] is not None and "OTT 플랫폼명으로 잡힌 1건(넷플릭스)은 제외" in w["note"] and "일본 드라마는 지난주 순위 미제공" in w["note"], g, f"플랫폼명 1건 제외 각주 — {w['note']}")
             ok(WOW["refresh"] in (w["refresh"] or "") and "매주 월요일 06:00 자동 갱신" in w["refresh"], g, f"재방문 이유 — {w['refresh']}")
             exp_items = [("up", x) for x in WOW["ups"]] + [("down", x) for x in WOW["downs"]]
-            ok(len(w["items"]) == len(exp_items) == 5, g, f"상승 {len(WOW['ups'])} + 하락 {len(WOW['downs'])} = 5줄 카드 ({len(w['items'])})")
+            ok(len(w["items"]) == len(exp_items) == 6, g, f"상승 3 + 하락 3 = 6줄 카드 ({len(w['items'])})")
             for got, (kind, x) in zip(w["items"], exp_items):
                 ok(got["kind"] == kind and got["work"] == x["id"] and got["prev"] == str(x["prev"]) and got["rank"] == str(x["rank"]) and got["delta"] == str(x["delta"]), g, f"WoW {kind} {x['title']} {x['prev']}→{x['rank']} ({x['delta']:+d})")
                 ok(f"「{x['title']}」" in got["text"] and f"지난주 {x['prev']}위" in got["text"] and f"{abs(x['delta'])}" in got["text"], g, f"WoW 카드 문구 — {got['text']}")
             ok("「슈츠」" in w["items"][0]["text"] and "204위" in w["items"][0]["text"] and "▲ 202" in w["items"][0]["text"], g, "최대 급상승 「슈츠」 204→2 (+202계단)")
+            ok("「Better Call Saul」" in w["items"][1]["text"] and "▲ 6" in w["items"][1]["text"], g, "상승 2위 「Better Call Saul」 11→5 (+6계단)")
+            ok("「유 퀴즈 온 더 블록」" in w["items"][2]["text"] and "▲ 2" in w["items"][2]["text"] and "예능 프로그램" in w["items"][2]["text"], g, "상승 3위 「유 퀴즈 온 더 블록」 6→4 (+2계단)")
             ok("오징어 게임" in w["items"][3]["text"] and "▼ 1" in w["items"][3]["text"], g, "하락 1위 오징어 게임 -1계단")
+            ok("The Wire" in w["items"][4]["text"] and "▼ 1" in w["items"][4]["text"], g, "하락 2위 The Wire -1계단")
+            ok("짠한형 신동엽" in w["items"][5]["text"] and "▼ 1" in w["items"][5]["text"] and "토크쇼" in w["items"][5]["text"], g, "하락 3위 짠한형 신동엽 -1계단")
+            # v12.1 ① — WoW 목록에 플랫폼명 0건 (「넷플릭스」가 작품처럼 노출되지 않는다)
+            PLAT_NAMES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")
+            plat_rows = [it["work"] for it in w["items"] if any(f"「{p}」" in it["text"] for p in PLAT_NAMES)]
+            ok(len(plat_rows) == 0, g, f"WoW 목록에 플랫폼명 0건 (발견 {plat_rows})")
+            ok(all(it["work"] != "넷플릭스" for it in w["items"]) and "「넷플릭스」" not in pg.inner_text("#wow"), g, "WoW 카드에 「넷플릭스」 작품 0건 (각주에만 등장)")
+            # v12.1 ④ — 상승 3 · 하락 3 같은 폭 2열 대칭
+            cols = w["cols"]
+            ok(len(cols) == 2 and cols[0]["n"] == 3 and cols[1]["n"] == 3, g, f"상승·하락 열 3:3 대칭 — {[(c['k'], c['n']) for c in cols]}")
+            ok(len(cols) == 2 and abs(cols[0]["w"] - cols[1]["w"]) <= 1.0 and abs((cols[0]["b"] - cols[0]["t"]) - (cols[1]["b"] - cols[1]["t"])) <= 1.0, g, f"두 열 폭·높이 같음 — {[(c['w'], round(c['b'] - c['t'], 1)) for c in cols]}")
+            ok(len(cols) == 2 and cols[1]["r"] <= cols[0]["r"] + 600 and cols[1]["t"] == cols[0]["t"], g, "상승(왼)·하락(오른) 나란한 2열 · 오른쪽 빈 구멍 없음")
             ok(w["src"] is not None and "GenRank 「슈츠」 원문 ↗" == w["src"]["text"] and w["src"]["href"].startswith("https://www.genrank.com/ko-kr/e/"), g, f"WoW GenRank 원문 링크 — {w['src']}")
             pos = pg.evaluate("() => { const a=document.querySelector('#allworks').getBoundingClientRect(), b=document.querySelector('#wow').getBoundingClientRect(); return {wowBottom: b.bottom, allTop: a.top, wowTop: b.top, boardBottom: document.querySelector('#list').getBoundingClientRect().bottom}; }")
             ok(pos["wowTop"] >= pos["boardBottom"] - 2 and pos["wowBottom"] <= pos["allTop"] + 2, g, f"배치: 1위 그리드 아래 · 01 전체 목록 바로 위 ({pos})")
@@ -453,6 +573,74 @@ def main() -> int:
         ok(errs == [] and bad == [], g, f"모바일 오류 0 (errs {errs[:2]} · bad {bad[:2]})")
         ctx.close()
 
+        # ── H. v12.1 — 모바일 외톨이 줄바꿈 0건 · 날짜 안 잘림 · 데스크톱 히어로 좌우 균형 ──
+        LINE_JS = """() => {
+            const lineInfo = (el) => {
+              if (!el) return null;
+              const cs = Array.from(el.querySelectorAll('*'));
+              const chars = [];
+              const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+              let n;
+              while ((n = walker.nextNode())) {
+                for (let i = 0; i < n.textContent.length; i++) {
+                  const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1);
+                  const r = rg.getBoundingClientRect();
+                  if (r.width === 0 && r.height === 0) continue;
+                  chars.push({ch: n.textContent[i], t: Math.round(r.top)});
+                }
+              }
+              if (!chars.length) return null;
+              const tops = [];
+              chars.forEach((c) => { if (!tops.some((t) => Math.abs(t - c.t) <= 4)) tops.push(c.t); });
+              tops.sort((a, b) => a - b);
+              const lastTop = tops[tops.length - 1];
+              const lastText = chars.filter((c) => Math.abs(c.t - lastTop) <= 4).map((c) => c.ch).join('').trim();
+              const firstText = chars.filter((c) => Math.abs(c.t - tops[0]) <= 4).map((c) => c.ch).join('').trim();
+              return {lines: tops.length, last: lastText, lastLen: lastText.replace(/\\s+/g, '').length, first: firstText};
+            };
+            const rx = document.querySelector('[data-rcpt-rx] b');
+            const src = document.querySelector('.rcpt__src');
+            const nw = document.querySelector('.rcpt__src .nw');
+            return {
+              rx: lineInfo(rx), src: lineInfo(src),
+              dateRects: nw ? nw.getClientRects().length : null, dateText: nw ? nw.textContent : null,
+            };
+          }"""
+        for qs in ("", "?ott=netflix", "?ott=disneyplus", "?ott=tving,disneyplus", "?ott=none", "?ott=" + ",".join(KEYS)):
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base + qs, errs, bad)
+            d = pg.evaluate(LINE_JS)
+            g = f"H·390·{qs or 'empty'}"
+            if d["rx"]:
+                ok(d["rx"]["lastLen"] >= 4, g, f"처방 마지막 줄 외톨이 없음 — 「{d['rx']['last']}」 ({d['rx']['lastLen']}자 · {d['rx']['lines']}줄)")
+            ok(d["src"] is not None and d["src"]["lastLen"] >= 4, g, f"출처 마지막 줄 외톨이 없음 — 「{d['src']['last'] if d['src'] else None}」 ({d['src']['lastLen'] if d['src'] else None}자 · {d['src']['lines'] if d['src'] else None}줄)")
+            ok(d["dateRects"] == 1 and d["dateText"] == "2027-01-01", g, f"출처 요금 확인일 2027-01-01 한 줄에 통째로 (rect {d['dateRects']}개)")
+            ok(len(errs) == 0 and len(bad) == 0, g, f"오류 0 (errs {errs[:2]} · bad {bad[:2]})")
+            ctx.close()
+
+        # v12.1 ⑤ — 데스크톱 히어로 좌우 균형: 전체 7개여도 왼쪽 아래 빈 구멍이 크지 않다
+        for qs, limit in (("?ott=" + ",".join(KEYS), 220), ("?ott=netflix", 40), ("?ott=disneyplus", 40), ("?ott=tving,disneyplus", 40), ("?ott=none", 40)):
+            ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base + qs, errs, bad)
+            d = pg.evaluate("""() => {
+                const col = document.querySelector('.dash__col').getBoundingClientRect();
+                const rc = document.querySelector('#receipt').getBoundingClientRect();
+                const ws = document.querySelector('#weekSummary');
+                const wsr = ws ? ws.getBoundingClientRect() : null;
+                const wsCells = Array.from(document.querySelectorAll('.wsum__cell')).map((c) => ({k: c.querySelector('.wsum__cl').textContent, v: c.querySelector('.wsum__cv').textContent, clip: c.querySelector('.wsum__cs') ? c.querySelector('.wsum__cs').scrollWidth > c.querySelector('.wsum__cs').clientWidth + 1 : null, vclip: c.querySelector('.wsum__cv').scrollWidth > c.querySelector('.wsum__cv').clientWidth + 1}));
+                const qz = document.querySelector('#quiz').getBoundingClientRect();
+                return {colBottom: Math.round(col.bottom), rcptBottom: Math.round(rc.bottom), ws: wsr ? {h: Math.round(wsr.height), top: Math.round(wsr.top), w: Math.round(wsr.width)} : null, wsCells, gapAfterQuiz: wsr ? Math.round(wsr.top - qz.bottom) : null};
+              }""")
+            g = f"H·1440·{qs}"
+            gap = d["rcptBottom"] - d["colBottom"]
+            ok(-limit <= gap <= limit, g, f"히어로 좌우 균형 — 영수증 아래끝 − 왼쪽 아래끝 = {gap}px (허용 ±{limit})")
+            ok(d["ws"] is not None and d["ws"]["h"] >= 44 and d["gapAfterQuiz"] == 12, g, f"「이번 주 한눈에」 요약 바 — 퀴즈 아래 12px · 높이 {d['ws']['h'] if d['ws'] else None}px")
+            ok(len(d["wsCells"]) == 3 and all(not c["clip"] and not c["vclip"] for c in d["wsCells"]), g, f"요약 3칸 잘림 0 — {[(c['k'], c['v']) for c in d['wsCells']]}")
+            ok(len(errs) == 0 and len(bad) == 0, g, f"오류 0 (errs {errs[:2]} · bad {bad[:2]})")
+            ctx.close()
+
         # ── G. 정적 — 빌드 산출물 전수 ──
         g = "G·정적"
         hits = []
@@ -470,6 +658,12 @@ def main() -> int:
         ok('data-quiz' in idx and 'data-quiz-reveal' in idx and 'data-quiz-tab="2"' in idx, g, "SSR index.html 에 반전 퀴즈 3탭·답 보기 포함")
         ok('id="wow"' in idx and "이번 주 AI 순위 급변 · WoW" in idx and "「슈츠」" in idx, g, "SSR index.html 에 WoW 실측 보드 포함")
         ok("매주 월요일 06:00 자동 갱신" in idx, g, "SSR 에 주간 갱신(재방문 이유) 문구")
+        ok('id="weekSummary"' in idx and "이번 주 한눈에" in idx and "12.4년" in idx and "실제 작품 39편 중" in idx and "2027-01-01" in idx, g, "SSR index.html 에 「이번 주 한눈에」 요약 바(1위 평균 나이 · 순위 변동 · 요금 기준일)")
+        _wow = idx[idx.index('id="wow"'):idx.index('id="wow"') + 12000]
+        ok('wow__note' in _wow and "OTT 플랫폼명으로 잡힌 1건(넷플릭스)은 제외" in _wow and "지난주보다 <b>16편</b>의 순위가 바뀌었어요" in _wow, g, "SSR WoW — 「16편의」 · 플랫폼명 제외 각주")
+        ok('「넷플릭스」' not in _wow and 'data-work="넷플릭스"' not in _wow and _wow.count('data-wow="up"') == 3 and _wow.count('data-wow="down"') == 3, g, "SSR WoW — 플랫폼명 항목 0건 · 상승 3/하락 3")
+        ok('class="pcard__catsuf"' in idx and 'class="pcard__year"' in idx, g, "SSR 포스터 카드 — 분야 접미/연도 분리 마크업")
+        ok('class="rcpt__src"' in idx and 'class="nw"' in idx, g, "SSR 출처 — 요금 확인일 nowrap")
         bjs = (ROOT / "assets/bundle/genrank.js").read_text(encoding="utf-8")
         bcss = (ROOT / "assets/style.css").read_text(encoding="utf-8")
         ok('data-rcpt-headline' in bjs and 'data-quiz-reveal' in bjs and 'wow__item' in bjs, g, "빌드 번들에 v12 헤드라인·반전 퀴즈·WoW 컴포넌트 포함")
@@ -482,7 +676,7 @@ def main() -> int:
     total = len(results)
     failed = [r for r in results if not r["ok"]]
     out = {
-        "version": "v12", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
+        "version": "v12.1", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
         "failed": [f"{r['group']} · {r['msg']}" for r in failed], "results": results,
     }
     rep_path = ROOT / "docs/screenshots/audit-v12-report.json"

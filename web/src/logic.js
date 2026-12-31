@@ -481,7 +481,7 @@ export function computeInsights(ds) {
   const withOtt = works.filter((w) => (w.ott_keys || []).length);
   const exclusive = withOtt.filter((w) => w.ott_keys.length === 1);
   const exNf = exclusive.filter((w) => w.ott_keys[0] === 'netflix');
-  const platformTitles = ['넷플릭스', '티빙', '디즈니+', '쿠팡플레이', '웨이브', '왓챠', '라프텔'];
+  const platformTitles = ['넷플릭스', '티빙', '디즈니+', '쿠팡플레이', '웨이브', '왓챠', '라프텔', '유튜브'];
   const noOttNoYt = works.filter((w) => !(w.ott_keys || []).length && !w.yt_free && w.availability_checked !== false && platformTitles.indexOf(w.title) < 0);
   const supply = {
     total: works.length, withOtt: withOtt.length, noOtt: works.length - withOtt.length,

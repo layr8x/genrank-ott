@@ -108,7 +108,7 @@ def compute_insights(ds: dict) -> dict:
     with_ott = [w for w in works if w.get("ott_keys")]
     exclusive = [w for w in with_ott if len(w["ott_keys"]) == 1]
     ex_nf = [w for w in exclusive if w["ott_keys"][0] == "netflix"]
-    platform_titles = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔")
+    platform_titles = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")  # v12.1 — viral.PLATFORM_TITLES 와 같은 집합
     no_ott_no_yt = [w for w in works if not w.get("ott_keys") and not w.get("yt_free")
                     and w.get("availability_checked") is not False and w["title"] not in platform_titles]
     supply = {

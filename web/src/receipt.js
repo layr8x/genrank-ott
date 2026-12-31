@@ -136,11 +136,11 @@ export function computeReceipt(ds, pricing, st) {
     const cnt = {};
     keys.forEach((k) => (cnt[k] = top1.filter((w) => (w.ott_keys || []).indexOf(k) >= 0).length));
     const bestK = keys.slice().sort((a, b) => cnt[b] - cnt[a] || keys.indexOf(a) - keys.indexOf(b))[0];
-    prescription = `구독 없음 — 유튜브 무료 ${top1Free}편 · 못 봄 ${top1Miss}편, ${names[bestK] || bestK} 하나면 ${cnt[bestK]}편이 열려요`;
+    prescription = `구독 없음\u00A0— 유튜브 무료 ${top1Free}편 · 못 봄 ${top1Miss}편, ${names[bestK] || bestK} 하나면 ${cnt[bestK]}편이 열려요`;
   } else if (wasteItems.length) {
     const lastName = wasteItems[wasteItems.length - 1].name;
     const joined = wasteItems.map((it) => it.name).join('·');
-    prescription = `${joined}${topicParticle(lastName)} AI 추천 0편 — 해지하면 연 ${won(wasteYearly)} 절약`;
+    prescription = `${joined}${topicParticle(lastName)} AI\u00A0추천\u00A00편\u00A0— 해지하면 연 ${won(wasteYearly)} 절약`;
   } else {
     const best = items
       .slice()

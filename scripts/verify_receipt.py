@@ -143,7 +143,7 @@ def main() -> int:
         ok(m["covered_all"] == len([w for w in WORKS if set(w.get("ott_keys") or []) & set(m["otts"])]) if not st["none"] else m["covered_all"] == 0, f"{tag} · 44편 커버 불일치")
         if m["mode"] == "selected":
             ok(bool(m["prescription"]), f"{tag} · 처방 1줄 누락")
-            ok(("AI 추천 0편" in m["prescription"]) == bool(m["waste_keys"]), f"{tag} · 낭비 처방 문구 불일치")
+            ok(("AI 추천 0편" in m["prescription"].replace("\u00a0", " ")) == bool(m["waste_keys"]), f"{tag} · 낭비 처방 문구 불일치")
 
     # 2) Node(receipt.js) 교차 — 같은 130개 상태
     node = os.environ.get("NODE_BIN") or shutil.which("node")

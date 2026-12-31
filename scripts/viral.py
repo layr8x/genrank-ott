@@ -7,6 +7,16 @@ data/*.json 은 읽기만 한다.
 """
 from __future__ import annotations
 
+# v12.1 — 04 데이터 출처 Q4 와 같은 플랫폼명(작품이 아니라 OTT 서비스 이름) 목록.
+# GenRank 원본이 '넷플릭스'(다큐멘터리 시리즈 4위)처럼 플랫폼명을 작품 엔티티로 잡은 경우를
+# data/ 는 건드리지 않고 WoW 순위 변동에서 제외한다. build_site.PLATFORM_TITLES 와 같은 집합.
+PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")
+
+
+def is_platform_title(title: str) -> bool:
+    """작품이 아니라 OTT 플랫폼 이름인 항목인지."""
+    return str(title or "").strip() in PLATFORM_TITLES
+
 
 def pct1(n: int, d: int) -> float:
     """소수 1자리 백분율 — half-up (insights.py · JS 와 같다)."""
@@ -67,19 +77,28 @@ def compute_viral(ds: dict) -> dict:
     lo = min(bias_rows, key=lambda x: (x["pct"], x["idx"]))
     ratio = r1(hi["pct"] / lo["pct"]) if lo["pct"] > 0 else 0.0
 
-    # ── 3. 이번 주 급변(WoW) — previous_rank 가 있는 분야 1~5위 ──
+    # ── 3. 이번 주 급변(WoW) — previous_rank 가 있는 분야 1~5위 가운데 실제 작품만 ──
     tracked = 0
     changed = 0
+    tracked_cats: list[str] = []
+    excluded: list[str] = []
     ups: list[dict] = []
     downs: list[dict] = []
     seq = 0
     for ci, c in enumerate(cats):
+        cat_has_prev = False
         for ti, t in enumerate(c["top"]):
             prev = t.get("previous_rank")
             if prev is None:
                 continue
-            tracked += 1
+            cat_has_prev = True
             w = by_id[t["work"]]
+            # v12.1 — 플랫폼명(예: 「넷플릭스」)은 작품이 아니므로 WoW 모집단에서 뺀다.
+            if is_platform_title(w["title"]):
+                if w["title"] not in excluded:
+                    excluded.append(w["title"])
+                continue
+            tracked += 1
             item = {
                 "id": w["id"], "title": w["title"], "cat": c["label"],
                 "prev": int(prev), "rank": int(t["rank"]), "delta": int(prev) - int(t["rank"]),
@@ -93,11 +112,13 @@ def compute_viral(ds: dict) -> dict:
             elif item["delta"] < 0:
                 changed += 1
                 downs.append(item)
+        if cat_has_prev:
+            tracked_cats.append(c["label"])
 
     ups.sort(key=lambda x: (-x["delta"], x["rank"], x["ci"], x["ti"]))
     downs.sort(key=lambda x: (x["delta"], x["rank"], x["ci"], x["ti"]))
     top_ups = ups[:3]
-    top_downs = downs[:2]
+    top_downs = downs[:3]
     surge = ups[0] if ups else None
 
     def _public(x: dict) -> dict:
@@ -146,16 +167,31 @@ def compute_viral(ds: dict) -> dict:
             "src_label": f"GenRank 「{surge['title']}」 원문 ↗",
         })
 
+    no_prev_cats = [c["label"] for c in cats if c["label"] not in tracked_cats]
+    # v12.1 — 히어로 왼쪽 「이번 주 한눈에」 요약 — 1위 평균 나이 · 지난주 대비 변동 편수.
+    top1_years = [by_id[i]["year"] for i in ds["top1_ids"] if i in by_id and isinstance(by_id[i].get("year"), int)]
+    top1_avg_year = sum(top1_years) / len(top1_years) if top1_years else 0.0
+    week_summary = {
+        "week": week,
+        "top1_n": len(top1_years),
+        "avg_year": r1(top1_avg_year),
+        "avg_age": r1(ref_year - top1_avg_year),
+        "changed": changed,
+        "tracked": tracked,
+    }
     wow = {
         "week": week,
         "tracked": tracked,
         "changed": changed,
+        "cats": len(tracked_cats),
+        "excluded": excluded,
+        "no_prev_cats": no_prev_cats,
         "ups": [_public(x) for x in top_ups],
         "downs": [_public(x) for x in top_downs],
         "surge": _public(surge) if surge else None,
         "refresh": "매주 월요일 06:00 자동 갱신 — 다음 주 순위 변동도 확인하세요",
     }
-    return {"quiz": quiz, "wow": wow}
+    return {"quiz": quiz, "wow": wow, "week_summary": week_summary}
 
 
 if __name__ == "__main__":

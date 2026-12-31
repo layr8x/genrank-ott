@@ -63,7 +63,7 @@ WORK = {w["id"]: w for w in WORKS}
 WORK_BY_TITLE = {w["title"]: w for w in WORKS}
 # v7.2 — GenRank 원본이 OTT 플랫폼 이름과 같은 문자열을 작품 엔티티로 잡은 경우(예: '넷플릭스' — 다큐멘터리 시리즈 4위).
 # data/ 는 건드리지 않고, Q4 예시·시청 정보 안내에서만 플랫폼명을 작품 예시로 쓰지 않는다.
-PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔")
+PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")  # v12.1 — viral.PLATFORM_TITLES 와 같은 집합
 PODIUM_BAR = (100, 67, 33)
 CAT = {c["key"]: c for c in CATS}
 TOP1 = [WORK[i] for i in DATA["top1_ids"]]
@@ -90,6 +90,7 @@ INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
 QUIZ = VIRAL["quiz"]
 WOW = VIRAL["wow"]
+WSUM = VIRAL["week_summary"]
 DISCOVER = discover_cards(INSIGHTS)
 # v9 — 구체적인 순간 문구(홈 첫 줄 + 상황 스위치). web/src/logic.js MOMENTS 와 같은 문장.
 MOMENTS = [
@@ -629,9 +630,14 @@ def pcard_html(w, rel: str = "", rank: int | None = None, eager: bool = False) -
     elif wi["cls"] == "off":
         badge = '<span class="pcard__badge pcard__badge--off">못 봄</span>'
     aria = f"{title} — {cat_label} {p['rank']}위 · {wi['where']} · 자세히 보기"
-    meta = f'<a class="pcard__cat" href="{rel}c/{esc(p["category"])}/index.html">{esc(cat_label)}</a>'
+    cat_m = re.match(r"^(.*)(\s시리즈)$", cat_label)
+    if cat_m:
+        cat_inner = f'{esc(cat_m.group(1))}<span class="pcard__catsuf">{esc(cat_m.group(2))}</span>'
+    else:
+        cat_inner = esc(cat_label)
+    meta = f'<a class="pcard__cat" href="{rel}c/{esc(p["category"])}/index.html">{cat_inner}</a>'
     if w.get("year"):
-        meta += f'<i class="pcard__sep" aria-hidden="true">·</i><span>{esc(w["year"])}</span>'
+        meta += f'<i class="pcard__sep" aria-hidden="true">·</i><span class="pcard__year">{esc(w["year"])}</span>'
     if w.get("note"):
         meta += f'<i class="pcard__sep" aria-hidden="true">·</i><span class="pcard__note">{esc(w["note"])}</span>'
     go = ""
@@ -1155,12 +1161,21 @@ def wow_ssr() -> str:
         s = WOW["surge"]
         src = (f'<a class="wow__src" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" data-genrank-link="wow">'
                f'GenRank 「{esc(s["title"])}」 원문 ↗</a>')
+    excl = WOW.get("excluded") or []
+    noprev = WOW.get("no_prev_cats") or []
+    note_parts = []
+    if excl:
+        note_parts.append(f"작품이 아니라 OTT 플랫폼명으로 잡힌 {len(excl)}건({', '.join(excl)})은 제외")
+    if noprev:
+        note_parts.append(f"{', '.join(noprev)}는 지난주 순위 미제공")
+    note = f'<p class="wow__note" data-wow-excluded>{esc(" · ".join(note_parts))}</p>' if note_parts else ""
     return (
         '<section class="wow" id="wow" aria-labelledby="wowTitle"><div class="wrap"><div class="wow__box">'
         '<div class="wow__head">'
         '<p class="wow__k"><span class="wow__dot" aria-hidden="true"></span>이번 주 AI 순위 급변 · WoW</p>'
-        f'<h2 class="wow__t" id="wowTitle">지난주보다 <b>{WOW["changed"]}편</b>이 순위가 바뀌었어요</h2>'
-        f'<p class="wow__meta">GenRank.com {esc(WOW["week"])} · 지난주와 비교 가능한 {WOW["tracked"]}편 중 · 9개 분야 1~5위 지난주 순위 기준</p>'
+        f'<h2 class="wow__t" id="wowTitle">지난주보다 <b>{WOW["changed"]}편</b>의 순위가 바뀌었어요</h2>'
+        f'<p class="wow__meta">GenRank.com {esc(WOW["week"])} · 지난주와 비교 가능한 실제 작품 {WOW["tracked"]}편({WOW["cats"]}개 분야 1~5위) 중 {WOW["changed"]}편 변동</p>'
+        + note +
         '</div>'
         '<div class="wow__cols">'
         f'<div class="wow__col"><p class="wow__colk">상승 TOP {len(WOW["ups"])}</p><ol class="wow__list">{ups}</ol></div>'
@@ -1168,6 +1183,33 @@ def wow_ssr() -> str:
         '</div>'
         f'<div class="wow__foot"><p class="wow__refresh"><span class="wow__clock" aria-hidden="true">↻</span>{esc(WOW["refresh"])}</p>{src}</div>'
         '</div></div></section>'
+    )
+
+
+def week_summary_ssr() -> str:
+    """v12.1 — 「이번 주 한눈에」 요약 바 SSR. HomeApp WeekSummary 와 같은 DOM.
+    1위 평균 나이 · 지난주 대비 변동 편수 · 요금 기준일 — 퀴즈 답을 스포하지 않는 주간 수치만."""
+    s = WSUM
+    checked = OTT_PRICING.get("checked_at", "")
+    return (
+        '<div class="wsum" id="weekSummary" data-week-summary role="group" aria-label="이번 주 데이터 요약">'
+        f'<p class="wsum__lead"><b>이번 주 한눈에</b><span>GenRank.com {esc(s["week"])}</span></p>'
+        '<div class="wsum__cell" data-wsum="age">'
+        f'<span class="wsum__cl">1위 {s["top1_n"]}편 평균 나이</span>'
+        f'<b class="wsum__cv tabular">{s["avg_age"]:.1f}년</b>'
+        f'<small class="wsum__cs">평균 {s["avg_year"]:.1f}년작</small>'
+        '</div>'
+        '<div class="wsum__cell" data-wsum="changed">'
+        '<span class="wsum__cl">지난주 대비 순위 변동</span>'
+        f'<b class="wsum__cv tabular">{s["changed"]}편</b>'
+        f'<small class="wsum__cs">실제 작품 {s["tracked"]}편 중</small>'
+        '</div>'
+        '<div class="wsum__cell" data-wsum="checked">'
+        '<span class="wsum__cl">요금 기준일</span>'
+        f'<b class="wsum__cv tabular">{esc(checked)}</b>'
+        '<small class="wsum__cs">7곳 최저 유료</small>'
+        '</div>'
+        '</div>'
     )
 
 
@@ -1437,6 +1479,7 @@ def build_home():
         f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
         '</div>'
         + quiz_ssr() +
+        week_summary_ssr() +
         '</div>' +
         rcpt_ssr +
         '</div></section>\n'

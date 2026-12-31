@@ -19,6 +19,8 @@ import {
   isRecentWork, altRecommendations,
 } from './logic.js';
 import {OttMark} from './Logos.jsx';
+import {computeReceipt, won, fmtPct} from './receipt.js';
+import PRICING from './ott_pricing.json';
 
 const SVG_PLAY = (
   <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -730,6 +732,188 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false, watched = false, 
 }
 
 /* ── 홈 앱 ───────────────────────────────────────────────── */
+/* ── v11 시그니처 — 이달의 OTT 판정 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
+function Receipt({m, pricing, copied, onCopy, onExample}) {
+  const checked = pricing.checked_at || m.checked_at || '';
+  const basis = pricing.basis || m.basis || '';
+  const footnote = pricing.footnote || m.footnote || '';
+  const head = (
+    <header className="rcpt__head">
+      <p className="rcpt__kicker">
+        <svg className="rcpt__ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+          <path d="M3 1.5h10v13l-1.6-1.1-1.7 1.1-1.7-1.1L6.3 14.5 4.6 13.4 3 14.5z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          <path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+        이달의 OTT 판정 영수증
+      </p>
+      <p className="rcpt__meta">
+        GenRank.com {m.week_label} · AI 6곳 1위 {m.top1_total}편 기준 · {checked} 요금
+      </p>
+    </header>
+  );
+  const foot = (
+    <footer className="rcpt__foot">
+      <div className="rcpt__bars" aria-hidden="true" />
+      <p className="rcpt__src">
+        출처: GenRank.com · 요금 확인 {checked} · {basis}
+      </p>
+      {m.mode !== 'empty' ? (
+        <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
+          {copied ? '복사했어요' : '이 판정 링크 복사'}
+        </button>
+      ) : null}
+      <p className="rcpt__fine">{footnote}</p>
+    </footer>
+  );
+
+  if (m.mode === 'empty') {
+    return (
+      <aside className="rcpt" id="receipt" data-receipt data-mode="empty" aria-label="이달의 OTT 판정 영수증">
+        <div className="rcpt__paper">
+          {head}
+          <div className="rcpt__rule" aria-hidden="true" />
+          <div className="rcpt__empty" data-rcpt-empty>
+            <p className="rcpt__empty-t">아직 고른 OTT가 없어요</p>
+            <p className="rcpt__empty-d">위 OTT 칩을 누르면 월 요금·AI 1위 커버율·편당 구독료·손해가 이 영수증에 바로 찍혀요.</p>
+            <button type="button" className="rcpt__example" data-rcpt-example onClick={onExample}>
+              예시로 보기 — 티빙 + 디즈니+
+            </button>
+          </div>
+          <div className="rcpt__rule" aria-hidden="true" />
+          {foot}
+        </div>
+      </aside>
+    );
+  }
+
+  const metricRows = (
+    <>
+      <div className="rcpt__vrow" data-rcpt-metric="coverage">
+        <dt>AI 1위 {m.top1_total}편 커버</dt>
+        <dd>
+          <b>{m.mode === 'none' ? m.top1_on : m.coverage}</b> / {m.top1_total} · 못 봄 <b>{m.top1_miss}</b>
+          <small className="rcpt__vsub">유튜브 무료 {m.top1_free}편</small>
+        </dd>
+      </div>
+      <div className="rcpt__vrow" data-rcpt-metric="per-title">
+        <dt>
+          편당 구독료 <small>볼 수 있는 전체 {m.all_total}편 기준</small>
+        </dt>
+        <dd>
+          {m.mode === 'none' ? (
+            <>
+              — <small>구독료 ₩0</small>
+            </>
+          ) : m.cost_per_title == null ? (
+            <>
+              <b className="rcpt__inf">∞</b> <small>· 전액 낭비</small>
+            </>
+          ) : (
+            <>
+              <b>{won(m.cost_per_title)}</b> <small>/ 편</small>
+            </>
+          )}
+        </dd>
+      </div>
+      <div className="rcpt__vrow" data-rcpt-metric="classic">
+        <dt>
+          고전 착시 진단 <small>볼 수 있는 1위작</small>
+        </dt>
+        <dd>
+          {m.mode === 'none' ? (
+            <>—</>
+          ) : m.classic ? (
+            <>
+              평균 <b>{m.classic.avg_age.toFixed(1)}년</b> · 2020년 이후 <b>{m.classic.recent}편</b>
+            </>
+          ) : (
+            <>
+              — <small>볼 수 있는 1위 0편</small>
+            </>
+          )}
+        </dd>
+      </div>
+    </>
+  );
+
+  return (
+    <aside className="rcpt" id="receipt" data-receipt data-mode={m.mode} aria-label="이달의 OTT 판정 영수증">
+      <div className="rcpt__paper">
+        {head}
+        <div className="rcpt__rule" aria-hidden="true" />
+        <ul className="rcpt__items" data-rcpt-items>
+          {m.mode === 'none' ? (
+            <li className="rcpt__item rcpt__item--none" data-rcpt-item="none">
+              <div className="rcpt__itxt">
+                <div className="rcpt__r rcpt__r--top">
+                  <b className="rcpt__nm">구독 없음</b>
+                  <span className="rcpt__plan">OTT 구독 0곳</span>
+                </div>
+                <div className="rcpt__r rcpt__r--sub">
+                  <span className="rcpt__fee tabular">
+                    ₩0<small>/월</small>
+                  </span>
+                  <span className="rcpt__cnt tabular">
+                    AI 1위 <b>0</b>/{m.top1_total} · 유튜브 무료 <b>{m.top1_free}</b>
+                  </span>
+                </div>
+              </div>
+            </li>
+          ) : null}
+          {m.items.map((it) => (
+            <li key={it.key} className={'rcpt__item' + (it.waste ? ' rcpt__item--waste' : '')} data-rcpt-item={it.key} data-waste={it.waste ? 1 : 0}>
+              <div className="rcpt__itxt">
+                <div className="rcpt__r rcpt__r--top">
+                  <b className="rcpt__nm">
+                    <i className={`chip__dot chip__dot--${it.key}`} aria-hidden="true" />
+                    {it.name}
+                  </b>
+                  <span className="rcpt__plan">{it.plan}</span>
+                </div>
+                <div className="rcpt__r rcpt__r--sub">
+                  <span className="rcpt__fee tabular">
+                    {won(it.fee)}
+                    <small>/월</small>
+                  </span>
+                  <span className="rcpt__cnt tabular">
+                    AI 1위 <b>{it.top1}</b>/{m.top1_total} · 전체 <b>{it.all}</b>/{m.all_total}
+                  </span>
+                </div>
+              </div>
+              {it.waste ? (
+                <span className="rcpt__stamp" data-rcpt-stamp aria-label="낭비 경고 — AI 추천 0편">
+                  낭비 경고
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        <div className="rcpt__totals">
+          <div className="rcpt__total">
+            <span>합계</span>
+            <b className="tabular" data-rcpt-monthly>
+              {won(m.monthly)} <small>/ 월</small>
+            </b>
+          </div>
+          <div className="rcpt__total rcpt__total--year">
+            <span>1년이면</span>
+            <b className="tabular" data-rcpt-yearly>
+              {won(m.yearly)} <small>/ 년</small>
+            </b>
+          </div>
+        </div>
+        <dl className="rcpt__verdict">{metricRows}</dl>
+        <p className="rcpt__rx" data-rcpt-rx aria-live="polite">
+          <span className="rcpt__rxk">처방</span>
+          <b>{m.prescription}</b>
+        </p>
+        <div className="rcpt__rule rcpt__rule--dash" aria-hidden="true" />
+        {foot}
+      </div>
+    </aside>
+  );
+}
+
 export default function HomeApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
   const isMobile = useIsMobile(640);
@@ -1074,6 +1258,10 @@ export default function HomeApp({ds}) {
     return {big, total, scopeLabel, unit, summary, hint: dynamic};
   }, [countsTop1, st, top1, marginal, ix, heroStats]);
 
+  /* v11 — 구독 영수증·손해 계산기: 선택 조합이 바뀌면 즉시 다시 계산 */
+  const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
+  const applyExample = useCallback(() => setSt({otts: ['tving', 'disneyplus'], none: false}), []);
+
   const dockHint = st.none
     ? '구독 없음 선택 중'
     : st.otts.length
@@ -1247,7 +1435,8 @@ export default function HomeApp({ds}) {
   return (
     <>
       <section className="dash" id="top" aria-labelledby="h1">
-        <div className="wrap dash__in">
+        <div className="wrap dash__in dash__in--v11">
+          <div className="dash__lead">
           <div className="dash__mast">
             <p className="dash__eyebrow">
               <span>
@@ -1274,6 +1463,30 @@ export default function HomeApp({ds}) {
             <p className="dash__sub" id="heroMoment">
               {(MOMENTS.find((m) => m.key === moment) || MOMENTS[0]).text}
             </p>
+          </div>
+          {/* v11 — 히어로 7개 OTT 1탭 토글 칩: 누르는 즉시 오른쪽 영수증이 다시 계산된다 */}
+          <div className="hero__ott" role="group" aria-label="내 OTT 선택 — 누르면 영수증이 바로 계산돼요">
+            <p className="hero__otth">
+              {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
+              {dockHint}
+            </p>
+            <div className="chips" id="ottChips">
+              <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
+                {ix.OTT.map((k) => (
+                  <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
+                    <span className="chip-in">
+                      <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
+                      <OttMark k={k} size={14} className="chip__logo" />
+                      <span>{ix.OTT_NAME[k]}</span>
+                    </span>
+                  </ToggleButton>
+                ))}
+                <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
+                  구독 없음
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </div>
+          </div>
           </div>
           <div className="dash__score">
             <p className="score__kicker">
@@ -1346,6 +1559,7 @@ export default function HomeApp({ds}) {
               {verdict.hint}
             </p>
           </div>
+          <Receipt m={rcpt} pricing={PRICING} copied={copied} onCopy={copyLink} onExample={applyExample} />
         </div>
       </section>
 
@@ -1391,45 +1605,6 @@ export default function HomeApp({ds}) {
             ) : null}
             <div className="mpanel" id="mFilterPanel">
               <div className="mpanel__in">
-                <div className="ott">
-                <div className="ott__row">
-                  <p className={'ott__hint' + (!st.otts.length && !st.none ? ' ott__hint--cta' : '')} id="dockHint">
-                    {!st.otts.length && !st.none ? <span className="ott__hintdot" aria-hidden="true" /> : null}
-                    {dockHint}
-                  </p>
-                  {hasSel ? (
-                    <button
-                      type="button"
-                      className={'ott__copy' + (copied ? ' is-copied' : '')}
-                      id="copyOttLink"
-                      onClick={copyLink}
-                      aria-label="선택한 OTT 조합 링크 복사"
-                    >
-                      {copied ? '복사했어요' : '링크 복사'}
-                    </button>
-                  ) : null}
-                </div>
-                  <div className="chips" id="ottChips">
-                    <ToggleButtonGroup label="내 OTT 선택" type="multiple" value={chipValues} onChange={onChips} size="sm">
-                      <ToggleButton value="all" label="전체" tooltip="모든 OTT 기준으로 보기 (선택 해제)">
-                        전체
-                      </ToggleButton>
-                      {ix.OTT.map((k) => (
-                        <ToggleButton key={k} value={k} label={ix.OTT_NAME[k]} tooltip={`${ix.OTT_NAME[k]} 켜고 끄기 (여러 곳을 함께 고를 수 있어요)`}>
-                          <span className="chip-in">
-                            <i className={`chip__dot chip__dot--${k}`} aria-hidden="true" />
-                            <OttMark k={k} size={14} className="chip__logo" />
-                            <span>{ix.OTT_NAME[k]}</span>
-                          </span>
-                        </ToggleButton>
-                      ))}
-                      <ToggleButton value="none" label="구독 없음" tooltip="OTT 구독 없이 유튜브에서 무료로 볼 수 있는 작품만">
-                        구독 없음
-                      </ToggleButton>
-                    </ToggleButtonGroup>
-                  </div>
-                </div>
-
                 <div className="bar">
                   <div id="quickFilter">
                     <SegmentedControl label="빠른 필터" value={status} onChange={setStatus} size="sm">

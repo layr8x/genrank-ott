@@ -84,6 +84,7 @@ BACKDROPS = sum(1 for w in WORKS if w.get("backdrop"))
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
+from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr
 INSIGHTS = compute_insights(DATA)
 DISCOVER = discover_cards(INSIGHTS)
 # v9 — 구체적인 순간 문구(홈 첫 줄 + 상황 스위치). web/src/logic.js MOMENTS 와 같은 문장.
@@ -1322,7 +1323,7 @@ def build_home():
     title = f"{SITE_NAME} — GenRank.com {week_human()} AI 6곳 1위 {len(TOP1)}편"
     desc = (
         f"AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? 새 OTT 결제 직전 30초, AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편이 내 OTT에 있는지 먼저 확인하세요. "
-        f"내가 쓰는 OTT를 고르면 지금 볼 수 있는 {watch}편과 유튜브에서 무료로 볼 수 있는 {yt_n}편을 바로 세어 주고, "
+        f"내가 쓰는 OTT를 고르면 지금 볼 수 있는 {watch}편과 유튜브에서 무료로 볼 수 있는 {yt_n}편을 바로 세어 주고, 월 요금·연 요금·편당 구독료·낭비 경고까지 찍어 주는 구독 영수증을 바로 계산해 드려요. "
         "봤어요·찜, 못 봄 대안 추천, 오늘 뭐 보지?, AI 사각지대 진단까지. GenRank.com 한국어 지수 "
         f"{WEEK} 기준이에요."
     )
@@ -1332,14 +1333,14 @@ def build_home():
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": w["title"], "url": f"{PUBLIC_ORIGIN}/w/{w['id']}/"} for i, w in enumerate(TOP1)],
     }
 
-    # SSR OTT 칩 (React 아일랜드가 Astryx ToggleButtonGroup 으로 같은 구조를 다시 그린다)
-    chips = '<button class="chip" type="button" data-ott="all" aria-pressed="true">전체</button>'
-    chips += "".join(
+    # v11 — SSR OTT 칩: 히어로 7곳 1탭 토글 칩 + 구독 없음 (React 아일랜드가 Astryx ToggleButtonGroup 으로 같은 구조를 다시 그린다)
+    chips = "".join(
         f'<button class="chip chip--ott" type="button" data-ott="{esc(o["key"])}" aria-pressed="false">'
         f'<i class="chip__dot chip__dot--{esc(o["key"])}" aria-hidden="true"></i>'
         f'{logo_svg(o["key"], 14, "chip__logo")}<span>{esc(o["name"])}</span></button>' for o in OTTS
     )
     chips += '<button class="chip chip--none" type="button" data-ott="none" aria-pressed="false">구독 없음</button>'
+    rcpt_ssr = render_receipt_ssr(compute_receipt(DATA, OTT_PRICING, {"otts": [], "none": False}))
 
     if miss == 0:
         vline = f"{free}편은 유튜브에서 무료로 볼 수 있어요" if free else f"{len(TOP1)}편 모두 볼 수 있어요"
@@ -1355,11 +1356,17 @@ def build_home():
     )
 
     dash = (
-        '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in">'
+        '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in dash__in--v11">'
+        '<div class="dash__lead">'
         '<div class="dash__mast">'
         f'<p class="dash__eyebrow"><span><b>{esc(week_compact())}</b></span>{moments_ssr()}</p>'
         '<h1 class="dash__h1" id="h1">AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?</h1>'
         f'<p class="dash__sub" id="heroMoment">{esc(MOMENTS[0]["text"])}</p>'
+        '</div>'
+        '<div class="hero__ott" role="group" aria-label="내 OTT 선택 — 누르면 영수증이 바로 계산돼요">'
+        '<p class="hero__otth"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT 선택</p>'
+        f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
+        '</div>'
         '</div>'
         '<div class="dash__score">'
         '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">전체 OTT</span>'
@@ -1371,7 +1378,9 @@ def build_home():
         f'<div class="score__gauge" id="verdictGauge" role="img" aria-label="1위 {len(TOP1)}편 중 볼 수 있음 {watch}편, 유튜브 무료 {free}편, 못 봄 {miss}편">{hero_gauge()}</div>'
         f'<p class="score__break tabular swap" id="verdictBreak">볼 수 있음 {watch} · 무료 {free} · 못 봄 {miss}</p>'
         f'<p class="score__hint" id="verdictHint">{esc(hh["hook"])}</p>'
-        '</div></div></section>\n'
+        '</div>'
+        + rcpt_ssr +
+        '</div></section>\n'
     )
 
     # v7.2.1 — SSR 기본 상태는 React 와 같은 「접힌 모바일 필터」: 48px 1줄 바 + 접히는 패널(ott·빠른 필터)
@@ -1395,12 +1404,6 @@ def build_home():
         '<div class="mfilter" id="mFilter">'
         + mbar +
         '<div class="mpanel" id="mFilterPanel"><div class="mpanel__in">'
-        '<div class="ott">'
-        '<div class="ott__row">'
-        '<p class="ott__hint ott__hint--cta" id="dockHint"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT 선택</p>'
-        '</div>'
-        f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
-        '</div>'
         '<div class="bar">'
         '<div id="quickFilter" role="group" aria-label="빠른 필터">'
         f'<button class="seg" type="button" data-status="all" aria-pressed="true">전체 ({len(TOP1)})</button>'

@@ -1,0 +1,869 @@
+{
+ "version": "v11",
+ "generated_at": "2027-01-01T01:12:21+0900",
+ "passed": 172,
+ "total": 172,
+ "failed": [],
+ "results": [
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 320 ≤ 320)"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·320px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [18, 302, 284]"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 360 ≤ 360)"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·360px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [18, 342, 324]"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 390 ≤ 390)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [18, 372, 354]"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "390×844 첫 화면에 영수증 전체가 들어옴 (top 346 · bottom 841 ≤ 844)"
+  },
+  {
+   "group": "A·390px",
+   "ok": true,
+   "msg": "모바일 48px 접힘 필터 바 (display flex · 높이 48)"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 768 ≤ 768)"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·768px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [410, 746, 336]"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 1024 ≤ 1024)"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·1024px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [659, 995, 336]"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "가로 넘침 0px (scrollWidth 1440 ≤ 1440)"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "화면 밖으로 나간 히어로·영수증 요소 0 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "JS 오류 0건 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "HTTP ≥400 요청 0건 (발견 [])"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "히어로 OTT 칩 8개(7곳+구독 없음) — 8"
+  },
+  {
+   "group": "A·1440px",
+   "ok": true,
+   "msg": "영수증 카드 렌더 폭 [938, 1310, 372]"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "mode empty == empty"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "미선택: 안내 블록 + 예시 버튼, 복사 버튼 숨김"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "미선택 안내 문구"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·empty",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "mode selected == selected"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "월 총액 ₩7,000 — ₩7,000 / 월"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "연 총액 ₩84,000 — ₩84,000 / 년"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "커버 7/9 · 못 봄 1 — 7 / 9 · 못 봄 1유튜브 무료 1편"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "편당 ₩280 — ₩280 / 편"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "고전 착시 평균 13.0년 · 2020년 이후 2편 — 평균 13.0년 · 2020년 이후 2편"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "처방 1줄 — 넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 0 == 0"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "품목 1개"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "넷플릭스 품목: ₩7,000 · AI 1위 7/9 · 전체 25/44"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·netflix",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "mode selected == selected"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "월 총액 ₩7,000 — ₩7,000 / 월"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "연 총액 ₩84,000 — ₩84,000 / 년"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "커버 0/9 · 못 봄 8 — 0 / 9 · 못 봄 8유튜브 무료 1편"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "편당 ∞ · 전액 낭비 — ∞ · 전액 낭비"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "고전 착시 — — 볼 수 있는 1위 0편"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "처방 1줄 — 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 1 == 1"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "품목 1개"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "디즈니+ 품목: ₩7,000 · AI 1위 0/9 · 전체 0/44"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·disneyplus",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "mode selected == selected"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "월 총액 ₩12,500 — ₩12,500 / 월"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "연 총액 ₩150,000 — ₩150,000 / 년"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "커버 3/9 · 못 봄 5 — 3 / 9 · 못 봄 5유튜브 무료 1편"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "편당 ₩735 — ₩735 / 편"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "고전 착시 평균 10.0년 · 2020년 이후 1편 — 평균 10.0년 · 2020년 이후 1편"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "처방 1줄 — 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 1 == 1"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "품목 2개"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "티빙 품목: ₩5,500 · AI 1위 3/9 · 전체 17/44"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "디즈니+ 품목: ₩7,000 · AI 1위 0/9 · 전체 0/44"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·tving+disneyplus",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "mode selected == selected"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "월 총액 ₩12,500 — ₩12,500 / 월"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "연 총액 ₩150,000 — ₩150,000 / 년"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "커버 8/9 · 못 봄 0 — 8 / 9 · 못 봄 0유튜브 무료 1편"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "편당 ₩379 — ₩379 / 편"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "고전 착시 평균 13.5년 · 2020년 이후 2편 — 평균 13.5년 · 2020년 이후 2편"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "처방 1줄 — 넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 0 == 0"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "품목 2개"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "넷플릭스 품목: ₩7,000 · AI 1위 7/9 · 전체 25/44"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "티빙 품목: ₩5,500 · AI 1위 3/9 · 전체 17/44"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·netflix+tving",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "mode selected == selected"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "월 총액 ₩50,690 — ₩50,690 / 월"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "연 총액 ₩608,280 — ₩608,280 / 년"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "커버 8/9 · 못 봄 0 — 8 / 9 · 못 봄 0유튜브 무료 1편"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "편당 ₩1,408 — ₩1,408 / 편"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "고전 착시 평균 13.5년 · 2020년 이후 2편 — 평균 13.5년 · 2020년 이후 2편"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "처방 1줄 — 디즈니+·라프텔은 AI 추천 0편 — 해지하면 연 ₩202,800 절약"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 2 == 2"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "품목 7개"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "넷플릭스 품목: ₩7,000 · AI 1위 7/9 · 전체 25/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "티빙 품목: ₩5,500 · AI 1위 3/9 · 전체 17/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "쿠팡플레이 품목: ₩7,890 · AI 1위 1/9 · 전체 1/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "웨이브 품목: ₩5,500 · AI 1위 2/9 · 전체 9/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "디즈니+ 품목: ₩7,000 · AI 1위 0/9 · 전체 0/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "왓챠 품목: ₩7,900 · AI 1위 4/9 · 전체 17/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "라프텔 품목: ₩9,900 · AI 1위 0/9 · 전체 0/44"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·all7",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "mode none == none"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "월 총액 ₩0 — ₩0 / 월"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "연 총액 ₩0 — ₩0 / 년"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "커버 0/9 · 못 봄 8 — 0 / 9 · 못 봄 8유튜브 무료 1편"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "구독 없음 편당 구독료 표시 — — 구독료 ₩0"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "구독 없음 고전 착시 표시 — —"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "처방 1줄 — 구독 없음 — 유튜브 무료 1편 · 못 봄 8편, 넷플릭스 하나면 7편이 열려요"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "낭비 경고 스탬프 0 == 0"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "품목 1개"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "이 판정 링크 복사 버튼 있음"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "출처·요금 기준일 — 출처: GenRank.com · 요금 확인 2027-01-01 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "요금 확인일 2027-01-01 · 최저 유료 기준 표기"
+  },
+  {
+   "group": "B·none",
+   "ok": true,
+   "msg": "쿠팡플레이 일반 회원 0원 각주"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "미선택 영수증에 예시 버튼 노출"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "예시 버튼 → 티빙 + 디즈니+ 선택"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "예시 처방 — 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "URL ?ott= 반영 — ott=tving,disneyplus"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "localStorage gr-ott:otts — [\"tving\",\"disneyplus\"]"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "눌린 칩 2개 — 2"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "티빙 끄기 → 디즈니+만 · 낭비 경고 1"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "마지막 칩 끄기 → 전체(미선택) 복귀 · URL ?ott 제거"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "넷플릭스 → 넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "링크 복사 → 버튼 「복사했어요」 피드백"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "클립보드 ?ott=netflix — http://127.0.0.1:45845/?ott=netflix"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "구독 없음 → 구독 없음 — 유튜브 무료 1편 · 못 봄 8편, 넷플릭스 하나면 7편이 열려요"
+  },
+  {
+   "group": "C·상호작용",
+   "ok": true,
+   "msg": "상호작용 중 오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "1위 9편 3×3 포스터 그리드"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "데스크톱 3열 그리드 (3열)"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "01 전체 목록 섹션 유지"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "02 하나만 더 고른다면? 섹션 유지"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "03 AI 사각지대 진단 섹션 유지"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "04 데이터 출처 섹션 유지"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "사진 저장·공유 PNG 버튼 0건"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "라프텔 표기 오타 0건"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "드로어에 GenRank 원문 링크"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "드로어에 검색 열기/바로보기 링크"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "GenRank 원문 href — https://www.genrank.com/ko-kr/e/%EA%B0%AF%EB%A7%88%EC%9D%84-%EC%B0%A8%EC%B0%A8%EC%B0%A8"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "봤어요 localStorage — [\"hometown-cha-cha-cha\"]"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "찜 localStorage — [\"hometown-cha-cha-cha\"]"
+  },
+  {
+   "group": "D·기존 강점",
+   "ok": true,
+   "msg": "D 단계 오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "모바일에서도 영수증 보임 · 낭비 경고 1"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "필터 패널 접힘 (높이 0)"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "48px 바 탭 → 빠른 필터 패널 펼침 (높이 271)"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "펼친 패널에 빠른 필터 6개"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "완료 → 패널 다시 접힘"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "모바일 1위 9편 카드"
+  },
+  {
+   "group": "E·모바일",
+   "ok": true,
+   "msg": "모바일 오류 0 (errs [] · bad [])"
+  },
+  {
+   "group": "F·정적",
+   "ok": true,
+   "msg": "라프텔 표기 오타 0건 — 빌드 HTML·JS·CSS·소스 전수 (발견 [])"
+  },
+  {
+   "group": "F·정적",
+   "ok": true,
+   "msg": "SSR index.html 에 영수증 카드 포함(노스크립트·첫 페인트)"
+  },
+  {
+   "group": "F·정적",
+   "ok": true,
+   "msg": "SSR 히어로에 7개 OTT 칩"
+  }
+ ]
+}

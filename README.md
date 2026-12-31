@@ -1,16 +1,19 @@
 # AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
 
-**새 OTT 결제 직전 30초.** AI 6곳이 1위로 뽑은 드라마·애니·예능 9편이 지금 내 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·왓챠·라프텔)에 있는지 30초 만에 가려 주고, 없으면 내 OTT에서 대신 볼 작품을 추천하는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
+**새 OTT 결제 직전 30초 — 내 OTT 구독 영수증 · 손해 계산기.** AI 6곳이 1위로 뽑은 드라마·애니·예능 9편이 지금 내 OTT(넷플릭스·티빙·쿠팡플레이·웨이브·디즈니+·왓챠·라프텔)에 있는지 30초 만에 가려 주고, 고른 OTT 조합의 **월·연 요금, AI 1위 커버율, 편당 구독료, 낭비 경고, 1줄 처방**을 「이달의 OTT 판정 영수증」으로 바로 찍어 주는 정적 웹 서비스 — GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 **▶ 라이브 <https://layr8x.github.io/genrank-ott/>** — GitHub Pages · 로그인 없음 · 서버 0 · 브라우저에서 API 호출 0
 
-| 홈 — 1440×900 · 히어로 + 1위 9편 3×3 그리드 | 03 AI 사각지대 진단 — OTT 편향 지수 (1440) |
+| 🧾 이달의 OTT 판정 영수증 — 넷플릭스 (1440×900) | 🧾 디즈니+만 고르면 「낭비 경고」 — 0/9 · ∞ · 연 ₩84,000 절약 (1440×900) |
 |---|---|
-| ![홈 — 히어로와 3×3 포스터 그리드](docs/screenshots/home-desktop.png) | ![03 AI 사각지대 진단](docs/screenshots/ai-blindspot.png) |
-| **디즈니+만 고르면 0 / 9 — 못 봄 8편** (1440×900) | **모바일 390×844 — 접힌 필터 바 48px** |
-| ![디즈니+ 선택 — 못 봄 8편](docs/screenshots/disney-alt.png) | ![모바일 — 접힌 필터 바](docs/screenshots/mobile-collapsed.png) |
+| ![홈 — 넷플릭스 선택, 이달의 OTT 판정 영수증](docs/screenshots/home-desktop.png) | ![디즈니+ 선택 — 낭비 경고 스탬프](docs/screenshots/receipt-disney-waste.png) |
+| **티빙 + 디즈니+ — 한 곳은 낭비, 한 곳은 쓸모** (1440×900) | **7곳 모두 고르면 월 ₩50,690 · 연 ₩608,280 — 디즈니+·라프텔 낭비** (1440×900) |
+| ![티빙+디즈니+ 영수증](docs/screenshots/receipt-tving-disney.png) | ![7곳 전체 영수증](docs/screenshots/receipt-all7.png) |
+| **모바일 390×844 — 영수증이 첫 화면에 통째로** | **03 AI 사각지대 진단 — OTT 편향 지수 (1440)** |
+| ![모바일 390 — 영수증](docs/screenshots/mobile-receipt.png) | ![03 AI 사각지대 진단](docs/screenshots/ai-blindspot.png) |
 
-> 같은 상태에서 「갯마을 차차차」를 열면 — 「내 OTT에서 대신 볼 작품」 대안 추천 · `GenRank 원문 ↗` · `검색 열기 ↗` · `봤어요/찜`: [`docs/screenshots/drawer-alt.png`](docs/screenshots/drawer-alt.png) · `03 AI 사각지대 진단` 나머지 탭: [`ai-blindspot-time.png`](docs/screenshots/ai-blindspot-time.png) · [`ai-blindspot-gap.png`](docs/screenshots/ai-blindspot-gap.png)
+> **🧾 구독 영수증 · 손해 계산기 (v11)** — 히어로의 7개 OTT 칩을 누르면 오른쪽 아이보리 감열지 영수증이 즉시 다시 계산된다. 품목마다 `요금제 · 월 요금 · AI 1위 9편 중 몇 편 · 전체 44편 중 몇 편`을 찍고 AI 1위 0편이면 빨간 **낭비 경고** 스탬프, 아래에 `합계(월/년) · AI 1위 커버율(X/9 · 못 봄) · 편당 구독료(0편이면 ∞ · 전액 낭비) · 고전 착시 진단(평균 연식 · 2020년 이후 신작) · 1줄 처방`이 한 장에 담긴다. 요금은 2027-01-01 확인 공식 최저 유료 요금제(웹 월간·VAT 포함)이고 출처·기준일은 영수증 하단에 그대로 적는다. **「이 판정 링크 복사」**는 `?ott=netflix,tving` 주소를 복사한다. 미선택이면 숫자를 지어내지 않고 「예시로 보기 — 티빙 + 디즈니+」 버튼만 안내한다.
+> · 모바일 390×844 — 영수증이 접히지 않고 첫 화면에 들어오고 필터는 48px 접힘 바 유지: [`mobile-collapsed.png`](docs/screenshots/mobile-collapsed.png) · 빈 상태: [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · `03 AI 사각지대 진단` 나머지 탭: [`ai-blindspot-time.png`](docs/screenshots/ai-blindspot-time.png) · [`ai-blindspot-gap.png`](docs/screenshots/ai-blindspot-gap.png) · 드로어 대안 추천: [`drawer-alt.png`](docs/screenshots/drawer-alt.png)
 
 ## 사용한 GenRank.com API 경로 (실제 코드 `scripts/fetch_genrank.py` 기준)
 
@@ -34,20 +37,22 @@
 git clone https://github.com/layr8x/genrank-ott.git && cd genrank-ott
 python3 -m http.server 8000          # http://localhost:8000 — 사이트 자체는 의존성 0, 이 한 줄이면 전체 동작
 python3 scripts/verify_insights.py   # 57 checks · discrepancies 0 — 03 AI 사각지대 진단 수치를 데이터에서 독립 재계산
+python3 scripts/verify_receipt.py    # 4553 checks · discrepancies 0 — 영수증 수학을 naive 구현·Node(receipt.js)와 129개 상태 삼중 검산
+python3 scripts/audit_v11.py         # 172/172 — 6해상도 넘침 0 · JS 오류 0 · 영수증 DOM 수치·칩·복사·모바일 48px 바 (playwright)
 python3 scripts/build_dataset.py && python3 scripts/build_site.py   # 스냅샷·TMDB → dataset.json → HTML 70쪽 + og/*.png + sitemap
 export GENRANK_API_KEY=grk_...       # 새 주 수집은 키가 있을 때만(한도 10회/분·100회/일): https://www.genrank.com/api-key
 python3 scripts/fetch_genrank.py && python3 scripts/fetch_tmdb.py   # 일요일 KST는 거부, --force 로만
 curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → HTTP/2 200
 ```
 
-의존성: 사이트 0(React/Astryx 번들은 `assets/bundle/`에 커밋) · 빌드 `pillow` · 자동 감사(선택) `playwright`.
+의존성: 사이트 0(React/Astryx 번들은 `assets/bundle/`에 커밋) · 빌드 `pillow` · 자동 감사(선택) `playwright` · React 빌드 `web/`(`npm run build` → `assets/bundle/`).
 
 ## 다시 찾아오는 이유
 
-- **내 선택이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜). 다시 열면 그대로 복원되고 「안 본 것」「찜」 필터·카드의 `✓ 봤음`/`찜` 표시에 바로 반영된다. 조합은 주소에도 남는다(`?ott=netflix,tving`).
-- **매주 월요일 06:00 KST, 새 주로 바뀐다** — GenRank 한국어 지수는 일요일 00:00 KST에 새 주가 시작된다. `weekly_refresh.yml`이 새 주 순위·질문·6곳 언급 수를 다시 읽어 1위 9편·`03 AI 사각지대 진단`·히트맵을 다시 계산하고 GitHub Pages에 자동 배포한다(지금은 2026-53주, 2026-12-27 에디션).
+- **내 선택이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜). 다시 열면 그대로 복원되고 「안 본 것」「찜」 필터·카드의 `✓ 봤음`/`찜` 표시·**이달의 OTT 판정 영수증**에 바로 반영된다. 조합은 주소에도 남는다(`?ott=netflix,tving`) — 영수증의「이 판정 링크 복사」로 같은 판정을 그대로 보낼 수 있다.
+- **매주 월요일 06:00 KST, 새 주로 바뀐다** — GenRank 한국어 지수는 일요일 00:00 KST에 새 주가 시작된다. `weekly_refresh.yml`이 새 주 순위·질문·6곳 언급 수를 다시 읽어 1위 9편·`03 AI 사각지대 진단`·히트맵·영수증의 커버 편수를 다시 계산하고 GitHub Pages에 자동 배포한다(지금은 2026-53주, 2026-12-27 에디션).
 
-**출처: GenRank.com** — 한국어 지수 2026-53주(에디션 2026-12-27, 방법론 v7.3). OTT 제공 정보·포스터: TMDB API / JustWatch(2026-12-31 국내 KR 확인) · *This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.*
+**출처: GenRank.com** — 한국어 지수 2026-53주(에디션 2026-12-27, 방법론 v7.3). OTT 제공 정보·포스터: TMDB API / JustWatch(2026-12-31 국내 KR 확인) · OTT 요금: 각 사 공식 요금 안내(2027-01-01 확인, 아래 v11 표) · *This product uses the TMDB API but is not endorsed or certified by TMDB. Watch provider data provided by JustWatch.*
 
 ---
 
@@ -60,6 +65,43 @@ curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → H
 - 제출 문안: [`SUBMISSION_COPY.md`](SUBMISSION_COPY.md) · 영상 트랙 대본: [`VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) · 시연 영상 스토리보드: [`DEMO_VIDEO_STORYBOARD.md`](DEMO_VIDEO_STORYBOARD.md)
 
 </details>
+
+## v11 — 🧾 구독 영수증 · 손해 계산기 (2027-01-01)
+
+> 「1위 목록을 OTT 조건으로 거르는 순위 화면」에서 한 단계 더 — **내가 쓰는 OTT 조합의 이달 구독료가 손해인지 영수증 한 장으로 바로 판정**한다. `data/*.json`·`.github/workflows/weekly_refresh.yml` 0줄 변경, 새 계산은 `web/src/receipt.js` · `scripts/receipt.py`(같은 규칙) · `web/src/ott_pricing.json`(요금 원본).
+
+### 영수증이 세는 것 (전부 `data/dataset.json` + `web/src/ott_pricing.json` 에서 계산)
+- **품목별 내역** — 선택한 OTT마다 `요금제 · 월 요금(최저 유료) · AI 1위 9편 중 몇 편 · 전체 44편 중 몇 편`. AI 1위 0편이면 빨간 **낭비 경고** 스탬프.
+- **합계** — 월 총액 / 연 총액(월 × 12).
+- **AI 1위 9편 커버** — 내 OTT로 볼 수 있는 1위 `X / 9` · 못 봄 `Z` · 유튜브 무료 `Y`.
+- **편당 구독료** — 월 총액 ÷ 내 OTT로 볼 수 있는 전체 44편 수(반올림). 볼 수 있는 편이 0이면 `∞ · 전액 낭비`.
+- **고전 착시 진단** — 내 OTT에서 볼 수 있는 1위작 평균 연식(2026년 기준) · 2020년 이후 신작 편수.
+- **1줄 처방** — AI 1위 0편인 OTT가 있으면 `○○는 AI 추천 0편 — 해지하면 연 ₩XX,XXX 절약`, 없으면 `가성비 1위 OTT 하나만으로 전체 44편 중 N편(XX.X%) 커버 · 가장 가성비 좋음`.
+
+### 요금 기준 — 2027-01-01 확인 · 최저 유료 요금제 · 웹 월간 결제 · 부가세 포함
+
+| OTT | 요금제 | 월 요금 | 출처 (확인일) |
+|---|---|---|---|
+| 넷플릭스 | 광고형 스탠다드 | ₩7,000 | [넷플릭스 고객센터 멤버십·요금](https://help.netflix.com/ko/node/24926) (2026-12-30) |
+| 티빙 | 광고형 스탠다드 | ₩5,500 | [TVING 이용권](https://www.tving.com/bill/subscription/plan) (2027-01-01) |
+| 쿠팡플레이 | 와우 멤버십 | ₩7,890 | [쿠팡 뉴스룸 와우 멤버십](https://news.coupang.com/archives/38866/) (2026-12-30) — 쿠팡 일반 회원은 광고 포함 0원 |
+| 웨이브 | 광고형 스탠다드 | ₩5,500 | [웨이브 이용권](https://www.wavve.com/voucher) (2026-12-25) |
+| 디즈니+ | 광고형 스탠다드 | ₩7,000 | [Disney+ 코리아](https://www.disneyplus.com/en-kr) · [멤버십 정책 변경 안내(2026-10-30)](https://www.disney.co.kr/notice/update-20261030) (2027-01-01) |
+| 왓챠 | 베이직 | ₩7,900 | [왓챠 고객센터 구독권](https://help.watcha.com/hc/ko/articles/12820787376409) (2026-12-07) |
+| 라프텔 | 베이직 | ₩9,900 | [라프텔 고객센터 멤버십 구독 및 요금](https://help.laftel.net/hc/ko/articles/6011122310671) (2027-01-01) |
+
+티빙·웨이브는 2026-12-31 공정위 요금 유지 의무가 끝나 2027년 인상 가능성이 있으나, 2027-01-01 현재 공식 인상 발표가 없어 현행 요금을 쓴다(영수증 하단 각주에도 명시). 왓챠·라프텔은 웹 결제 기준이다(앱 인앱 결제는 더 비쌈).
+
+### v11 검증 (2027-01-01)
+- `scripts/verify_receipt.py` — **4553 checks · discrepancies 0**: 129개 상태(OTT 7곳 선택 조합 127 + 미선택 + 구독 없음)를 ① `receipt.py` ② 독립 naive 구현 ③ Node `web/src/receipt.js` 로 삼중 계산해 월·연·커버·편당·연식·처방 오차 0원/0편. 대표 4조합:
+  - 디즈니+: ₩7,000/월 · ₩84,000/년 · AI 1위 0/9 (무료 1) · 못 봄 8 · 0/44 · 편당 ∞ · `디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약`
+  - 넷플릭스: ₩7,000/월 · ₩84,000/년 · AI 1위 7/9 (무료 1) · 못 봄 1 · 25/44(56.8%) · 편당 ₩280 · `넷플릭스 하나만으로 전체 44편 중 25편(56.8%) 커버 · 가장 가성비 좋음`
+  - 넷플릭스+티빙: ₩12,500/월 · ₩150,000/년 · AI 1위 8/9 (무료 1) · 못 봄 0 · 33/44(75%) · 편당 ₩379
+  - 전체 7개: ₩50,690/월 · ₩608,280/년 · AI 1위 8/9 (무료 1) · 못 봄 0 · 36/44(81.8%) · 편당 ₩1,408 · `디즈니+·라프텔은 AI 추천 0편 — 해지하면 연 ₩202,800 절약`
+- `scripts/audit_v11.py` — **172/172 checks**: 6해상도(320/360/390/768/1024/1440) 가로 넘침 0px · JS 오류 0 · 실패 요청 0 · 영수증 DOM 수치와 `receipt.py` 일치(7개 상태) · 예시 버튼·칩 토글·`?ott=`·`localStorage`·링크 복사 · 390×844 첫 화면에 영수증 통째로 · 48px 접힘 바 · 01~04 섹션·드로어(GenRank 원문)·봤어요/찜 유지 · 사진 저장/공유 PNG 0건 · 라프텔 표기 오타 0건. 결과: `docs/screenshots/audit-v11-report.json`.
+- `scripts/verify_insights.py` — 57 checks · discrepancies 0 (v9 수치 불변).
+- `data/*.json`·`.github/` — 0줄 변경(MD5 작업 전/후 동일).
+- 화면 캡처(`docs/screenshots/`): `home-desktop.png` · `receipt-disney-waste.png` · `receipt-tving-disney.png` · `receipt-all7.png` · `receipt-empty.png` · `mobile-receipt.png` · `mobile-collapsed.png` · `ai-blindspot.png`(1440×1447) · `ai-blindspot-time.png` · `ai-blindspot-gap.png`.
 
 ## v10 — README 최상단 보강 · 실제 화면 캡처 Git 포함 · 60초 시연 영상 (2026-12-31)
 

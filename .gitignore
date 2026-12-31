@@ -12,3 +12,6 @@ data/availability.json.tmp
 web/node_modules/
 web/.vite/
 web/dist/
+
+# v8 시연 영상(대용량) — 로컬 + Google Drive 미리보기 사본으로만 둔다
+docs/demo/

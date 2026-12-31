@@ -2225,9 +2225,13 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   margin-top: 9px; border: 1px dashed rgba(20, 20, 22, 0.5); border-radius: 4px;
   background: rgba(20, 20, 22, 0.055); text-align: left; overflow: hidden;
 }
+/* v13.2 — 「지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적」: 문장에 든 공백은 정상(receipt.js·receipt.py 같은 문장)이지만,
+   10.5px 작은 글씨에서 Pretendard 공백(≈0.28em ≈ 3px)이 음수 자간(-0.005em)에 먹히고 ㅁ·ㅇ로 닫히는
+   한글 글자(금·연) 사이에 끼면 「지금연」처럼 붙어 보였다. 빈칸 폭을 word-spacing 0.16em 으로 벌리고
+   음수 자간은 0 으로 둔다 (v12.1 .rcpt__rx 와 같은 처방). */
 .hx .rcpt__saved {
   margin: 0; padding: 6px 10px 5px; font-size: 10.5px; line-height: 1.42; font-weight: 600;
-  color: #3A3C41; letter-spacing: -0.005em; word-break: keep-all;
+  color: #3A3C41; letter-spacing: 0; word-spacing: 0.16em; word-break: keep-all;
 }
 .hx .rcpt__saved b { margin-right: 4px; font-weight: 800; }
 .hx .rcpt__saved--demo b { display: inline-block; padding: 1px 5px; border-radius: 2px; background: #141416; color: #F3EFE6; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; }

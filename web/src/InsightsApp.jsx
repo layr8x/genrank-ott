@@ -77,7 +77,7 @@ function BiasPanel({b, s}) {
         </table>
       </div>
       <p className="ins-note">
-        분모 = K-드라마 상위 10편 중 국내 OTT 정보가 확인된 {b.mappedCount}편({b.mappedTitles.join(' · ')})에 대한 그 AI의 언급 수 합계. 5편 모두 넷플릭스라 넷플릭스는 6곳 모두 {pct(b.netflixPct)}%, {b.zeroNote}은 6곳 모두 0%예요.{' '}
+        분모 = K-드라마 상위 10편 중 국내 OTT 정보가 확인된 {b.mappedCount}편({b.mappedTitles.join(' · ')})에 대한 그 AI의 언급 수 합계. 5편 모두 넷플릭스 작품이라 넷플릭스는 6곳 모두 {pct(b.netflixPct)}%, {b.zeroNote}은 6곳 모두 0%예요.{' '}
         <a className="srclink" href={b.catUrl} target="_blank" rel="noopener noreferrer" data-genrank-link="insight">근거: GenRank {b.catLabel} 원문 ↗</a>
       </p>
       <h4 className="ins-h4">44편 전체 OTT 공급 — 어디에 몰려 있나</h4>

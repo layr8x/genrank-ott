@@ -1162,7 +1162,7 @@ def insights_explorer_ssr() -> str:
         f'<thead><tr><th scope="col">AI</th>{head_cells}</tr></thead>'
         f'<tbody>{"".join(brows)}</tbody></table></div>'
         f'<p class="ins-note">분모 = K-드라마 상위 10편 중 국내 OTT 정보가 확인된 {b["mappedCount"]}편({" · ".join(b["mappedTitles"])})에 대한 그 AI의 언급 수 합계. '
-        f'5편 모두 넷플릭스라 넷플릭스는 6곳 모두 {_pct(b["netflixPct"])}%, {esc(b["zeroNote"])}은 6곳 모두 0%예요. '
+        f'5편 모두 넷플릭스 작품이라 넷플릭스는 6곳 모두 {_pct(b["netflixPct"])}%, {esc(b["zeroNote"])}은 6곳 모두 0%예요. '
         + _srclink(b["catUrl"], f'근거: GenRank {b["catLabel"]} 원문 ↗', 'srclink', ' data-genrank-link="insight"') + '</p>'
         '<h4 class="ins-h4">44편 전체 OTT 공급 — 어디에 몰려 있나</h4>'
         f'<ul class="supbars">{"".join(sup_rows)}</ul>'

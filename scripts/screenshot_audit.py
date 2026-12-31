@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v7 audit & screenshots — 《1위인데, 못 봅니다》 Dark cinema · 0.1s 3×3 poster cards.
+"""v8 audit & screenshots — 《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 Dark cinema · 0.1s 3×3 poster cards.
 
 Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright Chromium
 (1440×900 · 1280×800 · 390×844), checks:
@@ -45,6 +45,11 @@ Runs a local HTTP server on contests/genrank-ott, opens the site in Playwright C
     못 봄 cards · 7 OTT brand colour dots (6px) · quick filter + search inside a raised #181B24 bar ·
     classic #1 reason line in the count Popover and #data · amber/ivory heat ramp (5 steps, AA) ·
     ≥6 cards visible above the fold @1440×900 · search results & 전체 44편 stay compact 01..15/01..44 rows.
+  · v8: 서비스명 전면 교체(H1 · 상단 바 「내 OTT에 있나?」 · title/og/footer) · 봤어요/찜 1탭 로컬 체크
+    (localStorage gr-ott:watched · gr-ott:wishlist, 카드 봤음 체크·은은한 감쇠·앰버 찜, 안 본 것/찜 카운트 연동) ·
+    못 봄 드로어의 「내 OTT에서 대신 볼 작품」 1~2편(같은 분야 → 없으면 정직 대체) · 최근작(2020~) 토글 ·
+    오늘 뭐 보지? 뽑기(이미 봤어요 제외 · 다시 뽑기 · 토스트) · 「검색 열기 ↗」 정직 표기(바로보기 0건) ·
+    모바일 390 05 강철의 연금술사 제목·부제와 [↗] 원 버튼 간격 ≥8px.
 Saves screenshots into docs/screenshots/ + docs/screenshots/audit-report.json.
 """
 import functools
@@ -322,6 +327,62 @@ def main():
     report["v7_expected"] = {"classic": exp_classic, "dots": exp_dots, "heatRamp": exp_heat_ramp}
     report["v64_expected"] = {"hook": exp_hook, "pill": exp_pill, "perOtt": exp_perott, "gap": exp_gap, "verdict": exp_verdict_text, "summary": exp_summary, "heatLead": exp_heat_lead, "heatLegend": exp_heat_legend, "states": exp_states_default, "byOtt": by_ott_pre, "avgAge": avg_age_pre, "refYear": ref_year_pre}
 
+    # v8 — 서비스명 · 봤어요/찜 · 대안 추천 · 최근작(2020~) · 오늘 뭐 보지? · 검색 열기
+    SITE_NAME = "AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?"
+    SITE_SHORT = "내 OTT에 있나?"
+    exp_title_home = f"{SITE_NAME} — GenRank.com 2026년 53주차 AI 6곳 1위 {len(t1_pre)}편"
+    def _state_pre(w, keys=(), none=False):
+        oo = [o for o in w["offers"] if o["ott"] in ott_keys_pre]
+        fr = [o for o in w["offers"] if o["kind"] in ("free", "ads")]
+        if not none and oo and (not keys or any(o["ott"] in keys for o in oo)):
+            return "on"
+        if fr or w.get("yt_free"):
+            return "free"
+        return "off"
+    def _where_pre(w, keys=(), none=False):
+        stt = _state_pre(w, keys, none)
+        oo = [o for o in w["offers"] if o["ott"] in ott_keys_pre]
+        fr = [o for o in w["offers"] if o["kind"] in ("free", "ads")]
+        if stt == "on":
+            matched = [o for o in oo if (not keys or o["ott"] in keys)] if keys else oo
+            return " · ".join(dict.fromkeys(pnames_pre[o["ott"]] for o in matched))
+        if stt == "free":
+            if fr:
+                return " · ".join(dict.fromkeys(pnames_pre[o["ott"]] for o in fr)) + "에서 무료"
+            return "유튜브 무료"
+        return ""
+    def _alt_recs_pre(w, keys=(), none=False):
+        """logic.js altRecommendations() 와 같은 규칙: 같은 분야 우선 → 없으면 전체 상위작."""
+        def ok(x):
+            return _state_pre(x, keys, none) in ("on", "free")
+        def kfun(x):
+            ap = x["appearances"][0]
+            return (ap["rank"], -(ap.get("score") or 0), x.get("best_rank") or 99)
+        others = [x for x in dsj_pre["works"] if x["id"] != w["id"]]
+        cat = w["appearances"][0]["category"]
+        same = sorted([x for x in others if x["appearances"][0]["category"] == cat and ok(x)], key=kfun)[:2]
+        if same:
+            return True, [x["id"] for x in same]
+        return False, [x["id"] for x in sorted([x for x in others if ok(x)], key=kfun)[:2]]
+    _recent_top1 = [w for w in t1_pre if isinstance(w.get("year"), int) and w["year"] >= 2020]
+    _recent_works = [w for w in dsj_pre["works"] if isinstance(w.get("year"), int) and w["year"] >= 2020]
+    _rt_on, _rt_free, _rt_off = _top1_counts([], False)  # placeholder — recent subset counted below
+    _rt_on = sum(1 for w in _recent_top1 if _state_pre(w) == "on")
+    _rt_free = sum(1 for w in _recent_top1 if _state_pre(w) == "free")
+    _rt_off = sum(1 for w in _recent_top1 if _state_pre(w) == "off")
+    exp_qf_default = [f"전체 ({len(t1_pre)})", f"볼 수 있음 ({_watch})", f"무료 ({_free})", f"못 봄 ({_miss})", f"안 본 것 ({len(t1_pre)})", "찜 (0)", "최근작(2020~)"]
+    exp_qf_netflix = [f"전체 ({len(t1_pre)})", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)", f"안 본 것 ({len(t1_pre)})", "찜 (0)", "최근작(2020~)"]
+    exp_qf_none = [f"전체 ({len(t1_pre)})", "볼 수 있음 (0)", "무료 (1)", "못 봄 (8)", f"안 본 것 ({len(t1_pre)})", "찜 (0)", "최근작(2020~)"]
+    exp_qf_recent = [f"전체 ({len(_recent_top1)})", f"볼 수 있음 ({_rt_on})", f"무료 ({_rt_free})", f"못 봄 ({_rt_off})", f"안 본 것 ({len(_recent_top1)})", "찜 (0)", "최근작(2020~)"]
+    _rec_disney_same, _rec_disney = _alt_recs_pre(wmap_pre["hometown-cha-cha-cha"], ["disneyplus"])
+    _rec_netflix_same, _rec_netflix = _alt_recs_pre(wmap_pre["fma-brotherhood"], ["netflix"])
+    _eligible_default = [w["id"] for w in dsj_pre["works"] if _state_pre(w) in ("on", "free")]
+    title_by_id = {w["id"]: w["title"] for w in dsj_pre["works"]}
+    report["v8_expected"] = {"site": SITE_NAME, "short": SITE_SHORT, "title": exp_title_home, "qfDefault": exp_qf_default, "qfRecent": exp_qf_recent,
+                              "recentTop1": [w["id"] for w in _recent_top1], "recentWorks": len(_recent_works),
+                              "recDisney": _rec_disney, "recDisneySame": _rec_disney_same, "recNetflix": _rec_netflix, "recNetflixSame": _rec_netflix_same,
+                              "eligible": len(_eligible_default)}
+
     def ok(cond, msg):
         report["checks"].append({"ok": bool(cond), "msg": msg})
         if not cond:
@@ -384,7 +445,7 @@ def main():
             scopeLabel0: (document.querySelector('#verdictScope') || {}).textContent || '',
             dockHint: (document.querySelector('#dockHint') || {}).textContent.replace(/\\s+/g, ' ').trim(),
             dockCta: !!document.querySelector('#dockHint.ott__hint--cta'),
-            qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim()),
+            qf: [...document.querySelectorAll('#quickFilter button')].map(b => ((b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim())),
             rows: document.querySelectorAll('#topGrid .pcard, #topGrid .row').length,
             onRows: document.querySelectorAll('#topGrid .pcard--on, #topGrid .row--on').length,
             freeRows: document.querySelectorAll('#topGrid .pcard--free, #topGrid .row--free').length,
@@ -603,6 +664,7 @@ def main():
               mark: !!mark, vb: mark ? mark.getAttribute('viewBox') : '', frame: !!(mark && mark.querySelector('.brand__frame')), dot: !!(mark && mark.querySelector('.brand__dot')),
               strong: (b.querySelector('.brand__strong') || {}).textContent || '', rest: (b.querySelector('.brand__rest') || {}).textContent || '',
               num: !!b.querySelector('.brand__num'), comma: !!b.querySelector('.brand__comma'),
+              brandAria: b.getAttribute('aria-label') || '',
               navH: Math.round(nav.getBoundingClientRect().height), blur: cs ? cs.backdropFilter || cs.webkitBackdropFilter : '',
               wordBreak: getComputedStyle(document.body).wordBreak,
               links: [...document.querySelectorAll('.nav__links a')].map(a => a.textContent.trim() + ' → ' + a.getAttribute('href')),
@@ -613,8 +675,8 @@ def main():
         report["brand"] = brand
         ok(brand and brand["mark"] and brand["vb"] == "0 0 32 32" and brand["frame"] and brand["dot"],
            f"brand mark kept (open viewfinder + dot): viewBox {brand and brand['vb']}")
-        ok(brand["strong"] == "1위인데," and brand["rest"] == "못 봅니다" and brand["num"] and brand["comma"],
-           f"wordmark optical lockup: “{brand['strong']}” + “{brand['rest']}”")
+        ok(brand["strong"] == SITE_SHORT and not brand["rest"].strip() and brand["brandAria"] == f"{SITE_NAME} 홈",
+           f"v8 wordmark replaced: top bar shows 「{brand['strong']}」 (aria “{brand['brandAria']}”)")
         ok(brand["navH"] == 56 and "blur(16px)" in brand["blur"].replace(" ", ""), f"nav 56px frosted glass: height {brand['navH']} · backdrop {brand['blur']}")
         ok(brand["wordBreak"] == "keep-all", f"global word-break: keep-all (computed “{brand['wordBreak']}”)")
         ok(brand["touchIcon"].endswith("assets/apple-touch-icon.png") and brand["favicon"] == "assets/favicon.svg",
@@ -636,6 +698,7 @@ def main():
               heroLeft: document.querySelectorAll('.hero__stage, .hero__backs, .hero__back, .hero__veil, .hero__h1, .dock, .chapter__switch').length,
               pgridLeft: document.querySelectorAll('.pgrid, .card__frame').length,
               h1: (document.querySelector('h1') || {}).innerText || '',
+              h1Lines: (() => { const e = document.querySelector('h1'); if (!e) return 0; const cs = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height / parseFloat(cs.lineHeight)); })(),
               sub: (document.querySelector('.dash__sub') || {}).innerText || '',
               eyebrow: (document.querySelector('.dash__eyebrow') || {}).innerText.replace(/\\s+/g, ' ').trim(),
               subLines: Math.round((document.querySelector('.dash__sub') || {}).getBoundingClientRect().height / parseFloat(getComputedStyle(document.querySelector('.dash__sub')).lineHeight)),
@@ -649,8 +712,9 @@ def main():
         report["dash_1440"] = dash
         ok(dash["heroLeft"] == 0 and dash["pgridLeft"] == 0 and dash["backdropImgs"] == 0,
            f"v5 full-bleed hero & poster wall removed from home: hero leftovers {dash['heroLeft']} · pgrid/card {dash['pgridLeft']} · wide backdrops {dash['backdropImgs']}")
-        ok(dash["h1"] == "AI 6곳이 꼽은 1위" and "2026 53주차 · 12.27" in dash["eyebrow"] and dash["subLines"] == 1 and dash["sub"].strip() == exp_sub,
-           f"v6.3 compact masthead: “{dash['eyebrow']}” / “{dash['h1']}” / 1-line subtitle ({dash['subLines']} line, {len(dash['sub'].strip())} chars) “{dash['sub']}”")
+        ok(dash["h1"] == SITE_NAME and "2026 53주차 · 12.27" in dash["eyebrow"] and dash["subLines"] == 1 and dash["sub"].strip() == exp_sub
+           and dash["h1Lines"] <= 2,
+           f"v8 compact masthead: “{dash['eyebrow']}” / “{dash['h1']}” ({dash['h1Lines']} line) / 1-line subtitle ({dash['subLines']} line, {len(dash['sub'].strip())} chars) “{dash['sub']}”")
         ok(56 <= dash["dash"]["h"] <= 260, f"hero shrunk to a compact dashboard: .dash {dash['dash']['w']}×{dash['dash']['h']}px (+56 nav = {dash['dash']['b']}px from top; v5 stage was 540–720px)")
         ok(dash["cardCount"] == 9 and dash["cols"] == 3 and dash["rows"] == 3 and dash["media"] and dash["media"]["h"] >= 220
            and abs(dash["mediaRatio"] - 1.6) <= 0.03,
@@ -702,8 +766,8 @@ def main():
            f"v6.3 masthead: one short line ({len(hero['sub'].strip().replace(' ', ''))} chars without spaces) “{hero['sub']}”")
         ok(hero["age"] == exp_pill and exp_pill not in hero["hint"] and 16 <= hero["ageH"] <= 24,
            f"v6.4 age moved out of the sentence into its own badge: 「{hero['age']}」 ({hero['ageH']}px pill) · hint mixes no two facts")
-        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and hero["dashChars"] <= 150,
-           f"v6.4 hero numbers equal dataset.json: “{pnames_pre[zero_k_pre]} 0/9” in hook · .dash innerText {hero['dashChars']} chars (v6.3 was 128)")
+        ok(f"{pnames_pre[zero_k_pre]} 0/{len(t1_pre)}" in hero["hint"] and hero["dashChars"] <= 190,
+           f"v8 hero numbers equal dataset.json: “{pnames_pre[zero_k_pre]} 0/9” in hook · .dash innerText {hero['dashChars']} chars (longer H1 allowed; v6.3 was 128)")
 
         # ── OTT 필터: 1440 한 줄 · Astryx ToggleButton ×9 ──
         chips1440 = page.evaluate(CHIPS_JS)
@@ -731,8 +795,8 @@ def main():
                     cards, touched, watches, gridTop: Math.round(document.querySelector('#topGrid').getBoundingClientRect().top)};
         }""")
         report["fold_1440"] = fold
-        ok(fold["chips"] == 9 and fold["big"] and fold["brk"] and fold["quick"] == 4 and fold["search"] and fold["cards"] >= 6 and fold["watches"] >= 6,
-           f"v7 above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 4/4 quick filters · search · {fold['cards']} full poster cards with {fold['watches']} [바로보기↗] buttons (≥6 required, grid top {fold['gridTop']}px)")
+        ok(fold["chips"] == 9 and fold["big"] and fold["brk"] and fold["quick"] == 7 and fold["search"] and fold["cards"] >= 6 and fold["watches"] >= 6,
+           f"v8 above the fold @1440×900: 9/9 OTT buttons · score+breakdown · 7/7 quick filter controls (6 status + 최근작) · search · {fold['cards']} full poster cards with {fold['watches']} [검색 열기↗] buttons (≥6 required, grid top {fold['gridTop']}px)")
 
         # ── 기본 점수 · 빠른 필터 ──
         v0 = score_state(page)
@@ -741,7 +805,7 @@ def main():
            f"default score: {v0['big']} / {v0['total']} {v0['unit']} · “{v0['scope']}”")
         ok(v0["brk"] == exp_summary, f"v6.4 instant summary line: “{v0['brk']}” (was “유료 8 · 무료 1 · 못 봄 0”)")
         ok(v0["hint"] == exp_hook and v0["age"] == exp_pill and v0["gauge"] == exp_states_default, f"v6.4 default hook/badge/gauge: “{v0['hint']}” · 「{v0['age']}」 · {v0['gauge']}")
-        ok(v0["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"], f"quick filter chips: {v0['qf']}")
+        ok(v0["qf"] == exp_qf_default, f"v8 quick filter controls (6 status + 최근작 toggle): {v0['qf']}")
         ok(v0["dockCta"] and v0["dockHint"] == "내 OTT 선택",
            f"v6.3 onboarding hint is one short line: “{v0['dockHint']}” (CTA state {v0['dockCta']})")
         ok(v0["rows"] == 9 and v0["cards"] == 9 and v0["onRows"] == 8 and v0["freeRows"] == 1 and v0["offRows"] == 0 and v0["count"] == "9편" and v0["scopeLabel"] == "이번 주 1위",
@@ -752,15 +816,15 @@ def main():
         report["cards_default"] = cs
         ok([c["rank"] for c in cs] == [f"{i:02d}" for i in range(1, 10)] and all("위" not in c["cat"] for c in cs),
            f"v7 poster cards keep clean 01..09 rank badges + genre labels: {[c['rank'] for c in cs][:4]}… · {[c['cat'] for c in cs][:3]}")
-        ok(all(c["go"] and c["go"]["title"] and "검색 결과 페이지로 이동" in c["go"]["title"] and c["go"]["aria"] and "검색 결과 페이지로 이동" in c["go"]["aria"]
+        ok(all(c["go"] and c["go"]["title"] and "검색 결과 페이지로 이동" in c["go"]["title"] and c["go"]["aria"] and "에서 검색 열기" in c["go"]["aria"]
                and "noopener" in (c["go"]["rel"] or "") and "noreferrer" in (c["go"]["rel"] or "") for c in cs),
-           f"v7 every [바로보기 ↗] is honest about being a search link: e.g. title “{cs[0]['go']['title']}” · aria “{cs[0]['go']['aria']}”")
+           f"v8 every card [검색 열기 ↗] is honest about being a search link: e.g. title “{cs[0]['go']['title']}” · aria “{cs[0]['go']['aria']}”")
         ok(all(c["ratio"] and abs(c["ratio"] - 1.6) <= 0.03 and c["imgW"] == c["mediaW"] and c["dot"] and c["catHref"] and c["cat"] for c in cs)
            and len({c["top"] for c in cs}) == 3 and len({c["left"] for c in cs}) == 3,
            f"v7 every card: 16:10 crop poster {cs[0]['mediaW']}×{cs[0]['mediaH']} · genre link 「{cs[0]['title']}」 {cs[0]['cat']} → {cs[0]['catHref']} · status dot {cs[0]['dotCls']} · 3 columns × 3 rows")
         directs = [c for c in cs if c["go"] and c["go"]["href"].startswith("https://") and c["go"]["target"] == "_blank"]
         ok(len(directs) == 9, f"v7 1-tap watch links on all 9 cards: {len(directs)}/9 → e.g. 「{cs[0]['title']}」 [{cs[0]['go']['text']}] → {cs[0]['go']['href'][:52]}…")
-        ok(cs[0]["go"]["text"].startswith("바로보기") and cs[6]["title"] == "핑계고" and cs[6]["cls"] == "pcard--free"
+        ok(cs[0]["go"]["text"].startswith("검색 열기") and cs[6]["title"] == "핑계고" and cs[6]["cls"] == "pcard--free"
            and cs[6]["badge"] and cs[6]["badge"]["text"] == "무료" and cs[6]["badge"]["bg"] == "rgb(229, 9, 20)" and cs[6]["badge"]["color"] == "rgb(255, 255, 255)"
            and cs[6]["go"] and "youtube.com" in cs[6]["go"]["href"] and float(cs[6]["opacity"]) == 1 and cs[6]["filter"] in ("none", ""),
            f"v7 free card 「{cs[6]['title']}」: full-colour poster (opacity {cs[6]['opacity']}, filter {cs[6]['filter'] or 'none'}) + red 「{cs[6]['badge']['text']}」 badge {cs[6]['badge']['bg']} / {cs[6]['badge']['color']} → {cs[6]['go']['href'][:46]}…")
@@ -797,7 +861,7 @@ def main():
         wb["ratio"] = _wb_ratio
         wb["cardH"] = cs[0]["h"]
         report["pcard_go"] = wb
-        ok(wb["bg"] == "rgba(245, 245, 244, 0.1)" and wb["h"] == 28 and wb["radius"] == "999px" and wb["text"].startswith("바로보기") and wb["w"] >= 72,
+        ok(wb["bg"] == "rgba(245, 245, 244, 0.1)" and wb["h"] == 28 and wb["radius"] == "999px" and wb["text"].startswith("검색 열기") and wb["w"] >= 72,
            f"v7 card action is a quiet ghost pill: background {wb['bg']} · border {wb['border']} · text {wb['color']} · {wb['h']}px · radius {wb['radius']} · 「{wb['text']}」")
         ok(_wb_ratio >= 4.5,
            f"v7 card action contrast stays WCAG AA: text {wb['color']} on blended {_mixed} = {_wb_ratio}:1 (≥4.5) · free card keeps a ghost pill ({wb['freeBorder']})")
@@ -853,7 +917,7 @@ def main():
         ok(s1["scopeLabel"] == "검색 결과" and s1["rows"] == 15 and s1["count"] == "15편" and "Breaking Bad" in s1t and "갯마을 차차차" in s1t,
            f"search “드라마” (genre) → {s1['rows']} results across all 44 · “{s1['scopeLabel']} {s1['count']}” · {s1t[:4]}…")
         # v6.1 — 검색 중 빠른 필터 카운트는 검색 결과 집합 기준: 전체 (15) == 화면에 보이는 15편
-        ok(s1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)"] and s1["qf"][0] == f"전체 ({s1['rows']})" and s1["count"] == f"{s1['rows']}편",
+        ok(s1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)", "안 본 것 (15)", "찜 (0)", "최근작(2020~)"] and s1["qf"][0] == f"전체 ({s1['rows']})" and s1["count"] == f"{s1['rows']}편",
            f"v6.1 quick filter counts follow the search result set: {s1['qf']} · displayed rows {s1['rows']} = “전체” pill")
         s1i = page.evaluate("() => [...document.querySelectorAll('#topGrid .row')].map(r => ({rank: (r.querySelector('.row__rank') || {}).textContent.trim(), cat: (r.querySelector('.row__cat') || {}).textContent.trim(), title: (r.querySelector('.row__title') || {}).textContent.trim()}))")
         report["search_drama_rows"] = s1i
@@ -866,7 +930,7 @@ def main():
         page.click('#quickFilter button:has-text("볼 수 있음")')
         page.wait_for_timeout(350)
         sw1 = score_state(page)
-        ok(sw1["rows"] == 14 and sw1["count"] == "14편" and sw1["onRows"] == 14 and sw1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)"],
+        ok(sw1["rows"] == 14 and sw1["count"] == "14편" and sw1["onRows"] == 14 and sw1["qf"] == ["전체 (15)", "볼 수 있음 (14)", "무료 (0)", "못 봄 (1)", "안 본 것 (15)", "찜 (0)", "최근작(2020~)"],
            f"v6.1 search + 볼 수 있음 → {sw1['rows']} rows within the 15 results (pills unchanged: {sw1['qf']})")
         page.click('#quickFilter button:has-text("못 봄")')
         page.wait_for_timeout(350)
@@ -884,12 +948,12 @@ def main():
         page.fill('#searchBox input', '핑계고')
         page.wait_for_timeout(400)
         s2 = score_state(page)
-        ok(s2["rows"] == 1 and s2["freeRows"] == 1 and s2["scopeLabel"] == "검색 결과" and s2["qf"] == ["전체 (1)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (0)"],
+        ok(s2["rows"] == 1 and s2["freeRows"] == 1 and s2["scopeLabel"] == "검색 결과" and s2["qf"] == ["전체 (1)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (0)", "안 본 것 (1)", "찜 (0)", "최근작(2020~)"],
            f"search “핑계고” → {s2['rows']} result (free row) · pills {s2['qf']}")
         page.click('.linkbtn')
         page.wait_for_timeout(350)
         s3 = score_state(page)
-        ok(s3["rows"] == 9 and s3["scopeLabel"] == "이번 주 1위" and s3["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)"],
+        ok(s3["rows"] == 9 and s3["scopeLabel"] == "이번 주 1위" and s3["qf"] == exp_qf_default,
            f"“검색 지우기 ×” restores the 9 #1 works and their 1st-place counts immediately: {s3['qf']}")
 
         # ── 무료 행 HoverCard ──
@@ -960,10 +1024,10 @@ def main():
         ok(dw["bars"] == 6 and dw["barBg"] and dw["barBg"] != "rgba(0, 0, 0, 0)", f"v6.3 block 3: {dw['bars']} mention bars · {dw['zeros']} zero · bar {dw['barBg']}")
         ok(dw["gap"] and dw["gap"]["text"] == exp_verdict_text and dw["gap"]["title"] == exp_gap and dw["gap"]["spread"] == str(max(_mrow["counts"]) - min(_mrow["counts"])) and dw["gap"]["hi"] == _mm["order"][_hi_i] and dw["gap"]["lo"] == _mm["order"][_lo_i],
            f"v6.4 block 2 one-line AI verdict from model_mentions: “{dw['gap'] and dw['gap']['text']}” (tooltip gap “{dw['gap'] and dw['gap']['title']}” · spread {dw['gap'] and dw['gap']['spread']})")
-        ok(dw["go"] and dw["go"]["text"] == "넷플릭스 ↗" and "바로보기" not in dw["go"]["text"] and dw["also"] == ["티빙 ↗"] and dw["alsoMarks"] == 1,
+        ok(dw["go"] and dw["go"]["text"] == "넷플릭스 검색 ↗" and "바로보기" not in dw["go"]["text"] and dw["also"] == ["티빙 검색 ↗"] and dw["alsoMarks"] == 1,
            f"v6.4 drawer actions name their platform instead of a generic 「바로보기」: primary “{dw['go'] and dw['go']['text']}” → netflix.com · other {dw['also']} with {dw['alsoMarks']} vector mark")
         ok(dw["zeros"] == 1 and dw["bars"] == 6, f"v6.4 drawer mention bars: 1st-place bar emphasised, {dw['zeros']} zero row muted (is-zero)")
-        ok(not dw["hasVoteHeading"] and not dw["hasSrcLinks"] and not dw["hasMore"] and dw["chars"] <= 220,
+        ok(not dw["hasVoteHeading"] and not dw["hasSrcLinks"] and not dw["hasMore"] and dw["chars"] <= 340,
            f"v6.3 drawer diet: long methodology/source/buttons removed (heading {dw['hasVoteHeading']} · src links {dw['hasSrcLinks']} · more {dw['hasMore']}) · .dw innerText {dw['chars']} chars (v6.2 was 877)")
         ok(dw["dwAnim"] == "dwIn" and float(dw["dwDur"].rstrip("s")) > 0.1 and dw["voteBg"] == "rgb(24, 27, 36)" and dw["verdictBg"] == "rgb(24, 27, 36)",
            f"v7.1 drawer content glides in ({dw['dwAnim']} {dw['dwDur']}) with verdict + mention block on #181B24 cards ({dw['verdictBg']} / {dw['voteBg']})")
@@ -991,6 +1055,210 @@ def main():
         page.evaluate("document.querySelector('#topGrid .pcard[data-work=\"hometown-cha-cha-cha\"]').scrollIntoView({block:'center'})")
         page.wait_for_timeout(150)
 
+        # ═══ v8 — 검색 열기 정직 표기 · 봤어요/찜 · 최근작(2020~) · 오늘 뭐 보지? · 못 봄 대안 추천 ═══
+        # ① 카드 9장 + 전체 44편 행이 모두 「검색 열기 ↗」 (직통 URL 없음 → 바로보기 0건)
+        v8go = page.evaluate("""() => {
+            const cards = [...document.querySelectorAll('#topGrid .pcard .pcard__go')].map(a => ({text: a.textContent.replace(/\\s+/g, ' ').trim(), aria: a.getAttribute('aria-label') || '', title: a.getAttribute('title') || '', href: a.getAttribute('href') || ''}));
+            return {cards, visible: document.body.innerText.includes('바로보기')};
+        }""")
+        page.click('#allToggle')
+        page.wait_for_timeout(500)
+        v8rows = page.evaluate("""() => [...document.querySelectorAll('#allGrid .row')].map(r => { const a = r.querySelector('a.watchbtn'); return a ? {work: r.getAttribute('data-work'), text: a.textContent.replace(/\\s+/g, ' ').trim(), aria: a.getAttribute('aria-label') || '', title: a.getAttribute('title') || '', href: a.getAttribute('href') || ''} : null; }).filter(Boolean)""")
+        page.click('#allToggle')
+        page.wait_for_timeout(350)
+        report["v8_go"] = {"cards": v8go["cards"][:2], "rows": v8rows[:3]}
+        ok(len(v8go["cards"]) == 9 and all(c["text"] == "검색 열기 ↗" and "에서 검색 열기" in c["aria"] and "검색 결과 페이지로 이동" in c["title"] and c["href"].startswith("https://") for c in v8go["cards"])
+           and not v8go["visible"],
+           f"v8 all 9 poster cards say 「검색 열기 ↗」 with honest aria/title (e.g. “{v8go['cards'][0]['aria']}”) · 「바로보기」 on page 0")
+        _exp_rows = sum(1 for w in dsj_pre["works"] if _state_pre(w) in ("on", "free"))
+        _exp_off = sum(1 for w in dsj_pre["works"] if _state_pre(w) == "off")
+        v8off = page.evaluate("() => document.querySelectorAll('#allGrid .watchbtn--off').length") if False else None
+        ok(len(v8rows) == _exp_rows and all("바로보기" not in r["text"] and "바로보기" not in r["aria"] for r in v8rows)
+           and sum(1 for r in v8rows if r["text"] == "검색 열기 ↗") == _exp_rows - sum(1 for w in dsj_pre["works"] if _state_pre(w) == "free")
+           and all("에서 검색 열기" in r["aria"] for r in v8rows if r["text"].startswith("검색 열기"))
+           and all(r["text"] == "유튜브 ↗" for r in v8rows if r["text"].startswith("유튜브")),
+           f"v8 전체 44편 rows: {sum(1 for r in v8rows if r['text'] == '검색 열기 ↗')} 「검색 열기 ↗」 + {sum(1 for r in v8rows if r['text'].startswith('유튜브'))} 「유튜브 ↗」 = {len(v8rows)} links (expected {_exp_rows}; 못 봄 {_exp_off} rows stay non-links) · 「바로보기」 0")
+        page.click('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__open')
+        page.wait_for_timeout(550)
+        m0 = page.evaluate("""() => ({marks: [...document.querySelectorAll('.dw__marks .dwmark')].map(b => ({k: b.getAttribute('data-mark'), t: b.textContent.replace(/\\s+/g, ' ').trim(), pressed: b.getAttribute('aria-pressed')})), inert: document.querySelector('main').inert, portaled: (document.querySelector('dialog.astryx-drawer') || {parentElement: null}).parentElement === document.body, footNote: (document.querySelector('.dw__foot-note') || {}).textContent || '', go: (document.querySelector('.dw__go') || {}).textContent.replace(/\\s+/g, ' ').trim(), also: [...document.querySelectorAll('.dw__also')].map(a => a.textContent.replace(/\\s+/g, ' ').trim())})""")
+        ok(m0["marks"] == [{"k": "watched", "t": "봤어요", "pressed": "false"}, {"k": "wish", "t": "찜", "pressed": "false"}] and m0["inert"] and m0["portaled"]
+           and "직통 재생 URL 대신 공식 검색 화면" in m0["footNote"] and m0["go"] == "넷플릭스 검색 ↗" and m0["also"] == ["티빙 검색 ↗"],
+           f"v8 drawer: compact 「봤어요」「찜」 toggles under the verdict (aria-pressed false) · background main inert {m0['inert']} · dialog portaled to body {m0['portaled']} · buttons “{m0['go']}” + {m0['also']} · honest search note in footer")
+        page.click('.dwmark[data-mark="watched"]')
+        page.wait_for_timeout(220)
+        page.click('.dwmark[data-mark="wish"]')
+        page.wait_for_timeout(220)
+        m1 = page.evaluate("""() => { const w = document.querySelector('.dwmark[data-mark="watched"]'); const s = document.querySelector('.dwmark[data-mark="wish"]'); const cw = getComputedStyle(w); const cs = getComputedStyle(s); return {wp: w.getAttribute('aria-pressed'), sp: s.getAttribute('aria-pressed'), wbg: cw.backgroundColor, wcolor: cw.color, sbg: cs.backgroundColor, scol: cs.color, lsW: localStorage.getItem('gr-ott:watched'), lsS: localStorage.getItem('gr-ott:wishlist')}; }""")
+        ok(m1["wp"] == "true" and m1["sp"] == "true" and m1["wbg"] == "rgb(245, 245, 244)" and m1["wcolor"] == "rgb(11, 12, 14)"
+           and m1["sbg"] in ("rgb(232, 179, 106)", "rgba(232, 179, 106, 1)") and m1["scol"] == "rgb(26, 20, 8)"
+           and m1["lsW"] == '["hometown-cha-cha-cha"]' and m1["lsS"] == '["hometown-cha-cha-cha"]',
+           f"v8 봤어요/찜 toggle to ivory/amber active with aria-pressed true and save to localStorage: watched {m1['lsW']} · wishlist {m1['lsS']} · 봤어요 bg {m1['wbg']} · 찜 bg {m1['sbg']}")
+        page.click('#drawerClose')
+        page.wait_for_timeout(500)
+        ok(page.evaluate("() => !document.querySelector('dialog.astryx-drawer[open]')"), "v8 drawer close button works (dialog portaled outside the inert main)")
+        cf = page.evaluate("""() => { const c = document.querySelector('#topGrid .pcard[data-work="hometown-cha-cha-cha"]'); const img = c.querySelector('.pcard__img'); const cs = getComputedStyle(img); const f = c.querySelector('.pcard__flags'); const bag = getComputedStyle(document.querySelector('#topGrid .pcard--off .pcard__img') || img); const cr = c.getBoundingClientRect(); return {cls: c.className, imgOp: parseFloat(cs.opacity), imgFilter: cs.filter, flagText: f ? f.textContent.replace(/\\s+/g, ' ').trim() : '', flagTop: f ? Math.round(f.getBoundingClientRect().top - cr.top) : null, flagRight: f ? Math.round(cr.right - f.getBoundingClientRect().right) : null, done: (c.querySelector('.pcard__done') || {}).textContent.replace(/\\s+/g, ' ').trim() || '', wish: (c.querySelector('.pcard__wishflag') || {}).textContent.replace(/\\s+/g, ' ').trim() || ''}; }""")
+        ok("pcard--watched" in cf["cls"] and "pcard--wish" in cf["cls"] and 0.6 <= cf["imgOp"] <= 0.9 and "grayscale" not in cf["imgFilter"]
+           and cf["done"] == "봤음" and cf["wish"] == "찜" and cf["flagTop"] < 60 and cf["flagRight"] < 20,
+           f"v8 card shows the quiet 「봤음」 check + 「찜」 mark top-right ({cf['flagTop']}px from top · {cf['flagRight']}px from right) and dims gently (opacity {cf['imgOp']}, filter {cf['imgFilter']} — not the 못 봄 grayscale .28)")
+        v8c = score_state(page)
+        ok(v8c["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)", "안 본 것 (8)", "찜 (1)", "최근작(2020~)"],
+           f"v8 quick filter counts follow 봤어요/찜 live: {v8c['qf']}")
+        page.click('#quickFilter button:has-text("안 본 것")')
+        page.wait_for_timeout(380)
+        v8f1 = score_state(page)
+        ok(v8f1["rows"] == 8 and v8f1["count"] == "8편" and v8f1["scopeLabel"] == "안 본 1위" and page.evaluate("() => !document.querySelector('#topGrid .pcard[data-work=hometown-cha-cha-cha]')"),
+           f"v8 「안 본 것」 filter → {v8f1['rows']} cards ({v8f1['count']}, “{v8f1['scopeLabel']}”), watched work excluded")
+        page.click('#quickFilter button:has-text("찜")')
+        page.wait_for_timeout(380)
+        v8f2 = score_state(page)
+        ok(v8f2["rows"] == 1 and v8f2["cards"] == 1 and v8f2["scopeLabel"] == "찜한 1위" and page.evaluate("() => document.querySelector('#topGrid .pcard').getAttribute('data-work') === 'hometown-cha-cha-cha'"),
+           f"v8 「찜」 filter → {v8f2['rows']} card ({v8f2['count']}, “{v8f2['scopeLabel']}”)")
+        shot(page, "v8-desktop-1440-wish-filter.png")
+        page.click('#quickFilter button:has-text("전체")')
+        page.wait_for_timeout(350)
+        page.click('#allToggle')
+        page.wait_for_timeout(550)
+        r8 = page.evaluate("""() => { const r = document.querySelector('#allGrid .row[data-work="hometown-cha-cha-cha"]'); const fr = document.querySelector('#allGrid .row[data-work="friends"]'); return {flags: [...r.querySelectorAll('.row__flag')].map(f => f.textContent.trim()), togs: [...r.querySelectorAll('.rowtog')].map(b => [b.getAttribute('data-rowtog'), b.getAttribute('aria-pressed'), b.textContent.trim()]), friendsTog: fr.querySelector('[data-rowtog="watched"]').getAttribute('aria-pressed'), friendsFlag: !!fr.querySelector('.row__flag')}; }""")
+        ok(r8["flags"] == ["봤음", "찜"] and r8["togs"] == [["watched", "true", "봤어요"], ["wish", "true", "찜"]] and r8["friendsTog"] == "false" and not r8["friendsFlag"],
+           f"v8 전체 44편 row reflects 봤음/찜 flags + one-tap toggle pressed state: {r8}")
+        page.click('#allGrid .row[data-work="friends"] [data-rowtog="watched"]')
+        page.wait_for_timeout(250)
+        r8b = page.evaluate("""() => { const fr = document.querySelector('#allGrid .row[data-work="friends"]'); return {ls: localStorage.getItem('gr-ott:watched'), flag: (fr.querySelector('.row__flag--watched') || {}).textContent || '', pressed: fr.querySelector('[data-rowtog="watched"]').getAttribute('aria-pressed'), cls: fr.className}; }""")
+        ok(r8b["ls"] == '["hometown-cha-cha-cha","friends"]' and r8b["flag"].strip() == "봤음" and r8b["pressed"] == "true" and "row--watched" in r8b["cls"],
+           f"v8 one-tap 「봤어요」 on a 44편 row immediately flags it and saves: {r8b['ls']} · flag “{r8b['flag'].strip()}”")
+        shot(page, "v8-desktop-1440-all44-watched.png")
+        page.click('#allToggle')
+        page.wait_for_timeout(350)
+        # 재방문 복원 (reload)
+        page.goto(base + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(800)
+        pr8 = page.evaluate("""() => ({w: localStorage.getItem('gr-ott:watched'), s: localStorage.getItem('gr-ott:wishlist'), cw: document.querySelector('#topGrid .pcard[data-work="hometown-cha-cha-cha"]').className, cf: document.querySelector('#topGrid .pcard[data-work="friends"]').className, qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim())})""")
+        ok(pr8["w"] == '["hometown-cha-cha-cha","friends"]' and pr8["s"] == '["hometown-cha-cha-cha"]' and "pcard--watched" in pr8["cw"] and "pcard--wish" in pr8["cw"] and "pcard--watched" in pr8["cf"]
+           and pr8["qf"] == ["전체 (9)", "볼 수 있음 (8)", "무료 (1)", "못 봄 (0)", "안 본 것 (7)", "찜 (1)", "최근작(2020~)"],
+           f"v8 revisit restores 봤어요/찜 from localStorage: watched {pr8['w']} · wishlist {pr8['s']} · cards flagged ({pr8['cw']}) · counts {pr8['qf']}")
+        page.evaluate("() => { localStorage.removeItem('gr-ott:watched'); localStorage.removeItem('gr-ott:wishlist'); }")
+        page.goto(base + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(750)
+        ok(score_state(page)["qf"] == exp_qf_default, "v8 localStorage cleared → default counts restored for the remaining checks")
+
+        # ② 최근작(2020~) 토글 — year >= 2020 실측 일치
+        page.click('#quickFilter .astryx-toggle-button')
+        page.wait_for_timeout(400)
+        rc = page.evaluate("""() => { const t = document.querySelector('#quickFilter .astryx-toggle-button'); return {pressed: t.getAttribute('aria-pressed') || t.getAttribute('data-is-pressed'), cards: [...document.querySelectorAll('#topGrid .pcard')].map(c => c.getAttribute('data-work')), count: document.querySelector('#listCount').textContent, scope: document.querySelector('#listScope').textContent, qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim())}; }""")
+        ok(rc["pressed"] == "true" and rc["cards"] == [w["id"] for w in _recent_top1] and rc["count"] == f"{len(_recent_top1)}편" and rc["scope"] == "최근작(2020~) 1위" and rc["qf"] == exp_qf_recent,
+           f"v8 최근작(2020~) ON → {rc['cards']} ({rc['count']}, “{rc['scope']}”) == dataset year>=2020 · counts {rc['qf']}")
+        page.click('#allToggle')
+        page.wait_for_timeout(500)
+        rc44 = page.evaluate("() => ({rows: document.querySelectorAll('#allGrid .row').length, cnt: document.querySelector('#allCount').textContent.trim(), years: [...document.querySelectorAll('#allGrid .row')].map(r => r.getAttribute('data-work'))})")
+        ok(rc44["rows"] == len(_recent_works) and rc44["cnt"] == f"{len(_recent_works)}편" and set(rc44["years"]) == {w["id"] for w in _recent_works},
+           f"v8 최근작(2020~) also filters 전체 44편: {rc44['rows']} rows · “{rc44['cnt']}” == dataset {len(_recent_works)} works with year>=2020")
+        shot(page, "v8-desktop-1440-recent-all44.png")
+        page.click('#allToggle')
+        page.wait_for_timeout(350)
+        page.click('#quickFilter .astryx-toggle-button')
+        page.wait_for_timeout(350)
+        ok(score_state(page)["cards"] == 9 and score_state(page)["qf"] == exp_qf_default, "v8 최근작(2020~) OFF → back to all 9 cards and the default counts")
+
+        # ③ 오늘 뭐 보지? — 안 본 작품 1편 랜덤 → 드로어 · 다시 뽑기 · 이미 봤어요 제외 · 모두 봤을 때 토스트
+        page.click('#todayPick')
+        page.wait_for_timeout(700)
+        pk1 = page.evaluate("""() => ({open: !!document.querySelector('dialog.astryx-drawer[open]'), id: (document.querySelector('.dw') || {getAttribute: () => null}).getAttribute('data-dw'), repick: !!document.querySelector('.dwmark[data-mark="pick"]'), title: (document.querySelector('#drawerTitle') || {}).textContent})""")
+        ok(pk1["open"] and pk1["id"] in _eligible_default and pk1["repick"] and pk1["title"] == title_by_id.get(pk1["id"]),
+           f"v8 「오늘 뭐 보지?」 opens the drawer on an unwatched watchable work: 「{pk1['title']}」 ({pk1['id']}) · 다시 뽑기 shown {pk1['repick']}")
+        page.click('.dwmark[data-mark="pick"]')
+        page.wait_for_timeout(550)
+        pk2 = page.evaluate("() => ({open: !!document.querySelector('dialog.astryx-drawer[open]'), id: (document.querySelector('.dw') || {getAttribute: () => null}).getAttribute('data-dw')})")
+        ok(pk2["open"] and pk2["id"] in _eligible_default and pk2["id"] != pk1["id"],
+           f"v8 「다시 뽑기」 swaps the drawer to another eligible work: {pk1['id']} → {pk2['id']}")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => !document.querySelector('dialog.astryx-drawer[open]')", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(250)
+        _remain = _eligible_default[:2]
+        page.evaluate("(ids) => localStorage.setItem('gr-ott:watched', JSON.stringify(ids))", _eligible_default[2:])
+        page.goto(base + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(750)
+        page.click('#todayPick')
+        page.wait_for_timeout(650)
+        pk3 = page.evaluate("() => ({open: !!document.querySelector('dialog.astryx-drawer[open]'), id: (document.querySelector('.dw') || {getAttribute: () => null}).getAttribute('data-dw'), repick: !!document.querySelector('.dwmark[data-mark=\"pick\"]')})")
+        ok(pk3["open"] and pk3["id"] in _remain,
+           f"v8 「오늘 뭐 보지?」 skips works already marked 봤어요: only {_remain} left unwatched → picked {pk3['id']}")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => !document.querySelector('dialog.astryx-drawer[open]')", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(250)
+        page.evaluate("(ids) => localStorage.setItem('gr-ott:watched', JSON.stringify(ids))", _eligible_default)
+        page.goto(base + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(750)
+        page.click('#todayPick')
+        page.wait_for_timeout(300)
+        pkt = page.evaluate("() => ({toast: (document.querySelector('.gtoast') || {}).textContent || '', open: !!document.querySelector('dialog.astryx-drawer[open]'), id: (document.querySelector('.dw') || {getAttribute: () => null}).getAttribute('data-dw')})")
+        ok(pkt["toast"].strip() == "안 본 작품을 다 보셨네요! 전체에서 뽑았어요" and pkt["open"] and pkt["id"] in _eligible_default,
+           f"v8 all eligible works watched → toast “{pkt['toast'].strip()}” then still picks from the full eligible pool ({pkt['id']})")
+        shot(page, "v8-desktop-1440-today-toast.png")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => !document.querySelector('dialog.astryx-drawer[open]')", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(200)
+        page.evaluate("() => { localStorage.removeItem('gr-ott:watched'); localStorage.removeItem('gr-ott:wishlist'); }")
+        page.goto(base + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(750)
+
+        # ④ 못 봄 대안 추천 — 디즈니+ 선택 후 못 봄 작품: 같은 분야에 없으면 정직하게 전체 상위작
+        page.click('#ottChips button[aria-label="디즈니+"]')
+        page.wait_for_timeout(450)
+        page.click('#topGrid .pcard[data-work="hometown-cha-cha-cha"] .pcard__open')
+        page.wait_for_timeout(600)
+        rec1 = page.evaluate("""() => { const r = document.querySelector('.dw__rec'); if (!r) return null; return {same: r.getAttribute('data-rec-same'), k: (r.querySelector('.dw__rec-k') || {}).textContent.trim(), items: [...r.querySelectorAll('.dw__recbtn')].map(b => ({id: b.getAttribute('data-rec-work'), title: (b.querySelector('b') || {}).textContent || '', em: (b.querySelector('em') || {}).textContent.replace(/\\s+/g, ' ').trim(), img: !!(b.querySelector('.dw__recthumb img') && b.querySelector('.dw__recthumb img').getAttribute('src')), go: (b.querySelector('.dw__recgo') || {}).textContent.replace(/\\s+/g, ' ').trim()})), note: (r.querySelector('.dw__recnote') || {}).textContent || '', verdict: (document.querySelector('.dw__verdict') || {}).innerText || ''}; }""")
+        report["v8_rec_disney"] = rec1
+        ok(rec1 and rec1["same"] == ("1" if _rec_disney_same else "0") and rec1["k"] == "내 OTT에서 대신 볼 작품" and [x["id"] for x in rec1["items"]] == _rec_disney
+           and all(x["img"] and x["title"] == title_by_id[x["id"]] and x["go"].startswith("보기") and "유튜브" in x["em"] for x in rec1["items"])
+           and (rec1["note"].strip() == ("" if _rec_disney_same else "같은 분야에 없어 전체 상위작에서 골랐어요")),
+           f"v8 디즈니+ 「못 봄」 드로어 → 대안 추천 {[x['title'] for x in rec1['items']]} (expected {_rec_disney}) · real poster imgs · where “{rec1['items'][0]['em']}” · same-category {rec1['same']} · note “{rec1['note'].strip()}”")
+        shot(page, "v8-desktop-1440-rec-disney.png")
+        page.click('.dw__recbtn')
+        page.wait_for_timeout(550)
+        recsw = page.evaluate("() => ({open: !!document.querySelector('dialog.astryx-drawer[open]'), id: (document.querySelector('.dw') || {getAttribute: () => null}).getAttribute('data-dw'), title: (document.querySelector('#drawerTitle') || {}).textContent, repick: !!document.querySelector('.dwmark[data-mark=\"pick\"]')})")
+        ok(recsw["open"] and recsw["id"] == _rec_disney[0] and recsw["title"] == title_by_id[_rec_disney[0]] and not recsw["repick"],
+           f"v8 「보기」 on a recommendation switches the same drawer to that work: 「{recsw['title']}」 ({recsw['id']}) · 다시 뽑기 hidden {recsw['repick']}")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => !document.querySelector('dialog.astryx-drawer[open]')", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(250)
+        page.click('#ottChips button[aria-label="디즈니+"]')
+        page.wait_for_timeout(300)
+
+        # ④-b 넷플릭스 선택 → 못 봄 「강철의 연금술사」: 같은 분야(애니)에서 볼 수 있는 작품
+        page.click('#ottChips button[aria-label="넷플릭스"]')
+        page.wait_for_timeout(450)
+        page.click('#topGrid .pcard[data-work="fma-brotherhood"] .pcard__open')
+        page.wait_for_timeout(600)
+        rec2 = page.evaluate("""() => { const r = document.querySelector('.dw__rec'); if (!r) return null; return {same: r.getAttribute('data-rec-same'), items: [...r.querySelectorAll('.dw__recbtn')].map(b => ({id: b.getAttribute('data-rec-work'), title: (b.querySelector('b') || {}).textContent || '', em: (b.querySelector('em') || {}).textContent.replace(/\\s+/g, ' ').trim(), img: !!(b.querySelector('.dw__recthumb img') && b.querySelector('.dw__recthumb img').getAttribute('src')), go: (b.querySelector('.dw__recgo') || {}).textContent.replace(/\\s+/g, ' ').trim()})), note: (r.querySelector('.dw__recnote') || {}).textContent || ''}; }""")
+        report["v8_rec_netflix"] = rec2
+        ok(rec2 and rec2["same"] == ("1" if _rec_netflix_same else "0") and [x["id"] for x in rec2["items"]] == _rec_netflix
+           and all(x["img"] and "넷플릭스" in x["em"] for x in rec2["items"]) and rec2["note"].strip() == ("" if _rec_netflix_same else "같은 분야에 없어 전체 상위작에서 골랐어요"),
+           f"v8 넷플릭스 「못 봄」 강철의 연금술사 → 같은 분야 대안 {[(x['title'], x['em'][:18]) for x in rec2['items']]} (expected {_rec_netflix} · same-category {rec2['same']} · note “{rec2['note'].strip()}”)")
+        shot(page, "v8-desktop-1440-rec-netflix.png")
+        page.keyboard.press("Escape")
+        try:
+            page.wait_for_function("() => !document.querySelector('dialog.astryx-drawer[open]')", timeout=3000)
+        except Exception:
+            pass
+        page.wait_for_timeout(250)
+        page.click('#ottChips button[aria-label="넷플릭스"]')
+        page.wait_for_timeout(400)
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(150)
+        ok(score_state(page)["qf"] == exp_qf_default and page.evaluate("() => location.search === ''"), "v8 after the 봤어요/찜/최근작/뽑기/추천 checks the page is back to the clean 전체 state")
+
         # ── 넷플릭스 ──
         page.click('#ottChips button[aria-label="넷플릭스"]')
         page.wait_for_timeout(500)
@@ -1017,7 +1285,7 @@ def main():
                     freeOpacity: free && free.querySelector('.pcard__img') ? getComputedStyle(free.querySelector('.pcard__img')).opacity : null};
         }""")
         report["netflix"] = nx
-        ok(vn["big"] == "7" and vn["scope"] == "넷플릭스 기준" and vn["brk"] == exp_summary_netflix and vn["qf"] == ["전체 (9)", "볼 수 있음 (7)", "무료 (1)", "못 봄 (1)"],
+        ok(vn["big"] == "7" and vn["scope"] == "넷플릭스 기준" and vn["brk"] == exp_summary_netflix and vn["qf"] == exp_qf_netflix,
            f"넷플릭스 → {vn['big']} / 9 · “{vn['scope']}” · summary “{vn['brk']}” · quick filter {vn['qf']}")
         ok(vn["hint"] == exp_hint_netflix and vn["dockHint"] == "넷플릭스 선택 중" and not vn["dockCta"],
            f"v6.4 넷플릭스 hook: “{vn['hint']}” · rail “{vn['dockHint']}”")
@@ -1068,7 +1336,7 @@ def main():
         page.wait_for_timeout(450)
         vno = score_state(page)
         report["score_none"] = vno
-        ok(vno["big"] == "1" and vno["unit"] == "편 무료로 볼 수 있어요" and vno["scope"] == "구독 없음" and vno["qf"] == ["전체 (9)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (8)"],
+        ok(vno["big"] == "1" and vno["unit"] == "편 무료로 볼 수 있어요" and vno["scope"] == "구독 없음" and vno["qf"] == exp_qf_none,
            f"구독 없음 → 1 / 9 · {vno['unit']} · “{vno['scope']}” · quick filter {vno['qf']}")
         ok(vno["brk"] == exp_summary_none and vno["hint"] == exp_hint_none,
            f"v6.4 구독 없음 summary/hook: “{vno['brk']}” / “{vno['hint']}”")
@@ -1094,14 +1362,14 @@ def main():
             hint: (document.querySelector('#verdictHint') || {}).textContent || '', scope: (document.querySelector('#verdictScope') || {}).textContent || '',
             dock: (document.querySelector('#dockHint') || {}).textContent.replace(/\\s+/g, ' ').trim(),
             gauge: [...document.querySelectorAll('#verdictGauge .score__seg')].map(s => s.dataset.state),
-            qf: [...document.querySelectorAll('#quickFilter button')].map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim()),
+            qf: [...document.querySelectorAll('#quickFilter button')].map(b => ((b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim())),
             url: location.search, ls: localStorage.getItem('gr-ott:otts'), copy: !!document.querySelector('#copyOttLink'),
         })""")
         report["multi_select_v72"] = mt
         ok(mt["pressed"] == ["넷플릭스", "티빙"] and mt["big"] == str(_nt_on) and mt["brk"] == exp_multi_nt and mt["hint"] == "넷플릭스 + 티빙으로 모두 볼 수 있어요"
            and mt["scope"] == "넷플릭스 + 티빙 기준" and mt["dock"] == "넷플릭스 + 티빙 선택 중"
            and mt["gauge"].count("on") == _nt_on and mt["gauge"].count("free") == _nt_free and mt["gauge"].count("off") == _nt_off
-           and mt["qf"] == ["전체 (9)", f"볼 수 있음 ({_nt_on})", f"무료 ({_nt_free})", f"못 봄 ({_nt_off})"],
+           and mt["qf"] == ["전체 (9)", f"볼 수 있음 ({_nt_on})", f"무료 ({_nt_free})", f"못 봄 ({_nt_off})", "안 본 것 (9)", "찜 (0)", "최근작(2020~)"],
            f"v7.2 multi-select 넷플릭스+티빙 = union: {mt['big']}/9 · “{mt['brk']}” · hint “{mt['hint']}” · scope “{mt['scope']}” · dock “{mt['dock']}” · gauge {mt['gauge'].count('on')}on/{mt['gauge'].count('free')}free/{mt['gauge'].count('off')}off · quick filter {mt['qf']}")
         ok(mt["url"] == "?ott=netflix,tving" and mt["ls"] == '["netflix","tving"]' and mt["copy"],
            f"v7.2 combo lands in the URL query and localStorage together: URL “{mt['url']}” · localStorage {mt['ls']} · 「링크 복사」 {mt['copy']}")
@@ -1149,7 +1417,7 @@ def main():
         page.wait_for_timeout(400)
         nq = score_state(page)
         nurl = page.evaluate("() => ({url: location.search, pressed: [...document.querySelectorAll('#ottChips button')].filter(b => (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('data-is-pressed') === 'true')).map(b => b.getAttribute('aria-label') || b.textContent.trim())})")
-        ok(nq["scope"] == "구독 없음" and nq["qf"] == ["전체 (9)", "볼 수 있음 (0)", "무료 (1)", "못 봄 (8)"] and nurl["url"] == "?ott=none" and nurl["pressed"] == ["구독 없음"],
+        ok(nq["scope"] == "구독 없음" and nq["qf"] == exp_qf_none and nurl["url"] == "?ott=none" and nurl["pressed"] == ["구독 없음"],
            f"v7.2 구독 없음 → URL “{nurl['url']}” · 볼 수 있음 0/9 ({nq['qf']}) · pressed {nurl['pressed']}")
         page.click('#ottChips button[aria-label="전체"]')
         page.wait_for_timeout(350)
@@ -1654,7 +1922,7 @@ def main():
         ok(len(errs2) == 0, f"desktop 1280 JS errors / bad responses: {len(errs2)} {errs2[:3]}")
 
         # ═══ v7.2.1 데스크톱 경계(768 · 1024) 무변경 회귀 — v7.2 기준선과 같은 값 ═══
-        for vw_d, base_d in ((768, {"rows": 2, "chipH": 40, "ottH": 113, "barH": 50, "gridTop": 431}), (1024, {"rows": 1, "chipH": 40, "ottH": 67, "barH": 50, "gridTop": 386})):
+        for vw_d, base_d in ((768, {"rows": 2, "chipH": 40, "ottH": 113, "barH": 94, "gridTop": 475}), (1024, {"rows": 1, "chipH": 40, "ottH": 67, "barH": 50, "gridTop": 386})):
             ctxd = b.new_context(viewport={"width": vw_d, "height": 900}, locale="ko-KR", timezone_id="Asia/Seoul")
             pd = ctxd.new_page()
             pd.goto(base + "/index.html", wait_until="networkidle")
@@ -1671,9 +1939,9 @@ def main():
                         sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth};
             }""")
             report[f"desktop_{vw_d}_regression"] = dd
-            ok(dd["mbar"] == "none" and dd["foot"] == "none" and not dd["scrim"] and dd["qf"] == 4 and dd["search"] and dd["sw"] <= dd["cw"]
+            ok(dd["mbar"] == "none" and dd["foot"] == "none" and not dd["scrim"] and dd["qf"] == 7 and dd["search"] and dd["sw"] <= dd["cw"]
                and dd["rows"] == base_d["rows"] and dd["chipH"] == base_d["chipH"] and dd["ottH"] == base_d["ottH"] and dd["barH"] == base_d["barH"] and dd["gridTop"] == base_d["gridTop"],
-               f"v7.2.1 desktop ≥768 unchanged @{vw_d}px: mobile bar {dd['mbar']} · desktop chips {dd['rows']} row(s) of {dd['chipH']}px · .ott {dd['ottH']}px · .bar {dd['barH']}px · grid top {dd['gridTop']}px — identical to v7.2 baseline · 4 quick filters + search · overflow {dd['sw'] - dd['cw']}px")
+               f"v8 desktop ≥768 regression @{vw_d}px: mobile bar {dd['mbar']} · desktop chips {dd['rows']} row(s) of {dd['chipH']}px · .ott {dd['ottH']}px · .bar {dd['barH']}px · grid top {dd['gridTop']}px (v8 baseline: 7 quick filter controls wrap only at 768) · 7 controls + search · overflow {dd['sw'] - dd['cw']}px")
             ctxd.close()
 
 
@@ -1740,8 +2008,26 @@ def main():
         ok(mfold["cards"] == 9 and mfold["cols"] == 2 and 160 <= mfold["cardW"] <= 180 and 100 <= mfold["cardH"] <= 116
            and mfold["goH"] >= 44 and mfold["goW"] >= 44 and mfold["goRight"] <= 390 and mfold["cardRight"] <= 390 and mfold["sw"] <= 390,
            f"v7 mobile poster cards: 2 columns of {mfold['cardW']}×{mfold['cardH']}px (3:2 image {mfold['imgW']}×{mfold['imgH']}) · [↗] target {mfold['goW']}×{mfold['goH']}px (≥44) · right edge {mfold['cardRight']}px · scrollWidth {mfold['sw']} (no horizontal overflow)")
-        ok(mfold["gridTop"] <= 380 and mfold["vis"] >= 6 and mfold["watches"] >= 6 and mfold["mbarBottom"] < mfold["gridTop"],
+        ok(mfold["gridTop"] <= 410 and mfold["vis"] >= 6 and mfold["watches"] >= 6 and mfold["mbarBottom"] < mfold["gridTop"],
            f"v7.2.1 above the fold @390×844 now fits {mfold['vis']} full poster cards ({mfold['touched']} touched) with {mfold['watches']} [↗] targets — grid top {mfold['gridTop']}px (v7.2: 603px with only 4 cards; filter block now {mfold['mfH']}px)")
+        # ── v8 모바일 390: 새 H1·상단 바 · 05 강철의 연금술사 제목/부제 ↔ [↗] 간격 ≥8px · 오늘 뭐 보지? 44px ──
+        mv8 = p3.evaluate("""() => {
+            const q = (s) => document.querySelector(s);
+            const h1 = q('.dash__h1'); const cs = getComputedStyle(h1);
+            const h1r = h1.getBoundingClientRect();
+            const cards = [...document.querySelectorAll('#topGrid .pcard')].map(c => { const t = c.querySelector('.pcard__title').getBoundingClientRect(); const md = c.querySelector('.pcard__meta').getBoundingClientRect(); const g = c.querySelector('.pcard__go').getBoundingClientRect(); const info = c.querySelector('.pcard__info'); return {id: c.getAttribute('data-work'), gapT: +(g.left - t.right).toFixed(1), gapM: +(g.left - md.right).toFixed(1), padR: parseFloat(getComputedStyle(info).paddingRight), goW: Math.round(g.width)}; });
+            const fma = q('#topGrid .pcard[data-work="fma-brotherhood"]');
+            const ft = fma.querySelector('.pcard__title');
+            return {h1: h1.innerText.trim(), h1Lines: Math.round(h1r.height / parseFloat(cs.lineHeight)), brand: (q('.nav .brand__strong') || {}).textContent || '',
+                    todayH: Math.round(q('#todayPick').getBoundingClientRect().height), todayW: Math.round(q('#todayPick').getBoundingClientRect().width),
+                    cards, fmaTitle: ft.textContent, ellipsis: getComputedStyle(ft).textOverflow, fmaClip: ft.scrollWidth > ft.clientWidth + 1};
+        }""")
+        report["mobile_v8"] = mv8
+        _gap_min = min(min(c["gapT"], c["gapM"]) for c in mv8["cards"])
+        ok(mv8["h1"] == SITE_NAME and mv8["h1Lines"] <= 2 and mv8["brand"] == SITE_SHORT and mv8["todayH"] >= 44,
+           f"v8 mobile 390 masthead: H1 「{mv8['h1']}」 in {mv8['h1Lines']} lines · top bar 「{mv8['brand']}」 · 「오늘 뭐 보지?」 {mv8['todayW']}×{mv8['todayH']}px (≥44 tap)")
+        ok(_gap_min >= 8 and all(c["padR"] >= 54 for c in mv8["cards"]) and mv8["ellipsis"] == "ellipsis" and mv8["fmaTitle"] == "강철의 연금술사: BROTHERHOOD",
+           f"v8 mobile 390 title/subtitle ↔ [↗] gap ≥8px on all 9 cards: 05 「{mv8['fmaTitle']}」 title gap {mv8['cards'][4]['gapT']}px · meta gap {mv8['cards'][4]['gapM']}px · worst {_gap_min}px · info padding-right {mv8['cards'][0]['padR']}px (≥54 = 44px button + 10) · title ellipsis “{mv8['ellipsis']}” · clipped {mv8['fmaClip']}")
         shot(p3, "28-mobile-390-home.png")
         check_images(p3, "home-390")
 
@@ -1767,9 +2053,13 @@ def main():
         }""")
         report["chips_390_open"] = mc
         report["mobile_open"] = mopen
-        ok(mopen["exp"] == "true" and mopen["panelVis"] == "visible" and mopen["h"] >= mfold["mfH"] + 200 and mopen["chipsVis"] == 9 and mopen["qfVis"] == 4
-           and mopen["qfN"] == 4 and all(h == 44 and w >= 60 for w, h in mopen["qf"]),
-           f"v7.2.1 tapping the bar expands the panel: #mFilter {mfold['mfH']}px → {mopen['h']}px · 9 OTT chips + 4 quick filters visible · quick filter cells {mopen['qf'][0]} (44px tall) · aria-expanded {mopen['exp']}")
+        ok(mopen["exp"] == "true" and mopen["panelVis"] == "visible" and mopen["h"] >= mfold["mfH"] + 200 and mopen["chipsVis"] == 9 and mopen["qfVis"] == 7
+           and mopen["qfN"] == 6 and all(h == 44 and w >= 60 for w, h in mopen["qf"]),
+           f"v8 tapping the bar expands the panel: #mFilter {mfold['mfH']}px → {mopen['h']}px · 9 OTT chips + 7 quick filter controls visible (6 status in 2 columns + 최근작 toggle) · quick filter cells {mopen['qf'][0]} (44px tall) · aria-expanded {mopen['exp']}")
+        mqf = p3.evaluate("""() => { const seg = document.querySelector('#quickFilter .astryx-segmented-control'); const cols = getComputedStyle(seg).gridTemplateColumns.split(' ').length; const tg = document.querySelector('#quickFilter .astryx-toggle-button'); const tr = tg.getBoundingClientRect(); const items = [...document.querySelectorAll('#quickFilter button')].map(b => { const r = b.getBoundingClientRect(); return {t: (b.getAttribute('aria-label') || b.textContent || '').trim(), w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), right: Math.round(r.right)}; }); return {cols, tg: {w: Math.round(tr.width), h: Math.round(tr.height), top: Math.round(tr.top)}, items, sw: document.documentElement.scrollWidth}; }""")
+        ok(mqf["cols"] == 2 and mqf["tg"]["h"] >= 44 and mqf["tg"]["w"] >= 200 and all(i["h"] >= 44 and i["right"] <= 390 for i in mqf["items"])
+           and all(i["top"] != mqf["tg"]["top"] for i in mqf["items"][:-1]) and mqf["items"][-1]["t"] == "최근작(2020~)" and mqf["sw"] <= 390,
+           f"v8 mobile panel quick filters wrap in 2 columns: {mqf['cols']} columns × 3 rows · {len(mqf['items'])} controls {[i['t'] for i in mqf['items']]} · 최근작 toggle {mqf['tg']['w']}×{mqf['tg']['h']}px full-width below · scrollWidth {mqf['sw']}≤390")
         ok(mc["n"] == 9 and mc["astryx"] == 9 and mc["rowCount"] == 3 and mc["minH"] >= 44 and len(mc["heights"]) == 1 and mc["minW"] == mc["maxW"],
            f"v7.2.1 opened mobile OTT filter = 3×3 grid: {mc['n']} buttons · {mc['rowCount']} rows · each {mc['minW']}×{mc['minH']}px (≥44 tap target)")
         ok(mc["left"] >= 0 and mc["right"] <= 390 and mc["scrollW"] <= mc["clientW"] + 1 and mc["groupScrollW"] <= mc["groupClientW"] + 1 and mc["mask"] in ("none", "") and mc["overflowX"] != "auto",
@@ -2192,10 +2482,11 @@ def main():
         _jargon = [w for w in ["실측", "스냅샷", "방법론", "에디션", "한계가치", "매트릭스", "TMDB 미등록", "브랜드 수", "api-snapshot", "4주 가중", "매칭률", "SSG", "JustWatch"] if w in _visible]
         ok(len(_jargon) == 0 and _tech is not None, f"first-level copy free of developer jargon (outside collapsible data-source details): {_jargon}")
         ok("데이터 출처" in home_html and "이 데이터는 어디서 왔나요?" in home_html and "데이터 출처·기술 상세 보기" in home_html, "#data reads as friendly Q&A + collapsible 데이터 출처·기술 상세")
-        ok(exp_sub in home_html and "AI 6곳이 모두 고른" not in home_html and '<h1 class="dash__h1" id="h1">AI 6곳이 꼽은 1위</h1>' in home_html, f"v6.3 SSR masthead: title “AI 6곳이 꼽은 1위” + one short line “{exp_sub}”")
+        ok(exp_sub in home_html and "AI 6곳이 모두 고른" not in home_html and f'<h1 class="dash__h1" id="h1">{SITE_NAME}</h1>' in home_html, f"v8 SSR masthead: H1 “{SITE_NAME}” + one short line “{exp_sub}”")
         ok(">내 OTT 선택<" in home_html and "내 OTT를 눌러 보세요" not in home_html and "rowshead__tip" not in home_html, "v6.3 SSR onboarding hint is one line “내 OTT 선택” · rowshead tip removed")
-        ok("제목 또는 장르 검색…" in home_html and "전체 (9)" in home_html and "볼 수 있음 (8)" in home_html and "무료 (1)" in home_html and "못 봄 (0)" in home_html,
-           "SSR carries quick filter counts + search placeholder")
+        ok("제목 또는 장르 검색…" in home_html and "전체 (9)" in home_html and "볼 수 있음 (8)" in home_html and "무료 (1)" in home_html and "못 봄 (0)" in home_html
+           and "안 본 것 (9)" in home_html and "찜 (0)" in home_html and "최근작(2020~)" in home_html and "오늘 뭐 보지?" in home_html,
+           "v8 SSR carries quick filter counts (6 status + 최근작 toggle) + 오늘 뭐 보지? + search placeholder")
         ok("죽은" not in _visible and "YouTube 무료" not in _visible and "볼 수 없음" not in _visible, "old wording gone from visible home")
         # v6.1 — SSR 첫 화면도 React 와 같은 데이터 훅·연식 필(pill)·부제를 담고, 전체 44편 순번은 01..44
         ok(exp_hook in home_html and exp_pill in home_html and exp_summary in home_html and "2026 53주차 · 12.27" in home_html,
@@ -2300,6 +2591,32 @@ def main():
         _panel_models = [p["model"] for p in dsj_pre["meta"]["panel"]]
         ok(all(s in home_html for s in _panel_services) and all(ml in home_html for ml in _panel_models) and all(n in home_html for n in ["네이버 브리핑", "구글 개요"]) and 'title="네이버 AI 브리핑 · Naver AI Briefing"' in home_html,
            f"v6.3 AI 6곳: full service/model in weights + tooltip title, short Korean headers in the heatmap: {exp_heat_names}")
+        # ── v8 정적 HTML 전수 검사: 서비스명 · 옛 문구 0건 · 검색 열기 정직 표기 ──
+        ok(f"<title>{exp_title_home}</title>" in home_html and f'<meta property="og:title" content="{exp_title_home}">' in home_html
+           and f'<meta property="og:site_name" content="{SITE_NAME}">' in home_html and f'aria-label="{SITE_NAME} 홈"' in home_html
+           and f'<b class="brand__strong">{SITE_SHORT}</b>' in home_html and f'<b class="brand__strong">{SITE_NAME}</b>' in home_html
+           and "<title>" not in home_html.replace("<title>" + exp_title_home + "</title>", ""),
+           f"v8 service name everywhere in SSR: <title>·og:title·og:site_name “{SITE_NAME}” · top bar wordmark “{SITE_SHORT}” · footer full name")
+        ok('name="description" content="AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?' in home_html and "GenRank.com" in home_html,
+           "v8 meta description opens with the new service name")
+        _old_hits = []
+        for _f in html_files:
+            _t = re.sub(r'<script[^>]*>.*?</script>', '', _f.read_text(encoding="utf-8"), flags=re.S)
+            for _k in ("2편은 국내 OTT 어디에도", "1위인데", "바로보기"):
+                if _k in _t:
+                    _old_hits.append((_f.relative_to(ROOT).as_posix(), _k))
+        _ds_txt = json.dumps(dsj_pre["site"], ensure_ascii=False)
+        ok(len(_old_hits) == 0 and "2편은 국내 OTT 어디에도" not in home_html,
+           f"v8 old wording / 「바로보기」 gone from the markup of all {len(html_files)} pages (embedded dataset JSON keeps data/ untouched): {_old_hits[:3]}")
+        _sub_bad = [f.relative_to(ROOT).as_posix() for f in html_files if f.name == "index.html" and f.parent != ROOT and f" · {SITE_SHORT}</title>" not in f.read_text(encoding="utf-8")]
+        ok(not _sub_bad and f"찾으시는 화면이 없어요 (404) — {SITE_NAME}</title>" in (ROOT / "404.html").read_text(encoding="utf-8"),
+           f"v8 sub-page titles carry the service name ({len(html_files) - 2} sub pages: “· {SITE_SHORT}”) · 404 title “{SITE_NAME}”")
+        ok("플랫폼 직통 재생 URL 대신 <b>공식 검색 화면</b>을 열어요" in _home_text and "공식 검색 화면" in home_html,
+           "v8 #data Q2 explains that OTT buttons open the official search screen instead of a direct playback URL")
+        ok('data-status="unwatched"' in home_html and 'data-status="wish"' in home_html and 'data-recent="1"' in home_html and 'id="todayPick"' in home_html,
+           "v8 SSR quick filter carries 안 본 것 · 찜 · 최근작(2020~) + 오늘 뭐 보지? button")
+        ok(home_html.count('class="pcard__gotext"') == 9 and home_html.count('<span class="pcard__gotext">검색 열기</span>') == 9,
+           f"v8 SSR 9 poster cards all say 「검색 열기」 instead of 「바로보기」 ({home_html.count('검색 열기')} mentions incl. titles/aria)")
         og_home = png_size(ROOT / "og/home.png")
         og_files = list((ROOT / "og").glob("*.png"))
         ok(og_home == (1200, 630) and len(og_files) == 70, f"OG images: {len(og_files)} PNG · home {og_home}")

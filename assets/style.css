@@ -1,7 +1,7 @@
 @layer reset, astryx-base, astryx-theme, genrank-overrides;
 @layer genrank-overrides {
 /* ═══════════════════════════════════════════════════════════════════════════
-   《1위인데, 못 봅니다》 — Art Direction v7 · 다크 시네마 · 3×3 포스터 카드
+   《AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?》 — Art Direction v8 · 다크 시네마 · 3×3 포스터 카드
    캔버스 #06070A < 섹션/컨트롤 #101218 < 카드/버튼 면 #181B24 (호버 #212531) 3단 표면 대비
    + 16:10 크롭 포스터 카드(볼 수 있음 풀컬러 · 무료 레드 배지 · 못 봄 회색 꺼짐)
    ───────────────────────────────────────────────────────────────────────────
@@ -1371,5 +1371,122 @@ dialog.astryx-drawer::backdrop { background: rgba(4, 5, 7, 0.74); -webkit-backdr
   .qpanel:not([hidden]) .podium__row, .qpanel:not([hidden]) .podium__tag, .qpanel:not([hidden]) .podium__meter i, .qpanel:not([hidden]) .qstat__track i { animation: none; transition: none; }
   .pcard:hover, .pcard:has(.pcard__open:focus-visible), .pcard:has(.pcard__open:active), .qa__item:hover { transform: none; }
   .pcard:hover .pcard__img { transform: scale(1.001); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v8 — 서비스명 교체 · 봤어요/찜 · 못 봄 대안 추천 · 최근작(2020~) · 오늘 뭐 보지? ·
+   검색 열기 정직 표기 · 모바일 390 제목 ↔ [↗] 원 여백 보정
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 서비스명 v8: 상단은 짧은 이름, 푸터는 전체 이름(좁은 화면에서는 줄바꿈 허용) ── */
+.foot .brand { white-space: normal; align-items: center; }
+.foot .brand__word { white-space: normal; line-height: 1.25; }
+
+/* ── 포스터 카드: 봤어요(우상단 체크 · 은은한 감쇠) / 찜(앰버) ── */
+.pcard__flags { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; pointer-events: none; }
+.pcard:has(.pcard__badge) .pcard__flags { top: 42px; }
+.pcard__done, .pcard__wishflag { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); animation: badgeIn 0.24s cubic-bezier(0.2, 0, 0, 1); }
+.pcard__done { background: rgba(6, 7, 10, 0.74); border: 1px solid rgba(255, 255, 255, 0.24); color: #F5F5F4; }
+.pcard__done svg { display: block; }
+.pcard__wishflag { background: rgba(232, 179, 106, 0.94); border: 1px solid rgba(240, 220, 180, 0.6); color: #1A1408; }
+.pcard__wishflag i { width: 5px; height: 5px; border-radius: 50%; background: #1A1408; }
+.pcard--watched:not(.pcard--off) .pcard__img { opacity: 0.78; filter: saturate(0.82) brightness(0.94); }
+.pcard--watched:not(.pcard--off) .pcard__title { color: #D9DCE1; }
+.pcard--watched:not(.pcard--off):hover .pcard__img { transform: scale(1.03); }
+
+/* ── 전체 44편 행: 봤음/찜 플래그 + 원탭 토글 ── */
+.row__act { gap: 4px; align-items: center; }
+.row__flag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.row__flag--watched { background: rgba(245, 245, 244, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); color: #E7E9EC; }
+.row__flag--wish { background: rgba(232, 179, 106, 0.94); border: 1px solid rgba(240, 220, 180, 0.6); color: #1A1408; }
+.row--watched .row__title { color: #C9CDD3; }
+.rowtog { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 9px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: #C3C8CE; font-family: var(--font-family-body); font-size: 12px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.rowtog:hover { background: rgba(245, 245, 244, 0.08); color: var(--color-text-primary); }
+.rowtog.is-on { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; font-weight: 700; }
+.rowtog--wish.is-on { background: #E8B36A; border-color: #E8B36A; color: #1A1408; }
+.rowtog:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .row { grid-template-columns: 30px 44px minmax(0, 1fr) minmax(160px, 272px) auto; }
+  .allworks .rows--all .row { grid-template-columns: 34px 46px minmax(0, 1fr) minmax(160px, 260px) auto; }
+}
+@media (max-width: 767px) {
+  .rowtog { display: none; }
+}
+
+/* ── 드로어·바텀시트: 봤어요 / 찜 1탭 체크 · 다시 뽑기 ── */
+.dw__marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.dwmark { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--color-border-emphasized); background: transparent; color: #C3C8CE; font-family: var(--font-family-body); font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.dwmark svg { display: block; }
+.dwmark:hover { color: var(--color-text-primary); border-color: var(--color-border-control); background: rgba(255, 255, 255, 0.05); }
+.dwmark.is-on { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; font-weight: 700; }
+.dwmark--wish.is-on { background: #E8B36A; border-color: #E8B36A; color: #1A1408; }
+.dwmark--pick { border-style: dashed; border-color: rgba(255, 255, 255, 0.3); }
+.dwmark:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
+@media (max-width: 767px) {
+  .dwmark { min-height: 44px; padding: 0 14px; }
+}
+
+/* ── 드로어·바텀시트: 「못 봄」일 때 내 OTT에서 대신 볼 작품 ── */
+.dw__rec { margin-top: 14px; padding: 12px 12px 10px; border: 1px solid var(--surface-edge); border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.dw__rec-k { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: -0.01em; color: #E7E9EC; }
+.dw__rec-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.5); }
+.dw__reclist { list-style: none; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.dw__recbtn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: rgba(255, 255, 255, 0.03); color: inherit; text-align: left; font-family: var(--font-family-body); cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.dw__recbtn:hover { background: var(--surface-2-hover); border-color: var(--surface-edge-strong); }
+.dw__recbtn:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
+.dw__recthumb { flex: none; width: 40px; height: 60px; border-radius: 4px; overflow: hidden; background: #0C0E13; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.dw__recthumb img { width: 100%; height: 100%; object-fit: cover; }
+.dw__recthumbalt { display: flex; align-items: flex-end; width: 100%; height: 100%; padding: 4px; font-size: 7.5px; line-height: 1.15; color: var(--color-text-secondary); }
+.dw__rectext { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.dw__rectext b { font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw__rectext em { display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 11.5px; color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw__recdot { flex: none; width: 5px; height: 5px; border-radius: 50%; }
+.dw__recdot--on { background: #4ADE80; }
+.dw__recdot--free { background: #FF453A; }
+.dw__recdot--off { background: #80858E; }
+.dw__recgo { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(245, 245, 244, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); color: #F5F5F4; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.dw__recnote { margin-top: 8px; font-size: 11.5px; color: var(--color-text-secondary); line-height: 1.5; }
+.dw__foot-note { flex: 1 1 100%; color: var(--color-text-secondary); }
+@media (max-width: 767px) {
+  .dw__recbtn { min-height: 56px; }
+}
+
+/* ── 빠른 필터: 최근작(2020~) 토글 + 안 본 것 / 찜 ── */
+#quickFilter { align-items: center; }
+.qftoggle.astryx-toggle-button { height: 36px; padding-inline: 14px; border-radius: 999px; border: 1px solid var(--color-border-emphasized); background: transparent; color: #D6DAE0; font-family: var(--font-family-body); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.qftoggle.astryx-toggle-button:hover { background: var(--surface-2-hover); color: var(--color-text-primary); }
+.qftoggle.astryx-toggle-button[data-is-pressed="true"], .qftoggle.astryx-toggle-button[aria-pressed="true"] { background: #F5F5F4; border-color: #F5F5F4; color: #0B0C0E; font-weight: 700; }
+
+/* ── 카드 헤더 우측: 「오늘 뭐 보지?」 1편 뽑기 ── */
+.rowshead { align-items: center; }
+/* 오늘 뭐 보지? 단추(30px)가 행 높이를 늘리지 않도록 위아래 -6px 상계 — 첫 화면 포스터 6장 유지 */
+.rowshead__side { display: flex; align-items: center; gap: 10px; margin-left: auto; margin-block: -6px; }
+.todaybtn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--surface-edge); background: var(--surface-2); color: var(--color-text-primary); font-family: var(--font-family-body); font-size: 12px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.todaybtn:hover { background: var(--surface-2-hover); border-color: var(--surface-edge-strong); }
+.todaybtn:active { transform: translateY(1px) scale(0.98); }
+.todaybtn:focus-visible { outline: 2px solid #F5F5F4; outline-offset: 2px; }
+.todaybtn svg { color: #E8B36A; }
+
+/* ── 짧은 토스트 (뽑기 안내) ── */
+.gtoast { position: fixed; left: 50%; bottom: 26px; z-index: 80; transform: translateX(-50%); max-width: min(92vw, 420px); padding: 11px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(16, 18, 24, 0.96); color: #F5F5F4; font-family: var(--font-family-body); font-size: 13px; font-weight: 600; letter-spacing: -0.01em; text-align: center; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.9); animation: swapIn 0.24s cubic-bezier(0.24, 1, 0.4, 1); }
+@media (min-width: 641px) {
+  body:has(dialog.astryx-drawer[open]) .gtoast { left: calc(50% - 260px); }
+}
+
+/* ── 모바일(≤767px): 05 강철의 연금술사 제목·부제 ↔ 우하단 [↗] 원 여백 보정
+      원 버튼 44px + 여백 → 정보 블록 padding-right 58px (원 버튼 왼쪽과 10px 간격) ── */
+@media (max-width: 767px) {
+  .pcard__info { padding: 0 58px 7px 8px; }
+  .pcard__avail { padding-right: 0; }
+  .pcard__flags { top: 6px; right: 6px; gap: 4px; }
+  .pcard:has(.pcard__badge) .pcard__flags { top: 38px; }
+  .pcard__done, .pcard__wishflag { height: 20px; padding: 0 6px; font-size: 10px; }
+  .rowshead { margin-top: 2px; margin-bottom: 2px; }
+  .rowshead__side { gap: 6px; margin-block: 0; }
+  .todaybtn { height: 44px; padding: 0 14px; font-size: 12.5px; }
+  #quickFilter .astryx-segmented-control { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #quickFilter .astryx-segmented-control-item { width: 100%; height: 44px; padding-inline: 2px; font-size: 12px; letter-spacing: -0.03em; }
+  .qftoggle.astryx-toggle-button { display: inline-flex; width: 100%; height: 44px; min-height: 44px; margin-top: 5px; padding-inline: 8px; font-size: 12.5px; }
+  .cards { margin-top: 2px; }
 }
 }

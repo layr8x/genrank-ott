@@ -1,5 +1,39 @@
 // 데이터 인덱스 · OTT 로고 경로 · 상태 판정 로직 (구 app.js 의 순수 로직을 이식)
 export const OTT_KEY_STORE = 'gr-ott:otts';
+// v8 — 로그인 없이 이 기기에만 저장하는 「봤어요 / 찜」
+export const WATCHED_KEY_STORE = 'gr-ott:watched';
+export const WISH_KEY_STORE = 'gr-ott:wishlist';
+// v8 — 「최근작(2020~)」 필터 기준 연도
+export const RECENT_YEAR = 2020;
+
+export function isRecentWork(w) {
+  return typeof w.year === 'number' && w.year >= RECENT_YEAR;
+}
+
+/* v8 — 실제 작품 직통 URL 인지(비어 있거나 검색 결과 페이지면 직통 아님).
+   availability.json 의 제공처에는 작품 직통 url 이 없고, 플랫폼 공식 검색 화면을 연다. */
+export function isDirectUrl(url) {
+  return !!url && !isSearchUrl(url);
+}
+
+/* v8 — 「못 봄」 작품 드로어의 「내 OTT에서 대신 볼 작품」 추천.
+   같은 분야에서 지금 고른 OTT 조합으로 볼 수 있거나 무료인 작품 1~2편 → 없으면 전체 44편 상위작에서 정직하게 대체. */
+export function altRecommendations(w, ds, ix, st) {
+  const p = primaryApp(w);
+  const okState = (x) => {
+    const c = stateOf(x, st, ix.OTT);
+    return c === 'on' || c === 'free';
+  };
+  const byTop = (a, b) => {
+    const pa = primaryApp(a);
+    const pb = primaryApp(b);
+    return pa.rank - pb.rank || (pb.score || 0) - (pa.score || 0) || (a.best_rank || 99) - (b.best_rank || 99);
+  };
+  const others = ds.works.filter((x) => x.id !== w.id);
+  const same = others.filter((x) => primaryApp(x).category === p.category && okState(x)).sort(byTop).slice(0, 2);
+  if (same.length) return {same: true, items: same};
+  return {same: false, items: others.filter(okState).sort(byTop).slice(0, 2)};
+}
 
 // 모든 OTT 로고는 투명 배경 단색 벡터 SVG (web/src/logos.json 단일 원본 · Logos.jsx / build_site.py 인라인 렌더).
 export const LOGO_SVG = new Set(['netflix', 'tving', 'coupangplay', 'wavve', 'disneyplus', 'watcha', 'laftel', 'youtube']);
@@ -42,17 +76,19 @@ export function watchInfo(w, st, ix) {
     /* v6.4 — actName: 버튼이 실제로 열리는 플랫폼 이름(href 의 주인). 드로어 버튼은 이 이름을 그대로 쓴다. */
     const first = matched[0];
     const actName = first ? ix.OTT_NAME[first.ott] || first.ott : '';
-    return {cls, where: nm, marks, href: first ? first.url : '', actLabel: '바로보기', actKind: 'on', short: nm, actName};
+    /* v8 — 직통 재생 URL 이 없고 공식 검색 화면을 열면 「검색 열기」로 정직하게 표기 */
+    const hrefOn = first ? first.url : '';
+    return {cls, where: nm, marks, href: hrefOn, actLabel: isDirectUrl(hrefOn) ? '바로보기' : '검색 열기', actKind: 'on', short: nm, actName, search: !isDirectUrl(hrefOn)};
   }
   if (cls === 'free') {
     if (free.length) {
       const fn = ottNames(free, ix.OTT_NAME).join(' · ');
       const first = free[0];
       const nm = ix.OTT_NAME[first.ott] || first.ott;
-      return {cls, where: fn + '에서 무료', marks: free.map((o) => o.ott).filter((k, i, a) => a.indexOf(k) === i), href: first.url, actLabel: nm === '유튜브' ? '유튜브' : nm, actKind: 'free', short: nm, actName: nm};
+      return {cls, where: fn + '에서 무료', marks: free.map((o) => o.ott).filter((k, i, a) => a.indexOf(k) === i), href: first.url, actLabel: nm === '유튜브' ? '유튜브' : nm, actKind: 'free', short: nm, actName: nm, search: !isDirectUrl(first.url)};
     }
     const yt = (ix.SEARCH && ix.SEARCH.youtube ? ix.SEARCH.youtube : 'https://www.youtube.com/results?search_query={q}').replace('{q}', encodeURIComponent(w.title));
-    return {cls, where: '유튜브 무료', marks: ['youtube'], href: yt, actLabel: '유튜브', actKind: 'free', short: '유튜브', actName: '유튜브'};
+    return {cls, where: '유튜브 무료', marks: ['youtube'], href: yt, actLabel: '유튜브', actKind: 'free', short: '유튜브', actName: '유튜브', search: true};
   }
   const checked = w.availability_checked !== false;
   let where;
@@ -71,7 +107,7 @@ export function watchInfo(w, st, ix) {
   offers.forEach((o) => {
     if (o.ott !== 'youtube' && marks.indexOf(o.ott) < 0) marks.push(o.ott);
   });
-  return {cls: 'off', where, marks, href: '', actLabel: '못 봄', actKind: 'off', short: '', actName: ''};
+  return {cls: 'off', where, marks, href: '', actLabel: '못 봄', actKind: 'off', short: '', actName: '', search: false};
 }
 
 /* v6 — 검색어가 제목·원제·분야(장르) 어디에든 걸리면 찾는다 */

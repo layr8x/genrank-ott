@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -12,9 +13,10 @@ import {HoverCard} from '@astryxdesign/core/HoverCard';
 import {Popover} from '@astryxdesign/core/Popover';
 
 import {
-  OTT_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
+  OTT_KEY_STORE, WATCHED_KEY_STORE, WISH_KEY_STORE, makeIndex, primaryApp, ottOffers, freeOffers, ottNames,
   stateOf, hasSelection, info, altKicker, catTag, objParticle, topicParticle, roParticle,
-  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl, classicReason,
+  watchInfo, matchesQuery, stateCounts, top1Stats, mentionGap, mentionVerdict, isSearchUrl, isDirectUrl, classicReason,
+  isRecentWork, altRecommendations,
 } from './logic.js';
 import {OttMark} from './Logos.jsx';
 
@@ -100,6 +102,23 @@ function loadState(OTT) {
   return {otts: [], none: false};
 }
 
+function loadIds(key) {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveIds(key, ids) {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 function useIsMobile(maxWidth = 640) {
   const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(`(max-width: ${maxWidth}px)`).matches);
   useEffect(() => {
@@ -137,14 +156,16 @@ const POSTER_POS = {
 };
 const posterPos = (w) => POSTER_POS[w.id] || '50% 25%';
 
-function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
+function PosterCard({w, rank, st, ix, onOpen, eager = false, watched = false, wished = false}) {
   const p = primaryApp(w);
   const wi = watchInfo(w, st, ix);
-  const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where} · 자세히 보기`;
+  const aria = `${w.title} — ${p.category_label} ${p.rank}위 · ${wi.where}${watched ? ' · 봤어요' : ''}${wished ? ' · 찜' : ''} · 자세히 보기`;
   const searchLink = isSearchUrl(wi.href);
   const goName = wi.actName || wi.short;
+  /* v8 — 직통 재생 URL 이 없으면 「검색 열기」로 정직하게 표기 */
+  const goVerb = isDirectUrl(wi.href) ? '바로보기' : '검색 열기';
   const linkTitle = searchLink ? `${goName} 검색 결과 페이지로 이동` : `${goName}에서 작품 페이지 열기`;
-  const linkAria = (wi.actKind === 'free' ? '유튜브에서 무료로 보기' : goName + '에서 바로보기') + (searchLink ? ' · OTT 검색 결과 페이지로 이동' : '');
+  const linkAria = searchLink ? `${goName}에서 검색 열기` : `${goName}에서 바로보기`;
   const availInner = (
     <>
       <span className={`pcard__dot pcard__dot--${wi.cls}`} aria-hidden="true" />
@@ -152,7 +173,7 @@ function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
     </>
   );
   return (
-    <li className={`pcard pcard--${wi.cls}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
+    <li className={`pcard pcard--${wi.cls}${watched ? ' pcard--watched' : ''}${wished ? ' pcard--wish' : ''}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
       <div className="pcard__media">
         {w.poster ? (
           <img
@@ -176,6 +197,23 @@ function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
         </span>
         {wi.cls === 'free' ? <span className="pcard__badge pcard__badge--free">무료</span> : null}
         {wi.cls === 'off' ? <span className="pcard__badge pcard__badge--off">못 봄</span> : null}
+        {watched || wished ? (
+          <span className="pcard__flags" aria-hidden="true">
+            {watched ? (
+              <span className="pcard__done" data-flag="watched">
+                <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false">
+                  <path d="M2.2 6.2l2.5 2.5 5-5.4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                봤음
+              </span>
+            ) : null}
+            {wished ? (
+              <span className="pcard__wishflag" data-flag="wish">
+                <i aria-hidden="true" />찜
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         <span className="pcard__scrim" aria-hidden="true" />
         <button
           className="pcard__open"
@@ -241,7 +279,7 @@ function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
                 title={linkTitle}
                 aria-label={`${w.title} — ${linkAria}`}
               >
-                <span className="pcard__gotext">바로보기</span> <span aria-hidden="true">↗</span>
+                <span className="pcard__gotext">{goVerb}</span> <span aria-hidden="true">↗</span>
               </a>
             ) : null}
           </p>
@@ -252,7 +290,7 @@ function PosterCard({w, rank, st, ix, onOpen, eager = false}) {
 }
 
 /* ── v6 컴팩트 행 — 44×64 포스터 썸네일 · 제목 · 상태 점 + OTT 마크 · 1탭 바로보기 ── */
-function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
+function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false, watched = false, wished = false, onToggleWatched, onToggleWish}) {
   const p = primaryApp(w);
   const wi = watchInfo(w, st, ix);
   /* v6.3 — 행 우측은 상태 점 + 텍스트 한 가지만. 마크와 텍스트를 두 번 나열하던 중복을 없앴다. */
@@ -260,8 +298,13 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
   /* v6.1 — 시청 버튼 링크는 OTT 검색 결과 페이지다(딥링크 없음). 제목·aria 로 정직하게 안내한다. */
   const searchLink = isSearchUrl(wi.href);
   const linkTitle = searchLink ? `${wi.short} 검색 결과 페이지로 이동` : `${wi.short}에서 작품 페이지 열기`;
-  const linkAria =
-    (wi.actKind === 'free' ? '유튜브에서 무료로 보기' : wi.short + '에서 바로보기') + (searchLink ? ' · OTT 검색 결과 페이지로 이동' : '');
+  const linkAria = searchLink
+    ? wi.actKind === 'free'
+      ? '유튜브에서 검색 열기'
+      : wi.short + '에서 검색 열기'
+    : wi.actKind === 'free'
+    ? '유튜브에서 무료로 보기'
+    : wi.short + '에서 바로보기';
   const openBtn = (cls, children, extra) =>
     onOpen ? (
       <button
@@ -290,7 +333,7 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
   );
 
   return (
-    <li className={`row row--${wi.cls}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
+    <li className={`row row--${wi.cls}${watched ? ' row--watched' : ''}${wished ? ' row--wish' : ''}`} data-work={w.id} data-rank={p.rank} data-group={p.group} data-cat={p.category}>
       <span className="row__rank tabular" aria-hidden="true">
         {String(rank).padStart(2, '0')}
       </span>
@@ -336,6 +379,16 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
               <span className="row__note">{w.note}</span>
             </>
           ) : null}
+          {watched ? (
+            <span className="row__flag row__flag--watched" data-flag="watched">
+              봤음
+            </span>
+          ) : null}
+          {wished ? (
+            <span className="row__flag row__flag--wish" data-flag="wish">
+              찜
+            </span>
+          ) : null}
         </p>
       </div>
       {wi.cls === 'free' ? (
@@ -360,6 +413,30 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
         <span className="row__avail">{availInner}</span>
       )}
       <div className="row__act">
+        {onToggleWatched ? (
+          <button
+            type="button"
+            className={'rowtog' + (watched ? ' is-on' : '')}
+            data-rowtog="watched"
+            aria-pressed={watched}
+            aria-label={`${w.title} 봤어요`}
+            onClick={() => onToggleWatched(w.id)}
+          >
+            봤어요
+          </button>
+        ) : null}
+        {onToggleWish ? (
+          <button
+            type="button"
+            className={'rowtog rowtog--wish' + (wished ? ' is-on' : '')}
+            data-rowtog="wish"
+            aria-pressed={wished}
+            aria-label={`${w.title} 찜`}
+            onClick={() => onToggleWish(w.id)}
+          >
+            찜
+          </button>
+        ) : null}
         {wi.actKind === 'off' ? (
           <span className="watchbtn watchbtn--off" aria-label={`${w.title} — 지금은 볼 수 없어요`}>
             못 봄
@@ -384,7 +461,7 @@ function Row({w, rank, st, ix, onOpen, eager = false, showCatRank = false}) {
 /* ── 상세 드로어 내용 (v6.3 — 3블록 즉시 스캔) ─────────────────
    ① 포스터 + 제목 + 장르/연도 + [바로보기 ↗]  ② AI 한 줄 판정  ③ 언급 막대 목록
    긴 방법론·출처·유의사항은 하단 작은 1줄(출처: GenRank · TMDB)로만 남긴다. */
-function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
+function DrawerContent({w, ds, ix, st, onClose, sheet = false, watched = false, wished = false, onToggleWatched, onToggleWish, onRecOpen, fromPick = false, onRepick}) {
   const p = primaryApp(w);
   const cat = ix.catByKey[p.category];
   const i = info(w, st, ds, ix);
@@ -410,8 +487,12 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
   const allOttWhere = ottNames(ottOffers(w, ix.OTT), ix.OTT_NAME).join(' · ');
   const searchLink = isSearchUrl(wi.href);
   const linkTitle = searchLink ? `${wi.actName || wi.short} 검색 결과 페이지로 이동` : `${wi.actName || wi.short}에서 작품 페이지 열기`;
-  /* v6.4 — 드로어 버튼은 「바로보기」 같은 일반 말 대신 실제로 열리는 플랫폼 이름을 그대로 쓴다: 넷플릭스 ↗ · 티빙 ↗ */
-  const goLabel = wi.actName || (wi.actKind === 'free' ? '유튜브' : '바로보기');
+  /* v6.4 — 드로어 버튼은 실제로 열리는 플랫폼 이름을 그대로 쓴다: 넷플릭스 ↗ · 티빙 ↗
+     v8 — 직통 재생 URL 이 없으면 「넷플릭스 검색 ↗」처럼 검색임을 이름에 붙인다 */
+  const goBase = wi.actName || (wi.actKind === 'free' ? '유튜브' : '바로보기');
+  const goLabel = isDirectUrl(wi.href) ? goBase : `${goBase} 검색`;
+  /* v8 — 「못 봄」일 때 같은 분야(없으면 전체 상위작)에서 내 OTT로 볼 수 있는 대안 1~2편 */
+  const rec = i.cls === 'off' ? altRecommendations(w, ds, ix, st) : null;
   const others = wi.actKind === 'off' ? offers : offers.filter((o) => o.url !== wi.href);
 
   let voteRows = [];
@@ -428,6 +509,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
   const alsoLinks = others.map((o, oi) => {
     const nm = ix.OTT_NAME[o.ott] || o.ott;
     const free = o.kind === 'free' || o.kind === 'ads';
+    const alsoSearch = isSearchUrl(o.url);
     return (
       <a
         key={o.ott + oi}
@@ -435,11 +517,11 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
         href={o.url}
         target="_blank"
         rel="noopener noreferrer"
-        title={isSearchUrl(o.url) ? `${nm} 검색 결과 페이지로 이동` : `${nm}에서 작품 페이지 열기`}
-        aria-label={`${nm}에서 열기${isSearchUrl(o.url) ? ' · 검색 결과 페이지로 이동' : ''}`}
+        title={alsoSearch ? `${nm} 검색 결과 페이지로 이동` : `${nm}에서 작품 페이지 열기`}
+        aria-label={alsoSearch ? `${nm}에서 검색 열기 · 검색 결과 페이지로 이동` : `${nm}에서 열기`}
       >
         <OttMark k={o.ott} size={13} className="dw__alsomark" />
-        {nm} <span aria-hidden="true">↗</span>
+        {alsoSearch ? `${nm} 검색` : nm} <span aria-hidden="true">↗</span>
       </a>
     );
   });
@@ -477,6 +559,38 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
               {i.cls === 'on' ? allOttWhere : wi.where}
             </span>
           </div>
+          {/* v8 — 봤어요 / 찜 1탭 로컬 체크 (로그인 없이 이 기기에만 저장) */}
+          <div className="dw__marks" role="group" aria-label="봤어요와 찜">
+            <button
+              type="button"
+              className={'dwmark' + (watched ? ' is-on' : '')}
+              data-mark="watched"
+              aria-pressed={watched}
+              onClick={() => onToggleWatched && onToggleWatched(w.id)}
+            >
+              <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
+                <path d="M2.2 6.2l2.5 2.5 5-5.4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              봤어요
+            </button>
+            <button
+              type="button"
+              className={'dwmark dwmark--wish' + (wished ? ' is-on' : '')}
+              data-mark="wish"
+              aria-pressed={wished}
+              onClick={() => onToggleWish && onToggleWish(w.id)}
+            >
+              <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
+                <path d="M3 1.6h6a.8.8 0 0 1 .8.8v8.2L6 8.4 2.2 10.6V2.4a.8.8 0 0 1 .8-.8z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+              </svg>
+              찜
+            </button>
+            {fromPick ? (
+              <button type="button" className="dwmark dwmark--pick" data-mark="pick" onClick={onRepick}>
+                다시 뽑기
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
       <div className="dw__body">
@@ -489,12 +603,56 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={linkTitle}
-                aria-label={`${w.title} — ${goLabel}에서 보기${searchLink ? ' · OTT 검색 결과 페이지로 이동' : ''}`}
+                aria-label={`${w.title} — ${goLabel.replace(' 검색', '')}에서 보기${searchLink ? ' · 검색 결과 페이지로 이동' : ''}`}
               >
                 {goLabel} <span aria-hidden="true">↗</span>
               </a>
             ) : null}
             {alsoLinks}
+          </div>
+        ) : null}
+
+        {rec && rec.items.length ? (
+          <div className="dw__rec" data-rec="1" data-rec-same={rec.same ? '1' : '0'}>
+            <p className="dw__rec-k">
+              <span className="dw__rec-dot" aria-hidden="true" />내 OTT에서 대신 볼 작품
+            </p>
+            <ul className="dw__reclist">
+              {rec.items.map((x) => {
+                const xp = primaryApp(x);
+                const xw = watchInfo(x, st, ix);
+                return (
+                  <li key={x.id}>
+                    <button
+                      type="button"
+                      className="dw__recbtn"
+                      data-rec-work={x.id}
+                      aria-label={`${x.title} — ${xw.where} · 이 작품 상세로 보기`}
+                      onClick={() => onRecOpen && onRecOpen(x.id)}
+                    >
+                      <span className="dw__recthumb" aria-hidden="true">
+                        {x.poster ? (
+                          <img src={x.poster} alt="" width="44" height="66" loading="lazy" decoding="async" />
+                        ) : (
+                          <span className="dw__recthumbalt">{altKicker(x)}</span>
+                        )}
+                      </span>
+                      <span className="dw__rectext">
+                        <b>{x.title}</b>
+                        <em>
+                          <i className={`dw__recdot dw__recdot--${xw.cls}`} aria-hidden="true" />
+                          {xw.where} · {xp.category_label} {xp.rank}위
+                        </em>
+                      </span>
+                      <span className="dw__recgo">
+                        보기 <span aria-hidden="true">→</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {!rec.same ? <p className="dw__recnote">같은 분야에 없어 전체 상위작에서 골랐어요</p> : null}
           </div>
         ) : null}
 
@@ -527,6 +685,7 @@ function DrawerContent({w, ds, ix, st, onClose, sheet = false}) {
           <span title="포스터·배경 이미지: TMDB — This product uses the TMDB API but is not endorsed or certified by TMDB.">
             출처: <a href={w.genrank_url} target="_blank" rel="noopener noreferrer">GenRank</a> · TMDB
           </span>
+          <span className="dw__foot-note">플랫폼 직통 재생 URL 대신 공식 검색 화면을 열어요.</span>
           <a href={`w/${w.id}/index.html`}>작품 페이지 →</a>
         </p>
       </div>
@@ -545,6 +704,13 @@ export default function HomeApp({ds}) {
   const [allOpen, setAllOpen] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [copied, setCopied] = useState(false);
+  /* v8 — 봤어요 / 찜 (localStorage) · 최근작(2020~) 토글 · 오늘 뭐 보지? 뽑기 · 토스트 */
+  const [watched, setWatched] = useState(() => loadIds(WATCHED_KEY_STORE));
+  const [wish, setWish] = useState(() => loadIds(WISH_KEY_STORE));
+  const [recentOnly, setRecentOnly] = useState(false);
+  const [pickId, setPickId] = useState(null);
+  const [toastMsg, setToastMsg] = useState('');
+  const toastTimer = useRef(null);
   /* v7.2.1 — 모바일(≤767px): 1줄 컴팩트 필터 바 + 접히는 패널(ott·빠른 필터) + 슬라이드 검색 */
   const [mOpen, setMOpen] = useState(false);
   const [mSearch, setMSearch] = useState(false);
@@ -565,7 +731,31 @@ export default function HomeApp({ds}) {
     syncUrl(st);
   }, [st]);
 
-  useEffect(() => () => clearTimeout(copiedTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(copiedTimer.current);
+    clearTimeout(toastTimer.current);
+  }, []);
+
+  /* v8 — 봤어요 / 찜을 이 기기의 localStorage 에 바로 저장한다 (로그인 0) */
+  useEffect(() => {
+    saveIds(WATCHED_KEY_STORE, watched);
+  }, [watched]);
+  useEffect(() => {
+    saveIds(WISH_KEY_STORE, wish);
+  }, [wish]);
+  const watchedSet = useMemo(() => new Set(watched), [watched]);
+  const wishSet = useMemo(() => new Set(wish), [wish]);
+  const toggleWatched = useCallback((id) => {
+    setWatched((prev) => (prev.indexOf(id) >= 0 ? prev.filter((x) => x !== id) : [...prev, id]));
+  }, []);
+  const toggleWish = useCallback((id) => {
+    setWish((prev) => (prev.indexOf(id) >= 0 ? prev.filter((x) => x !== id) : [...prev, id]));
+  }, []);
+  const showToast = useCallback((msg) => {
+    setToastMsg(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(''), 2800);
+  }, []);
 
   /* v7.1 — 키보드: 「/」 를 누르면 검색창으로, 검색 중 Esc 를 누르면 검색어를 지운다 */
   useEffect(() => {
@@ -661,46 +851,56 @@ export default function HomeApp({ds}) {
 
   const statusOk = useCallback(
     (w) => {
-      if (!hasSelection(st) && status === 'all') return true;
       const s = stateOf(w, st, ix.OTT);
       if (status === 'all') return true;
       if (status === 'watch') return s === 'on';
       if (status === 'free') return s === 'free';
       if (status === 'miss') return s === 'off';
+      if (status === 'unwatched') return !watchedSet.has(w.id);
+      if (status === 'wish') return wishSet.has(w.id);
       return true;
     },
-    [st, status, ix]
+    [st, status, ix, watchedSet, wishSet]
   );
 
   /* v6.1 — 검색어가 있으면 44편 전체에서 먼저 검색 결과 집합을 만들고,
-     빠른 필터 카운트(전체·볼 수 있음·무료·못 봄)는 그 검색 결과 안에서 센다. */
+     빠른 필터 카운트는 그 검색 결과(＋최근작 토글) 안에서 센다.
+     v8 — 안 본 것 · 찜 개수도 같은 기준으로 실시간 연동. */
   const searchBase = useMemo(
     () => (searching ? ds.works.filter((w) => matchesQuery(w, q, ix)) : []),
     [searching, ds, q, ix]
   );
-  const searchCounts = useMemo(() => (searching ? stateCounts(searchBase, st, ix) : null), [searching, searchBase, st, ix]);
-  const pillCounts = searching ? searchCounts : {total: top1.length, watch: countsTop1.watch, free: countsTop1.free, miss: countsTop1.miss};
+  const pool = searching ? searchBase : top1;
+  const recentPool = useMemo(() => (recentOnly ? pool.filter(isRecentWork) : pool), [pool, recentOnly]);
+  const pillCounts = useMemo(() => {
+    const c = stateCounts(recentPool, st, ix);
+    c.unwatched = recentPool.filter((w) => !watchedSet.has(w.id)).length;
+    c.wish = recentPool.filter((w) => wishSet.has(w.id)).length;
+    return c;
+  }, [recentPool, st, ix, watchedSet, wishSet]);
 
   /* 9편 목록 — 검색어가 있으면 44편 전체의 검색 결과 안에서 빠른 필터를 적용한다 */
   const listRows = useMemo(() => {
     if (searching) {
-      return searchBase
+      return recentPool
         .filter((w) => statusOk(w))
         .sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b));
     }
-    return top1.filter((w) => statusOk(w));
-  }, [searching, searchBase, top1, statusOk, q, ix, catIdx]);
+    return recentPool.filter((w) => statusOk(w));
+  }, [searching, recentPool, statusOk, catIdx]);
 
-  const listScope = searching ? '검색 결과' : status === 'all' ? '이번 주 1위' : status === 'watch' ? '볼 수 있는 1위' : status === 'free' ? '무료로 볼 수 있는 1위' : '볼 수 없는 1위';
+  const baseScope = status === 'all' ? '이번 주 1위' : status === 'watch' ? '볼 수 있는 1위' : status === 'free' ? '무료로 볼 수 있는 1위' : status === 'miss' ? '볼 수 없는 1위' : status === 'unwatched' ? '안 본 1위' : '찜한 1위';
+  const listScope = searching ? '검색 결과' : recentOnly ? (status === 'all' ? '최근작(2020~) 1위' : `최근작 ${baseScope}`) : baseScope;
 
   /* 44편 전체 목록 */
   const allBase = useMemo(
     () => ds.works.filter((w) => (group === 'all' || primaryApp(w).group === group) && matchesQuery(w, q, ix)),
     [ds, group, q, ix]
   );
+  const allPool = useMemo(() => (recentOnly ? allBase.filter(isRecentWork) : allBase), [allBase, recentOnly]);
   const allRows = useMemo(
-    () => allBase.filter((w) => statusOk(w)).sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b)),
-    [allBase, statusOk, catIdx]
+    () => allPool.filter((w) => statusOk(w)).sort((a, b) => primaryApp(a).rank - primaryApp(b).rank || catIdx(a) - catIdx(b)),
+    [allPool, statusOk, catIdx]
   );
 
   /* ── 칩 값 ── */
@@ -842,15 +1042,19 @@ export default function HomeApp({ds}) {
       const names = st.otts.map((k) => ix.OTT_NAME[k]);
       base = names.length <= 2 ? names.join(' + ') : `${names[0]} + ${names[1]} 외 ${names.length - 2}곳`;
     } else base = '내 OTT · 전체';
-    const stShort = status === 'watch' ? '볼 수 있음' : status === 'free' ? '무료' : status === 'miss' ? '못 봄' : '';
-    return stShort ? `${base} · ${stShort}` : base;
-  }, [st, status, ix]);
+    const stShort = status === 'watch' ? '볼 수 있음' : status === 'free' ? '무료' : status === 'miss' ? '못 봄' : status === 'unwatched' ? '안 본 것' : status === 'wish' ? '찜' : '';
+    const parts = [base];
+    if (stShort) parts.push(stShort);
+    if (recentOnly) parts.push('최근작');
+    return parts.join(' · ');
+  }, [st, status, ix, recentOnly]);
 
   /* v7.2.1 — 모바일 패널 「초기화」: OTT 선택·빠른 필터·검색어를 모두 처음 상태로 */
   const resetAllFilters = () => {
     setSt({otts: [], none: false});
     setStatus('all');
     setQuery('');
+    setRecentOnly(false);
   };
 
   /* v7.2 — 선택 조합이 「전체」가 아닐 때만 보이는 「링크 복사」: 현재 조합 URL 을 클립보드로 */
@@ -865,18 +1069,53 @@ export default function HomeApp({ds}) {
     });
   }, [st]);
 
-  /* v7.2 — 전체 44편 우측 카운트: 선택 OTT·분야 필터까지 반영한 실시간 수치 */
-  const allBaseCounts = useMemo(() => stateCounts(allBase, st, ix), [allBase, st, ix]);
+  /* v7.2 — 전체 44편 우측 카운트: 선택 OTT·분야 필터·최근작까지 반영한 실시간 수치 */
+  const allBaseCounts = useMemo(() => stateCounts(allPool, st, ix), [allPool, st, ix]);
   const allCountText = !hasSel
-    ? `${allBase.length}편`
+    ? `${allPool.length}편`
     : st.none
-    ? `${allBase.length}편 중 ${allBaseCounts.free}편 무료`
-    : `${allBase.length}편 중 ${allBaseCounts.watch}편 볼 수 있음`;
+    ? `${allPool.length}편 중 ${allBaseCounts.free}편 무료`
+    : `${allPool.length}편 중 ${allBaseCounts.watch}편 볼 수 있음`;
+
+  /* v8 — 「오늘 뭐 보지?」: 지금 조건으로 볼 수 있거나 무료인 작품 중 안 본 작품 하나를 뽑아 드로어로 연다.
+     모두 봤으면 짧은 안내 뒤 전체(볼 수 있는 작품)에서 뽑는다. */
+  const pickToday = useCallback(() => {
+    const eligible = ds.works.filter((w) => {
+      const s = stateOf(w, st, ix.OTT);
+      return s === 'on' || s === 'free';
+    });
+    if (!eligible.length) {
+      showToast('지금 조건에서 볼 수 있는 작품이 없어요');
+      return;
+    }
+    const unseen = eligible.filter((w) => !watchedSet.has(w.id));
+    let cand = unseen;
+    if (!unseen.length) {
+      showToast('안 본 작품을 다 보셨네요! 전체에서 뽑았어요');
+      cand = eligible;
+    }
+    if (cand.length > 1 && openId) {
+      const next = cand.filter((w) => w.id !== openId);
+      if (next.length) cand = next;
+    }
+    const pick = cand[Math.floor(Math.random() * cand.length)];
+    setPickId(pick.id);
+    setOpenId(pick.id);
+  }, [ds, st, ix, watchedSet, openId, showToast]);
 
   /* ── 드로어 ── */
   const openWork = openId ? workById[openId] : null;
   if (openWork) lastWork.current = openWork;
   const shownWork = openWork || lastWork.current;
+  const fromPick = !!openId && pickId === openId;
+  const closeWork = () => {
+    setOpenId(null);
+    setPickId(null);
+  };
+  const switchWork = (id) => {
+    setPickId(null);
+    setOpenId(id);
+  };
 
   useEffect(() => {
     const els = Array.from(document.querySelectorAll('body > header, body > main, body > footer'));
@@ -908,6 +1147,7 @@ export default function HomeApp({ds}) {
   const resetFilters = () => {
     setStatus('all');
     setQuery('');
+    setRecentOnly(false);
   };
 
   /* ── 목록 빈 상태 ── */
@@ -918,6 +1158,15 @@ export default function HomeApp({ds}) {
     if (searching) {
       title = `「${query.trim()}」에 맞는 작품이 없어요`;
       txt = '제목이나 장르를 다르게 입력하거나 검색어를 지워 보세요.';
+    } else if (status === 'unwatched') {
+      title = recentOnly ? '최근작 1위를 모두 보셨어요' : '1위 작품을 모두 보셨어요';
+      txt = '전체 44편에서 안 본 작품을 찾아보세요.';
+    } else if (status === 'wish') {
+      title = '찜한 작품이 없어요';
+      txt = '작품을 열어 「찜」을 누르면 여기에 모여요.';
+    } else if (recentOnly && status === 'all') {
+      title = '2020년 이후 1위 작품이 없어요';
+      txt = '「최근작(2020~)」을 끄고 전체 1위를 확인해 보세요.';
     } else if (st.none && status === 'watch') {
       title = '구독 없이 볼 수 있는 1위가 없어요';
       txt = '유튜브 무료를 눌러 무료로 볼 수 있는 작품을 확인해 보세요.';
@@ -932,7 +1181,7 @@ export default function HomeApp({ds}) {
       txt = '조건을 “전체”로 돌려 보세요.';
     }
     return {title, txt};
-  }, [listRows.length, st, status, q, query, ix, searching]);
+  }, [listRows.length, st, status, q, query, ix, searching, recentOnly]);
 
   /* ── 44편 전체 커버리지 ── */
   const cover = useMemo(() => minCover(top1, ix.OTT), [top1, ix]);
@@ -958,7 +1207,7 @@ export default function HomeApp({ds}) {
               </span>
             </p>
             <h1 className="dash__h1" id="h1">
-              AI 6곳이 꼽은 1위
+              AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?
             </h1>
             <p className="dash__sub">내 OTT를 고르면 못 보는 작품이 바로 보여요.</p>
           </div>
@@ -1124,7 +1373,19 @@ export default function HomeApp({ds}) {
                       <SegmentedControlItem value="watch" label={`볼 수 있음 (${pillCounts.watch})`} />
                       <SegmentedControlItem value="free" label={`무료 (${pillCounts.free})`} />
                       <SegmentedControlItem value="miss" label={`못 봄 (${pillCounts.miss})`} />
+                      <SegmentedControlItem value="unwatched" label={`안 본 것 (${pillCounts.unwatched})`} />
+                      <SegmentedControlItem value="wish" label={`찜 (${pillCounts.wish})`} />
                     </SegmentedControl>
+                    <ToggleButton
+                      className="qftoggle"
+                      label="최근작(2020~)"
+                      tooltip="2020년 이후 작품만 보기"
+                      isPressed={recentOnly}
+                      onPressedChange={setRecentOnly}
+                      size="sm"
+                    >
+                      최근작(2020~)
+                    </ToggleButton>
                   </div>
                   <div className="bar__search" id="searchBox">
                     <TextInput label="제목 또는 장르로 찾기" isLabelHidden type="search" placeholder="제목 또는 장르 검색…" value={query} onChange={setQuery} />
@@ -1145,23 +1406,62 @@ export default function HomeApp({ds}) {
             <h2 className="rowshead__t">
               <span id="listScope">{listScope}</span> <span className="rowshead__n" id="listCount">{listRows.length}편</span>
             </h2>
-            {searching ? (
-              <button type="button" className="linkbtn" onClick={() => setQuery('')}>
-                검색 지우기 ×
+            <div className="rowshead__side">
+              {searching ? (
+                <button type="button" className="linkbtn" onClick={() => setQuery('')}>
+                  검색 지우기 ×
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="todaybtn"
+                id="todayPick"
+                onClick={pickToday}
+                aria-label="오늘 뭐 보지? 내 OTT에서 볼 수 있는 안 본 작품 하나 뽑기"
+              >
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false">
+                  <path d="M2 4.5h8.2M7.6 2l2.5 2.5-2.5 2.5M14 11.5H5.8M8.4 9l-2.5 2.5L8.4 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                오늘 뭐 보지?
               </button>
-            ) : null}
+            </div>
           </div>
           {searching ? (
             <ol className="rows" id="topGrid" aria-label="검색 결과">
               {listRows.map((w, idx) => (
-                <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} eager={idx === 0} />
+                <Row
+                  key={w.id}
+                  w={w}
+                  rank={idx + 1}
+                  showCatRank
+                  st={st}
+                  ix={ix}
+                  onOpen={setOpenId}
+                  eager={idx === 0}
+                  watched={watchedSet.has(w.id)}
+                  wished={wishSet.has(w.id)}
+                  onToggleWatched={toggleWatched}
+                  onToggleWish={toggleWish}
+                />
               ))}
             </ol>
           ) : (
             <ul className="cards" id="topGrid" aria-label="이번 주 1위 작품 목록">
               {listRows.map((w) => {
                 const rk = listRanks[w.id] || 1;
-                return <PosterCard key={w.id} w={w} rank={rk} st={st} ix={ix} onOpen={setOpenId} eager={rk === 1} />;
+                return (
+                  <PosterCard
+                    key={w.id}
+                    w={w}
+                    rank={rk}
+                    st={st}
+                    ix={ix}
+                    onOpen={setOpenId}
+                    eager={rk === 1}
+                    watched={watchedSet.has(w.id)}
+                    wished={wishSet.has(w.id)}
+                  />
+                );
               })}
             </ul>
           )}
@@ -1216,7 +1516,19 @@ export default function HomeApp({ds}) {
                 </div>
                 <ol className="rows rows--all" id="allGrid" aria-label={`전체 ${ds.works.length}편 목록`}>
                   {allRows.map((w, idx) => (
-                    <Row key={w.id} w={w} rank={idx + 1} showCatRank st={st} ix={ix} onOpen={setOpenId} />
+                    <Row
+                      key={w.id}
+                      w={w}
+                      rank={idx + 1}
+                      showCatRank
+                      st={st}
+                      ix={ix}
+                      onOpen={setOpenId}
+                      watched={watchedSet.has(w.id)}
+                      wished={wishSet.has(w.id)}
+                      onToggleWatched={toggleWatched}
+                      onToggleWish={toggleWish}
+                    />
                   ))}
                 </ol>
                 {allRows.length === 0 ? <p className="note allboard__empty">이 분야·조건에 맞는 작품이 없어요.</p> : null}
@@ -1334,31 +1646,76 @@ export default function HomeApp({ds}) {
         </div>
       </section>
 
-      {isMobile ? (
-        <BottomSheet
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <>
+              {isMobile ? (
+                <BottomSheet
           isOpen={!!openWork}
           onOpenChange={(o) => {
-            if (!o) setOpenId(null);
+            if (!o) closeWork();
           }}
           label={shownWork ? `${shownWork.title} 상세` : '작품 상세'}
           height="tall"
           padding={0}
         >
-          {shownWork ? <DrawerContent w={shownWork} ds={ds} ix={ix} st={st} onClose={() => setOpenId(null)} sheet /> : null}
+          {shownWork ? (
+            <DrawerContent
+              key={shownWork.id}
+              w={shownWork}
+              ds={ds}
+              ix={ix}
+              st={st}
+              onClose={closeWork}
+              sheet
+              watched={watchedSet.has(shownWork.id)}
+              wished={wishSet.has(shownWork.id)}
+              onToggleWatched={toggleWatched}
+              onToggleWish={toggleWish}
+              onRecOpen={switchWork}
+              fromPick={fromPick}
+              onRepick={pickToday}
+            />
+          ) : null}
         </BottomSheet>
       ) : (
         <Drawer
           isOpen={!!openWork}
           onOpenChange={(o) => {
-            if (!o) setOpenId(null);
+            if (!o) closeWork();
           }}
           label={shownWork ? `${shownWork.title} 상세` : '작품 상세'}
           width={520}
           padding={0}
         >
-          {shownWork ? <DrawerContent w={shownWork} ds={ds} ix={ix} st={st} onClose={() => setOpenId(null)} /> : null}
+          {shownWork ? (
+            <DrawerContent
+              key={shownWork.id}
+              w={shownWork}
+              ds={ds}
+              ix={ix}
+              st={st}
+              onClose={closeWork}
+              watched={watchedSet.has(shownWork.id)}
+              wished={wishSet.has(shownWork.id)}
+              onToggleWatched={toggleWatched}
+              onToggleWish={toggleWish}
+              onRecOpen={switchWork}
+              fromPick={fromPick}
+              onRepick={pickToday}
+            />
+          ) : null}
         </Drawer>
-      )}
+              )}
+              {toastMsg ? (
+                <div className="gtoast" id="liveToast" role="status" aria-live="polite">
+                  {toastMsg}
+                </div>
+              ) : null}
+            </>,
+            document.body
+          )
+        : null}
     </>
   );
 }

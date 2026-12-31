@@ -3,13 +3,13 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 
 import {OTT_KEY_STORE, makeIndex} from './logic.js';
 import {OttMark} from './Logos.jsx';
-import {computeReceipt, computeCancelSim, won} from './receipt.js';
+import {computeReceipt, computeCancelSim, won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL} from './receipt.js';
 import PRICING from './ott_pricing.json';
 import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
 
 /* v13 — 첫 화면 = 「내 OTT 해지 영수증」 하나. 상황 스위치 문장(scripts/build_site.py MOMENTS 와 같은 문장) */
 const MOMENTS = [
-  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 버튼을 누르기 전 — 이 OTT로 AI 6곳 1위 9편 가운데 몇 편을 볼 수 있는지 30초 만에 영수증으로 뽑아 드려요.'},
+  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에'},
   {key: 'pay', label: '결제 직전 30초', text: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.'},
   {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
 ];
@@ -136,8 +136,63 @@ function SimBand({sim, onReset, onApply}) {
   );
 }
 
+/* ── v13.1 교체 처방 블록 (scripts/receipt.py swap_block 과 같은 DOM·문장) ── */
+function SwapBlock({swap, onApply}) {
+  return (
+    <div className="rcpt__swap" data-rcpt-swap data-to={swap.to_keys.join(',')}>
+      <div className="rcpt__swaptxt">
+        <span className="rcpt__swaptag">교체 처방</span>
+        <b className="rcpt__swaproute" data-swap-route>{swap.route}</b>
+        <span className="rcpt__swapgain">
+          <b data-swap-save>{swap.save_text}</b> · <b data-swap-add>{swap.add_text}</b>
+          {swap.top1_text ? <> · <span data-swap-top1>{swap.top1_text}</span></> : null}
+        </span>
+      </div>
+      <button type="button" className="rcpt__swapbtn" data-swap-apply onClick={onApply}>
+        {SWAP_APPLY_LABEL}
+      </button>
+    </div>
+  );
+}
+
+/* ── v13.1 파레토 최적 조합 미니 비교 (영수증 바로 아래 접이식) ── */
+function ParetoStrip({m, onApply}) {
+  const steps = m.pareto || [];
+  if (m.mode === 'empty' || !steps.length) return null;
+  const chain = steps.map((s) => `${s.cost_label} ${s.count_label}`).join(' → ');
+  return (
+    <details className="rcpt__pareto" data-rcpt-pareto>
+      <summary className="rcpt__pareto-sum">
+        <span className="rcpt__pareto-k">파레토 최적 조합</span>
+        <span className="rcpt__pareto-v">예산별 최다 커버 {steps.length}단계</span>
+        <svg className="rcpt__pareto-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <p className="rcpt__pareto-chain">{chain}</p>
+      <div className="rcpt__pareto-list" role="group" aria-label="예산별 파레토 최적 조합 — 누르면 영수증에 적용">
+        {steps.map((s) => (
+          <button
+            key={s.free ? 'free' : s.keys.join(',')}
+            type="button"
+            className={'rcpt__pc' + (s.current ? ' is-cur' : '')}
+            data-pareto-step={s.free ? 'free' : s.keys.join(',')}
+            aria-pressed={s.current ? 'true' : 'false'}
+            onClick={() => onApply(s)}
+          >
+            <span className="rcpt__pccost tabular">{s.cost_label}</span>
+            <b className="rcpt__pcname">{s.label}</b>
+            <span className="rcpt__pccount tabular">{s.count_label}</span>
+            <span className="rcpt__pcmeta">{s.meta}</span>
+          </button>
+        ))}
+      </div>
+    </details>
+  );
+}
+
 /* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle, onSimReset, onSimApply}) {
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle, onSimReset, onSimApply, onSwapApply}) {
   const checked = pricing.checked_at || m.checked_at || '';
   const basis = pricing.basis || m.basis || '';
   const footnote = pricing.footnote || m.footnote || '';
@@ -158,14 +213,14 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
   );
   const demoNote = demo ? (
     <p className="rcpt__demo" data-rcpt-demo>
-      <b>예시 미리보기</b> 티빙 + 디즈니+를 구독 중이라고 가정했어요. 위 OTT 칩을 누르면 내 영수증으로 바뀝니다.
+      <b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 위 칩 누르면 내 영수증
     </p>
   ) : null;
   const foot = (
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
       <p className="rcpt__src">
-        출처: GenRank.com {m.week_label} · 요금 확인 <span className="nw">{checked}</span> · {basis}
+        출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span className="nw">{checked}</span> · {basis}
       </p>
       <p className="rcpt__refresh" data-rcpt-refresh>
         <span className="rcpt__refreshk" aria-hidden="true">↻</span>매주 월요일 06:00 자동 갱신
@@ -349,6 +404,12 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, onSimToggle,
           <span className="rcpt__rxk">처방</span>
           <b>{m.prescription}</b>
         </p>
+        {m.mode === 'selected' && m.swap ? <SwapBlock swap={m.swap} onApply={onSwapApply} /> : null}
+        {m.mode === 'selected' && m.pareto_optimal ? (
+          <p className="rcpt__pareto-ok" data-rcpt-pareto-ok>
+            <b>{m.pareto_text}</b> <span>월 {won(m.monthly)} 이하에서 {m.covered_all}편보다 많이 보는 조합이 없어요</span>
+          </p>
+        ) : null}
         <div className="rcpt__rule rcpt__rule--dash" aria-hidden="true" />
         {foot}
       </div>
@@ -385,7 +446,7 @@ export default function HeroApp({ds}) {
     const e = String(ds.meta.edition_date || '').match(/(\d+)월\s*(\d+)일/);
     const a = m ? `${m[1]} ${m[2]}주차` : ds.meta.week_label;
     const b = e ? `${e[1]}.${e[2]}` : '';
-    return b ? `${a} · ${b}` : a;
+    return b ? `${a} · ${b} · AI 6곳` : `${a} · AI 6곳`;
   }, [ds]);
 
   const chipValues = store.demo ? ['all'] : store.none ? ['none'] : store.otts.length ? store.otts : ['all'];
@@ -442,6 +503,13 @@ export default function HeroApp({ds}) {
   const onSimApply = useCallback(() => {
     if (sim) applySim(sim.kept);
   }, [sim]);
+  const onSwapApply = useCallback(() => {
+    if (rcpt.swap) select(rcpt.swap.to_keys, false);
+  }, [rcpt]);
+  const onParetoApply = useCallback((step) => {
+    if (step.free) select([], true);
+    else select(step.keys, false);
+  }, []);
 
   return (
     <section className="hx" id="top" aria-labelledby="h1">
@@ -506,7 +574,9 @@ export default function HeroApp({ds}) {
           onSimToggle={toggleSim}
           onSimReset={resetSim}
           onSimApply={onSimApply}
+          onSwapApply={onSwapApply}
         />
+        <ParetoStrip m={rcpt} onApply={onParetoApply} />
       </div>
     </section>
   );

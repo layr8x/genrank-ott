@@ -84,7 +84,7 @@ BACKDROPS = sum(1 for w in WORKS if w.get("backdrop"))
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
-from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr
+from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr
 from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
@@ -94,7 +94,7 @@ WSUM = VIRAL["week_summary"]
 DISCOVER = discover_cards(INSIGHTS)
 # v9 — 구체적인 순간 문구(홈 첫 줄 + 상황 스위치). web/src/logic.js MOMENTS 와 같은 문장.
 MOMENTS = [
-    {"key": "cancel", "label": "구독 해지 전", "text": "구독 해지 버튼을 누르기 전 — 이 OTT로 AI 6곳 1위 9편 가운데 몇 편을 볼 수 있는지 30초 만에 영수증으로 뽑아 드려요."},
+    {"key": "cancel", "label": "구독 해지 전", "text": "구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에"},
     {"key": "pay", "label": "결제 직전 30초", "text": "OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요."},
     {"key": "friday", "label": "금요일 밤", "text": "금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요."},
 ]
@@ -433,7 +433,7 @@ def week_compact() -> str:
     e = re.search(r"(\d+)월\s*(\d+)일", str(EDITION))
     a = f"{w.group(1)} {w.group(2)}주차" if w else str(WEEK)
     b = f"{e.group(1)}.{e.group(2)}" if e else ""
-    return f"{a} · {b}" if b else a
+    return f"{a} · {b} · AI 6곳" if b else f"{a} · AI 6곳"
 
 
 def footer(rel: str) -> str:
@@ -1499,7 +1499,9 @@ def build_home():
     chips += '<button class="chip chip--none" type="button" data-ott="none" aria-pressed="false">구독 없음</button>'
     # v13 — 첫 화면은 「예시 미리보기」(티빙 + 디즈니+ 구독 중이라고 가정) 영수증. 저장하지 않는 예시다.
     DEMO_ST = {"otts": ["tving", "disneyplus"], "none": False}
-    rcpt_ssr = render_receipt_ssr(compute_receipt(DATA, OTT_PRICING, DEMO_ST), demo=True)
+    demo_model = compute_receipt(DATA, OTT_PRICING, DEMO_ST)
+    rcpt_ssr = render_receipt_ssr(demo_model, demo=True)
+    pareto_ssr = render_pareto_ssr(demo_model)
 
     if miss == 0:
         vline = f"{free}편은 유튜브에서 무료로 볼 수 있어요" if free else f"{len(TOP1)}편 모두 볼 수 있어요"
@@ -1526,8 +1528,9 @@ def build_home():
         '<p class="hero__otth">내 OTT 고르기 — 지금은 예시(티빙 + 디즈니+)</p>'
         f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
         '</div>'
-        + rcpt_ssr +
-        '</div></section>\n'
+        + rcpt_ssr
+        + pareto_ssr
+        + '</div></section>\n'
     )
 
     # v7.2.1 — SSR 기본 상태는 React 와 같은 「접힌 모바일 필터」: 48px 1줄 바 + 접히는 패널(ott·빠른 필터)

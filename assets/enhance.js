@@ -236,7 +236,7 @@
     var mtext = document.getElementById('heroMoment');
     var moments = $$('.moment[data-moment]');
     var M = {
-      cancel: '구독 해지 버튼을 누르기 전 — 이 OTT로 AI 6곳 1위 9편 가운데 몇 편을 볼 수 있는지 30초 만에 영수증으로 뽑아 드려요.',
+      cancel: '구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에',
       pay: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.',
       friday: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'
     };

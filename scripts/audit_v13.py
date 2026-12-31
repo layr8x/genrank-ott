@@ -1,24 +1,17 @@
 #!/usr/bin/env python3
-"""v13 — 🧾 내 OTT 해지 영수증 주인공 + 원클릭 해지 시뮬레이터 + 부록 4탭 Playwright 감사.
+"""v13.1 — 🧾 내 OTT 해지 영수증 주인공 + 원클릭 해지 시뮬레이터 + 127조합 교체 처방·파레토 + 부록 4탭 Playwright 감사.
 
 로컬 HTTP 서버(contests/genrank-ott)로 실제 빌드 번들(assets/bundle/genrank.js)과 index.html 을 검사한다.
 
   A. 6해상도(320/360/390/768/1024/1440): 가로 넘침 0px · JS 오류 0 · 실패 요청 0 · .dash__score 0건 · 칩 8개
   B. 첫 화면(1440×900 · 390×844) = 영수증 하나:
-     헤드라인 「내 OTT 해지 영수증」 · 예시 미리보기(티빙+디즈니+) 빨간 「연 ₩84,000 낭비」 · 40~48px tabular-nums ·
-     영수증 전체가 폴드 안 · 부록은 닫힌 채 폴드 아래 · 순위 그리드·퀴즈·WoW 는 첫 화면에 없음(offsetParent null) ·
-     품목마다 [해지해 보기](모바일 터치 높이 ≥36px)
-  C. 원클릭 [해지해 보기] 실클릭:
-     ① 디즈니+ → 연 ₩84,000 절약 · 잃는 AI 1위 0편(없음) · 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000
-        + 품목 취소선·해지 시뮬 스탬프 · 다른 품목은 그대로 · 실제 선택/저장값 불변
-     ② [원래대로] → 시뮬 띠 사라지고 헤드라인 복귀
-     ③ 다시 디즈니+ 해지 → [이 조합으로 확정] → 티빙만 남음(편당 ₩324) · ?ott=tving · localStorage ["tving"]
-     ④ 넷플릭스 해지 → 잃는 AI 1위 7편(갯마을 차차차 · Breaking Bad 외 5편) · 25편 → 0편 (-25편) · 해지 후 월 ₩0
-     ⑤ 다중 해지(넷플릭스+티빙) → 값은 receipt.compute_cancel_sim 실측과 일치
-  D. 부록 4탭 실클릭: ① 판정 근거 44편(1위 9편 카드 · 전체 44편 펼침 · 드로어 GenRank 원문 ↗ · 봤어요 · 하나만 더)
-     ② AI 편향·사각지대(bias/supply/bucket/fact · AI 비교 히트맵) ③ 주간 변동·반전 퀴즈(3문항 답 보기 · WoW 3:3 · 한눈에)
-     ④ 데이터 출처·API(Q&A 7 · GenRank 링크 · 신선도 · 기술 상세)
-  E. 정적: 사진 저장/공유 PNG/download 0건 · 라팔텔 오타 0건 · SSR(index.html) v13 마크업 · data/.github 무관
+     헤드라인 「내 OTT 해지 영수증」 · 부제 「AI 6곳」 · 예시 미리보기(티빙+디즈니+) 빨간 「연 ₩84,000 낭비」 ·
+     영수증 전체+파레토 알약이 폴드 안 · 부록은 닫힌 채 폴드 아래 · 순위 그리드·퀴즈·WoW 는 첫 화면에 없음(offsetParent null) ·
+     품목마다 [해지해 보기](모바일 터치 높이 ≥36px) · 교체 처방(티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편) ·
+     출처 GenRank.com 2026-53주 ↗ 실제 링크(https://www.genrank.com/ko-kr · target _blank)
+  C. 원클릭 [해지해 보기] 실클릭(6시나리오) + v13.1 [이 조합 적용하기] · 파레토 단계 클릭 · 파레토 최적 ✓
+  D. 부록 4탭 실클릭
+  E. 정적: 사진 저장/공유 PNG/download 0건 · 라팔텔 오타 0건 · SSR(index.html) v13.1 마크업 · title/meta/부제 AI 6곳 · 교체 처방·파레토 6단계
 결과: docs/screenshots/audit-v13-report.json · 실패 시 exit 1.
 """
 from __future__ import annotations
@@ -213,11 +206,20 @@ def main() -> int:
                 copyBtn: q('[data-receipt-copy]') ? q('[data-receipt-copy]').textContent.trim() : null,
                 refreshTxt: q('[data-rcpt-refresh]') ? q('[data-rcpt-refresh]').innerText.replace(/\\s+/g, ' ').trim() : null,
                 srcTxt: q('.rcpt__src') ? q('.rcpt__src').innerText.replace(/\\s+/g, ' ').trim() : null,
+                srcLink: (() => { const a = q('.rcpt__src a.rcpt__srclink'); return a ? {href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), text: a.innerText.replace(/\\s+/g, ' ').trim()} : null; })(),
+                sub: q('#heroMoment') ? q('#heroMoment').innerText.replace(/\\s+/g, ' ').trim() : null,
+                title: document.title, metaDesc: (() => { const m = q('meta[name="description"]'); return m ? m.getAttribute('content') : null; })(),
+                swap: (() => { const w = q('[data-rcpt-swap]'); if (!w) return null; const t = (s) => { const e = w.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; return {to: w.dataset.to, route: t('[data-swap-route]'), save: t('[data-swap-save]'), add: t('[data-swap-add]'), top1: t('[data-swap-top1]'), btn: t('[data-swap-apply]'), box: (() => { const r = w.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width)}; })(), btnH: Math.round(w.querySelector('[data-swap-apply]').getBoundingClientRect().height)}; })(),
+                paretoOk: q('[data-rcpt-pareto-ok]') ? q('[data-rcpt-pareto-ok]').innerText.replace(/\\s+/g, ' ').trim() : null,
+                paretoBox: r('[data-rcpt-pareto]'),
+                paretoOpen: q('[data-rcpt-pareto]') ? q('[data-rcpt-pareto]').open : null,
+                paretoSum: q('.rcpt__pareto-sum') ? q('.rcpt__pareto-sum').innerText.replace(/\\s+/g, ' ').trim() : null,
                 vh: window.innerHeight,
               };
             }""")
             ok(d["h1"] == "내 OTT 해지 영수증", g, f"첫 화면 헤드라인 「내 OTT 해지 영수증」")
             ok(d["rcpt"] is not None and d["rcpt"]["bottom"] <= h, g, f"영수증 전체가 첫 화면 폴드 안 (bottom {d['rcpt']['bottom']} ≤ {h})")
+            ok(d["paretoBox"] is not None and d["paretoBox"]["bottom"] <= h and d["paretoOpen"] is False, g, f"파레토 최적 조합 알약(접힘)도 폴드 안 (bottom {d['paretoBox']['bottom'] if d['paretoBox'] else None} ≤ {h})")
             ok(d["rcpt"]["top"] >= 0, g, f"영수증 top {d['rcpt']['top']}")
             ok(480 <= d["rcpt"]["width"] <= 540 if w >= 1024 else d["rcpt"]["width"] >= 340, g, f"영수증 폭 {d['rcpt']['width']}px (데스크톱 480~540)")
             ok(d["hlKind"] == "partial_waste" and d["hlTone"] == "danger", g, f"헤드라인 kind/tone — {d['hlKind']}/{d['hlTone']}")
@@ -225,7 +227,16 @@ def main() -> int:
             ok(d["hvFs"] >= 40 and d["hvFs"] <= 52, g, f"메인 타이포 {d['hvFs']}px (40~48px tabular-nums)")
             ok(d["hlInPaper"] is True, g, "헤드라인이 감열지 안쪽에 머문다")
             ok(d["demoAttr"] == "1" and d["mode"] == "selected", g, f"기본 진입 = 예시 미리보기 (mode {d['mode']} · demo {d['demoAttr']})")
-            ok(d["demoVisible"] and "예시 미리보기" in d["demo"] and "티빙 + 디즈니+" in d["demo"], g, f"예시 띠 노출 — {d['demo']!r}")
+            ok(d["demoVisible"] and "예시 미리보기" in d["demo"] and "티빙+디즈니+" in d["demo"], g, f"예시 띠 노출 — {d['demo']!r}")
+            ok(d["sub"] is not None and "AI 6곳" in d["sub"] and len(d["sub"]) <= 60, g, f"h1 아래 부제에 「AI 6곳」 — {d['sub']!r}")
+            ok("AI 6곳" in (d["title"] or "") and "AI 6곳" in (d["metaDesc"] or ""), g, f"title·meta description 에 「AI 6곳」 — {d['title']!r}")
+            sw = d["swap"]
+            ok(sw is not None and sw["to"] == "netflix" and sw["route"] == "티빙+디즈니+ → 넷플릭스" and sw["save"] == "연 ₩66,000 절약" and sw["add"] == "+8편" and sw["top1"] == "AI 1위 +4편", g, f"교체 처방 강조 줄 — {sw}")
+            ok(sw is not None and sw["btn"] == "이 조합 적용하기" and sw["box"]["width"] > 300 and (w <= 400 or sw["btnH"] >= 30), g, f"[이 조합 적용하기] 1탭 버튼 — {sw['btn'] if sw else None}")
+            ok(d["paretoOk"] is None, g, "교체 처방이 있는 조합에서는 파레토 최적 ✓ 없음")
+            ok(d["paretoSum"] is not None and "파레토 최적 조합" in d["paretoSum"] and "예산별 최다 커버 6단계" in d["paretoSum"], g, f"파레토 최적 조합 미니 비교 요약 — {d['paretoSum']!r}")
+            sl = d["srcLink"]
+            ok(sl is not None and sl["href"] == "https://www.genrank.com/ko-kr" and sl["target"] == "_blank" and "noopener" in (sl["rel"] or "") and "GenRank.com 2026-53주" in sl["text"] and "↗" in sl["text"], g, f"영수증 출처 GenRank.com 2026-53주 클릭 링크 ↗ — {sl}")
             ok(d["appxHidden"] is True and d["appxToggleExpanded"] == "false", g, "부록은 닫힌 채 시작")
             ok(d["appx"]["top"] >= h, g, f"부록이 폴드 아래 (top {d['appx']['top']} ≥ {h})")
             ok(d["cardsVisible"] is False and d["quizVisible"] is False and d["wowVisible"] is False and d["wsumVisible"] is False, g, f"첫 화면에 순위 그리드·퀴즈·WoW 없음 (visible {d['cardsVisible']}/{d['quizVisible']}/{d['wowVisible']}/{d['wsumVisible']})")
@@ -366,6 +377,120 @@ def main() -> int:
         ok(s["saved"] == "₩202,800" and exp["saved_yearly"] == 202800, g, f"연 ₩202,800 절약 — {s['saved']!r}")
         ok(s["lost"] == "0편" and s["titles"] == "없음", g, f"잃는 AI 1위 0편 — {s['lost']} / {s['titles']}")
         ok(s["all"] == exp["all_line"] and s["after"] == exp["after_line"], g, f"전체 편수·요금 == 실측 — {s['all']} · {s['after']}")
+        ctx.close()
+
+        # ── C2. v13.1 교체 처방·파레토 최적 조합 실클릭 ──
+        def swap_state(pg):
+            return js(pg, """() => {
+              const t = (s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; };
+              const w = document.querySelector('[data-rcpt-swap]');
+              const h = document.querySelector('[data-rcpt-headline]');
+              return {
+                demo: document.querySelector('[data-receipt]').dataset.demo, mode: document.querySelector('[data-receipt]').dataset.mode,
+                url: location.search, ls: localStorage.getItem('gr-ott:otts'),
+                pressed: Array.from(document.querySelectorAll('#ottChips [data-is-pressed=\"true\"]')).map((e) => e.textContent.trim()),
+                items: Array.from(document.querySelectorAll('#receipt [data-rcpt-item]')).map((e) => e.dataset.rcptItem),
+                hkind: h ? h.dataset.kind : null, hval: t('.rcpt__hval'), hsub: t('.rcpt__hsub'),
+                swap: w ? {to: w.dataset.to, route: t('[data-swap-route]'), save: t('[data-swap-save]'), add: t('[data-swap-add]'), top1: t('[data-swap-top1]'), btn: t('[data-swap-apply]')} : null,
+                pok: t('[data-rcpt-pareto-ok]'), sim: !!document.querySelector('.rcpt__sim[data-sim]'),
+              };
+            }""")
+
+        def pareto_state(pg):
+            return js(pg, """() => {
+              const d = document.querySelector('[data-rcpt-pareto]');
+              if (!d) return null;
+              const steps = Array.from(d.querySelectorAll('[data-pareto-step]')).map((b) => ({
+                step: b.dataset.paretoStep, pressed: b.getAttribute('aria-pressed'), cur: b.classList.contains('is-cur'),
+                cost: b.querySelector('.rcpt__pccost').textContent.trim(), name: b.querySelector('.rcpt__pcname').textContent.trim(),
+                count: b.querySelector('.rcpt__pccount').textContent.trim(), meta: b.querySelector('.rcpt__pcmeta').textContent.trim(),
+              }));
+              return {open: d.open, chain: d.querySelector('.rcpt__pareto-chain') ? d.querySelector('.rcpt__pareto-chain').textContent.trim() : null,
+                sum: d.querySelector('.rcpt__pareto-sum').innerText.replace(/\\s+/g, ' ').trim(), steps};
+            }""")
+
+        # ① 예시 미리보기 → [이 조합 적용하기] → 넷플릭스 단독 (파레토 최적 ✓) → 파레토 단계 클릭
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "C2·교체처방적용"
+        exp_n = rc.compute_receipt(DS, PRICING, {"otts": ["netflix"], "none": False})
+        ok(js(pg, "() => document.querySelector('[data-rcpt-pareto]').open") is False, g, "파레토 미니 비교는 기본 접힘")
+        pg.click('[data-swap-apply]')
+        pg.wait_for_timeout(500)
+        s = swap_state(pg)
+        ok(s["demo"] == "0" and s["mode"] == "selected" and s["url"] == "?ott=netflix" and s["ls"] == '["netflix"]', g, f"[이 조합 적용하기] → 넷플릭스 단독 실제 선택 (?ott=netflix · ls {s['ls']})")
+        ok(s["items"] == ["netflix"] and len(s["pressed"]) == 1 and s["pressed"][0].startswith("넷플릭스"), g, f"품목·칩 = 넷플릭스 — {s['items']} / {s['pressed']}")
+        ok(s["swap"] is None and s["sim"] is False, g, "적용 후 교체 처방 줄 사라짐")
+        ok(s["hkind"] == "value" and s["hval"] == "₩280" and s["hsub"] == exp_n["headline"]["sub"], g, f"적용 후 헤드라인 「편당 ₩280」 — {s['hval']} · {s['hsub']}")
+        ok(s["pok"] == "동일 예산 최강 조합 ✓ 월 ₩7,000 이하에서 25편보다 많이 보는 조합이 없어요", g, f"파레토 최적이면 「동일 예산 최강 조합 ✓」 정직 표시 — {s['pok']!r}")
+        ok(s["pok"] == f"{exp_n['pareto_text']} 월 ₩{exp_n['monthly']:,} 이하에서 {exp_n['covered_all']}편보다 많이 보는 조합이 없어요", g, "파레토 최적 문구 == receipt 실측")
+        pg.click('.rcpt__pareto-sum')
+        pg.wait_for_timeout(350)
+        p = pareto_state(pg)
+        ok(p is not None and p["open"] is True, g, "파레토 알약 클릭 → 펼침")
+        ok(len(p["steps"]) == 6 and p["chain"] == " → ".join(f"{x['cost']} {x['count']}" for x in p["steps"]), g, f"파레토 6단계 · 연결 문장 — {p['chain']}")
+        got_steps = [(x["step"], x["cost"], x["name"], x["count"], x["meta"]) for x in p["steps"]]
+        ok(got_steps == [("free", "₩0", "무료", "무료 1편", "AI 1위 무료 1편"), ("tving", "₩5,500", "티빙", "17편", "AI 1위 3/9"), ("netflix", "₩7,000", "넷플릭스", "25편", "AI 1위 7/9"), ("netflix,tving", "₩12,500", "넷플릭스+티빙", "33편", "AI 1위 8/9"), ("netflix,tving,wavve", "₩18,000", "넷플릭스+티빙+웨이브", "35편", "AI 1위 8/9"), ("netflix,tving,wavve,watcha", "₩25,900", "넷플릭스+티빙+웨이브+왓챠", "36편", "AI 1위 8/9")], g, f"파레토 단계 값 실측 일치 — {got_steps}")
+        ok([x["step"] for x in p["steps"] if x["cur"]] == ["netflix"] and [x["step"] for x in p["steps"] if x["pressed"] == "true"] == ["netflix"], g, "현재 조합(넷플릭스) 단계만 강조")
+        pg.click('[data-pareto-step="tving"]')
+        pg.wait_for_timeout(450)
+        s = swap_state(pg)
+        p2 = pareto_state(pg)
+        ok(s["url"] == "?ott=tving" and s["ls"] == '["tving"]' and s["items"] == ["tving"] and p2["open"] is True, g, f"파레토 단계 클릭(티빙) → 즉시 적용 · 펼침 유지 — {s['url']}")
+        ok(s["hval"] == "₩324" and "17편(38.6%)" in s["hsub"] and s["pok"] is not None, g, f"티빙 적용 → 편당 ₩324 · 파레토 최적 ✓ — {s['hval']} / {s['pok']}")
+        ok([x["step"] for x in p2["steps"] if x["cur"]] == ["tving"] and s["swap"] is None, g, "티빙 단계만 현재 강조 · 교체 처방 없음(파레토 최적)")
+        pg.click('[data-pareto-step="netflix,tving"]')
+        pg.wait_for_timeout(450)
+        s = swap_state(pg)
+        ok(s["url"] == "?ott=netflix,tving" and s["hval"] == "₩379" and s["pok"] is not None and s["swap"] is None, g, f"파레토 단계(넷플릭스+티빙) → 편당 ₩379 · 파레토 최적 ✓ — {s['hval']}")
+        pg.click('[data-pareto-step="free"]')
+        pg.wait_for_timeout(450)
+        s = swap_state(pg)
+        p3 = pareto_state(pg)
+        ok(s["url"] == "?ott=none" and s["ls"] == '["none"]' and s["mode"] == "none", g, f"파레토 단계(무료) → 구독 없음 적용 — {s['url']} / {s['ls']}")
+        ok(s["hkind"] == "none" and s["hval"] == "₩0" and s["items"] == ["none"] and s["swap"] is None and s["pok"] is None, g, f"구독 없음 → 월 ₩0 헤드라인 · 교체 처방·파레토 ✓ 없음 — {s['hkind']} / {s['hval']}")
+        ok(p3 is not None and [x["step"] for x in p3["steps"] if x["cur"]] == ["free"] and len(p3["steps"]) == 6, g, f"구독 없음 → 파레토 첫 단계(무료) 강조 — {[x['step'] for x in (p3 or {'steps': []})['steps'] if x['cur']]}")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # ② 디즈니+ 단독 → 교체 처방 「디즈니+ → 티빙 · 연 ₩18,000 절약 · +17편」
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base + "?ott=disneyplus", errs, bad)
+        g = "C2·디즈니+교체"
+        s = swap_state(pg)
+        ok(s["swap"] is not None and s["swap"]["to"] == "tving" and s["swap"]["route"] == "디즈니+ → 티빙" and s["swap"]["save"] == "연 ₩18,000 절약" and s["swap"]["add"] == "+17편" and s["swap"]["top1"] == "AI 1위 +3편", g, f"디즈니+ 교체 처방 강조 줄 — {s['swap']}")
+        ok(s["swap"]["btn"] == "이 조합 적용하기" and s["pok"] is None, g, "[이 조합 적용하기] 버튼 · 파레토 ✓ 없음")
+        pg.click('[data-swap-apply]')
+        pg.wait_for_timeout(450)
+        s = swap_state(pg)
+        ok(s["url"] == "?ott=tving" and s["ls"] == '["tving"]' and s["hval"] == "₩324" and s["pok"] is not None and s["swap"] is None, g, f"디즈니+ → [적용] → 티빙 단독(편당 ₩324 · 파레토 최적 ✓) — {s['url']} / {s['hval']}")
+        ctx.close()
+
+        # ③ 왓챠 → 넷플릭스(AI 1위 줄지 않는 후보 우선) · 웨이브 → 티빙(요금 그대로 +8편) · 전체 7곳은 교체 후보 없음
+        for q, g_tag, exp in (
+            ("watcha", "C2·왓챠교체", ("netflix", "왓챠 → 넷플릭스", "연 ₩10,800 절약", "+8편", "AI 1위 +3편")),
+            ("wavve", "C2·웨이브교체", ("tving", "웨이브 → 티빙", "요금 그대로", "+8편", "AI 1위 +1편")),
+        ):
+            ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base + "?ott=" + q, errs, bad)
+            s = swap_state(pg)
+            exp_m = rc.compute_receipt(DS, PRICING, {"otts": [q], "none": False})["swap"]
+            ok(s["swap"] is not None and (s["swap"]["to"], s["swap"]["route"], s["swap"]["save"], s["swap"]["add"], s["swap"]["top1"]) == exp, g_tag, f"교체 처방 — {s['swap']}")
+            ok(exp_m["text"] == " · ".join([exp[1], exp[2], exp[3], exp[4]]) and exp_m["add_top1"] >= 0, g_tag, f"Python 실측 == 화면 · AI 1위 비감소 — {exp_m['text']}")
+            ctx.close()
+
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base + "?ott=" + ",".join(KEYS), errs, bad)
+        g = "C2·전체7곳"
+        s = swap_state(pg)
+        p = pareto_state(pg)
+        ok(s["swap"] is None and s["pok"] is None, g, "전체 7곳은 교체 처방·파레토 ✓ 없음 (해지로만 줄어듦 · 처방 줄이 해지 안내)")
+        ok(p is not None and len(p["steps"]) == 6 and p["steps"][-1]["cost"] == "₩25,900" and p["steps"][-1]["count"] == "36편" and not any(x["cur"] for x in p["steps"]), g, f"전체 7곳은 파레토 단계 없음이 아니라 단계는 6개 · 현재 없음 — {p['steps'][-1] if p else None}")
+        ok("해지하면 연 ₩202,800 절약" in (js(pg, "() => document.querySelector('[data-rcpt-rx]').innerText.replace(/\\s+/g, ' ')") or ""), g, "전체 7곳 처방 줄은 해지 절약 안내 그대로")
         ctx.close()
 
         # ── D. 부록 4탭 실클릭 ──
@@ -537,6 +662,16 @@ def main() -> int:
         ok('id="proofApp"' in idx and 'id="weeklyApp"' in idx and 'id="insightsApp"' in idx and 'id="tasteApp"' in idx and 'id="dataApp"' in idx, g, "SSR 부록 안 React 마운트 지점 5개")
         ok('id="quiz"' in idx and 'id="wow"' in idx and 'id="weekSummary"' in idx, g, "SSR 퀴즈·WoW·한눈에")
         ok('class="hx"' in idx and 'id="heroMoment"' in idx and 'id="ottChips"' in idx, g, "SSR 히어로 v13 · 상황 문구 · 7개 OTT 칩")
+        # v13.1 — 공짜 점수 2개 복원(출처 클릭 링크 · AI 6곳 키워드) · 교체 처방 · 파레토 6단계
+        ok('<title>내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거' in idx and 'AI 6곳 1위 9편' in idx, g, "SSR <title> 에 「AI 6곳」")
+        ok('name="description" content="내 OTT 해지 영수증 — AI 6곳이 1위로 뽑은 그거' in idx, g, "SSR meta description 에 「AI 6곳」")
+        ok('id="heroMoment">구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에</p>' in idx, g, "SSR h1 아래 부제에 「AI 6곳」")
+        ok('class="rcpt__srclink" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings"' in idx, g, "SSR 영수증 출처 GenRank.com 2026-53주 — 클릭 가능한 실제 링크(HTTP 200 확인 주소)")
+        ok('data-rcpt-swap data-to="netflix"' in idx and 'data-swap-route>티빙+디즈니+ → 넷플릭스<' in idx and 'data-swap-save>연 ₩66,000 절약<' in idx and 'data-swap-add>+8편<' in idx and 'data-swap-top1>AI 1위 +4편<' in idx, g, "SSR 교체 처방 강조 줄(티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편)")
+        ok('data-swap-apply>이 조합 적용하기<' in idx and 'class="rcpt__swaptag">교체 처방<' in idx, g, "SSR [이 조합 적용하기] 1탭 버튼")
+        ok('class="rcpt__pareto" data-rcpt-pareto>' in idx and idx.count('data-pareto-step="') == 6 and '₩0 무료 1편 → ₩5,500 17편 → ₩7,000 25편 → ₩12,500 33편 → ₩18,000 35편 → ₩25,900 36편' in idx, g, f"SSR 파레토 최적 조합 6단계 · 체인 (steps {idx.count('data-pareto-step=')})")
+        ok('class="rcpt__pareto-k">파레토 최적 조합<' in idx and '예산별 최다 커버 6단계' in idx and '<details class="rcpt__pareto" data-rcpt-pareto>' in idx, g, "SSR 파레토 접이식(기본 닫힘)")
+        ok('data-rcpt-pareto-ok' not in idx, g, "SSR 예시 상태에서는 파레토 ✓ 없음(교체 처방이 있으므로)")
         ok("dash__score" not in idx and "download" not in idx.lower() and "사진 저장" not in idx and "공유 PNG" not in idx, g, "SSR — .dash__score·download·사진 저장·공유 PNG 0건")
         ok(TYPO not in idx, g, f"「{TYPO}」 오타 0건")
         # DOM 에도 download/사진 저장 없음
@@ -562,7 +697,7 @@ def main() -> int:
     total = len(results)
     failed = [r for r in results if not r["ok"]]
     out = {
-        "version": "v13", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
+        "version": "v13.1", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
         "failed": [f"{r['group']} · {r['msg']}" for r in failed], "results": results,
     }
     rep_path = ROOT / "docs/screenshots/audit-v13-report.json"

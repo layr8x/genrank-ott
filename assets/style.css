@@ -1805,3 +1805,267 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .rcpt__vsub { display: inline; margin-left: 4px; }
 }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v12 — 영수증 위계 역전 + AI 반전 퀴즈 + 이번 주 순위 급변(WoW)
+   히어로 2단: 왼쪽(제목·OTT 칩·반전 퀴즈) / 오른쪽(감열지 손해 진단서)
+   가운데 중복 7/9 블록(.dash__score)은 완전히 제거했다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.dash__in--v12 {
+  display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between;
+  gap: 0 30px; padding-block: 20px 20px;
+}
+.dash__col { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.dash__in--v12 .dash__mast { flex: none; min-width: 0; width: 100%; }
+.dash__in--v12 .dash__h1 { font-size: clamp(1.55rem, 2.4vw, 2.1rem); margin-top: 4px; }
+.dash__in--v12 .dash__sub { font-size: 13.5px; margin-top: 4px; }
+.dash__in--v12 .hero__ott { margin-top: 12px; min-width: 0; width: 100%; }
+.dash__in--v12 .quiz { margin-top: 14px; max-width: 720px; }
+.dash__in--v12 .rcpt { flex: 0 0 410px; width: 410px; max-width: 410px; }
+
+/* ── 영수증 v12: 최상단 헤드라인(압도) → 3칸 스트립 → 차분한 품목 → 처방 ── */
+.rcpt { max-width: 410px; }
+.rcpt__paper { padding: 18px 18px 15px; }
+.rcpt__kicker { font-size: 14px; }
+.rcpt__meta { font-size: 9px; }
+
+.rcpt__hero { position: relative; padding: 1px 0 10px; }
+.rcpt__hl {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.22em;
+  margin: 0; color: var(--rcpt-ink);
+  font-family: var(--rcpt-mono); font-weight: 800; line-height: 0.98; letter-spacing: -0.055em;
+}
+.rcpt__hlead { font-family: "Pretendard", sans-serif; font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+.rcpt__hval { font-family: var(--rcpt-mono); font-size: 2.5rem; font-weight: 800; letter-spacing: -0.065em; }
+.rcpt__hero[data-kind="value"] .rcpt__hval { font-size: 2.65rem; }
+.rcpt__htail { font-family: "Pretendard", sans-serif; font-size: 16px; font-weight: 800; letter-spacing: -0.035em; }
+.rcpt__hero[data-tone="danger"] .rcpt__hl { color: #B3261E; }
+.rcpt__hsub {
+  margin-top: 6px; font-size: 10.5px; line-height: 1.4; font-weight: 700;
+  color: #4B4E54; letter-spacing: -0.01em; word-break: keep-all;
+}
+.rcpt__hero[data-tone="danger"] .rcpt__hsub { color: #7E1C16; }
+
+.rcpt__strip {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 3px; border-top: 1.5px solid var(--rcpt-ink); border-bottom: 1px solid rgba(20, 20, 22, 0.28);
+}
+.rcpt__cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 8px 8px 7px; }
+.rcpt__cell:first-child { padding-left: 0; }
+.rcpt__cell + .rcpt__cell { border-left: 1px solid rgba(20, 20, 22, 0.16); }
+.rcpt__cl { font-size: 8px; font-weight: 800; letter-spacing: 0.08em; color: #5B5E64; white-space: nowrap; }
+.rcpt__cv { font-family: var(--rcpt-mono); font-size: 1.06rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.12; color: var(--rcpt-ink); white-space: nowrap; }
+.rcpt__cv--inf { color: #B3261E; font-size: 1.28rem; }
+.rcpt__cs { font-size: 8.5px; font-weight: 600; color: #5B5E64; white-space: nowrap; }
+
+/* 품목 내역 — 헤드라인보다 한 단계 작고 차분하게 */
+.rcpt__items { margin-top: 1px; }
+.rcpt__item { padding: 5px 0 4px; }
+.rcpt__nm { font-size: 11.5px; gap: 5px; letter-spacing: -0.015em; }
+.rcpt__nm .chip__dot { width: 5px; height: 5px; }
+.rcpt__plan { font-size: 8.5px; font-weight: 600; color: #6A6D73; }
+.rcpt__r--sub { margin-top: 1px; }
+.rcpt__fee { font-family: var(--rcpt-mono); font-size: 11px; font-weight: 700; color: #2E3034; letter-spacing: -0.01em; }
+.rcpt__fee small { font-size: 8px; }
+.rcpt__cnt { font-size: 8.5px; color: #5B5E64; }
+.rcpt__cnt b { font-size: 9.5px; }
+.rcpt__item.rcpt__item--waste { padding-right: 64px; }
+.rcpt__stamp { height: 20px; padding: 0 5px; font-size: 8px; letter-spacing: 0.07em; }
+
+/* 합계 — 조용한 1줄 */
+.rcpt__totals {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 5px;
+  margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(20, 20, 22, 0.24);
+}
+.rcpt__totk, .rcpt__toty { font-size: 8.5px; font-weight: 700; letter-spacing: 0.07em; color: #5B5E64; }
+.rcpt__totsep { color: #9A9DA2; font-size: 9px; }
+.rcpt__totm { font-family: var(--rcpt-mono); font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: #2E3034; white-space: nowrap; }
+.rcpt__totm small { margin-left: 1px; font-family: "Pretendard", sans-serif; font-size: 8px; font-weight: 600; color: #6A6D73; letter-spacing: 0; }
+
+.rcpt__rx { margin-top: 7px; padding: 7px 9px 8px; font-size: 10.5px; line-height: 1.45; }
+
+/* ── AI 반전 퀴즈 ── */
+.quiz {
+  position: relative; overflow: hidden; max-width: 720px;
+  border: 1px solid rgba(245, 245, 244, 0.14); border-radius: 16px;
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgba(244, 197, 106, 0.10) 0%, rgba(244, 197, 106, 0) 48%),
+    linear-gradient(135deg, rgba(245, 245, 244, 0.07), rgba(245, 245, 244, 0.025));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.quiz__top { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; padding: 12px 15px 0; }
+.quiz__kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #F5F5F4; }
+.quiz__spark {
+  display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px;
+  border-radius: 50%; background: #F4C56A; color: #1A1408;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; font-weight: 900;
+}
+.quiz__count { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 700; color: #A3A9B1; letter-spacing: 0.04em; }
+.quiz__tabs {
+  display: flex; flex-wrap: wrap; gap: 3px; padding: 2px;
+  border: 1px solid rgba(245, 245, 244, 0.12); border-radius: 999px; background: rgba(0, 0, 0, 0.28);
+}
+.quiz__tab {
+  height: 24px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent;
+  color: #9FA5AE; font-family: "Pretendard", sans-serif; font-size: 10px; font-weight: 700;
+  letter-spacing: -0.01em; cursor: pointer; white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.quiz__tab:hover { color: #F5F5F4; background: rgba(255, 255, 255, 0.06); }
+.quiz__tab.is-on { background: #F5F5F4; color: #101218; }
+.quiz__tab:focus-visible, .quiz__btn:focus-visible, .quiz__src:focus-visible { outline: 2px solid #F4C56A; outline-offset: 2px; }
+.quiz__body { padding: 14px 16px 16px; min-height: 127px; }
+.quiz__q {
+  max-width: 630px; min-height: 2.75em; margin: 0;
+  font-size: clamp(1.05rem, 1.55vw, 1.3rem); font-weight: 700; line-height: 1.4; letter-spacing: -0.03em;
+  color: #F5F5F4; word-break: keep-all;
+}
+.quiz__unrevealed { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.quiz__btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 17px;
+  border: 1px solid transparent; border-radius: 8px;
+  font-family: "Pretendard", sans-serif; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+  cursor: pointer; white-space: nowrap;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.quiz__btn:active { transform: scale(0.98); }
+.quiz__btn--reveal { background: #F5F5F4; color: #101218; }
+.quiz__btn--reveal:hover { background: #F4C56A; }
+.quiz__hint { font-size: 10.5px; font-weight: 600; color: #8E949D; }
+.quiz__answer { margin-top: 10px; transform-origin: 50% 0%; animation: quizFlip 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes quizFlip {
+  0% { opacity: 0; transform: translateY(7px) rotateX(-10deg); }
+  100% { opacity: 1; transform: none; }
+}
+.quiz__a { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; }
+.quiz__a b { font-size: clamp(1.35rem, 2vw, 1.7rem); font-weight: 800; letter-spacing: -0.04em; color: #F4C56A; line-height: 1.18; }
+.quiz__asub {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px;
+  background: rgba(244, 197, 106, 0.14); color: #F4D895; font-size: 11px; font-weight: 700;
+  letter-spacing: -0.01em; white-space: nowrap;
+}
+.quiz__d { margin-top: 7px; max-width: 630px; font-size: 11.5px; line-height: 1.55; color: #B6BCC5; letter-spacing: -0.005em; word-break: keep-all; }
+.quiz__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.quiz__src { font-size: 11px; font-weight: 700; color: #DADDE2; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(218, 221, 226, 0.4); }
+.quiz__src:hover { color: #F4C56A; text-decoration-color: rgba(244, 197, 106, 0.6); }
+.quiz__btn--next { height: 34px; padding: 0 13px; border-color: rgba(245, 245, 244, 0.24); background: rgba(245, 245, 244, 0.04); color: #F5F5F4; font-size: 11.5px; }
+.quiz__btn--next:hover { background: #F5F5F4; border-color: #F5F5F4; color: #101218; }
+
+/* ── 이번 주 AI 순위 급변 (WoW) 미니 보드 ── */
+.wow { position: relative; padding: 2px 0 8px; background: var(--surface-1, #0D0E10); }
+.wow__box {
+  border: 1px solid rgba(245, 245, 244, 0.10); border-radius: 16px; padding: 16px 18px 14px;
+  background: linear-gradient(135deg, rgba(245, 245, 244, 0.055), rgba(245, 245, 244, 0.018));
+}
+.wow__head { display: grid; gap: 4px; }
+.wow__k { display: inline-flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; color: #A3A9B1; }
+.wow__dot { width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.14); }
+.wow__t { font-size: clamp(1.05rem, 1.55vw, 1.3rem); font-weight: 700; letter-spacing: -0.03em; color: #F5F5F4; }
+.wow__t b { color: #4ADE80; font-weight: 800; }
+.wow__meta { font-size: 11px; color: #8E949D; letter-spacing: -0.005em; }
+.wow__cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; margin-top: 13px; }
+.wow__colk { margin-bottom: 5px; font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: #7F858E; }
+.wow__list { list-style: none; display: grid; gap: 5px; padding: 0; margin: 0; }
+.wow__item { border: 1px solid rgba(245, 245, 244, 0.08); border-radius: 9px; background: rgba(0, 0, 0, 0.22); transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.wow__item:hover { background: rgba(245, 245, 244, 0.05); border-color: rgba(245, 245, 244, 0.18); }
+.wow__link { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 11px 6px 8px; text-decoration: none; color: inherit; }
+.wow__link:hover { text-decoration: none; }
+.wow__pos { display: flex; align-items: baseline; justify-content: center; gap: 1px; height: 30px; line-height: 30px; border-radius: 6px; background: rgba(245, 245, 244, 0.06); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.wow__pos b { font-size: 15px; font-weight: 800; color: #F5F5F4; letter-spacing: -0.04em; }
+.wow__pos small { font-size: 8px; font-weight: 700; color: #9FA5AE; }
+.wow__info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wow__name { font-size: 12.5px; font-weight: 700; color: #F5F5F4; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wow__cat { font-size: 9.5px; font-weight: 500; color: #8E949D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wow__delta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; white-space: nowrap; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.wow__delta b { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; }
+.wow__delta small { font-size: 8px; font-weight: 600; color: #8E949D; }
+.wow__delta--up b { color: #4ADE80; }
+.wow__delta--down b { color: #FF8A8A; }
+.wow__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(245, 245, 244, 0.09); }
+.wow__refresh { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; color: #C6CBD2; letter-spacing: -0.005em; }
+.wow__clock { color: #F4C56A; font-size: 13px; }
+.wow__src { font-size: 10.5px; font-weight: 700; color: #C6CBD2; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(198, 203, 210, 0.35); }
+.wow__src:hover { color: #F4C56A; }
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz__answer { animation: none; }
+  .quiz__tab, .quiz__btn { transition: none; }
+}
+
+/* 태블릿 — 왼쪽에 제목·칩·반전 퀴즈, 오른쪽에 영수증 */
+@media (max-width: 1120px) and (min-width: 768px) {
+  .dash__in--v12 { gap: 0 22px; }
+  .dash__in--v12 .dash__h1 { font-size: clamp(1.45rem, 2.4vw, 1.85rem); }
+  .dash__in--v12 .quiz { max-width: none; }
+  .dash__in--v12 .rcpt { flex: 0 0 336px; width: 336px; max-width: 336px; }
+  .rcpt { max-width: none; }
+  .rcpt__hval { font-size: 2.05rem; }
+  .rcpt__hero[data-kind="value"] .rcpt__hval { font-size: 2.15rem; }
+  .rcpt__htail { font-size: 14px; }
+  .rcpt__cl { letter-spacing: 0.03em; }
+  .rcpt__cv { font-size: 0.98rem; }
+}
+
+/* 모바일 — 제목 → 7개 OTT 칩(4×2) → 영수증 전체 → 반전 퀴즈 → 48px 접힘 필터 바 */
+@media (max-width: 767px) {
+  .dash__in--v12 { flex-direction: column; align-items: stretch; gap: 10px; padding-block: 12px 14px; }
+  .dash__col { display: contents; }
+  .dash__in--v12 .dash__mast { order: 1; }
+  .dash__in--v12 .hero__ott { order: 2; margin-top: 0; }
+  .dash__in--v12 .rcpt { order: 3; flex: none; width: 100%; max-width: none; }
+  .dash__in--v12 .quiz { order: 4; max-width: none; margin-top: 0; width: 100%; }
+  .rcpt__paper { padding: 15px 14px 11px; }
+  .rcpt__kicker { font-size: 13px; }
+  .rcpt__meta { font-size: 8.5px; }
+  .rcpt__rule { margin: 6px 0; }
+  .rcpt__hero { padding-bottom: 8px; }
+  .rcpt__hlead { font-size: 12.5px; }
+  .rcpt__hval { font-size: 2rem; }
+  .rcpt__hero[data-kind="value"] .rcpt__hval { font-size: 2.15rem; }
+  .rcpt__htail { font-size: 14px; }
+  .rcpt__hsub { font-size: 10px; margin-top: 5px; }
+  .rcpt__cell { padding: 7px 6px 6px; }
+  .rcpt__cl { font-size: 7.5px; letter-spacing: 0.04em; }
+  .rcpt__cv { font-size: 0.98rem; }
+  .rcpt__cv--inf { font-size: 1.15rem; }
+  .rcpt__cs { font-size: 8px; }
+  .rcpt__nm { font-size: 11.5px; }
+  .rcpt__fee { font-size: 10.5px; }
+  .rcpt__plan { font-size: 8px; }
+  .rcpt__cnt { font-size: 8px; }
+  .rcpt__item { padding-block: 4px 3px; }
+  .rcpt__totals { margin-top: 4px; padding-top: 5px; }
+  .rcpt__rx { margin-top: 6px; padding: 6px 8px 7px; font-size: 10px; }
+  .rcpt__copy { height: 40px; font-size: 12px; margin-top: 6px; }
+  .rcpt__example { height: 44px; font-size: 12.5px; }
+  .rcpt__bars { height: 16px; margin-bottom: 4px; }
+  .rcpt__fine { margin-top: 4px; line-height: 1.45; }
+  .quiz__top { padding: 11px 12px 0; }
+  .quiz__body { padding: 12px 13px 14px; min-height: 0; }
+  .quiz__q { min-height: 0; font-size: 1.06rem; }
+  .quiz__answer { margin-top: 9px; }
+  .quiz__unrevealed { margin-top: 11px; }
+  .quiz__btn--reveal { height: 42px; padding: 0 20px; font-size: 13px; }
+  .quiz__btn--next { height: 38px; }
+  .quiz__tab { height: 26px; font-size: 10px; }
+  .quiz__d { font-size: 11px; }
+  .wow { padding-top: 0; padding-bottom: 6px; }
+  .wow__box { padding: 14px 13px 12px; border-radius: 14px; }
+  .wow__cols { grid-template-columns: 1fr; gap: 12px; margin-top: 11px; }
+  .wow__link { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; padding-right: 9px; }
+  .wow__name { font-size: 12px; }
+  .wow__cat { font-size: 9px; }
+  .wow__refresh { font-size: 10px; }
+  .wow__src { font-size: 10px; }
+}
+
+@media (max-width: 360px) {
+  .rcpt__paper { padding-inline: 12px; }
+  .rcpt__hval { font-size: 1.8rem; }
+  .rcpt__hero[data-kind="value"] .rcpt__hval { font-size: 1.95rem; }
+  .rcpt__htail { font-size: 12.5px; }
+  .rcpt__cl { letter-spacing: 0; }
+  .quiz__tab { padding-inline: 7px; font-size: 9.5px; }
+  .quiz__kicker { font-size: 10px; }
+}

@@ -20,6 +20,7 @@ import {
 } from './logic.js';
 import {OttMark} from './Logos.jsx';
 import {computeReceipt, won, fmtPct} from './receipt.js';
+import {computeViral} from './viral.js';
 import PRICING from './ott_pricing.json';
 
 const SVG_PLAY = (
@@ -786,60 +787,67 @@ function Receipt({m, pricing, copied, onCopy, onExample}) {
     );
   }
 
-  const metricRows = (
-    <>
-      <div className="rcpt__vrow" data-rcpt-metric="coverage">
-        <dt>AI 1위 {m.top1_total}편 커버</dt>
-        <dd>
-          <b>{m.mode === 'none' ? m.top1_on : m.coverage}</b> / {m.top1_total} · 못 봄 <b>{m.top1_miss}</b>
-          <small className="rcpt__vsub">유튜브 무료 {m.top1_free}편</small>
-        </dd>
+  const hl = m.headline;
+  const heroBlock = hl ? (
+    <div className="rcpt__hero" data-rcpt-headline data-kind={hl.kind} data-tone={hl.tone}>
+      <p className="rcpt__hl">
+        <span className="rcpt__hlead">{hl.lead}</span>
+        <b className="rcpt__hval tabular">{hl.value}</b>
+        {hl.tail ? <span className="rcpt__htail">{hl.tail}</span> : null}
+      </p>
+      <p className="rcpt__hsub">{hl.sub}</p>
+    </div>
+  ) : null;
+  const stripBlock = (
+    <div className="rcpt__strip">
+      <div className="rcpt__cell" data-rcpt-metric="coverage">
+        <span className="rcpt__cl">AI 1위</span>
+        <b className="rcpt__cv tabular">{m.coverage}/{m.top1_total}</b>
+        <small className="rcpt__cs">못 봄 {m.top1_miss}</small>
       </div>
-      <div className="rcpt__vrow" data-rcpt-metric="per-title">
-        <dt>
-          편당 구독료 <small>볼 수 있는 전체 {m.all_total}편 기준</small>
-        </dt>
-        <dd>
-          {m.mode === 'none' ? (
-            <>
-              — <small>구독료 ₩0</small>
-            </>
-          ) : m.cost_per_title == null ? (
-            <>
-              <b className="rcpt__inf">∞</b> <small>· 전액 낭비</small>
-            </>
-          ) : (
-            <>
-              <b>{won(m.cost_per_title)}</b> <small>/ 편</small>
-            </>
-          )}
-        </dd>
+      <div className="rcpt__cell" data-rcpt-metric="per-title">
+        <span className="rcpt__cl">편당 가격</span>
+        {m.mode === 'none' ? (
+          <>
+            <b className="rcpt__cv tabular">—</b>
+            <small className="rcpt__cs">구독료 ₩0</small>
+          </>
+        ) : m.cost_per_title == null ? (
+          <>
+            <b className="rcpt__cv rcpt__cv--inf tabular">∞</b>
+            <small className="rcpt__cs">전액 낭비</small>
+          </>
+        ) : (
+          <>
+            <b className="rcpt__cv tabular">{won(m.cost_per_title)}</b>
+            <small className="rcpt__cs">/편</small>
+          </>
+        )}
       </div>
-      <div className="rcpt__vrow" data-rcpt-metric="classic">
-        <dt>
-          고전 착시 진단 <small>볼 수 있는 1위작</small>
-        </dt>
-        <dd>
-          {m.mode === 'none' ? (
-            <>—</>
-          ) : m.classic ? (
-            <>
-              평균 <b>{m.classic.avg_age.toFixed(1)}년</b> · 2020년 이후 <b>{m.classic.recent}편</b>
-            </>
-          ) : (
-            <>
-              — <small>볼 수 있는 1위 0편</small>
-            </>
-          )}
-        </dd>
+      <div className="rcpt__cell" data-rcpt-metric="classic">
+        <span className="rcpt__cl">1위 평균 나이</span>
+        {m.classic ? (
+          <>
+            <b className="rcpt__cv tabular">{m.classic.avg_age.toFixed(1)}년</b>
+            <small className="rcpt__cs">신작 {m.classic.recent}편</small>
+          </>
+        ) : (
+          <>
+            <b className="rcpt__cv tabular">—</b>
+            <small className="rcpt__cs">1위 0편</small>
+          </>
+        )}
       </div>
-    </>
+    </div>
   );
 
   return (
     <aside className="rcpt" id="receipt" data-receipt data-mode={m.mode} aria-label="이달의 OTT 판정 영수증">
       <div className="rcpt__paper">
         {head}
+        <div className="rcpt__rule" aria-hidden="true" />
+        {heroBlock}
+        {stripBlock}
         <div className="rcpt__rule" aria-hidden="true" />
         <ul className="rcpt__items" data-rcpt-items>
           {m.mode === 'none' ? (
@@ -889,20 +897,16 @@ function Receipt({m, pricing, copied, onCopy, onExample}) {
           ))}
         </ul>
         <div className="rcpt__totals">
-          <div className="rcpt__total">
-            <span>합계</span>
-            <b className="tabular" data-rcpt-monthly>
-              {won(m.monthly)} <small>/ 월</small>
-            </b>
-          </div>
-          <div className="rcpt__total rcpt__total--year">
-            <span>1년이면</span>
-            <b className="tabular" data-rcpt-yearly>
-              {won(m.yearly)} <small>/ 년</small>
-            </b>
-          </div>
+          <span className="rcpt__totk">합계</span>
+          <b className="rcpt__totm tabular" data-rcpt-monthly>
+            {won(m.monthly)}<small>/월</small>
+          </b>
+          <span className="rcpt__totsep" aria-hidden="true">·</span>
+          <span className="rcpt__toty">1년</span>
+          <b className="rcpt__totm rcpt__totm--year tabular" data-rcpt-yearly>
+            {won(m.yearly)}<small>/년</small>
+          </b>
         </div>
-        <dl className="rcpt__verdict">{metricRows}</dl>
         <p className="rcpt__rx" data-rcpt-rx aria-live="polite">
           <span className="rcpt__rxk">처방</span>
           <b>{m.prescription}</b>
@@ -914,8 +918,154 @@ function Receipt({m, pricing, copied, onCopy, onExample}) {
   );
 }
 
+/* ── v12 — AI 반전 퀴즈 (1탭 뒤집기 · 3문항 탭 전환) ─────────────────────── */
+function Quiz({items}) {
+  const [idx, setIdx] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const q = items[idx] || items[0];
+  const next = () => {
+    setIdx((i) => (i + 1) % items.length);
+    setRevealed(false);
+  };
+  const pick = (i) => {
+    setIdx(i);
+    setRevealed(false);
+  };
+  if (!q) return null;
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    <aside className="quiz" id="quiz" data-quiz data-revealed={revealed ? 'true' : 'false'} aria-label="AI 반전 퀴즈">
+      <div className="quiz__top">
+        <p className="quiz__kicker">
+          <span className="quiz__spark" aria-hidden="true">!</span>
+          AI 반전 퀴즈
+          <span className="quiz__count tabular" data-quiz-count>{pad(idx + 1)} / {pad(items.length)}</span>
+        </p>
+        <div className="quiz__tabs" role="tablist" aria-label="반전 퀴즈 고르기">
+          {items.map((it, i) => (
+            <button
+              key={it.key}
+              type="button"
+              role="tab"
+              aria-selected={idx === i}
+              className={'quiz__tab' + (idx === i ? ' is-on' : '')}
+              data-quiz-tab={i}
+              onClick={() => pick(i)}
+            >
+              {it.tab}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="quiz__body" id="quizPanel" role="tabpanel" data-quiz-panel={idx} data-quiz-key={q.key}>
+        <p className="quiz__q" data-quiz-q>{q.question}</p>
+        {!revealed ? (
+          <div className="quiz__unrevealed" data-quiz-unrevealed>
+            <button type="button" className="quiz__btn quiz__btn--reveal" data-quiz-reveal onClick={() => setRevealed(true)}>
+              답 보기
+            </button>
+            <span className="quiz__hint">1탭이면 정답 공개</span>
+          </div>
+        ) : (
+          <div className="quiz__answer" data-quiz-answer>
+            <p className="quiz__a">
+              <b data-quiz-aval>{q.answer}</b>
+              <span className="quiz__asub" data-quiz-asub>{q.answer_sub}</span>
+            </p>
+            <p className="quiz__d" data-quiz-detail>{q.detail}</p>
+            <div className="quiz__row">
+              <a className="quiz__src" href={q.url} target="_blank" rel="noopener noreferrer" data-genrank-link="quiz" data-quiz-src>
+                {q.src_label}
+              </a>
+              <button type="button" className="quiz__btn quiz__btn--next" data-quiz-next onClick={next}>
+                다음 반전 →
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/* ── v12 — 이번 주 AI 순위 급변 (WoW) 미니 보드 ───────────────────────────── */
+function WowBoard({wow}) {
+  if (!wow || (!wow.ups.length && !wow.downs.length)) return null;
+  const row = (x, kind) => {
+    const up = kind === 'up';
+    return (
+      <li
+        key={`${kind}-${x.id}`}
+        className={'wow__item wow__item--' + kind}
+        data-wow={kind}
+        data-work={x.id}
+        data-prev={x.prev}
+        data-rank={x.rank}
+        data-delta={x.delta}
+      >
+        <a className="wow__link" href={`w/${x.id}/index.html`}>
+          <span className="wow__pos tabular">
+            <b>{x.rank}</b>
+            <small>위</small>
+          </span>
+          <span className="wow__info">
+            <b className="wow__name">「{x.title}」</b>
+            <small className="wow__cat">{x.cat} · 지난주 {x.prev}위</small>
+          </span>
+          <span className={'wow__delta' + (up ? ' wow__delta--up' : ' wow__delta--down')}>
+            <b>{up ? '▲' : '▼'} {Math.abs(x.delta)}</b>
+            <small>계단</small>
+          </span>
+        </a>
+      </li>
+    );
+  };
+  return (
+    <section className="wow" id="wow" aria-labelledby="wowTitle">
+      <div className="wrap">
+        <div className="wow__box">
+          <div className="wow__head">
+            <p className="wow__k">
+              <span className="wow__dot" aria-hidden="true" />
+              이번 주 AI 순위 급변 · WoW
+            </p>
+            <h2 className="wow__t" id="wowTitle">
+              지난주보다 <b>{wow.changed}편</b>이 순위가 바뀌었어요
+            </h2>
+            <p className="wow__meta">
+              GenRank.com {wow.week} · 지난주와 비교 가능한 {wow.tracked}편 중 · 9개 분야 1~5위 지난주 순위 기준
+            </p>
+          </div>
+          <div className="wow__cols">
+            <div className="wow__col">
+              <p className="wow__colk">상승 TOP {wow.ups.length}</p>
+              <ol className="wow__list">{wow.ups.map((x) => row(x, 'up'))}</ol>
+            </div>
+            <div className="wow__col">
+              <p className="wow__colk">하락 TOP {wow.downs.length}</p>
+              <ol className="wow__list">{wow.downs.map((x) => row(x, 'down'))}</ol>
+            </div>
+          </div>
+          <div className="wow__foot">
+            <p className="wow__refresh">
+              <span className="wow__clock" aria-hidden="true">↻</span>
+              {wow.refresh}
+            </p>
+            {wow.surge ? (
+              <a className="wow__src" href={wow.surge.url} target="_blank" rel="noopener noreferrer" data-genrank-link="wow">
+                {`GenRank 「${wow.surge.title}」 원문 ↗`}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomeApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
+  const viral = useMemo(() => computeViral(ds), [ds]);
   const isMobile = useIsMobile(640);
   const [st, setSt] = useState(() => loadState(ix.OTT));
   const [status, setStatus] = useState('all');
@@ -1435,8 +1585,8 @@ export default function HomeApp({ds}) {
   return (
     <>
       <section className="dash" id="top" aria-labelledby="h1">
-        <div className="wrap dash__in dash__in--v11">
-          <div className="dash__lead">
+        <div className="wrap dash__in dash__in--v12">
+          <div className="dash__col">
           <div className="dash__mast">
             <p className="dash__eyebrow">
               <span>
@@ -1487,77 +1637,7 @@ export default function HomeApp({ds}) {
               </ToggleButtonGroup>
             </div>
           </div>
-          </div>
-          <div className="dash__score">
-            <p className="score__kicker">
-              <StatusDot variant={st.otts.length && countsTop1.watch ? 'success' : st.none ? 'warning' : 'success'} label="지금 기준" />
-              <span id="verdictScope">{verdict.scopeLabel}</span>
-              <Popover
-                label="편수 세는 방법"
-                placement="below"
-                alignment="end"
-                content={
-                  <div className="pinfo">
-                    <p className="pinfo__t">이 숫자는 이렇게 세요</p>
-                    <ul className="pinfo__list">
-                      <li>
-                        <b>볼 수 있어요</b> — 내 OTT 구독으로 바로 볼 수 있는 1위 (점 초록)
-                      </li>
-                      <li>
-                        <b>유튜브 무료</b> — 구독 없이도 유튜브에서 무료로 볼 수 있는 1위 (점 빨강)
-                      </li>
-                      <li>
-                        <b>못 봄</b> — 내 OTT에는 없는 1위. 어디에 있는지 옆에 마크로 알려 드려요 (점 회색)
-                      </li>
-                    </ul>
-                    <p className="pinfo__n">
-                      OTT별로: {perOttLine}. 구독 없이 볼 수 있는 1위는 {heroStats.freeOnly}편(유튜브 무료)
-                      {heroStats.singleOtt ? ` · 한 OTT에만 있는 1위 ${heroStats.singleOtt}편` : ''}
-                      {avgAgeLabel ? ` · ${avgAgeLabel}` : ''}.
-                    </p>
-                    {classicLine ? <p className="pinfo__why" id="classicWhy">{classicLine}</p> : null}
-                    <p className="pinfo__n">시청 정보는 {ds.meta.availability_verified_at} 확인 기준이에요.</p>
-                  </div>
-                }
-              >
-                <button type="button" className="score__info" aria-label="편수 세는 방법 보기">
-                  ?
-                </button>
-              </Popover>
-              {avgAgeLabel ? (
-                <span className="score__age" id="heroAge" title="1위 9편의 방영 연도를 평균 낸 나이예요">
-                  {avgAgeLabel}
-                </span>
-              ) : null}
-            </p>
-            <p className="score" id="liveCount" aria-live="polite" aria-atomic="true">
-              <span className="score__big tabular" id="verdictBig" key={verdict.big}>
-                {verdict.big}
-              </span>
-              <span className="score__of tabular">
-                /<span id="verdictTotal">{verdict.total}</span>
-              </span>
-              <span className="score__unit sr-only" id="verdictUnit">
-                {verdict.unit}
-              </span>
-            </p>
-            <div className="score__gauge" id="verdictGauge" role="img" aria-label={gaugeLabel}>
-              {gauge.map((g) => (
-                <i
-                  key={g.id}
-                  className="score__seg"
-                  data-state={g.state}
-                  data-work={g.id}
-                  title={`${g.rank}위 「${g.title}」 — ${g.state === 'on' ? '볼 수 있어요' : g.state === 'free' ? '유튜브에서 무료' : '못 봄'}`}
-                />
-              ))}
-            </div>
-            <p className="score__break tabular swap" id="verdictBreak" key={`sum-${verdict.summary}`}>
-              {verdict.summary}
-            </p>
-            <p className="score__hint swap" id="verdictHint" key={`hint-${verdict.hint}`}>
-              {verdict.hint}
-            </p>
+          <Quiz items={viral.quiz} />
           </div>
           <Receipt m={rcpt} pricing={PRICING} copied={copied} onCopy={copyLink} onExample={applyExample} />
         </div>
@@ -1719,6 +1799,8 @@ export default function HomeApp({ds}) {
           </div>
         </div>
       </section>
+
+      <WowBoard wow={viral.wow} />
 
       <section className="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle">
         <div className="wrap">

@@ -115,6 +115,34 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
     waste_keys = [it["key"] for it in waste_items]
     waste_yearly = sum(it["yearly"] for it in waste_items)
 
+    # v12 — 영수증 최상단 압도적 헤드라인(위계 역전). 모든 값은 위 실측 계산에서만 나온다.
+    headline = None
+    if mode == "none":
+        headline = {
+            "kind": "none", "tone": "ink",
+            "lead": "월", "value": won(0), "tail": f"· 무료 {top1_free}편",
+            "sub": "구독 없이 유튜브 무료작만 시청",
+        }
+    elif mode == "selected" and waste_items:
+        if covered_all == 0:
+            headline = {
+                "kind": "full_waste", "tone": "danger",
+                "lead": "연", "value": won(waste_yearly), "tail": "전액 낭비",
+                "sub": f"볼 수 있는 {len(works)}편 = 0편 · AI 추천 0편 OTT {len(waste_items)}곳",
+            }
+        else:
+            headline = {
+                "kind": "partial_waste", "tone": "danger",
+                "lead": "연", "value": won(waste_yearly), "tail": "낭비",
+                "sub": f"AI 추천 0편 OTT {len(waste_items)}곳 해지 가능",
+            }
+    elif mode == "selected":
+        headline = {
+            "kind": "value", "tone": "ink",
+            "lead": "편당", "value": won(cost_per_title), "tail": "",
+            "sub": f"월 {won(monthly)}으로 전체 {len(works)}편 중 {covered_all}편({fmt_pct(covered_all_pct)}%) 커버",
+        }
+
     best_value_key = None
     prescription = ""
     if mode == "empty":
@@ -159,6 +187,7 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
         "classic": classic,
         "waste_keys": waste_keys,
         "waste_yearly": waste_yearly,
+        "headline": headline,
         "best_value_key": best_value_key,
         "prescription": prescription,
         "checked_at": pricing.get("checked_at", ""),
@@ -174,31 +203,53 @@ def _e(s) -> str:
     return html.escape(str(s), quote=True)
 
 
-def _metric_rows(m: dict) -> str:
-    if m["mode"] == "none":
-        cov = f'<b>{m["top1_on"]}</b> / {m["top1_total"]} · 못 봄 <b>{m["top1_miss"]}</b>'
-        cov_sub = f'유튜브 무료 {m["top1_free"]}편'
-        per = "— <small>구독료 ₩0</small>"
-        cls = "—"
-    else:
-        cov = f'<b>{m["coverage"]}</b> / {m["top1_total"]} · 못 봄 <b>{m["top1_miss"]}</b>'
-        cov_sub = f'유튜브 무료 {m["top1_free"]}편'
-        if m["cost_per_title"] is None:
-            per = '<b class="rcpt__inf">∞</b> <small>· 전액 낭비</small>'
-        else:
-            per = f'<b>{won(m["cost_per_title"])}</b> <small>/ 편</small>'
-        if m["classic"]:
-            c = m["classic"]
-            cls = f'평균 <b>{c["avg_age"]:.1f}년</b> · 2020년 이후 <b>{c["recent"]}편</b>'
-        else:
-            cls = "— <small>볼 수 있는 1위 0편</small>"
+def _hero_html(m: dict) -> str:
+    """v12 — 최상단 압도적 헤드라인. 낭비면 빨간 잉크, 가성비면 짙은 잉크."""
+    h = m.get("headline")
+    if not h:
+        return ""
+    tail = f'<span class="rcpt__htail">{_e(h["tail"])}</span>' if h.get("tail") else ""
     return (
-        f'<div class="rcpt__vrow" data-rcpt-metric="coverage"><dt>AI 1위 {m["top1_total"]}편 커버</dt>'
-        f'<dd>{cov}<small class="rcpt__vsub">{cov_sub}</small></dd></div>'
-        f'<div class="rcpt__vrow" data-rcpt-metric="per-title"><dt>편당 구독료 <small>볼 수 있는 전체 {m["all_total"]}편 기준</small></dt>'
-        f'<dd>{per}</dd></div>'
-        f'<div class="rcpt__vrow" data-rcpt-metric="classic"><dt>고전 착시 진단 <small>볼 수 있는 1위작</small></dt>'
-        f'<dd>{cls}</dd></div>'
+        f'<div class="rcpt__hero" data-rcpt-headline data-kind="{_e(h["kind"])}" data-tone="{_e(h["tone"])}">'
+        f'<p class="rcpt__hl"><span class="rcpt__hlead">{_e(h["lead"])}</span>'
+        f'<b class="rcpt__hval tabular">{_e(h["value"])}</b>{tail}</p>'
+        f'<p class="rcpt__hsub">{_e(h["sub"])}</p>'
+        '</div>'
+    )
+
+
+def _strip_html(m: dict) -> str:
+    """v12 — 영수증 안쪽 가로 3칸 충격 요약: AI 1위 · 편당 가격 · 1위 평균 나이."""
+    cov = f'{m["coverage"]}/{m["top1_total"]}'
+    cov_sub = f'못 봄 {m["top1_miss"]}'
+    if m["mode"] == "none":
+        per = "—"
+        per_sub = "구독료 ₩0"
+        per_cls = ""
+    elif m["cost_per_title"] is None:
+        per = "∞"
+        per_sub = "전액 낭비"
+        per_cls = " rcpt__cv--inf"
+    else:
+        per = won(m["cost_per_title"])
+        per_sub = "/편"
+        per_cls = ""
+    if m["classic"]:
+        c = m["classic"]
+        age = f'{c["avg_age"]:.1f}년'
+        age_sub = f'신작 {c["recent"]}편'
+    else:
+        age = "—"
+        age_sub = "1위 0편"
+    return (
+        '<div class="rcpt__strip">'
+        f'<div class="rcpt__cell" data-rcpt-metric="coverage"><span class="rcpt__cl">AI 1위</span>'
+        f'<b class="rcpt__cv tabular">{cov}</b><small class="rcpt__cs">{cov_sub}</small></div>'
+        f'<div class="rcpt__cell" data-rcpt-metric="per-title"><span class="rcpt__cl">편당 가격</span>'
+        f'<b class="rcpt__cv{per_cls} tabular">{per}</b><small class="rcpt__cs">{per_sub}</small></div>'
+        f'<div class="rcpt__cell" data-rcpt-metric="classic"><span class="rcpt__cl">1위 평균 나이</span>'
+        f'<b class="rcpt__cv tabular">{age}</b><small class="rcpt__cs">{age_sub}</small></div>'
+        '</div>'
     )
 
 
@@ -265,11 +316,13 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
     items_block = (none_note if m["mode"] == "none" else "") + "".join(item_html)
     totals = (
         '<div class="rcpt__totals">'
-        f'<div class="rcpt__total"><span>합계</span><b class="tabular" data-rcpt-monthly>{won(m["monthly"])} <small>/ 월</small></b></div>'
-        f'<div class="rcpt__total rcpt__total--year"><span>1년이면</span><b class="tabular" data-rcpt-yearly>{won(m["yearly"])} <small>/ 년</small></b></div>'
+        '<span class="rcpt__totk">합계</span>'
+        f'<b class="rcpt__totm tabular" data-rcpt-monthly>{won(m["monthly"])}<small>/월</small></b>'
+        '<span class="rcpt__totsep" aria-hidden="true">·</span>'
+        '<span class="rcpt__toty">1년</span>'
+        f'<b class="rcpt__totm rcpt__totm--year tabular" data-rcpt-yearly>{won(m["yearly"])}<small>/년</small></b>'
         '</div>'
     )
-    verdict = '<dl class="rcpt__verdict">' + _metric_rows(m) + '</dl>'
     rx = (
         '<p class="rcpt__rx" data-rcpt-rx><span class="rcpt__rxk">처방</span>'
         f'<b>{_e(m["prescription"])}</b></p>'
@@ -278,7 +331,9 @@ def receipt_html(m: dict, pricing: dict | None = None) -> str:
         f'<aside class="rcpt" id="receipt" data-receipt data-mode="{_e(m["mode"])}" aria-label="이달의 OTT 판정 영수증">'
         f'<div class="rcpt__paper">{head}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'
-        f'<ul class="rcpt__items" data-rcpt-items>{items_block}</ul>{totals}{verdict}{rx}'
+        f'{_hero_html(m)}{_strip_html(m)}'
+        '<div class="rcpt__rule" aria-hidden="true"></div>'
+        f'<ul class="rcpt__items" data-rcpt-items>{items_block}</ul>{totals}{rx}'
         '<div class="rcpt__rule rcpt__rule--dash" aria-hidden="true"></div>'
         f'{foot}</div></aside>'
     )

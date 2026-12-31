@@ -98,6 +98,36 @@ export function computeReceipt(ds, pricing, st) {
   const wasteKeys = wasteItems.map((it) => it.key);
   const wasteYearly = wasteItems.reduce((s, it) => s + it.yearly, 0);
 
+  // v12 — 영수증 최상단 압도적 헤드라인(위계 역전). 모든 값은 위 실측 계산에서만 나온다.
+  let headline = null;
+  if (mode === 'none') {
+    headline = {
+      kind: 'none', tone: 'ink',
+      lead: '월', value: won(0), tail: `· 무료 ${top1Free}편`,
+      sub: '구독 없이 유튜브 무료작만 시청',
+    };
+  } else if (mode === 'selected' && wasteItems.length) {
+    if (coveredAll === 0) {
+      headline = {
+        kind: 'full_waste', tone: 'danger',
+        lead: '연', value: won(wasteYearly), tail: '전액 낭비',
+        sub: `볼 수 있는 ${works.length}편 = 0편 · AI 추천 0편 OTT ${wasteItems.length}곳`,
+      };
+    } else {
+      headline = {
+        kind: 'partial_waste', tone: 'danger',
+        lead: '연', value: won(wasteYearly), tail: '낭비',
+        sub: `AI 추천 0편 OTT ${wasteItems.length}곳 해지 가능`,
+      };
+    }
+  } else if (mode === 'selected') {
+    headline = {
+      kind: 'value', tone: 'ink',
+      lead: '편당', value: won(costPerTitle), tail: '',
+      sub: `월 ${won(monthly)}으로 전체 ${works.length}편 중 ${coveredAll}편(${fmtPct(coveredAllPct)}%) 커버`,
+    };
+  }
+
   let bestValueKey = null;
   let prescription = '';
   if (mode === 'empty') {
@@ -140,6 +170,7 @@ export function computeReceipt(ds, pricing, st) {
     classic,
     waste_keys: wasteKeys,
     waste_yearly: wasteYearly,
+    headline,
     best_value_key: bestValueKey,
     prescription,
     checked_at: pricing.checked_at || '',

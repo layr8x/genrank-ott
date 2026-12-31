@@ -85,7 +85,11 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
 from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr
+from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
+VIRAL = compute_viral(DATA)
+QUIZ = VIRAL["quiz"]
+WOW = VIRAL["wow"]
 DISCOVER = discover_cards(INSIGHTS)
 # v9 — 구체적인 순간 문구(홈 첫 줄 + 상황 스위치). web/src/logic.js MOMENTS 와 같은 문장.
 MOMENTS = [
@@ -1102,6 +1106,71 @@ def _pct(v) -> str:
     return str(int(v)) if float(v) == int(v) else f"{float(v):.1f}"
 
 
+def quiz_ssr() -> str:
+    """v12 — AI 반전 퀴즈 SSR (첫 문항 · 답 숨김). React Quiz 와 같은 DOM·클래스·데이터."""
+    q = QUIZ[0]
+    tabs = "".join(
+        f'<button type="button" role="tab" aria-selected="{"true" if i == 0 else "false"}" '
+        f'class="quiz__tab{" is-on" if i == 0 else ""}" data-quiz-tab="{i}">{esc(it["tab"])}</button>'
+        for i, it in enumerate(QUIZ)
+    )
+    return (
+        '<aside class="quiz" id="quiz" data-quiz data-revealed="false" aria-label="AI 반전 퀴즈">'
+        '<div class="quiz__top">'
+        '<p class="quiz__kicker"><span class="quiz__spark" aria-hidden="true">!</span>AI 반전 퀴즈'
+        f'<span class="quiz__count tabular" data-quiz-count>01 / {len(QUIZ):02d}</span></p>'
+        f'<div class="quiz__tabs" role="tablist" aria-label="반전 퀴즈 고르기">{tabs}</div>'
+        '</div>'
+        f'<div class="quiz__body" id="quizPanel" role="tabpanel" data-quiz-panel="0" data-quiz-key="{esc(q["key"])}">'
+        f'<p class="quiz__q" data-quiz-q>{esc(q["question"])}</p>'
+        '<div class="quiz__unrevealed" data-quiz-unrevealed>'
+        '<button type="button" class="quiz__btn quiz__btn--reveal" data-quiz-reveal>답 보기</button>'
+        '<span class="quiz__hint">1탭이면 정답 공개</span>'
+        '</div>'
+        '</div></aside>'
+    )
+
+
+def wow_ssr() -> str:
+    """v12 — 이번 주 AI 순위 급변(WoW) 미니 보드 SSR. React WowBoard 와 같은 DOM."""
+    def row(x: dict, kind: str) -> str:
+        up = kind == "up"
+        arrow = "▲" if up else "▼"
+        return (
+            f'<li class="wow__item wow__item--{kind}" data-wow="{kind}" data-work="{esc(x["id"])}" '
+            f'data-prev="{x["prev"]}" data-rank="{x["rank"]}" data-delta="{x["delta"]}">'
+            f'<a class="wow__link" href="w/{esc(x["id"])}/index.html">'
+            f'<span class="wow__pos tabular"><b>{x["rank"]}</b><small>위</small></span>'
+            f'<span class="wow__info"><b class="wow__name">「{esc(x["title"])}」</b>'
+            f'<small class="wow__cat">{esc(x["cat"])} · 지난주 {x["prev"]}위</small></span>'
+            f'<span class="wow__delta wow__delta--{kind}"><b>{arrow} {abs(x["delta"])}</b><small>계단</small></span>'
+            '</a></li>'
+        )
+    if not WOW["ups"] and not WOW["downs"]:
+        return ""
+    ups = "".join(row(x, "up") for x in WOW["ups"])
+    downs = "".join(row(x, "down") for x in WOW["downs"])
+    src = ""
+    if WOW.get("surge"):
+        s = WOW["surge"]
+        src = (f'<a class="wow__src" href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer" data-genrank-link="wow">'
+               f'GenRank 「{esc(s["title"])}」 원문 ↗</a>')
+    return (
+        '<section class="wow" id="wow" aria-labelledby="wowTitle"><div class="wrap"><div class="wow__box">'
+        '<div class="wow__head">'
+        '<p class="wow__k"><span class="wow__dot" aria-hidden="true"></span>이번 주 AI 순위 급변 · WoW</p>'
+        f'<h2 class="wow__t" id="wowTitle">지난주보다 <b>{WOW["changed"]}편</b>이 순위가 바뀌었어요</h2>'
+        f'<p class="wow__meta">GenRank.com {esc(WOW["week"])} · 지난주와 비교 가능한 {WOW["tracked"]}편 중 · 9개 분야 1~5위 지난주 순위 기준</p>'
+        '</div>'
+        '<div class="wow__cols">'
+        f'<div class="wow__col"><p class="wow__colk">상승 TOP {len(WOW["ups"])}</p><ol class="wow__list">{ups}</ol></div>'
+        f'<div class="wow__col"><p class="wow__colk">하락 TOP {len(WOW["downs"])}</p><ol class="wow__list">{downs}</ol></div>'
+        '</div>'
+        f'<div class="wow__foot"><p class="wow__refresh"><span class="wow__clock" aria-hidden="true">↻</span>{esc(WOW["refresh"])}</p>{src}</div>'
+        '</div></div></section>'
+    )
+
+
 def discover_strip_html() -> str:
     cards = []
     for c in DISCOVER:
@@ -1356,8 +1425,8 @@ def build_home():
     )
 
     dash = (
-        '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in dash__in--v11">'
-        '<div class="dash__lead">'
+        '<section class="dash" id="top" aria-labelledby="h1"><div class="wrap dash__in dash__in--v12">'
+        '<div class="dash__col">'
         '<div class="dash__mast">'
         f'<p class="dash__eyebrow"><span><b>{esc(week_compact())}</b></span>{moments_ssr()}</p>'
         '<h1 class="dash__h1" id="h1">AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나?</h1>'
@@ -1367,19 +1436,9 @@ def build_home():
         '<p class="hero__otth"><span class="ott__hintdot" aria-hidden="true"></span>내 OTT 선택</p>'
         f'<div class="chips" id="ottChips" role="group" aria-label="내 OTT 선택">{chips}</div>'
         '</div>'
-        '</div>'
-        '<div class="dash__score">'
-        '<p class="score__kicker"><span class="verdict__dot" aria-hidden="true"></span><span id="verdictScope">전체 OTT</span>'
-        '<button type="button" class="score__info" aria-label="편수 세는 방법 보기">?</button>'
-        + (f'<span class="score__age" id="heroAge" title="1위 {len(TOP1)}편의 방영 연도를 평균 낸 나이예요">{esc(hh["age_label"])}</span>' if hh["age_label"] else "")
-        + '</p>'
-        f'<p class="score" id="liveCount" aria-live="polite" aria-atomic="true"><span class="score__big tabular" id="verdictBig">{watch}</span>'
-        f'<span class="score__of tabular">/<span id="verdictTotal">{len(TOP1)}</span></span><span class="score__unit sr-only" id="verdictUnit">편 볼 수 있어요</span></p>'
-        f'<div class="score__gauge" id="verdictGauge" role="img" aria-label="1위 {len(TOP1)}편 중 볼 수 있음 {watch}편, 유튜브 무료 {free}편, 못 봄 {miss}편">{hero_gauge()}</div>'
-        f'<p class="score__break tabular swap" id="verdictBreak">볼 수 있음 {watch} · 무료 {free} · 못 봄 {miss}</p>'
-        f'<p class="score__hint" id="verdictHint">{esc(hh["hook"])}</p>'
-        '</div>'
-        + rcpt_ssr +
+        + quiz_ssr() +
+        '</div>' +
+        rcpt_ssr +
         '</div></section>\n'
     )
 
@@ -1456,6 +1515,7 @@ def build_home():
         + '<div id="heroApp" class="app">'
         + dash
         + board
+        + wow_ssr()
         + allsec
         + marginal_html()
         + "</div>\n"

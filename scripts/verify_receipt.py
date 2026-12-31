@@ -69,11 +69,39 @@ def naive(st):
         avg = sum(ys) / len(ys)
         classic = {"n": len(on), "avg_year": math.floor(avg * 10 + 0.5) / 10, "avg_age": math.floor((REF_YEAR - avg) * 10 + 0.5) / 10, "recent": len([y for y in ys if y >= 2020])}
     wastes = [i for i in items if i["waste"]]
+    waste_yearly = sum(i["fee"] * 12 for i in wastes)
+
+    def _fmt(v):
+        return str(int(v)) if float(v) == int(v) else f"{v:.1f}"
+
+    headline = None
+    if mode == "none":
+        headline = {
+            "kind": "none", "tone": "ink", "lead": "월", "value": "₩0", "tail": f"· 무료 {free}편",
+            "sub": "구독 없이 유튜브 무료작만 시청",
+        }
+    elif mode == "selected" and wastes:
+        if covered_all == 0:
+            headline = {
+                "kind": "full_waste", "tone": "danger", "lead": "연", "value": f"₩{waste_yearly:,}", "tail": "전액 낭비",
+                "sub": f"볼 수 있는 {len(WORKS)}편 = 0편 · AI 추천 0편 OTT {len(wastes)}곳",
+            }
+        else:
+            headline = {
+                "kind": "partial_waste", "tone": "danger", "lead": "연", "value": f"₩{waste_yearly:,}", "tail": "낭비",
+                "sub": f"AI 추천 0편 OTT {len(wastes)}곳 해지 가능",
+            }
+    elif mode == "selected":
+        cp = math.floor((covered_all * 1000) / len(WORKS) + 0.5) / 10
+        headline = {
+            "kind": "value", "tone": "ink", "lead": "편당", "value": f"₩{cost:,}", "tail": "",
+            "sub": f"월 ₩{monthly:,}으로 전체 {len(WORKS)}편 중 {covered_all}편({_fmt(cp)}%) 커버",
+        }
     return {
         "mode": mode, "otts": [k for k in KEYS if k in sel], "monthly": monthly, "yearly": monthly * 12,
         "top1_on": len(on), "top1_free": free, "top1_miss": miss, "covered_all": covered_all,
         "cost_per_title": cost, "classic": classic, "waste_keys": [i["key"] for i in wastes],
-        "waste_yearly": sum(i["fee"] * 12 for i in wastes),
+        "waste_yearly": waste_yearly, "headline": headline,
         "prescription": "",  # 문장은 receipt.py·JS 교차로 따로 확인
     }
 
@@ -106,7 +134,7 @@ def main() -> int:
         py_models.append(m)
         n = naive(st)
         tag = f"{st}"
-        for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "cost_per_title", "classic", "waste_keys", "waste_yearly"):
+        for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline"):
             ok(m[fld] == n[fld], f"{tag} · {fld}: receipt.py={m[fld]!r} naive={n[fld]!r}")
         ok(m["yearly"] == m["monthly"] * 12, f"{tag} · 연 총액 = 월 × 12 불일치")
         ok(m["top1_on"] + m["top1_free"] + m["top1_miss"] == len(TOP1), f"{tag} · 9편 합계 불일치")
@@ -136,7 +164,7 @@ def main() -> int:
             ok(len(js_out) == len(states), f"JS 상태 수 {len(js_out)} != {len(states)}")
             for i, (py, jso) in enumerate(zip(py_models, js_out)):
                 jm = jso["model"]
-                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "best_value_key", "prescription"):
+                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline", "best_value_key", "prescription"):
                     ok(py[fld] == jm[fld], f"state#{i} {jso['state']} · {fld}: py={py[fld]!r} js={jm[fld]!r}")
                 ok([(it["key"], it["top1"], it["all"], it["fee"], it["waste"]) for it in py["items"]] == [(it["key"], it["top1"], it["all"], it["fee"], it["waste"]) for it in jm["items"]], f"state#{i} · 품목 불일치")
 
@@ -147,28 +175,42 @@ def main() -> int:
     rep = [
         ("디즈니+", {"otts": ["disneyplus"], "none": False}),
         ("넷플릭스", {"otts": ["netflix"], "none": False}),
+        ("티빙+디즈니+", {"otts": ["tving", "disneyplus"], "none": False}),
         ("넷플릭스+티빙", {"otts": ["netflix", "tving"], "none": False}),
         ("전체 7개", {"otts": KEYS, "none": False}),
+        ("구독 없음", {"otts": [], "none": True}),
     ]
     for label, st in rep:
         m = get(st)
         h = rc.receipt_html(m)
+        hl = m["headline"]
         ok(f"{m['monthly']:,}" in h and f"{m['yearly']:,}" in h, f"[{label}] SSR HTML 에 월/연 금액 누락")
-        if m["cost_per_title"] is None:
+        if m["mode"] == "none":
+            ok("구독료 ₩0" in h, f"[{label}] SSR 구독 없음 편당 표시 누락")
+        elif m["cost_per_title"] is None:
             ok("∞" in h and "전액 낭비" in h, f"[{label}] SSR 편당 ∞ · 전액 낭비 누락")
         else:
             ok(f"{m['cost_per_title']:,}" in h, f"[{label}] SSR 편당 구독료 누락")
         if m["waste_keys"]:
             ok("낭비 경고" in h and "해지하면 연" in h, f"[{label}] SSR 낭비 스탬프/처방 누락")
         ok("이 판정 링크 복사" in h if m["mode"] != "empty" else "예시로 보기" in h, f"[{label}] SSR 바닥 버튼 누락")
+        # v12 — 최상단 헤드라인 · 3칸 스트립이 SSR 에 그대로 박히는지
+        ok(hl is not None and f'data-kind="{hl["kind"]}" data-tone="{hl["tone"]}"' in h, f"[{label}] SSR 헤드라인 kind/tone 누락")
+        ok(all(x in h for x in (hl["lead"], hl["value"], hl["sub"])) and (not hl["tail"] or hl["tail"] in h), f"[{label}] SSR 헤드라인 문구 누락 — {hl}")
+        ok(f'{m["coverage"]}/{m["top1_total"]}' in h and f'못 봄 {m["top1_miss"]}' in h, f"[{label}] SSR 3칸 스트립 AI 1위 누락")
+        if m["classic"]:
+            ok(f'{m["classic"]["avg_age"]:.1f}년' in h and f'신작 {m["classic"]["recent"]}편' in h, f"[{label}] SSR 3칸 스트립 평균 나이/신작 누락")
+        else:
+            ok('1위 0편' in h, f"[{label}] SSR 3칸 스트립 평균 나이 없음 표시 누락")
 
     # 출력
     print(f"verify_receipt: {checks} checks · discrepancies {len(diffs)}")
     print("대표 4조합 (월 / 년 / AI 1위 커버 / 못 봄 / 44편 커버 / 편당 구독료 / 처방)")
     for label, st in rep:
         m = get(st)
-        per = "∞ · 전액 낭비" if m["cost_per_title"] is None else f"₩{m['cost_per_title']:,}"
-        print(f"· {label}: ₩{m['monthly']:,}/월 · ₩{m['yearly']:,}/년 · {m['coverage']}/{m['top1_total']} (무료 {m['top1_free']}) · 못 봄 {m['top1_miss']} · {m['covered_all']}/{m['all_total']} · {per} · {m['prescription']}")
+        per = "— · 구독료 ₩0" if m["mode"] == "none" else ("∞ · 전액 낭비" if m["cost_per_title"] is None else f"₩{m['cost_per_title']:,}")
+        hl = m["headline"]
+        print(f"· {label}: ₩{m['monthly']:,}/월 · ₩{m['yearly']:,}/년 · {m['coverage']}/{m['top1_total']} (무료 {m['top1_free']}) · 못 봄 {m['top1_miss']} · {m['covered_all']}/{m['all_total']} · {per} · [{hl['kind']}] {hl['lead']} {hl['value']} {hl['tail']} — {hl['sub']} · {m['prescription']}")
     n_states = len(states)
     print(f"전수 {n_states}개 상태 (OTT 7곳 선택 조합 2^7-1={2 ** len(KEYS) - 1} + 전체 미선택 + 구독 없음) — Python vs naive vs JS (receipt.js) 오차 0원 / 0편")
     if diffs:

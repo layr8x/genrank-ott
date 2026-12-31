@@ -144,6 +144,26 @@ def main() -> int:
         if m["mode"] == "selected":
             ok(bool(m["prescription"]), f"{tag} · 처방 1줄 누락")
             ok(("AI 추천 0편" in m["prescription"].replace("\u00a0", " ")) == bool(m["waste_keys"]), f"{tag} · 낭비 처방 문구 불일치")
+        # v12.1 ② — 헤드라인 lead/value/tail · 부제 · 처방의 띄어쓰기 — 129개 상태 전수 (숫자·단어 붙음 0)
+        hl = m["headline"]
+        if hl:
+            ok("  " not in hl["sub"] and "AI추천" not in hl["sub"] and "곳해지" not in hl["sub"], f"{tag} · 부제 붙음/이중 공백 — {hl['sub']}")
+            ok(hl["lead"] == hl["lead"].strip() and hl["value"] == hl["value"].strip() and " " not in hl["value"], f"{tag} · 헤드라인 lead/value 공백 — {hl['lead']!r} / {hl['value']!r}")
+            ok(hl["tail"] == hl["tail"].strip(), f"{tag} · 헤드라인 tail 앞뒤 공백 — {hl['tail']!r}")
+            if hl["kind"] in ("full_waste", "partial_waste"):
+                ok("AI 추천 0편 OTT" in hl["sub"], f"{tag} · 부제 「AI 추천 0편 OTT」 — {hl['sub']}")
+                ok(hl["tail"] in ("전액 낭비", "낭비") and hl["value"].startswith("₩"), f"{tag} · 「연 ₩…」과 「{hl['tail']}」 분리된 필드 — {hl['value']} / {hl['tail']}")
+            if hl["kind"] == "partial_waste":
+                ok(hl["sub"].endswith("곳 해지 가능") and "곳 해지" in hl["sub"], f"{tag} · 부제 「곳 해지 가능」 — {hl['sub']}")
+            if hl["kind"] == "value":
+                ok("월 ₩" in hl["sub"] and "으로 전체 44편 중" in hl["sub"] and hl["sub"].endswith(" 커버"), f"{tag} · 부제 문장 공백 — {hl['sub']}")
+        if m["mode"] == "selected":
+            rx = m["prescription"].replace("\u00a0", " ")
+            ok("AI추천" not in rx and "0편—" not in rx and "—해" not in rx and "  " not in rx, f"{tag} · 처방 붙음/이중 공백 — {rx}")
+            if m["waste_keys"]:
+                ok("AI 추천 0편 — 해지하면 연" in rx, f"{tag} · 처방 「AI 추천 0편 — 해지하면 연」 — {rx}")
+            else:
+                ok(" · 가장 가성비 좋음" in rx and "커버 · 가장" in rx, f"{tag} · 처방 「커버 · 가장 가성비 좋음」 — {rx}")
 
     # 2) Node(receipt.js) 교차 — 같은 130개 상태
     node = os.environ.get("NODE_BIN") or shutil.which("node")

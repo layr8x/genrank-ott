@@ -16,7 +16,7 @@
 > · **모바일 카드 연도 잘림 0** — 390px 카드 9장 전부 `분야 · 연도` 말줄임 0건(모바일에서 「 시리즈」 접미만 감춤) · 연도 4자리 `flex:none` 분리로 320/360/390 모두 통째로 보이고 ↗ 원과 겹침 0건 · 05 「강철의 연금술사: BROTHERHOOD」 2줄 표시.
 > · **전체 7개 좌우 균형 · 외톨이 줄바꿈 0** — 품목 행 컴팩트(행 44.8→33.1px, 영수증 755→646px) + 퀴즈 아래 `이번 주 한눈에` 요약 바(1위 9편 평균 나이 12.4년 · 순위 변동 16편 · 요금 기준일 2027-01-01) + 데스크톱 sticky 왼쪽 열. 영수증 아래끝−왼쪽 아래끝 361→181px(전체 7개), 단일 OTT는 ±17px. 모바일 처방·출처 `text-wrap: balance` + nbsp로 `가장 가성비 / 좋음`·`부가세 / 포함` 외톨이 제거, 요금 확인일 `2027-01-01` 한 줄 유지.
 > · **v12 그대로** — 영수증 위계 역전(최상단 `연 ₩202,800 낭비` 빨간 잉크 / `편당 ₩280` 40px · 3칸 스트립 `AI 1위 7/9` · `편당 가격` · `1위 평균 나이 13.0년` · 가운데 중복 `.dash__score` 삭제) · AI 반전 퀴즈 3문항(27.6년 전 / ChatGPT 75% vs 네이버 AI탭 25% / 「슈츠」 +202계단).
-> · **검증** — `verify_receipt.py` 4842 checks/0 · `verify_insights.py` 57/0 · `verify_viral.py` 46/0 · `audit_v12.py` 413/413 · 16장 캡처 전수 육안 검수. 캡처 더 보기: [`quiz-card-revealed.png`](docs/screenshots/quiz-card-revealed.png) · [`quiz-bias-revealed.png`](docs/screenshots/quiz-bias-revealed.png) · [`quiz-wow-revealed.png`](docs/screenshots/quiz-wow-revealed.png) · [`receipt-tving-disney.png`](docs/screenshots/receipt-tving-disney.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`mobile-receipt-disney.png`](docs/screenshots/mobile-receipt-disney.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`mobile-quiz.png`](docs/screenshots/mobile-quiz.png) · [`mobile-wow.png`](docs/screenshots/mobile-wow.png)
+> · **검증** — `verify_receipt.py` 5796 checks/0 · `verify_insights.py` 57/0 · `verify_viral.py` 46/0 · `audit_v12.py` 413/413 · 16장 캡처 전수 육안 검수. 캡처 더 보기: [`quiz-card-revealed.png`](docs/screenshots/quiz-card-revealed.png) · [`quiz-bias-revealed.png`](docs/screenshots/quiz-bias-revealed.png) · [`quiz-wow-revealed.png`](docs/screenshots/quiz-wow-revealed.png) · [`receipt-tving-disney.png`](docs/screenshots/receipt-tving-disney.png) · [`receipt-empty.png`](docs/screenshots/receipt-empty.png) · [`mobile-receipt-disney.png`](docs/screenshots/mobile-receipt-disney.png) · [`mobile-receipt-all7.png`](docs/screenshots/mobile-receipt-all7.png) · [`mobile-quiz.png`](docs/screenshots/mobile-quiz.png) · [`mobile-wow.png`](docs/screenshots/mobile-wow.png)
 
 ## 사용한 GenRank.com API 경로 (실제 코드 `scripts/fetch_genrank.py` 기준)
 
@@ -41,7 +41,7 @@ git clone https://github.com/layr8x/genrank-ott.git && cd genrank-ott
 python3 -m http.server 8000          # http://localhost:8000 — 사이트 자체는 의존성 0, 이 한 줄이면 전체 동작
 npm --prefix web run build           # (Node) React+Astryx 번들 → assets/bundle/
 python3 scripts/build_site.py        # dataset.json → HTML 70쪽 + og/*.png + sitemap
-python3 scripts/verify_receipt.py    # 4842 checks · 0 — 영수증 수학을 naive 구현·Node(receipt.js)와 129개 상태 삼중 검산
+python3 scripts/verify_receipt.py    # 5796 checks · 0 — 영수증 수학을 naive 구현·Node(receipt.js)와 129개 상태 삼중 검산 + 129개 상태 문구 간격
 python3 scripts/verify_insights.py   # 57 checks · 0 — 03 AI 사각지대 진단 수치 독립 재계산
 python3 scripts/verify_viral.py      # 46 checks · 0 — 반전 퀴즈 3문항·WoW 실측값 Python↔JS 교차검산 · WoW 플랫폼명 0건
 python3 scripts/audit_v12.py         # 413/413 — 6해상도 넘침 0 · .dash__score 0 · 퀴즈 클릭 · WoW · 모바일 카드 연도·간격·균형 (playwright)

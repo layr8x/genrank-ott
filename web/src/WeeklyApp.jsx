@@ -136,6 +136,39 @@ function WowBoard({wow}) {
       </li>
     );
   };
+  /* v13.3 — TOP3 밖 변동작까지 담는 「전체 변동 목록」 행 (scripts/build_site.py wow_ssr allrow 와 같은 DOM) */
+  const allrow = (x, kind) => {
+    const up = kind === 'up';
+    return (
+      <li
+        key={`all-${kind}-${x.id}`}
+        className={'wow__allrow wow__allrow--' + kind}
+        data-wow-all-row
+        data-dir={kind}
+        data-work={x.id}
+        data-prev={x.prev}
+        data-rank={x.rank}
+        data-delta={x.delta}
+      >
+        <a className="wow__alllink" href={`w/${x.id}/index.html`}>
+          <span className="wow__allpos tabular">
+            <b>{x.rank}</b>
+            <small>위</small>
+          </span>
+          <span className="wow__allinfo">
+            <b className="wow__allname">「{x.title}」</b>
+            <small className="wow__allcat">{x.cat} · 지난주 {x.prev}위</small>
+          </span>
+          <span className={'wow__alldelta wow__alldelta--' + kind}>
+            <b>{up ? '▲' : '▼'} {Math.abs(x.delta)}</b>
+            <small>계단</small>
+          </span>
+        </a>
+      </li>
+    );
+  };
+  const allUps = wow.all_ups || [];
+  const allDowns = wow.all_downs || [];
   return (
     <section className="wow" id="wow" aria-labelledby="wowTitle">
       <div className="wrap">
@@ -169,6 +202,32 @@ function WowBoard({wow}) {
               <ol className="wow__list">{wow.downs.map((x) => row(x, 'down'))}</ol>
             </div>
           </div>
+          <details className="wow__all" data-wow-all>
+            <summary className="wow__all-sum">
+              <span className="wow__all-k">전체 변동 목록</span>
+              <span className="wow__all-v">
+                상승 {allUps.length}편 · 하락 {allDowns.length}편 — TOP3 밖 변동작까지 전부
+              </span>
+              <b className="wow__all-c tabular">{allUps.length + allDowns.length}편</b>
+              <svg className="wow__all-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </summary>
+            <div className="wow__all-cols">
+              <div className="wow__all-col">
+                <p className="wow__colk">상승 전체 {allUps.length}편</p>
+                <ol className="wow__all-list" data-wow-all-list="up">
+                  {allUps.map((x) => allrow(x, 'up'))}
+                </ol>
+              </div>
+              <div className="wow__all-col">
+                <p className="wow__colk">하락 전체 {allDowns.length}편</p>
+                <ol className="wow__all-list" data-wow-all-list="down">
+                  {allDowns.map((x) => allrow(x, 'down'))}
+                </ol>
+              </div>
+            </div>
+          </details>
           <div className="wow__foot">
             <p className="wow__refresh">
               <span className="wow__clock" aria-hidden="true">↻</span>

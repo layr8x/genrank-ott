@@ -1138,7 +1138,9 @@ def quiz_ssr() -> str:
 
 
 def wow_ssr() -> str:
-    """v12 — 이번 주 AI 순위 급변(WoW) 미니 보드 SSR. React WowBoard 와 같은 DOM."""
+    """v12 — 이번 주 AI 순위 급변(WoW) 미니 보드 SSR. React WowBoard 와 같은 DOM.
+    v13.3 — TOP3 밖 변동작까지 담는 「전체 변동 목록」(접힘) 추가 — 영수증 「이번 주 내 OTT 변동」의
+    대표 이동 작품(예: 지구마불 세계여행 +2)이 클릭 시 실제 화면 행으로 보이고 강조된다."""
     def row(x: dict, kind: str) -> str:
         up = kind == "up"
         arrow = "▲" if up else "▼"
@@ -1152,10 +1154,43 @@ def wow_ssr() -> str:
             f'<span class="wow__delta wow__delta--{kind}"><b>{arrow} {abs(x["delta"])}</b><small>계단</small></span>'
             '</a></li>'
         )
+    def allrow(x: dict, kind: str) -> str:
+        up = kind == "up"
+        arrow = "▲" if up else "▼"
+        return (
+            f'<li class="wow__allrow wow__allrow--{kind}" data-wow-all-row data-dir="{kind}" data-work="{esc(x["id"])}" '
+            f'data-prev="{x["prev"]}" data-rank="{x["rank"]}" data-delta="{x["delta"]}">'
+            f'<a class="wow__alllink" href="w/{esc(x["id"])}/index.html">'
+            f'<span class="wow__allpos tabular"><b>{x["rank"]}</b><small>위</small></span>'
+            f'<span class="wow__allinfo"><b class="wow__allname">「{esc(x["title"])}」</b>'
+            f'<small class="wow__allcat">{esc(x["cat"])} · 지난주 {x["prev"]}위</small></span>'
+            f'<span class="wow__alldelta wow__alldelta--{kind}"><b>{arrow} {abs(x["delta"])}</b><small>계단</small></span>'
+            '</a></li>'
+        )
     if not WOW["ups"] and not WOW["downs"]:
         return ""
     ups = "".join(row(x, "up") for x in WOW["ups"])
     downs = "".join(row(x, "down") for x in WOW["downs"])
+    all_ups_list = WOW.get("all_ups") or []
+    all_downs_list = WOW.get("all_downs") or []
+    all_ups = "".join(allrow(x, "up") for x in all_ups_list)
+    all_downs = "".join(allrow(x, "down") for x in all_downs_list)
+    all_n = len(all_ups_list) + len(all_downs_list)
+    allblock = (
+        '<details class="wow__all" data-wow-all>'
+        '<summary class="wow__all-sum">'
+        '<span class="wow__all-k">전체 변동 목록</span>'
+        f'<span class="wow__all-v">상승 {len(all_ups_list)}편 · 하락 {len(all_downs_list)}편 — TOP3 밖 변동작까지 전부</span>'
+        f'<b class="wow__all-c tabular">{all_n}편</b>'
+        '<svg class="wow__all-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+        '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '</summary>'
+        '<div class="wow__all-cols">'
+        f'<div class="wow__all-col"><p class="wow__colk">상승 전체 {len(all_ups_list)}편</p><ol class="wow__all-list" data-wow-all-list="up">{all_ups}</ol></div>'
+        f'<div class="wow__all-col"><p class="wow__colk">하락 전체 {len(all_downs_list)}편</p><ol class="wow__all-list" data-wow-all-list="down">{all_downs}</ol></div>'
+        '</div>'
+        '</details>'
+    )
     src = ""
     if WOW.get("surge"):
         s = WOW["surge"]
@@ -1181,6 +1216,7 @@ def wow_ssr() -> str:
         f'<div class="wow__col"><p class="wow__colk">상승 TOP {len(WOW["ups"])}</p><ol class="wow__list">{ups}</ol></div>'
         f'<div class="wow__col"><p class="wow__colk">하락 TOP {len(WOW["downs"])}</p><ol class="wow__list">{downs}</ol></div>'
         '</div>'
+        + allblock +
         f'<div class="wow__foot"><p class="wow__refresh"><span class="wow__clock" aria-hidden="true">↻</span>{esc(WOW["refresh"])}</p>{src}</div>'
         '</div></div></section>'
     )

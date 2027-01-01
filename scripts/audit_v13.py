@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v13.2 — 🧾 내 OTT 해지 영수증 주인공 + 원클릭 해지 시뮬레이터 + 127조합 교체 처방·파레토 + 저장·주간 변동 띠 + 부록 4탭 Playwright 감사.
+"""v13.3 — 🧾 내 OTT 해지 영수증 + WoW 「전체 변동 목록」·지구마불 행 강조 + 중간·초소형 폴드(1280×800·1024×768·320×720) + 모바일 자동 갱신 상시 + 부록 아이보리 톤 + 금액 자간 Playwright 감사.
 
 로컬 HTTP 서버(contests/genrank-ott)로 실제 빌드 번들(assets/bundle/genrank.js)과 index.html 을 검사한다.
 
@@ -13,6 +13,7 @@
   D. 부록 4탭 실클릭
   E. 정적: 사진 저장/공유 PNG/download 0건 · 라팔텔 오타 0건 · SSR(index.html) v13.2 마크업 · title/meta/부제 AI 6곳 · 교체 처방·파레토 6단계
   F. v13.2: 예시는 저장 안 함 · 실제 선택 ✓ 저장됨 + gr-ott:last_receipt 비교(변경·재방문·같은 판정) · 내 OTT 주간 변동(4편 ▲지구마불 +2 / 0편) · 띠 클릭 → #wow · 해지 절약 우선(전체 7곳) · 파레토 라벨 · 시뮬 중 중복 숨김
+  G. v13.3: ① WoW 전체 변동 목록(16편) + 지구마불 세계여행 행 자동 펼침·강조(is-jump/is-flash·화면 안) ② 1280×800·1024×768·320×720 첫 화면 폴드(영수증 전체 + 폴드 가로지름 0) ③ 모바일 변동 4편에서도 자동 갱신 노출 ④ 부록 4탭 아이보리 톤 + WCAG AA 대비 0건 미달 ⑤ 금액 자간 전수(letter-spacing ≥ 0.008em·tabular-nums·모바일 넘침 0)
 결과: docs/screenshots/audit-v13-report.json · 실패 시 exit 1.
 """
 from __future__ import annotations
@@ -198,7 +199,7 @@ def main() -> int:
                 demoVisible: q('[data-rcpt-demo]') ? q('[data-rcpt-demo]').getBoundingClientRect().height > 0 : false,
                 status: q('[data-rcpt-status]') ? {save: q('[data-rcpt-status]').dataset.save, h: Math.round(q('[data-rcpt-status]').getBoundingClientRect().height), inPaper: !!(paper && q('[data-rcpt-status]').getBoundingClientRect().bottom <= paper.bottom + 1)} : null,
                 savedRow: !!q('[data-rcpt-saved]'),
-                wow: (() => { const w = q('[data-rcpt-wow]'); if (!w) return null; const t = (s) => { const e = w.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; return {tag: w.tagName, count: w.dataset.count, work: w.dataset.work, dir: w.dataset.dir, delta: w.dataset.delta, jump: w.dataset.jump, k: t('.rcpt__wowk'), c: t('.rcpt__wowc'), m: t('.rcpt__wowm'), ref: t('[data-rcpt-refresh]'), refVis: w.querySelector('[data-rcpt-refresh]') ? w.querySelector('[data-rcpt-refresh]').getBoundingClientRect().width > 0 : null, h: Math.round(w.getBoundingClientRect().height)}; })(),
+                wow: (() => { const w = q('[data-rcpt-wow]'); if (!w) return null; const t = (s) => { const e = w.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; const refEl = w.querySelector('[data-rcpt-refresh]'); const movEl = w.querySelector('.rcpt__wowm'); let refBox = null; if (refEl) { const r = refEl.getBoundingClientRect(); const wb = w.getBoundingClientRect(); const mb = movEl ? movEl.getBoundingClientRect() : null; const cs = getComputedStyle(refEl); refBox = {w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom), right: Math.round(r.right), left: Math.round(r.left), wowLeft: Math.round(wb.left), wowRight: Math.round(wb.right), wowBottom: Math.round(wb.bottom), inside: r.right <= wb.right - 1 + 0.5 && r.left >= wb.left - 0.5 && r.bottom <= wb.bottom + 0.5, below: mb ? r.top >= mb.bottom - 0.5 : null, fits: refEl.scrollWidth <= refEl.clientWidth + 1, ws: cs.whiteSpace, disp: cs.display}; } return {tag: w.tagName, count: w.dataset.count, work: w.dataset.work, dir: w.dataset.dir, delta: w.dataset.delta, jump: w.dataset.jump, k: t('.rcpt__wowk'), c: t('.rcpt__wowc'), m: t('.rcpt__wowm'), ref: t('[data-rcpt-refresh]'), refVis: refEl ? refEl.getBoundingClientRect().width > 0 : null, refBox, h: Math.round(w.getBoundingClientRect().height)}; })(),
                 kicker: q('.rcpt__kicker') ? q('.rcpt__kicker').innerText.replace(/\\s+/g, ' ').trim() : null,
                 demoAttr: q('[data-receipt]').dataset.demo, mode: q('[data-receipt]').dataset.mode,
                 appxHidden: q('#appxBody').hidden, appxToggleExpanded: q('#appxToggle').getAttribute('aria-expanded'),
@@ -237,7 +238,10 @@ def main() -> int:
             ww = d["wow"]
             ok(ww is not None and ww["tag"] == "BUTTON" and ww["count"] == "4" and ww["work"] == "earth-arcade" and ww["dir"] == "up" and ww["delta"] == "2" and ww["jump"] == "weekly", g, f"v13.2 내 OTT 변동 띠 — {ww}")
             ok(ww is not None and ww["k"] == "이번 주 내 OTT 변동:" and ww["c"] == "4편 순위 이동" and ww["m"] == "▲ 지구마불 세계여행 +2", g, f"v13.2 내 OTT 변동 문장 — {ww['k'] if ww else None} {ww['c'] if ww else None} · {ww['m'] if ww else None}")
-            ok(ww is not None and "매주 월요일 06:00 자동 갱신" in (ww["ref"] or "") and (ww["refVis"] is True if w >= 768 else ww["refVis"] is False), g, f"v13.2 자동 갱신 문구 — 데스크톱 노출 · 모바일 변동 있을 때 숨김 ({ww['refVis'] if ww else None})")
+            ok(ww is not None and "매주 월요일 06:00 자동 갱신" in (ww["ref"] or "") and ww["refVis"] is True, g, f"v13.3 자동 갱신 문구 — 변동 4편 상태에서도 데스크톱·모바일 모두 노출 ({ww['refVis'] if ww else None})")
+            if w <= 400:
+                rb = ww["refBox"] if ww else None
+                ok(rb is not None and rb["below"] is True and rb["inside"] is True and rb["fits"] is True and rb["h"] <= 14 and rb["w"] > 60, g, f"v13.3 모바일 자동 갱신 — 변동 문장 아래 자기 줄 · 영수증 폭 안 · 넘침 0 — {rb}")
             ok(d["kicker"] == "OTT 구독 해지·교체 영수증 시뮬레이터", g, f"v13.2 영수증 머리 정체성 — {d['kicker']!r}")
             ok("OTT 구독 해지·교체 영수증 시뮬레이터" in (d["title"] or "") and "AI 6곳" in (d["title"] or ""), g, f"v13.2 title 정체성 — {d['title']!r}")
             ok(d["sub"] is not None and "AI 6곳" in d["sub"] and len(d["sub"]) <= 60, g, f"h1 아래 부제에 「AI 6곳」 — {d['sub']!r}")
@@ -679,10 +683,14 @@ def main() -> int:
         before_y = js(pg, "() => Math.round(window.scrollY)")
         pg.click('[data-rcpt-wow]')
         pg.wait_for_timeout(900)
-        j = js(pg, """() => { const w = document.querySelector('#wow'); const row = document.querySelector('#wow [data-work="earth-arcade"]'); const r = row ? row.getBoundingClientRect() : null; return {hash: location.hash, open: !document.getElementById('appxBody').hidden, tab: document.querySelector('.appx__tab.is-on') ? document.querySelector('.appx__tab.is-on').dataset.appxTab : null, wowTop: w ? Math.round(w.getBoundingClientRect().top) : null, y: Math.round(window.scrollY), flash: row ? row.classList.contains('is-flash') : null, rowVis: r ? (r.bottom > 0 && r.top < window.innerHeight) : null, expanded: document.getElementById('appxToggle').getAttribute('aria-expanded')}; }""")
+        j = js(pg, """() => { const w = document.querySelector('#wow'); const row = document.querySelector('#wow [data-work="earth-arcade"]'); const det = w ? w.querySelector('[data-wow-all]') : null; const r = row ? row.getBoundingClientRect() : null; const cs = row ? getComputedStyle(row) : null; return {hash: location.hash, open: !document.getElementById('appxBody').hidden, tab: document.querySelector('.appx__tab.is-on') ? document.querySelector('.appx__tab.is-on').dataset.appxTab : null, wowTop: w ? Math.round(w.getBoundingClientRect().top) : null, y: Math.round(window.scrollY), flash: row ? row.classList.contains('is-flash') : null, jump: row ? row.classList.contains('is-jump') : null, rowCls: row ? row.className : null, detOpen: det ? det.open : null, rect: r ? {t: Math.round(r.top), b: Math.round(r.bottom)} : null, rowFullVis: r ? (r.top >= 0 && r.bottom <= window.innerHeight) : null, rowVis: r ? (r.bottom > 0 && r.top < window.innerHeight) : null, txt: row ? row.innerText.replace(/\\s+/g, ' ').trim() : null, prev: row ? row.dataset.prev : null, rank: row ? row.dataset.rank : null, delta: row ? row.dataset.delta : null, bg: cs ? cs.backgroundColor : null, border: cs ? cs.borderTopColor : null, shadow: cs ? cs.boxShadow : null, expanded: document.getElementById('appxToggle').getAttribute('aria-expanded')}; }""")
         ok(j["hash"] == "#wow" and j["open"] is True and j["tab"] == "weekly" and j["expanded"] == "true", g, f"내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {j}")
-        ok(j["y"] > before_y and j["wowTop"] is not None and 0 <= j["wowTop"] <= 320, g, f"#wow 보드로 스크롤 (y {before_y}→{j['y']} · wowTop {j['wowTop']})")
-        ok(j["flash"] in (None, False), g, f"대표 이동 작품 「지구마불 세계여행」은 WoW 보드 TOP3(슈츠 · Better Call Saul · 유 퀴즈) 밖 — 강조 없음이 정상 (flash {j['flash']})")
+        ok(j["y"] > before_y and j["wowTop"] is not None and -400 <= j["wowTop"] <= 320, g, f"#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y {before_y}→{j['y']} · wowTop {j['wowTop']})")
+        ok(j["detOpen"] is True, g, f"v13.3 TOP3 밖 「지구마불 세계여행」 → 「전체 변동 목록」이 자동으로 펼쳐진다 (detOpen {j['detOpen']})")
+        ok(j["jump"] is True and j["flash"] is True, g, f"v13.3 「지구마불 세계여행」 행 지속 강조(is-jump) + 깜빡임(is-flash) — {j['rowCls']}")
+        ok(j["rowFullVis"] is True, g, f"v13.3 「지구마불 세계여행」 행이 화면 안에 온전히 보인다 — rect {j['rect']} (viewport 900)")
+        ok(j["prev"] == "7" and j["rank"] == "5" and j["delta"] == "2" and j["txt"] is not None and "「지구마불 세계여행」" in j["txt"] and "리얼리티 TV · 지난주 7위" in j["txt"] and "▲ 2" in j["txt"] and ("5위" in j["txt"] or "5 위" in j["txt"]), g, f"v13.3 「지구마불 세계여행」 행 실측 — 7위→5위 +2 · 리얼리티 TV (고쳐 꾸민 수치 0) — {j['txt']!r}")
+        ok(j["bg"] == "rgb(246, 227, 174)" and j["border"] == "rgb(138, 90, 0)", g, f"v13.3 「지구마불 세계여행」 행 강조 스타일 — 배경 {j['bg']} · 테두리 {j['border']}")
         ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
         ctx.close()
 
@@ -786,6 +794,202 @@ def main() -> int:
         ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
         ctx.close()
 
+        # ── G. v13.3 — ① 전체 변동 목록 + 지구마불 강조 · ② 중간·초소형 폴드 · ③ 모바일 자동 갱신 · ④ 부록 아이보리 톤 · ⑤ 금액 자간 ──
+        # G1. WoW 「전체 변동 목록」 — 기본 접힘 · 16편 · 펼치면 지구마불 세계여행 행이 보인다
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "G1·전체변동목록"
+        pg.click("[data-appx-toggle]")
+        pg.wait_for_timeout(450)
+        pg.click('[data-appx-tab="weekly"]')
+        pg.wait_for_timeout(650)
+        d = js(pg, """() => { const w = document.querySelector('#wow'); const det = w.querySelector('[data-wow-all]'); const sum = det ? det.querySelector('.wow__all-sum') : null; const row = w.querySelector('[data-wow-all-row][data-work="earth-arcade"]'); return {
+            topUp: w.querySelectorAll('[data-wow="up"]').length, topDown: w.querySelectorAll('[data-wow="down"]').length,
+            allRows: w.querySelectorAll('[data-wow-all-row]').length, allUp: w.querySelectorAll('[data-wow-all-list="up"] [data-wow-all-row]').length, allDown: w.querySelectorAll('[data-wow-all-list="down"] [data-wow-all-row]').length,
+            open: det ? det.open : null, sum: sum ? sum.innerText.replace(/\\s+/g, ' ').trim() : null,
+            rowVisClosed: row ? (row.checkVisibility ? row.checkVisibility() : row.getBoundingClientRect().height > 0) : null,
+            prev: row ? row.dataset.prev : null, rank: row ? row.dataset.rank : null, delta: row ? row.dataset.delta : null, dir: row ? row.dataset.dir : null,
+            eaTxt: row ? (row.textContent || '').replace(/\\s+/g, ' ').trim() : null, hasNf: !!w.querySelector('[data-work="넷플릭스"]') }; }""")
+        ok(d["topUp"] == 3 and d["topDown"] == 3, g, f"TOP3 3:3 대칭 유지 — 전체 목록이 data-wow 카운트를 늘리지 않는다 ({d['topUp']}/{d['topDown']})")
+        ok(d["open"] is False and d["rowVisClosed"] is False, g, f"전체 변동 목록은 기본 접힘 (닫힌 행 높이 {d['rowVisClosed']})")
+        ok(d["allRows"] == 16 and d["allUp"] == 9 and d["allDown"] == 7, g, f"전체 변동 목록 = 16편 (상승 9 · 하락 7) — {d['allRows']} ({d['allUp']}/{d['allDown']})")
+        ok(d["sum"] is not None and "전체 변동 목록" in d["sum"] and "상승 9편 · 하락 7편 — TOP3 밖 변동작까지 전부" in d["sum"] and "16편" in d["sum"], g, f"전체 변동 목록 요약 — {d['sum']!r}")
+        ok(d["prev"] == "7" and d["rank"] == "5" and d["delta"] == "2" and d["dir"] == "up" and "「지구마불 세계여행」" in (d["eaTxt"] or "") and "리얼리티 TV · 지난주 7위" in (d["eaTxt"] or "") and "▲ 2" in (d["eaTxt"] or "") and ("5위" in (d["eaTxt"] or "") or "5 위" in (d["eaTxt"] or "")), g, f"전체 변동 목록 안 지구마불 세계여행 행 실측 — {d['eaTxt']!r}")
+        ok(d["hasNf"] is False, g, "전체 변동 목록에 플랫폼명(넷플릭스) 항목 0건")
+        pg.click(".wow__all-sum")
+        pg.wait_for_timeout(450)
+        d2 = js(pg, """() => { const w = document.querySelector('#wow'); const det = w.querySelector('[data-wow-all]'); const rows = Array.from(w.querySelectorAll('[data-wow-all-row]')); const vis = rows.filter(r => r.getBoundingClientRect().height > 0).length; const ea = w.querySelector('[data-wow-all-row][data-work="earth-arcade"]'); const r = ea.getBoundingClientRect(); return {open: det.open, vis, eaH: Math.round(r.height), eaVis: r.height > 0 && r.width > 0}; }""")
+        ok(d2["open"] is True and d2["vis"] == 16 and d2["eaVis"] is True, g, f"요약 클릭 → 펼침 · 16행 전부 보임 (지구마불 행 {d2['eaH']}px) — {d2}")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # G2. 중간·초소형 폴드 — 1280×800 · 1024×768 · 320×720
+        for w, h in ((1280, 800), (1024, 768), (320, 720)):
+            ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base, errs, bad)
+            g = f"G2·폴드{w}×{h}"
+            d = js(pg, """() => {
+              const vh = window.innerHeight; const q = (s) => document.querySelector(s);
+              const b = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom)}; };
+              const rc = q('#receipt');
+              const straddle = [];
+              rc.querySelectorAll('*').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return; if (r.top < vh - 0.5 && r.bottom > vh + 0.5) straddle.push(String(e.className).slice(0, 40) + ' ' + Math.round(r.top) + '~' + Math.round(r.bottom)); });
+              const strip = q('.rcpt__strip'); let stripB = null; if (strip) { const kids = Array.from(strip.children).map(k => k.getBoundingClientRect().bottom); stripB = Math.round(Math.max(...kids)); }
+              return {vh, sw: document.documentElement.scrollWidth, iw: window.innerWidth,
+                rcpt: b('#receipt'), pareto: b('[data-rcpt-pareto]'), head: b('[data-rcpt-headline]'), hero: b('.rcpt__hero'), stripB,
+                items: b('.rcpt__items'), totals: b('.rcpt__totals'), rx: b('[data-rcpt-rx]'), swap: b('[data-rcpt-swap]'), paretoOk: b('[data-rcpt-pareto-ok]'), savefirst: b('[data-rcpt-savefirst]'),
+                copy: b('[data-receipt-copy]'), fine: b('.rcpt__fine'), hval: q('.rcpt__hval') ? q('.rcpt__hval').textContent.trim() : null,
+                straddle: straddle.slice(0, 6), straddleN: straddle.length,
+                title: q('#h1') ? q('#h1').textContent.trim() : null };
+            }""")
+            ok(d["title"] == "내 OTT 해지 영수증", g, "첫 화면 h1 「내 OTT 해지 영수증」")
+            ok(d["sw"] <= d["iw"], g, f"가로 넘침 0px (scrollWidth {d['sw']} ≤ {d['iw']})")
+            ok(d["rcpt"] is not None and d["rcpt"]["b"] <= h, g, f"영수증 전체가 첫 화면 폴드 안 (bottom {d['rcpt']['b'] if d['rcpt'] else None} ≤ {h})")
+            ok(d["straddleN"] == 0, g, f"폴드 선이 영수증 안 요소를 어중간하게 자르지 않는다 (straddle {d['straddleN']} {d['straddle'][:2]})")
+            ok(d["pareto"] is not None and (d["pareto"]["b"] <= h or d["pareto"]["t"] >= h), g, f"파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {d['pareto']} (vh {h})")
+            ok(d["head"] is not None and d["head"]["b"] <= h and d["hval"] == "₩84,000", g, f"총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom {d['head']['b'] if d['head'] else None})")
+            ok(d["stripB"] is not None and d["stripB"] <= h, g, f"3칸 스트립 폴드 안 (bottom {d['stripB']})")
+            ok(d["rx"] is not None and d["rx"]["b"] <= h, g, f"1줄 처방 폴드 안 (bottom {d['rx']['b'] if d['rx'] else None})")
+            cta = d["swap"] or d["paretoOk"] or d["savefirst"]
+            ok(cta is not None and cta["b"] <= h, g, f"주요 CTA/처방(교체 처방 줄) 폴드 안 — {cta}")
+            ok(d["copy"] is not None and d["copy"]["b"] <= h, g, f"「이 판정 링크 복사」 버튼까지 폴드 안 (bottom {d['copy']['b'] if d['copy'] else None})")
+            ok(d["fine"] is not None and d["fine"]["b"] <= h, g, f"각주 마지막 줄까지 폴드 안 (bottom {d['fine']['b'] if d['fine'] else None})")
+            ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+            ctx.close()
+
+        # G3. ⑤ 금액 자간 — 모든 금액 셀렉터 letter-spacing ≥ 0.01em(음수 0) · tabular-nums 유지 · 모바일 넘침 0
+        AMT_JS = """(sels) => {
+          const out = [];
+          for (const [sel, label] of sels) {
+            const e = document.querySelector(sel);
+            if (!e) { out.push({sel, label, missing: true}); continue; }
+            const cs = getComputedStyle(e); const fs = parseFloat(cs.fontSize);
+            const ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
+            const ws = cs.wordSpacing === 'normal' ? 0 : parseFloat(cs.wordSpacing);
+            const r = e.getBoundingClientRect();
+            out.push({sel, label, text: (e.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 40), fs: +fs.toFixed(1), ls: +ls.toFixed(2), lsem: +(ls / fs).toFixed(4), ws: +ws.toFixed(2), wsem: +(ws / fs).toFixed(3), fvn: cs.fontVariantNumeric, h: Math.round(r.height), w: Math.round(r.width), sw: e.scrollWidth, cw: e.clientWidth, single: r.height <= fs * 1.6, fits: e.scrollWidth <= e.clientWidth + 1});
+          }
+          return out;
+        }"""
+        AMT_JS2 = AMT_JS[AMT_JS.index("(sels) => {"):]
+        RECEIPT_AMTS = [
+            (".rcpt__hlead", "헤드라인 「연」", 0.01), (".rcpt__hval", "헤드라인 ₩84,000", 0.02), (".rcpt__htail", "헤드라인 「낭비」", 0.01),
+            (".rcpt__saved", "저장 비교 줄", 0.01), (".rcpt__wow", "내 OTT 변동 띠", 0.008),
+            (".rcpt__cv", "3칸 스트립 AI 1위", 0.015), ('[data-rcpt-metric="per-title"] .rcpt__cv', "3칸 스트립 편당 가격", 0.015),
+            (".rcpt__fee", "품목 월 요금", 0.015), (".rcpt__totm", "합계 월", 0.015), (".rcpt__totm--year", "합계 연", 0.015),
+            (".rcpt__rx", "1줄 처방", 0.01), (".rcpt__swaptxt", "교체 처방 문장", 0.01), (".rcpt__swapgain b[data-swap-save]", "교체 처방 절약액", 0.012),
+        ]
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "G3·금액자간1440"
+        rows = js(pg, AMT_JS2, [[a, b_, c] for a, b_, c in RECEIPT_AMTS])
+        for r in rows:
+            ok(not r.get("missing") and r["lsem"] >= 0 and r["ls"] >= 0 and r["lsem"] >= 0.008 and r["fvn"].startswith("tabular"), g, f"{r['label']} ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) ≥ 0 · tabular-nums · {r.get('text')!r}")
+        for sel in (".rcpt__hval", '[data-rcpt-metric="per-title"] .rcpt__cv', ".rcpt__fee", ".rcpt__totm", ".rcpt__totm--year"):
+            r = next(x for x in rows if x["sel"] == sel)
+            ok(r["single"] and r["fits"], g, f"금액 한 줄 · 넘침 0 — {sel} h{r['h']} sw{r['sw']} cw{r['cw']}")
+        rrx = next(x for x in rows if x["sel"] == ".rcpt__rx"); rsav = next(x for x in rows if x["sel"] == ".rcpt__saved")
+        ok(rrx["wsem"] >= 0.15 and rsav["wsem"] >= 0.15, g, f"단어 간격 word-spacing — 처방 {rrx['wsem']}em · 저장 비교 {rsav['wsem']}em (≥ 0.15em)")
+        # 영수증 안 ₩ 가 들어간 모든 텍스트 노드: 음수 letter-spacing 0건
+        neg = js(pg, """() => { const bad = []; document.querySelectorAll('#receipt *').forEach((e) => { if (e.children.length && !Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return; const t = (e.textContent || ''); if (!/₩/.test(t)) return; const cs = getComputedStyle(e); const ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing); if (ls < -0.001) bad.push([String(e.className).slice(0, 36), t.trim().slice(0, 24), ls]); }); return bad; }""")
+        ok(len(neg) == 0, g, f"영수증 안 ₩ 표시 요소 전수 — 음수 자간 0건 (발견 {neg[:3]})")
+        # 파레토 펼침 → 단계별 월 요금 자간
+        pg.click(".rcpt__pareto-sum")
+        pg.wait_for_timeout(400)
+        rows = js(pg, AMT_JS2, [[".rcpt__pareto-chain", "파레토 체인", 0.01], [".rcpt__pccost", "파레토 단계 ₩0", 0.015], [".rcpt__pc:nth-child(2) .rcpt__pccost", "파레토 단계 ₩5,500", 0.015], [".rcpt__pc:nth-child(3) .rcpt__pccost", "파레토 단계 ₩7,000", 0.015], [".rcpt__pccount", "파레토 편수", 0.01], [".rcpt__pcmeta", "파레토 메타", 0.008]])
+        for r in rows:
+            ok(not r.get("missing") and r["ls"] >= 0 and r["lsem"] >= 0.008, g, f"{r['label']} ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) · {r.get('text')!r}")
+        # 해지 시뮬 → 절약액 헤드라인·해지 후 요금
+        pg.click('#receipt [data-sim-toggle="disneyplus"]')
+        pg.wait_for_timeout(400)
+        rows = js(pg, AMT_JS2, [[".rcpt__sim .rcpt__hval", "해지 시뮬 절약액", 0.02], ["[data-sim-after]", "해지 후 요금 월 ₩5,500 · 연 ₩66,000", 0.008], [".rcpt__simrow dd b", "잃는 AI 1위 0편", 0.01]])
+        for r in rows:
+            ok(not r.get("missing") and r["ls"] >= 0 and r["lsem"] >= 0.008, g, f"{r['label']} ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) · {r.get('text')!r}")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # 모바일 390×844 · 320×720 — 금액 줄바꿈·잘림·넘침 0
+        for w, h in ((390, 844), (320, 720)):
+            ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base, errs, bad)
+            g = f"G3·금액모바일{w}"
+            rows = js(pg, AMT_JS2, [[a, b_, c] for a, b_, c in [(".rcpt__hval", "헤드라인 ₩84,000", 0.02), ('[data-rcpt-metric="per-title"] .rcpt__cv', "편당 가격 ₩735", 0.015), (".rcpt__fee", "품목 월 요금", 0.015), (".rcpt__totm", "합계 월", 0.015), (".rcpt__totm--year", "합계 연", 0.015), (".rcpt__rx", "1줄 처방", 0.01), (".rcpt__swapgain b[data-swap-save]", "교체 처방 절약액", 0.012), (".rcpt__saved", "저장 비교 줄", 0.01)]])
+            for r in rows:
+                ok(not r.get("missing") and r["ls"] >= 0 and r["lsem"] >= 0.008, g, f"{r['label']} ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) · fs {r.get('fs')} · {r.get('text')!r}")
+            for sel in (".rcpt__hval", '[data-rcpt-metric="per-title"] .rcpt__cv', ".rcpt__fee", ".rcpt__totm", ".rcpt__totm--year"):
+                r = next(x for x in rows if x["sel"] == sel)
+                ok(r["single"] and r["fits"], g, f"모바일 금액 한 줄 · 넘침 0 — {sel} h{r['h']} sw{r['sw']} cw{r['cw']}")
+            # 영수증 폭 안 — 모든 금액 요소가 부모 폭을 넘지 않는다
+            over = js(pg, """() => { const bad = []; document.querySelectorAll('#receipt *').forEach((e) => { if (e.children.length && !Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return; const t = (e.textContent || ''); if (!/₩/.test(t)) return; if (e.scrollWidth > e.clientWidth + 1) bad.push([String(e.className).slice(0, 36), t.trim().slice(0, 20), e.scrollWidth, e.clientWidth]); const r = e.getBoundingClientRect(); const pr = e.parentElement.getBoundingClientRect(); if (r.right > pr.right + 1.5) bad.push([String(e.className).slice(0, 36), 'right-overflow', Math.round(r.right), Math.round(pr.right)]); }); return bad; }""")
+            ok(len(over) == 0, g, f"모바일 영수증 안 ₩ 요소 넘침 0건 (발견 {over[:3]})")
+            ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+            ctx.close()
+
+        # G4. ④ 부록 4탭 아이보리 톤 + WCAG AA 대비 + 금액·숫자 자간
+        CONTRAST_JS = """() => {
+          const lum = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return {L: 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]), a: p.length > 3 ? p[3] : 1}; };
+          const bgOf = (e) => { let n = e; while (n && n !== document.documentElement) { const cs = getComputedStyle(n); const m = cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); if (m) { const p = m[1].split(',').map((x) => parseFloat(x)); const a = p.length > 3 ? p[3] : 1; if (a > 0.5) return cs.backgroundColor; } n = n.parentElement; } return 'rgb(243,239,230)'; };
+          const out = [];
+          document.querySelectorAll('#appendix *').forEach((e) => {
+            if (e.closest('[hidden]')) return;
+            const own = Array.from(e.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(' ');
+            if (!own) return;
+            const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return;
+            const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return;
+            if (e.closest('.sr-only')) return;
+            let op = 1, n = e; while (n && n !== document.body) { op *= parseFloat(getComputedStyle(n).opacity || '1'); n = n.parentElement; }
+            if (op < 0.5) return;
+            const fg = lum(cs.color), bg = lum(bgOf(e)); if (!fg || !bg) return;
+            const L1 = Math.max(fg.L, bg.L), L2 = Math.min(fg.L, bg.L); const cr = (L1 + 0.05) / (L2 + 0.05);
+            const fs = parseFloat(cs.fontSize), fw = parseInt(cs.fontWeight) || 400; const large = fs >= 24 || (fs >= 18.66 && fw >= 700); const need = large ? 3.0 : 4.5;
+            if (cr < need) out.push([String(e.className).slice(0, 34), own.slice(0, 20), cs.color, bgOf(e), Math.round(cr * 100) / 100, fs]);
+          });
+          return out.slice(0, 8);
+        }"""
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "G4·부록아이보리"
+        pg.click("[data-appx-toggle]")
+        pg.wait_for_timeout(500)
+        base_tone = js(pg, """() => { const a = getComputedStyle(document.getElementById('appendix')); const h = getComputedStyle(document.querySelector('.appx__h')); const s = getComputedStyle(document.querySelector('.appx__tabsWrap')); return {bg: a.backgroundColor, color: a.color, hColor: h.color, tabsBg: s.backgroundColor}; }""")
+        ok(base_tone["bg"] == "rgb(243, 239, 230)" and base_tone["color"] == "rgb(20, 20, 22)", g, f"부록 펼침 배경 = 감열지 아이보리 #F3EFE6 · 잉크 #141416 — {base_tone}")
+        ok(base_tone["hColor"] == "rgb(20, 20, 22)" and base_tone["tabsBg"] == "rgb(243, 239, 230)", g, f"부록 제목 ink · 탭 바 아이보리 — {base_tone}")
+        for tab, sample in (("proof", ".pcard"), ("bias", ".ins-panel"), ("weekly", ".quiz"), ("source", ".qa__item")):
+            pg.click(f'[data-appx-tab="{tab}"]')
+            pg.wait_for_timeout(650)
+            if tab == "weekly":
+                pg.click("#quiz [data-quiz-reveal]")
+                pg.wait_for_timeout(400)
+                pg.click("#quiz [data-quiz-tab='0']")
+                pg.wait_for_timeout(250)
+                pg.click("#quiz [data-quiz-reveal]")
+                pg.wait_for_timeout(350)
+            tone = js(pg, """(sel) => { const e = document.querySelector(sel); if (!e) return null; const cs = getComputedStyle(e); const m = cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); const p = m ? m[1].split(',').map((x) => parseFloat(x)) : [0, 0, 0]; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; const L = 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]); return {sel, bg: cs.backgroundColor, L: Math.round(L * 100) / 100}; }""", sample)
+            ok(tone is not None and tone["L"] >= 0.8, g, f"탭 {tab} 표면이 아이보리 계열 밝은 종이 (표본 {sample} — {tone})")
+            low = js(pg, CONTRAST_JS)
+            ok(len(low) == 0, g, f"탭 {tab} 안 모든 텍스트 WCAG AA 대비 (4.5:1 · 큰 글씨 3:1) — 낮은 것 {low[:2]}")
+        # 부록 안 금액·숫자 자간 (주간 탭 · AI 편향 탭)
+        pg.click('[data-appx-tab="weekly"]')
+        pg.wait_for_timeout(600)
+        appx_rows = js(pg, AMT_JS2, [[".wsum__cv", "이번 주 한눈에 12.4년", 0.015], ["[data-wsum=\"changed\"] .wsum__cv", "지난주 대비 변동 16편", 0.015], ["[data-wsum=\"checked\"] .wsum__cv", "요금 기준일 2027-01-01", 0.015], [".quiz__a b", "반전 퀴즈 정답 숫자", 0.015], [".quiz__asub", "반전 퀴즈 보조", 0.01], [".wow__pos b", "WoW 순위", 0.008], [".wow__delta b", "WoW 변동 ▲ 202", 0.015], [".wow__allpos b", "전체 변동 목록 순위", 0.015], [".wow__alldelta b", "전체 변동 목록 ▲ 2", 0.015]])
+        for r in appx_rows:
+            ok(not r.get("missing") and r["ls"] >= 0 and r["lsem"] >= 0.008, g, f"부록 주간 숫자 ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) · {r.get('text')!r}")
+        pg.click('[data-appx-tab="bias"]')
+        pg.wait_for_timeout(600)
+        appx_rows = js(pg, AMT_JS2, [["table.bias td b", "OTT 편향 지수 %", 0.01], ["table.bias td small", "OTT 편향 지수 n/den", 0.01], [".supbars b", "공급 편중 막대 수치", 0.01], [".ins-fact", "사각지대 사실 문장", 0.005]])
+        for r in appx_rows:
+            ok(not r.get("missing") and r["ls"] >= 0 and r["lsem"] >= 0.005, g, f"부록 AI 편향 숫자 ({r['sel']}) — ls {r.get('ls')}px ({r.get('lsem')}em) · {r.get('text')!r}")
+        # 부록 안 ₩ 표시 요소 음수 자간 0건
+        neg = js(pg, """() => { const bad = []; document.querySelectorAll('#appendix *').forEach((e) => { if (e.closest('[hidden]')) return; if (e.children.length && !Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return; const t = (e.textContent || ''); if (!/₩/.test(t)) return; const cs = getComputedStyle(e); const ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing); if (ls < -0.001) bad.push([String(e.className).slice(0, 36), t.trim().slice(0, 24), ls]); }); return bad; }""")
+        ok(len(neg) == 0, g, f"부록 안 ₩ 표시 요소 전수 — 음수 자간 0건 (발견 {neg[:3]})")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
         # ── E. 정적 검사 ──
         g = "E·정적"
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -843,7 +1047,7 @@ def main() -> int:
     total = len(results)
     failed = [r for r in results if not r["ok"]]
     out = {
-        "version": "v13.2", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
+        "version": "v13.3", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
         "failed": [f"{r['group']} · {r['msg']}" for r in failed], "results": results,
     }
     rep_path = ROOT / "docs/screenshots/audit-v13-report.json"

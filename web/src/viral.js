@@ -185,6 +185,9 @@ export function computeViral(ds) {
     no_prev_cats: noPrevCats,
     ups: topUps.map(pub),
     downs: topDowns.map(pub),
+    // v13.3 — WoW 보드 「전체 변동 목록」: TOP3 밖 변동작(예: 지구마불 세계여행 +2)까지 전부.
+    all_ups: ups.map(pub),
+    all_downs: downs.map(pub),
     surge: surge ? pub(surge) : null,
     refresh: '매주 월요일 06:00 자동 갱신 — 다음 주 순위 변동도 확인하세요',
   };

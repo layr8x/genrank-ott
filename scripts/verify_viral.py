@@ -106,9 +106,9 @@ def main() -> int:
     cats_tracked = []
     excluded = []
     ups, downs = [], []
-    for c in DS["categories"]:
+    for ci_dummy, c in enumerate(DS["categories"]):
         cat_prev = False
-        for t in c["top"]:
+        for ti_dummy, t in enumerate(c["top"]):
             if t.get("previous_rank") is None:
                 continue
             cat_prev = True
@@ -119,7 +119,7 @@ def main() -> int:
             tracked += 1
             delta = int(t["previous_rank"]) - int(t["rank"])
             rec = {"id": w["id"], "title": w["title"], "cat": c["label"], "prev": int(t["previous_rank"]), "rank": int(t["rank"]), "delta": delta,
-                   "url": w["genrank_url"], "caturl": c["genrank_url"]}
+                   "url": w["genrank_url"], "caturl": c["genrank_url"], "ci": ci_dummy, "ti": ti_dummy}
             if delta > 0:
                 changed += 1
                 ups.append(rec)
@@ -141,6 +141,25 @@ def main() -> int:
     ok([x["title"] for x in wow["ups"]] == ["슈츠", "Better Call Saul", "유 퀴즈 온 더 블록"], f"WoW 상승 TOP3 — {[x['title'] for x in wow['ups']]}")
     ok([x["title"] for x in wow["downs"]] == ["오징어 게임", "The Wire", "짠한형 신동엽"], f"WoW 하락 TOP3 — {[x['title'] for x in wow['downs']]}")
     ok(len(wow["ups"]) == 3 and len(wow["downs"]) == 3, f"WoW 상승/하락 TOP 3 대 3 대칭 — {len(wow['ups'])}/{len(wow['downs'])}")
+    # v13.3 — 「전체 변동 목록」: TOP3 밖 변동작까지 전부. naive 전체 목록(같은 정렬 규칙: |변동|·순위·분야/작품 순서)과 100% 일치해야 한다.
+    all_up_naive = sorted([x for x in ups], key=lambda x: (-x["delta"], x["rank"], x["ci"], x["ti"]))
+    all_down_naive = sorted([x for x in downs], key=lambda x: (x["delta"], x["rank"], x["ci"], x["ti"]))
+    exp_all_ups = [[x["id"], x["title"], x["cat"], x["prev"], x["rank"], x["delta"]] for x in all_up_naive]
+    exp_all_downs = [[x["id"], x["title"], x["cat"], x["prev"], x["rank"], x["delta"]] for x in all_down_naive]
+    got_all_ups = [[x["id"], x["title"], x["cat"], x["prev"], x["rank"], x["delta"]] for x in wow.get("all_ups", [])]
+    got_all_downs = [[x["id"], x["title"], x["cat"], x["prev"], x["rank"], x["delta"]] for x in wow.get("all_downs", [])]
+    ok(got_all_ups == exp_all_ups, f"v13.3 WoW 전체 상승 목록 == naive 실측 — {got_all_ups}")
+    ok(got_all_downs == exp_all_downs, f"v13.3 WoW 전체 하락 목록 == naive 실측 — {got_all_downs}")
+    ok(len(wow.get("all_ups", [])) == 9 and len(wow.get("all_downs", [])) == 7 and len(wow.get("all_ups", [])) + len(wow.get("all_downs", [])) == wow["changed"] == 16, f"v13.3 전체 변동 목록 9+7=16편 == changed — {len(wow.get('all_ups', []))}+{len(wow.get('all_downs', []))}")
+    ok([x["id"] for x in wow.get("all_ups", [])[:3]] == [x["id"] for x in wow["ups"]] and [x["id"] for x in wow.get("all_downs", [])[:3]] == [x["id"] for x in wow["downs"]], "v13.3 전체 변동 목록의 앞 3편 == TOP3 (같은 정렬)")
+    ea = [x for x in wow.get("all_ups", []) if x["id"] == "earth-arcade"]
+    ok(len(ea) == 1 and (ea[0]["title"], ea[0]["cat"], ea[0]["prev"], ea[0]["rank"], ea[0]["delta"]) == ("지구마불 세계여행", "리얼리티 TV", 7, 5, 2), f"v13.3 지구마불 세계여행 실측 — {ea}")
+    ok(all(x["id"] != "earth-arcade" for x in wow["ups"]), "v13.3 지구마불 세계여행은 TOP3 밖(4번째 +2) — 전체 변동 목록에만 있다")
+    ok(wow["all_ups"][3]["id"] == "earth-arcade" and wow["all_ups"][2]["id"] == "you-quiz", f"v13.3 전체 상승 4번째 = 지구마불(+2) (3번째 유 퀴즈 +2) — {[x['id'] for x in wow['all_ups'][:5]]}")
+    all_ids = [x["id"] for x in wow.get("all_ups", []) + wow.get("all_downs", [])]
+    ok(len(all_ids) == len(set(all_ids)) == 16, f"v13.3 전체 변동 목록 중복 0 · 16편 — {len(all_ids)}/{len(set(all_ids))}")
+    ok(all(x["title"].strip() not in PLAT for x in wow.get("all_ups", []) + wow.get("all_downs", [])), "v13.3 전체 변동 목록에 플랫폼명 0건")
+    ok({x["id"] for x in wow["all_ups"] + wow["all_downs"]} == {x["id"] for x in ups + downs}, "v13.3 전체 변동 목록 id 집합 == naive 변동 id 집합")
     # v12.1 필수 — WoW 목록(상승·하락·급상승)에 플랫폼명 0건
     wow_titles = [x["title"] for x in wow["ups"] + wow["downs"] + ([wow["surge"]] if wow.get("surge") else [])]
     plat_hits = [t for t in wow_titles if t.strip() in PLAT]
@@ -197,6 +216,12 @@ def main() -> int:
     ok("「오징어 게임」" in HTML and "The Wire" in HTML and "짠한형 신동엽" in HTML and "유 퀴즈 온 더 블록" in HTML and "Better Call Saul" in HTML, "SSR WoW 상승·하락 TOP 3 항목")
     ok('하락 TOP 3' in HTML and '상승 TOP 3' in HTML, "SSR WoW 상승 3 · 하락 3 대칭")
     ok('id="weekSummary"' in HTML and "이번 주 한눈에" in text and "12.4년" in text and "16편" in text and "2027-01-01" in HTML, "SSR 「이번 주 한눈에」 요약 바")
+    # v13.3 — SSR 「전체 변동 목록」(접힘 details) + 지구마불 세계여행 행
+    ok('class="wow__all" data-wow-all' in HTML and "전체 변동 목록" in HTML and "상승 9편 · 하락 7편 — TOP3 밖 변동작까지 전부" in HTML, "SSR v13.3 WoW 전체 변동 목록(접힘 details) 요약")
+    ok(HTML.count("data-wow-all-row") == 16 and HTML.count('data-wow-all-list="up"') == 1 and HTML.count('data-wow-all-list="down"') == 1, f"SSR v13.3 전체 변동 행 16개 — {HTML.count('data-wow-all-row')}")
+    ok('data-wow-all-row data-dir="up" data-work="earth-arcade" data-prev="7" data-rank="5" data-delta="2"' in HTML and "「지구마불 세계여행」" in HTML and "리얼리티 TV · 지난주 7위" in HTML, "SSR v13.3 지구마불 세계여행 행 — 7위→5위 +2 · 리얼리티 TV")
+    ok(HTML.index('id="wow"') < HTML.index('data-wow-all-row data-dir="up" data-work="earth-arcade"') < HTML.index('id="wow"') + 30000, "SSR v13.3 전체 변동 목록은 #wow 보드 안(WoW 섹션)")
+    ok(HTML.count("data-wow=\"up\"") == 3 and HTML.count("data-wow=\"down\"") == 3, f"SSR v13.3 TOP3 마커는 그대로 3:3 — {HTML.count('data-wow=&quot;up&quot;')}")
 
     print(f"verify_viral: {checks} checks · discrepancies: {len(diffs)}")
     for d in diffs:

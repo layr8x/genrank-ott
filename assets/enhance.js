@@ -306,7 +306,9 @@
     fromHash();
   }
 
-  /* v13.2 — 영수증 「이번 주 내 OTT 변동」 띠 → 부록 주간 탭 #wow 로 이동 + 대표 이동 작품 행 강조 */
+  /* v13.2 — 영수증 「이번 주 내 OTT 변동」 띠 → 부록 주간 탭 #wow 로 이동 + 대표 이동 작품 행 강조
+     v13.3 — 대표 이동 작품이 WoW TOP3 밖(예: 지구마불 세계여행 +2)이면 「전체 변동 목록」을 펼쳐
+     그 행으로 스크롤하고 is-jump(지속 강조) + is-flash(깜빡임) 를 준다. 강조는 다시 누르면 새 행으로 옮겨간다. */
   function initReceiptWow() {
     document.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-rcpt-wow]') : null;
@@ -316,12 +318,26 @@
       var work = btn.getAttribute('data-work');
       if (!work) return;
       setTimeout(function () {
-        var row = document.querySelector('#wow [data-work="' + work + '"]');
+        var wow = document.getElementById('wow');
+        if (!wow) return;
+        var rows = wow.querySelectorAll('[data-work]');
+        var row = null;
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].getAttribute('data-work') === work) { row = rows[i]; break; }
+        }
         if (!row) return;
-        row.classList.remove('is-flash');
+        /* 접힌 전체 변동 목록 안의 행이면 먼저 펼친다 */
+        var det = row.closest ? row.closest('details') : null;
+        if (det && !det.open) det.open = true;
+        var prev = wow.querySelectorAll('.is-jump');
+        for (var j = 0; j < prev.length; j++) prev[j].classList.remove('is-jump');
+        var fl = wow.querySelectorAll('.is-flash');
+        for (var k = 0; k < fl.length; k++) fl[k].classList.remove('is-flash');
+        row.classList.add('is-jump');
         void row.offsetWidth;
         row.classList.add('is-flash');
-      }, 500);
+        row.scrollIntoView({block: 'center'});
+      }, 420);
     });
   }
 

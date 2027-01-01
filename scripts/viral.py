@@ -188,6 +188,10 @@ def compute_viral(ds: dict) -> dict:
         "no_prev_cats": no_prev_cats,
         "ups": [_public(x) for x in top_ups],
         "downs": [_public(x) for x in top_downs],
+        # v13.3 — WoW 보드 「전체 변동 목록」: TOP3 밖 변동작(예: 지구마불 세계여행 +2)까지 전부.
+        # 영수증 「이번 주 내 OTT 변동」이 가리키는 대표 이동 작품은 언제나 이 전체 목록 안에 있다.
+        "all_ups": [_public(x) for x in ups],
+        "all_downs": [_public(x) for x in downs],
         "surge": _public(surge) if surge else None,
         "refresh": "매주 월요일 06:00 자동 갱신 — 다음 주 순위 변동도 확인하세요",
     }

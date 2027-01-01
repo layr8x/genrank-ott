@@ -591,6 +591,33 @@ def main() -> int:
     all_tracked = [t for c in DS["categories"] for t in c["top"] if t.get("previous_rank") is not None and BY_ID[t["work"]]["title"].strip() not in PLATFORM_NAMES]
     ok(len(all_tracked) == 39, f"v13.2 WoW 추적 모집단 {len(all_tracked)} != 39")
     ok(max(_m([k])["my_wow"]["count"] for k in KEYS) <= len(all_tracked), "v13.2 내 OTT 변동은 추적 모집단을 넘지 않는다")
+    # v13.3 — 영수증 「이번 주 내 OTT 변동」 대표 이동 작품(120상태)이 모두 WoW 보드 「전체 변동 목록」 안에
+    #           실제 행(data-work)으로 존재해야 클릭 시 그 행을 보이고 강조할 수 있다.
+    prev_seen = {}
+    for ci, c in enumerate(DS["categories"]):
+        for ti, t in enumerate(c["top"]):
+            if t.get("previous_rank") is None:
+                continue
+            w = BY_ID[t["work"]]
+            if str(w["title"]).strip() in PLATFORM_NAMES:
+                continue
+            delta = int(t["previous_rank"]) - int(t["rank"])
+            if delta != 0:
+                prev_seen[w["id"]] = {"title": w["title"], "prev": int(t["previous_rank"]), "rank": int(t["rank"]), "delta": delta}
+    ok(len(prev_seen) == 16, f"v13.3 WoW 전체 변동 목록 16편 — {len(prev_seen)}")
+    ok(prev_seen.get("earth-arcade") == {"title": "지구마불 세계여행", "prev": 7, "rank": 5, "delta": 2}, f"v13.3 지구마불 세계여행 실측 7→5 +2 — {prev_seen.get('earth-arcade')}")
+    lead_ids = set()
+    lead_counts: dict = {}
+    for st in states:
+        ld = rc.compute_receipt(DS, PRICING, st)["my_wow"]["lead"]
+        if ld:
+            lead_ids.add(ld["id"])
+            lead_counts[ld["id"]] = lead_counts.get(ld["id"], 0) + 1
+    ok(lead_ids <= set(prev_seen), f"v13.3 모든 상태의 대표 이동 작품이 전체 변동 목록 안에 — 빠진 것 {sorted(lead_ids - set(prev_seen))}")
+    ok(lead_ids == {"suits", "earth-arcade", "frieren"} and lead_counts == {"suits": 64, "earth-arcade": 48, "frieren": 8}, f"v13.3 대표 이동 작품 집합·수 — {lead_counts}")
+    ok(prev_seen["earth-arcade"]["delta"] == 2 and prev_seen["frieren"]["delta"] == 1, f"v13.3 earth-arcade +2 · frieren +1 — {prev_seen['earth-arcade']} / {prev_seen['frieren']}")
+    for lid in sorted(lead_ids):
+        ok(lid in prev_seen and abs(prev_seen[lid]["delta"]) >= 1, f"v13.3 대표 이동 {lid} 실제 변동 — {prev_seen.get(lid)}")
 
     # 1b) v13 — 해지 시뮬레이션 전수: 모든 선택 상태 × 그 선택의 비어 있지 않은 모든 해지 부분집합 (3^7 - 2^7 = 2059)
     sim_combos = 0

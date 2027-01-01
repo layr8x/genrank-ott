@@ -1,10 +1,12 @@
 # 내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터
 
-**v14.0 — 🧾 감열지 영수증 하나 + 중복 구독(겹침) 경고 + 교체 비교 1탭(현재 vs 교체 4지표) + OTT별 해지 체크리스트·점검일(v2)·D-day 배지 + 해지 실행 도구(공식 안내 7곳 · 텍스트 복사 · .ics) + 저장 상태·주간 변동 띠 + 원클릭 해지 시뮬레이터 + 127조합 교체 처방·파레토 최적 조합 + 부록 4탭.** 첫 화면은 아이보리 감열지 영수증 한 장뿐이다. 내 OTT를 누르면 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방 / 교체 처방**, 2곳 이상이면 **중복 구독(겹침) 1줄**(`중복 구독 · 겹침 9편(AI 1위 2편) — 실질 순증 8편`), 머리 띠에 **저장 상태 · 이번 주 내 OTT 변동 · 점검 D-3** 배지가 찍힌다. 영수증 바로 아래 **파레토 최적 조합 6단계**와 **교체 비교** 알약이 같은 줄에 서고(닫힘 높이 0), **교체 비교**를 누르면 **현재 vs 최적 교체**를 연 비용 · 편당 가격 · AI 1위 · 전체 편수 4지표로 나란히 비교한다. 품목의 **「해지해 보기」** → **연 ₩84,000 절약 · 잃는 AI 1위 0편 · 17편 → 17편 (변화 없음)** + **해지 실행 도구**가 자동으로 펼쳐진다 — **OTT별 체크리스트 4**(OTT마다 따로 저장 · `gr-ott:cancel_check_v2`, v13.4 전역 키는 첫 대상 OTT로 1회 마이그레이션 · 확인 n/4) · **OTT별 점검일 저장** · **점검 D-day 배지**(`D-3 · 1월 4일 점검 예정`, 첫 화면 WoW 줄 `점검 D-3` · 도구 머리) · **공식 해지 안내 링크 7곳** · **「이 판정 텍스트로 복사」** · **「캘린더 알림 .ics」**(RFC 5545 · 점검일 09:00 KST · VALARM · 날짜 변경). **1440×900 · 1280×800 · 1024×768 · 390×844 · 320×720** 다섯 해상도 첫 화면 폴드 안에 영수증 전체가 들어온다(390×844 하단 여유 20px · 320×720 영수증 718 ≤ 720 · 알약 줄은 폴드 아래 온전히). GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
+**v15.0 — 🎮 오늘의 놀이 · 내 기록(⚔️ 10초 배틀 · ⏱ 본전 타이머 · 💰 누적 절약 · 주간 리포트) — 설명 0줄, 톡톡 누르면 내 숫자가 바뀌는 큰 알약 탭 3개.** 첫 화면 감열지 영수증은 그대로 주인공이고, 영수증·파레토/교체 비교 줄 **바로 아래** · 부록 **바로 위**에 `오늘의 놀이 · 내 기록` 이 선다. **① ⚔️ 10초 배틀** — 내 OTT 작품 2편 포스터를 AI 점수·순위 가린 채 나란히 띄우고 끌리는 쪽을 **3번 탭**하면 `AI 6곳과 취향 일치율 67%` + `오늘의 1편`(GenRank 원문 ↗ · `[이거 봤어요]` → ② 본전 타이머 실시간 연동 · `[찜]` · `[한 판 더]`). **② ⏱ 본전 타이머** — `[봤어요]` 1탭이면 이달 편당 단가가 `₩12,500 → ₩6,250 → ₩4,167` 로 뚝 떨어지고 본전 게이지(3/5/10편) · OTT별 본전 현황 · 달이 바뀌면 새 달 기록(이전 달은 요약 히스토리). **③ 💰 누적 절약** — `[해지했어요]` 1탭이면 `지금까지 연 ₩84,000 아꼈어요`(`[취소]` 가능) · 주간 내 기록 리포트(내 찜·시청작 중 이번 주 WoW 순위 변동) · 부록 AI 반전 퀴즈 3문항 → `🔥 1주 연속`. 전부 `data/dataset.json` 실데이터 + `localStorage` 실기록(`gr-ott:battle_v1` · `gr-ott:watchlog_v1` · `gr-ott:savings_v1` · 서버 0 · 가짜 데이터 0 · `localStorage` 차단 시 메모리 폴백 0오류). 첫 화면 폴드 주인공은 영수증 그대로(1440×900 · 1280×800 · 1024×768 · 390×844 · 320×720 통과) · `og:image ?v=14` · `data/`·`.github/` 0줄 변경.
+
+**v14.0(기반) — 🧾 감열지 영수증 하나 + 중복 구독(겹침) 경고 + 교체 비교 1탭(현재 vs 교체 4지표) + OTT별 해지 체크리스트·점검일(v2)·D-day 배지 + 해지 실행 도구(공식 안내 7곳 · 텍스트 복사 · .ics) + 저장 상태·주간 변동 띠 + 원클릭 해지 시뮬레이터 + 127조합 교체 처방·파레토 최적 조합 + 부록 4탭.** 첫 화면은 아이보리 감열지 영수증 한 장뿐이다. 내 OTT를 누르면 **연 낭비액 / 편당 가격 / AI 1위 커버 / 1위 평균 나이 / 1줄 처방 / 교체 처방**, 2곳 이상이면 **중복 구독(겹침) 1줄**(`중복 구독 · 겹침 9편(AI 1위 2편) — 실질 순증 8편`), 머리 띠에 **저장 상태 · 이번 주 내 OTT 변동 · 점검 D-3** 배지가 찍힌다. 영수증 바로 아래 **파레토 최적 조합 6단계**와 **교체 비교** 알약이 같은 줄에 서고(닫힘 높이 0), **교체 비교**를 누르면 **현재 vs 최적 교체**를 연 비용 · 편당 가격 · AI 1위 · 전체 편수 4지표로 나란히 비교한다. 품목의 **「해지해 보기」** → **연 ₩84,000 절약 · 잃는 AI 1위 0편 · 17편 → 17편 (변화 없음)** + **해지 실행 도구**가 자동으로 펼쳐진다 — **OTT별 체크리스트 4**(OTT마다 따로 저장 · `gr-ott:cancel_check_v2`, v13.4 전역 키는 첫 대상 OTT로 1회 마이그레이션 · 확인 n/4) · **OTT별 점검일 저장** · **점검 D-day 배지**(`D-3 · 1월 4일 점검 예정`, 첫 화면 WoW 줄 `점검 D-3` · 도구 머리) · **공식 해지 안내 링크 7곳** · **「이 판정 텍스트로 복사」** · **「캘린더 알림 .ics」**(RFC 5545 · 점검일 09:00 KST · VALARM · 날짜 변경). **1440×900 · 1280×800 · 1024×768 · 390×844 · 320×720** 다섯 해상도 첫 화면 폴드 안에 영수증 전체가 들어온다(390×844 하단 여유 20px · 320×720 영수증 718 ≤ 720 · 알약 줄은 폴드 아래 온전히). GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작.
 
 **▶ 라이브 <https://layr8x.github.io/genrank-ott/>** — GitHub Pages · 로그인 없음 · 서버 0 · 브라우저에서 API 호출 0
 
-## 한눈에 (v14.0)
+## 한눈에 (v15.0)
 
 - **무엇** — GenRank.com 한국어 지수(AI 6곳 1위 9편 · 전체 44편, 2026-53주)와 내 OTT 7곳을 겹쳐 구독 해지·교체 직전에 **월·연 요금 / AI 1위 커버 / 편당 가격 / 연 낭비액 / 1줄 처방 / 교체 처방 / 중복 구독(겹침)** 을 감열지 영수증 한 장에 찍는 정적 웹 서비스. 모든 숫자는 `data/dataset.json` + `web/src/ott_pricing.json` 실측 계산에서만 나온다(가짜 수치 0).
 - **아키텍처 1줄** — `data/dataset.json` + `web/src/ott_pricing.json` → (계산 `scripts/receipt.py` ↔ `web/src/receipt.js`, Python↔naive↔Node 삼중 교차검산) → `scripts/build_site.py` 정적 HTML 70쪽 + `web/` React 19·Astryx 번들(`assets/bundle/`) → GitHub Pages.
@@ -12,7 +14,7 @@
 ```bash
 python3 -m http.server 8000                                     # http://localhost:8000 — 사이트 자체는 의존성 0, 이 한 줄이면 전체 동작
 npm --prefix web run build && python3 scripts/build_site.py     # (Node) React+Astryx 번들 → assets/bundle/ · HTML 70쪽 + og/*.png + sitemap
-python3 scripts/verify_receipt.py && python3 scripts/audit_v13.py   # 195,829 checks · 0  ·  Playwright 감사 695/695
+python3 scripts/verify_play.py && python3 scripts/verify_receipt.py && python3 scripts/audit_v13.py && python3 scripts/audit_v15.py   # 37,416 · 195,829 checks · 0 · Playwright 감사 699/699 · 233/233
 ```
 - **호출하는 GenRank.com API 7경로** (`https://www.genrank.com/api/v2` · 전부 GET · `language=ko` · 빌드 때 Python 만 호출 — 브라우저는 GenRank.com 을 부르지 않는다 · 키 노출 0):
 
@@ -27,8 +29,22 @@ python3 scripts/verify_receipt.py && python3 scripts/audit_v13.py   # 195,829 ch
 | `GET /categories?language=ko&q=드라마` | `--discover` 모드: 분야 key 확인 | 터미널 출력 전용 |
 
 - **데이터 신선도 · 자동 갱신** — 기준 GenRank.com 2026-53주(2026-12-27 에디션, 방법론 v7.3) · OTT 정보 2026-12-31 확인 · 요금 2027-01-01 확인. `.github/workflows/weekly_refresh.yml`(cron `0 21 * * 0` UTC = **매주 월요일 06:00 KST**)이 새 주를 확인해 스냅샷 → `data/dataset.json` → `scripts/build_site.py` → GitHub Pages 자동 배포. 앱은 `assets/freshness.json` 을 런타임에 확인(실패·느림 → 한국어 안내 + `[다시 시도]`)하고, 확인일이 오늘보다 10일 넘게 지나면 부록 출처 탭에 경고한다(정상이면 숨김).
-- **검증 현황** — `verify_receipt.py` **195,829 checks · 0** (129상태 · 해지 시뮬 2,059조합 · 교체·파레토 127조합 · 내 OTT 변동 120상태 · 저장 비교 16,641쌍 · 텍스트 영수증 · .ics RFC 5545 · 겹침 120상태 · 교체 비교 4지표 · D-day 10경계 · OTT별 체크리스트 v2 상태기계 10단계 · 마이그레이션 10케이스 — Python↔naive↔Node(`receipt.js`) 삼중 검산) · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **695/695** (Playwright: 5해상도 폴드 · 첫 화면 전체 WCAG AA 대비 · 금액 자간 양수 · `:focus-visible` · localStorage 차단 · fetch 실패/오프라인 · 번들 차단 SSR · 「울려요」 외톨이 제거 · GenRank 링크 86/86 HTTP 200) · `data/*.json`·`.github/` 0줄 변경 · 라이브 `HTTP/2 200`(Actions `Deploy GitHub Pages` `53128507352` success).
+- **검증 현황** — `verify_receipt.py` **195,829 checks · 0** (129상태 · 해지 시뮬 2,059조합 · 교체·파레토 127조합 · 내 OTT 변동 120상태 · 저장 비교 16,641쌍 · 텍스트 영수증 · .ics RFC 5545 · 겹침 120상태 · 교체 비교 4지표 · D-day 10경계 · OTT별 체크리스트 v2 상태기계 10단계 · 마이그레이션 10케이스 — Python↔naive↔Node(`receipt.js`) 삼중 검산) · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `verify_play.py` **37,416 checks · 0** (v15 배틀 129상태×6시드 · AI 946쌍 · 일치율 1,032조합 · 누적 8세트 · 본전 645상태 · 목록 정렬 · 달 경계 · 절약/퀴즈 연속 6주 · 주간 WoW 16편 · KST 경계 · 메모리 폴백 — Python↔naive↔Node(`play.js`) 삼중 검산) · `audit_v13.py` **699/699** (v13.4~v14.1 회귀 0 — Playwright) · `audit_v15.py` **233/233** (v15 — 5해상도 폴드·넘침 0 · 탭 3 · 배틀 3판 완주 → 이거 봤어요 → 본전 단가 하락 · 해지 → 누적 절약 · 새로고침 영속 · 달 경계 · WoW 변동 · 퀴즈 연속 1→4주·끊김 1 · localStorage 차단 · WCAG AA · 금액 자간 · SSR · 번들 차단) · `data/*.json`·`.github/` 0줄 변경 · 라이브 `HTTP/2 200`(Actions `Deploy GitHub Pages` `53138439918` success · 커밋 `3023e7d`).
 - **공식 해지 안내 링크 7곳** (2027-01-01 확인 · `docs/screenshots/v14-link-check.json`) — 넷플릭스 `help.netflix.com/ko/node/407` · 티빙 `www.tving.com/help/notice/137039`(브라우저 자동 접속은 로그인 월로 가지만 curl 200 · 공지 SSR 본문 확인) · 쿠팡플레이 `news.coupang.com/archives/64216/`(Akamai 봇 차단 403 — 앞선 브라우저 확인 200) · 웨이브 `www.wavve.com/customer/faq?faqId=3872` · 디즈니+ `help.disneyplus.com/ko/article/disneyplus-cancel` · 왓챠 `help.watcha.com/hc/ko/articles/31326576396825` · 라프텔 `help.laftel.net/hc/ko/articles/6011133529231`.
+
+| 🎮 v15.0 ⚔️ 10초 배틀 — 포스터 2장 크게 · 1탭 UX (1440) | **배틀 결과 — AI 6곳과 취향 일치율 67% · 오늘의 1편 · [이거 봤어요]** | **⏱ 본전 타이머 — [봤어요] 3편 → ₩4,167 · 목표 달성 100%** |
+|---|---|---|
+| ![배틀](docs/screenshots/v15-battle-round.png) | ![배틀 결과](docs/screenshots/v15-battle-result.png) | ![본전 타이머](docs/screenshots/v15-breakeven-1440.png) |
+| **⏱ 본전 타이머 390×844 — 2편 ₩6,250 · 67%** | **💰 누적 절약 · 주간 내 기록 리포트 · 🔥 1주 연속 (1440)** | **첫 화면 폴드 무회귀 — 1440×900 (영수증 그대로)** |
+| ![본전 타이머 390](docs/screenshots/v15-breakeven-390.png) | ![누적 절약](docs/screenshots/v15-savings-1440.png) | ![첫 화면 1440](docs/screenshots/v15-first-1440.png) |
+| **첫 화면 폴드 무회귀 — 390×844** | | |
+| ![첫 화면 390](docs/screenshots/v15-first-390.png) | | |
+
+> **v15.0 핵심 변화 (2027-01-01 · 커밋 `3023e7d` · Actions `53138439918` success)** — `data/*.json`·`.github/workflows/weekly_refresh.yml` **0줄 변경**. 모든 숫자는 `data/dataset.json` + `web/src/ott_pricing.json` 실측 계산에서만 나온다(가짜 데이터 0). 영수증·파레토/교체 비교 줄 바로 아래, 부록 바로 위에 **슬림 섹션 `오늘의 놀이 · 내 기록`**(`#play`) — 세 개의 큰 알약 탭(높이 48px).
+> · **① ⚔️ 10초 배틀** — 내 OTT(선택 OTT 기준 · 없으면 전체 44편 · 2편 미만 OTT는 전체 44편 폴백)에서 시드(주 × 내 OTT)로 섞은 3판 짝(6편 모두 다름)을 **AI 점수·순위 숨긴** 큰 포스터 카드 2장(제목 · 분야 · 연도 · 내 OTT 도트만)으로 띄운다. 상단 한 줄 `AI 점수 가렸어요 · 끌리는 쪽 3번만 탭!` · 진행 점 `○ ○ ○ → ● ○ ○ → ● ● ○ → ● ● ●` · **3번 탭하면 결과 카드**: `AI 6곳과 취향 일치율 67%`(AI 우위 = GenRank 지수(6곳 종합 점수) 높은 쪽 · **점수 동점 판은 분모에서 제외**, 3판 모두 동점이면 `—`) + `오늘의 1편`(가장 많이 이긴 작품 · 동률이면 마지막 선택 · 분야 순위 · 지수 · **실제 `GenRank 원문 ↗` 링크** · `[이거 봤어요]` 1탭 → ② watchlog 즉시 반영 · `[찜]` · `[한 판 더]` → 시드+1 새 조합). 누적 전적은 `gr-ott:battle_v1` `{sets, rounds, matched, comparable, avg, last, favorites}` — 첫 방문(예시)엔 저장하지 않는다.
+> · **② ⏱ 본전 타이머** — 내 OTT 작품 17편(선택 없음·구독 없음이면 전체 44편 · 찜 우선 → 이달 봤어요 → 기본 순서) 목록에서 `[봤어요]` 1탭 → 이달 편당 단가 **₩12,500 → ₩6,250 → ₩4,167**(월 구독료 합 ÷ 이번 달 봤어요 편수 · 반올림) · 본전 게이지 `이달 목표 3편 중 2편 · 1편만 더!`(목표 알약 3/5/10편 · 진행률 33/67/100%) · **OTT별 본전 현황**(`티빙 ₩5,500/3편 = ₩1,833` · `디즈니+ ₩7,000/0편`) · 0편이면 `아직 본 작품 없음 · 1편 보면 ₩12,500`. `gr-ott:watchlog_v1` `{month:'YYYY-MM', watched:{id:date}, goal, history}` — **KST 달이 바뀌면 자동으로 새 달 시작**, 이전 달은 `{month, count, goal}` 요약 히스토리(최근 12개)로 보관.
+> · **③ 💰 누적 절약 · 주간 리포트** — 현재 선택(또는 영수증 시뮬 중이면 그 해지 대상) OTT마다 `[해지했어요]` 1개 → 실제 월 요금 × 12개월이 즉시 합산 `지금까지 연 ₩84,000 아꼈어요` · 같은 버튼이 `[취소]` 로 바뀌어 되돌리기 · 0원이면 `해지한 OTT가 아직 없어요 — 위 영수증에서 해지 후 체크!`. `gr-ott:savings_v1` `{canceled:[{ott,monthly,at}], quizStreak:{lastWeek,count}, weeklyPicks:{week:[ids]}}`. **주간 내 기록 리포트** — 내가 찜(`battle_v1.favorites`)·봤어요(`watchlog_v1.watched`)한 작품(＋기존 `gr-ott:wishlist`·`gr-ott:watched` 읽기) 중 이번 주 WoW 변동이 있으면 `내 찜/시청작 중 N편이 순위 변동!` + 상위 3편(`▲ 지구마불 세계여행 +2` · GenRank 링크), 없으면 `이번 주 찜한 작품 변동 0편 · 매주 월요일 06:00 자동 비교`. **부록 AI 반전 퀴즈** 3문항을 모두 「답 보기」하면 `quizStreak` +1(이어서면 +1 · 끊기면 1부터) → `🔥 4주 연속` 배지 · 아직 안 풀었으면 `이번 주 퀴즈 풀러 가기 →` 1탭 점프(`#quiz`).
+> · **검증** — `verify_play.py` **37,416 checks · 0** (Python↔naive↔Node `play.js`) · `verify_receipt.py` 195,829/0 · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **699/699**(회귀 0 · `og:image ?v=14` 유지) · `audit_v15.py` **233/233** · 라이브 캡처 `docs/screenshots/v15-*.png` 7장 전수 육안 검수.
 
 | 🧾 v14.0 첫 화면 — 겹침 1줄 + 점검 D-3 배지 + [파레토 최적 조합][교체 비교] 알약 (1440×900) | 교체 비교 1탭 — 현재 티빙+디즈니+ vs 교체 넷플릭스 4지표 | 중복 구독 경고 — 넷플릭스+티빙: 겹침 9편(AI 1위 2편) · 실질 순증 8편 |
 |---|---|---|
@@ -75,7 +91,10 @@ python3 scripts/build_site.py        # dataset.json → HTML 70쪽 + og/*.png + 
 python3 scripts/verify_receipt.py    # 195,829 checks · 0 — 영수증 129상태 + 해지 시뮬 2,059조합 + 교체 처방·파레토 127조합 + 내 OTT 변동 129상태 + 저장 비교 16,641쌍 + 텍스트 영수증 128상태 + .ics RFC 5545 + 겹침 120상태 + 교체 비교 4지표 + D-day 10경계 + OTT별 체크리스트 v2 상태기계 10단계 + v1 마이그레이션 10케이스 — naive·Node(receipt.js) 삼중 검산
 python3 scripts/verify_insights.py   # 57 checks · 0 — AI 사각지대 진단 수치 독립 재계산
 python3 scripts/verify_viral.py      # 61 checks · 0 — 반전 퀴즈 3문항·WoW 실측값·전체 변동 목록 16편 Python↔JS 교차검산
-python3 scripts/audit_v13.py         # 695/695 — v13.4 551 유지 + v14 144(겹침 1줄 · 교체 비교 1탭 · OTT별 체크리스트/점검일/D-day · v1 마이그레이션 · 「울려요」 제거 · localStorage 차단 · fetch 실패/오프라인/번들 차단/신선도 경고 · WCAG AA · focus-visible · 5해상도 폴드 · GenRank 링크/SEO/JSON-LD) (playwright)
+python3 scripts/verify_play.py       # 37,416 checks · 0 — v15 오늘의 놀이(배틀 129상태×6시드 · AI 946쌍 · 일치율 1,032조합 · 누적 8세트 · 본전 645상태 · 목록 정렬 · 달 경계 · 절약/퀴즈 연속 6주 · 주간 WoW 16편 · KST 경계 · 메모리 폴백) — naive·Node(play.js) 삼중 검산
+python3 scripts/audit_v13.py         # 699/699 — v14.1 OG ?v=14 회귀 0 (겹침 1줄 · 교체 비교 1탭 · OTT별 체크리스트/점검일/D-day · localStorage 차단 · fetch 실패/오프라인/번들 차단/신선도 경고 · WCAG AA · focus-visible · 5해상도 폴드 · GenRank 링크/SEO/JSON-LD) (playwright)
+python3 scripts/audit_v15.py         # 233/233 — v15 오늘의 놀이(5해상도 폴드·넘침 0 · 탭 3 · 배틀 3판 완주 → 이거 봤어요 → 본전 단가 · 해지 → 누적 절약 · 새로고침 영속 · 달 경계 · WoW 변동 · 퀴즈 연속 · localStorage 차단 · WCAG AA · 금액 자간 · SSR · 번들 차단) (playwright)
+python3 scripts/capture_v15.py       # docs/screenshots/v15-*.png 7장 캡처 (실클릭)
 python3 scripts/measure_amounts.py --tag after  # 금액 자간 실측표 + 200% 확대 크롭
 export GENRANK_API_KEY=grk_...       # 새 주 수집은 키가 있을 때만(한도 10회/분·100회/일): https://www.genrank.com/api-key
 python3 scripts/fetch_genrank.py && python3 scripts/fetch_tmdb.py   # 일요일 KST는 거부, --force 로만
@@ -86,6 +105,7 @@ curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → H
 
 ## 다시 찾아오는 이유
 
+- **매일 10초, 오늘의 놀이 3종 (v15)** — ⚔️ **10초 배틀**(포스터 2장 중 3번 탭 → AI 6곳과 취향 일치율 · 오늘의 1편 · 찜) · ⏱ **본전 타이머**(`[봤어요]` 1탭 → 이달 편당 단가 하락 · 본전 게이지) · 💰 **누적 절약 · 주간 리포트**(`[해지했어요]` → 연 절약 합산 · 내 찜·시청작 WoW 변동 · 퀴즈 연속 주차). 전부 `localStorage`(`gr-ott:battle_v1` · `gr-ott:watchlog_v1` · `gr-ott:savings_v1`)에 남아 다시 열어도 이어지고, 서버·가짜 데이터 없이 `data/dataset.json` 실측만 쓴다.
 - **내 선택과 지난 판정이 이 기기에 남는다** — `localStorage` `gr-ott:otts`(고른 OTT 조합) · **`gr-ott:last_receipt`(직전 저장 시점의 월 요금·연 낭비액·커버 수·요약 스냅샷)** · `gr-ott:watched`(봤어요) · `gr-ott:wishlist`(찜) · **`gr-ott:cancel_check_v2`(OTT별 해지 전 확인 체크리스트 + OTT별 점검일 — 해지 실행 도구 · v13.4 `gr-ott:cancel_check` 는 첫 대상 OTT 로 1회 마이그레이션)**. 저장한 점검일은 첫 화면 **점검 D-day 배지**(`점검 D-3`)와 도구 머리(`내 점검일 D-4 · 1월 5일 점검 예정`)로 남아, 앱을 닫았다 다시 열어도 해지 진행 상황과 남은 날이 그대로 보인다. 다시 열면 영수증이 그대로 복원되고 머리 띠에 **`✓ 이 브라우저에 저장됨 · 지난번과 같은 판정 — 연 ₩0 최적 · 17편`** 이 뜬다. 조합을 바꾸면 같은 띠가 **`지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적`** 처럼 바로 비교해 준다. 조합은 주소에도 남는다(`?ott=tving,netflix`) — 「이 판정 링크 복사」로 같은 판정을 그대로 보낼 수 있다.
 - **매주 월요일 06:00 KST, 새 주로 바뀐다** — GenRank 한국어 지수는 일요일 00:00 KST에 새 주가 시작된다. `weekly_refresh.yml`이 새 주 순위·질문·6곳 언급 수를 다시 읽어 1위 9편·**영수증 「이번 주 내 OTT 변동」**(내 OTT에서 지난주 대비 순위가 바뀐 작품 수·대표 이동)·**WoW 급변 보드**·`02 AI 6곳 산출 내역`·히트맵·영수증의 커버 편수를 다시 계산하고 GitHub Pages에 자동 배포한다(지금은 2026-53주, 2026-12-27 에디션). 변동이 없으면 영수증 띠가 「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」으로 정직하게 알려 준다.
 
@@ -486,6 +506,7 @@ genrank-ott/
   scripts/
     build_dataset.py · build_fonts.py · build_site.py · screenshot_audit.py · brand_sheet.py · gen_logo_svgs.py
     fetch_genrank.py · fetch_tmdb.py · test_fetch.py
+    play.py · verify_play.py · verify_play_js.mjs · audit_v15.py · capture_v15.py   (v15 오늘의 놀이 — 계산·검산·감사·캡처)
   docs/screenshots/         38장(감사 캡처 · 공유 PNG · 200% 크롭) + audit-report.json
   .github/workflows/weekly_refresh.yml · deploy.yml
   .env.example · .gitignore · README.md · VIDEO_SCRIPT.md · DEMO_VIDEO_STORYBOARD.md · SUBMISSION_COPY.md
@@ -517,9 +538,13 @@ genrank-ott/
 - 카테고리는 GenRank 의 `TV 및 스트리밍` 9개다. 영화는 아직 넣지 않았다.
 - 주간 자동 갱신(`weekly_refresh.yml`)은 데이터 파일만 커밋한다(빌드된 HTML/OG는 커밋하지 않음 — repo의 HTML은 수동 커밋이 필요하다). Actions 토큰에 `workflows` 쓰기 권한이 없어 워크플로 파일 수정은 저장소 소유자가 해야 한다.
 - GenRank API 일일 한도(100회/일)를 하루에 여러 번 재실행하면 소진된다 — 소진 시 00:00 KST까지 429.
+- v15 배틀의 「AI 6곳 우위」는 분야가 다른 작품을 나란히 놓으므로 분야별 순위가 아니라 **GenRank 지수(6곳 종합 점수)** 가 높은 쪽으로 정했다 — 지수가 정확히 같은 판(현재 데이터 0쌍)은 분모에서 제외한다. 첫 배틀 짝은 주(week_start)×내 OTT 선택으로 정해지는 결정적 조합이라 모든 사용자가 같은 첫 짝을 보고, 「한 판 더」부터 시드가 1씩 올라간다.
+- v15 퀴즈 연속 주차는 「부록 AI 반전 퀴즈 3문항을 모두 답 보기」를 그 주 완료로 센다(정답/오답 개념이 없는 반전 퀴즈라 공개 여부만 센다 · 같은 주 재공개는 중복 계산하지 않음). 「주간 내 기록 리포트」는 이 기기의 찜·시청 기록 기준이다.
 
 ## 검증 기록
 
+- **v15.0 라이브**(https://layr8x.github.io/genrank-ott/, 커밋 `3023e7d`, Actions run `53138439918` success) — HTTP/2 200(`last-modified 2027-01-01 12:28:41 GMT`) · 라이브 `index.html` 에 `#playApp` SSR(탭 3 · 배틀 카드 2 = 지구마불 세계여행 vs 강철의 연금술사: BROTHERHOOD · `og:image ?v=14` 불변 · heroApp < playApp < appendix 순서) · 라이브 Playwright 실클릭 — 3탭 → `67%` · 오늘의 1편 `거침없이 하이킥` · `누적 3판 · 평균 AI 일치율 67%` · 디즈니+ 해지 → `₩84,000` · 콘솔 오류 0 · 실패 요청 0 · 1440·390 가로 넘침 0 · 390×844 영수증 bottom 788 ≤ 844 · 놀이 머리 top 869 > 844(폴드 주인공 영수증 그대로).
+- **v15.0 검증** — `verify_play.py` **37,416 checks · 0** · `audit_v15.py` **233/233** · `audit_v13.py` **699/699** · `verify_receipt.py` 195,829/0 · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · GenRank 링크 86/86 HTTP 200 · `build_site.py` 70쪽 · `posters 42/44` · `data/*.json`·`.github/workflows/weekly_refresh.yml` MD5 불변(`c8ae28da…` · `139ccf11…`).
 - **v7 라이브**(https://layr8x.github.io/genrank-ott/, 커밋 `14e4f09`, Actions run `52837495226` success) — HTTP 200 · Playwright 재확인: 1440×900 카드 9장·브랜드 도트 7색·표면 `rgb(6,7,10)` / `rgb(16,18,24)` / `rgb(24,27,36)` · 디즈니+ 「못 봄」 카드 8장 opacity .28 grayscale · 고전 1위 이유 팝오버/`#data` · JS 오류 0 · 가로 넘침 0 · 1280 `/c/` 히트 램프 h4 `rgb(240,220,180)` · 390 2열 카드 4장·`[↗]` 44px.
 - `scripts/test_fetch.py` — 목 GenRank/TMDB 서버로 수집→빌드 파이프라인 **전부 통과**.
 - `scripts/screenshot_audit.py` — 1440×900(홈·넷플릭스·전체 목록·AI 6곳의 선택·출처와 안내·기술 상세·공유·드로어) · 1280×800(홈·하나 더 고르면·추가 후·AI 6곳의 선택·작품 상세·카테고리·OTT별·404) · 390×844(홈·넷플릭스·드로어·전체 목록·하나 더 고르면·AI 6곳의 선택·출처와 안내)에서 **JS 오류 0 · 가로 넘침 0px**, 자동 검증 **77건 전부 통과**: 컨테이너 정렬(좌우 오차 0px, 폭 1180px) · Pretendard 한 서체만 로드 · Astryx 토큰 값 · OTT 필터 한 줄(1440·1280) · 5열×2행 2:3 포스터 그리드(첫 줄 바닥 720px ≤ 900) · 기본 `9편 중 8편 볼 수 있어요 · 1편 YouTube 무료` · 넷플릭스 `9편 중 7편 볼 수 있어요 … 1편은 볼 수 없어요` · 흑백 필터 `grayscale(1) brightness(0.28)` + `볼 수 없음` · 핑계고 YouTube 로고 + `무료` 뱃지 · 브랜드 락업(1+슬래시 타일 · 두 무게 워드마크) · Apple touch icon · keep-all 실측 · 필터 독 공식 로고 7 · Astryx 런타임 마운트/레이어 순서 · Toast · 타이포 프레임 `시청 정보 없음` 2편 · 모든 `<img>` `complete && naturalWidth > 0`(51~53장, 깨진 이미지 0) · 히트맵 열/행/의견이 갈린 순 · 질문 보드 Q02 · `#data` Q&A 6개 + 접이식 기술 상세 · 공유 PNG 1080×1350 · 드로어(포커스·inert·Esc) · 하나 더 고르면 계산기 · 작품 상세 풀블리드 배경 1306px · 모바일 하단 시트 · 1차 화면 개발 용어 0 · TMDB 고지 71쪽 전부 · 로컬 링크 전부 해석 · OG 70장(홈 1200×630).

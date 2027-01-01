@@ -1,8 +1,28 @@
-# 《내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v14.0 · 2027-01-01)
+# 《내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v15.0 · 2027-01-01)
 
 > **붙여넣을 곳** https://www.genrank.com/ko-kr/contest → 개발 트랙 → 작품 제출
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — GenRank API v2 스냅샷(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + TMDB/JustWatch 국내(KR) OTT 제공 정보(2026-12-31 확인) + OTT 공식 최저 유료 요금(2027-01-01 확인)
 > **제출 마감** 2027-01-11(월) 23:59 · 결과 발표 2027-01-19(화) · 인기상 집계 2027-01-15(금) 18:00
+
+## v15.0 현황 (2027-01-01 · 커밋 `3023e7d`)
+
+- **커밋**: `3023e7d37c45abf25d8b439435dac105a0ef76ad` (short `3023e7d`, 이전 `d47cc5d` = v14.1 OG 이미지·메타 교체) — https://github.com/layr8x/genrank-ott/commit/3023e7d37c45abf25d8b439435dac105a0ef76ad
+- **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP/2 200** · `last-modified 2027-01-01 12:28:41 GMT` · GitHub Actions `Deploy GitHub Pages` run **53138439918** `success` · 라이브 콘솔 오류 0 · 실패 요청 0 · 1440·390 가로 넘침 0)
+- **불변**: `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경** (`git status --porcelain data .github` 빈 출력 · `data/dataset.json` md5 `c8ae28da…` · `weekly_refresh.yml` md5 `139ccf11…`) · `og:image`/`twitter:image` **`?v=14` 그대로**(감열지 영수증 OG 불변) · 첫 화면 폴드 주인공 영수증 그대로(1440×900 · 1280×800 · 1024×768 · 390×844 · 320×720 · 390×844 영수증 bottom 788 ≤ 844 · 놀이 머리 top 869 > 844). 영상 촬영·YouTube 업로드·contest 제출·`공모전_마스터_대장.md` 수정 없음(지시대로 보류).
+- **검증**: `verify_play.py` **37,416 checks · discrepancies 0** (배틀 풀 129상태 · 3판 짝 129×6시드 · AI 우위 44편 946쌍 · 일치율 129×8조합 · 누적 8세트 · 본전 129상태×5변형 · 목록 정렬 · 달 경계 · 절약/취소 · 퀴즈 연속 6주 · 주간 WoW 변동 16편 · KST 경계 · 메모리 폴백 — naive·Node(`play.js`) 삼중 검산) · `verify_receipt.py` **195,829 · 0** · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **699/699** (v14.1 회귀 0) · `audit_v15.py` **233/233** · GenRank 링크 86/86 HTTP 200.
+- **캡처(라이브 빌드, 전수 육안 검수)**: `docs/screenshots/v15-first-1440.png` · `v15-first-390.png` · `v15-battle-round.png` · `v15-battle-result.png` · `v15-breakeven-1440.png` · `v15-breakeven-390.png` · `v15-savings-1440.png` (7장).
+- **시연 영상**: v15.0 60초 영상은 **아직 촬영·업로드하지 않음**(사용자 지시 — 제출·영상 보류). 이전 공개 영상은 v8 데모 https://youtu.be/U5lJH3uP2yw (v8 UI 기준).
+- **제출**: `genrank.com/ko-kr/contest` 는 **아직 제출하지 않음**(사용자 지시 — 승인 전 제출 금지).
+
+### v15.0 핵심 변경 — 「오늘의 놀이 · 내 기록」 매일 다시 여는 3종 루프 (설명 0줄 · 1탭)
+
+첫 화면 감열지 영수증은 그대로 주인공. 영수증·파레토/교체 비교 줄 **바로 아래**, 부록 **바로 위**에 슬림 섹션 `#play`(감열지 카드 1장 · 큰 알약 탭 3개 높이 48px · 감열지/다크 대비). 전부 `data/dataset.json` 실데이터 + `localStorage` 실기록 — 서버 0 · 가짜 데이터 0 · `localStorage` 차단 시 메모리 폴백 0오류.
+
+1. **① ⚔️ 10초 배틀** — 내 OTT(선택 OTT 기준 · 없으면 전체 44편 · 2편 미만 OTT는 전체 44편 폴백) 작품 2편을 **AI 점수·순위 숨긴** 큰 포스터 카드 2장(제목 · 분야 · 연도 · 내 OTT 도트·이름)으로 나란히. `AI 점수 가렸어요 · 끌리는 쪽 3번만 탭!` · 진행 점 `○ ○ ○ → ● ○ ○ → ● ● ○ → ● ● ●` · **3번 탭하면 결과 카드** — `AI 6곳과 취향 일치율 67%`(AI 우위 = GenRank 지수 높은 쪽 · 점수 동점 판은 분모 제외 · 3판 모두 동점이면 `—`) + `오늘의 1편`(가장 많이 이긴 작품, 동률이면 마지막 선택 · 분야 순위 · 지수 · 실제 `GenRank 원문 ↗` 링크 · `[이거 봤어요]` → ② 본전 타이머 실시간 반영 · `[찜]` · `[한 판 더]` → 시드+1 새 조합). 누적 전적 `gr-ott:battle_v1` `{sets, rounds, matched, comparable, avg, last, favorites}` · `data-play-*` 속성으로 감사.
+2. **② ⏱ 본전 타이머** — 내 OTT 작품 17편(선택 없음·구독 없음이면 전체 44편 · 찜 우선 → 이달 봤어요 → 기본 순서) 목록, 각 줄에 큼직한 `[봤어요]`(높이 44px). 1탭이면 이달 편당 단가 **₩12,500 → ₩6,250 → ₩4,167**(월 구독료 합 ÷ 이번 달 봤어요 편수 · 반올림) · 본전 게이지 `이달 목표 3편 중 2편 · 1편만 더!`(목표 알약 3/5/10편 · 진행률 33/67/100%) · **OTT별 본전 현황** `티빙 ₩5,500/3편 = ₩1,833` · 0편이면 `아직 본 작품 없음 · 1편 보면 ₩12,500`. `gr-ott:watchlog_v1` `{month:'YYYY-MM', watched:{id:date}, goal, history}` — **KST 달이 바뀌면 자동으로 새 달 기록 시작**, 이전 달은 `{month, count, goal}` 요약 히스토리(최근 12개) 보관.
+3. **③ 💰 누적 절약 · 주간 리포트** — 현재 선택(또는 영수증 시뮬 중이면 그 해지 대상) OTT마다 `[해지했어요]` 1개 → 실제 월 요금 × 12개월이 즉시 합산 `지금까지 연 ₩84,000 아꼈어요` · 같은 버튼이 `[취소]` 로 바뀌어 되돌리기 · 0원이면 `해지한 OTT가 아직 없어요 — 위 영수증에서 해지 후 체크!`. `gr-ott:savings_v1` `{canceled:[{ott,monthly,at}], quizStreak:{lastWeek,count}, weeklyPicks:{week:[ids]}}`. **주간 내 기록 리포트** — 내가 찜·봤어요 한 작품(＋기존 `gr-ott:wishlist`·`gr-ott:watched` 읽기) 중 이번 주 WoW 변동이 있으면 `내 찜/시청작 중 N편이 순위 변동!` + 상위 3편(`▲ 지구마불 세계여행 +2` · GenRank 링크), 없으면 `이번 주 찜한 작품 변동 0편 · 매주 월요일 06:00 자동 비교`. **부록 AI 반전 퀴즈** 3문항을 모두 「답 보기」하면 `quizStreak` +1(이어서면 +1 · 끊기면 1부터) → `🔥 4주 연속` 배지 · 아직 안 풀었으면 `이번 주 퀴즈 풀러 가기 →` 1탭 점프(`#quiz`).
+4. **검증·회귀** — `verify_play.py` 37,416/0 · `audit_v15.py` 233/233 · `audit_v13.py` 699/699(v14.1 OG·메타 `?v=14` 포함 회귀 0) · `verify_receipt.py` 195,829/0 · insights 57/0 · viral 61/0 · 캡처 7장 육안 검수 · 라이브 HTTP/2 200.
+
 
 ## v14.0 현황 (2027-01-01 · 커밋 `dc9119f`)
 

@@ -6,7 +6,7 @@ import {useStore, effective} from './store.js';
 import {IconBattle, IconTimer, IconCoins, IconFlame, IconCheck} from './icons.jsx';
 import {
   BATTLE_KEY, WATCHLOG_KEY, SAVINGS_KEY, LEGACY_WISH_KEY, LEGACY_WATCHED_KEY, PLAY_EVENT, GOAL_OPTIONS,
-  kstStamp, readRaw, readJson,
+  kstStamp, kstIso, readRaw, readJson,
   loadBattle, saveBattle, initialSeed, battlePlan, judgeBattle, updateBattle, toggleFavorite,
   loadWatchlog, saveWatchlog, toggleWatched, setGoal, breakevenModel, watchList,
   loadSavings, saveSavings, toggleCanceled, cancelYearly, syncWeeklyPicks, unionIds, weeklyReport, streakView,
@@ -137,7 +137,7 @@ export default function PlayApp({ds}) {
       const next = [...picks, pair[side]];
       if (next.length === 3) {
         const judged = judgeBattle(ds, rounds, next);
-        const nb = updateBattle(battle, judged, new Date().toISOString());
+        const nb = updateBattle(battle, judged, kstIso());
         saveBattle(nb);
         setBattle(nb);
         emit();
@@ -188,7 +188,7 @@ export default function PlayApp({ds}) {
   /* ── ③ 누적 절약 ── */
   const onCancel = useCallback(
     (ott, monthly) => {
-      const next = toggleCanceled(savings, ott, monthly, new Date().toISOString());
+      const next = toggleCanceled(savings, ott, monthly, kstIso());
       saveSavings(next);
       setSavings(next);
       emit();

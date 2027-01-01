@@ -45,6 +45,12 @@ export function writeJson(key, obj) {
 }
 
 /* ── KST 시각(UTC+9) — 날짜/월 경계는 한국 시간 기준 ── */
+/* v16.1 — 기록용 ISO 시각도 KST 벽시계 기준(00~09시 KST에 UTC 날짜가 어제로 찍히던 문제) */
+export function kstIso(nowMs) {
+  const ms = nowMs == null ? Date.now() : Number(nowMs);
+  return new Date(ms + 9 * 3600 * 1000).toISOString();
+}
+
 export function kstStamp(nowMs) {
   const d = new Date(nowMs + 9 * 3600 * 1000);
   const iso = d.toISOString();
@@ -225,7 +231,7 @@ export function battleDiagnosis(ds, picks) {
   if (diff > 0) text = `${mine} — ${ai}보다 ${fmt1(diff)}년 최신이에요.`;
   else if (diff < 0) text = `${mine} — ${ai}보다 ${fmt1(-diff)}년 더 오래된 작품이에요.`;
   else text = `${mine} — ${ai}와 같은 나이예요.`;
-  const detail = `AI 일치율은 내가 AI와 같은 쪽을 고른 비율, 이 진단은 내가 고른 편들이 AI의 구작 편향(1위 9편 평균 ${fmt1(topAvgAge)}년 전)에서 얼마나 벗어났는지를 보여 줘요.`;
+  const detail = `AI 일치율은 같은 쪽 선택 비율, 이 진단은 AI 구작 편향(1위 ${top1.length}편 평균 ${fmt1(topAvgAge)}년 전)에서 얼마나 벗어났는지 보여 줘요.`;
   return {n, nYear: ys.length, pickAvgYear, pickAvgAge, topAvgYear, topAvgAge, diff, recent, recentTop1, topN: top1.length, refYear, text, detail};
 }
 

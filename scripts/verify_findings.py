@@ -130,20 +130,29 @@ unchanged_naive = len(comp_works) - len(changed_works)
 # ══ ② Python findings.py ═══════════════════════════════════════════════════════
 PY = F.compute_findings(DS, PRICING)
 by_key = {f["key"]: f for f in PY["list"]}
+
+
+def ctext(f):
+    """v16.1 — 카드 한 장에 실제로 찍히는 글자 전체(제목·큰 수·핵심 줄·사실 칩·링크 라벨)."""
+    parts = [f["title"], f["big"], f["bigk"], f["detail"]]
+    parts += [f"{x['v']} {x['k']}" for x in f["facts"]]
+    parts += [l["label"] for l in f["links"]]
+    return "\n".join(parts)
+
 eq(list(by_key), ["time", "split", "access", "fossil"], "발견 4개 key")
 
 t = by_key["time"]
 eq(t["big"], f"{f1(age_top1)}년", "F1 big == naive 평균 나이")
 eq(t["big"], "12.4년", "F1 big 12.4년")
 eq(f1(avg_y), "2013.6", "F1 평균 제작연도 naive 2013.6")
-ok(f"{f1(avg_y)}년" in t["detail"] and f"{f1(age_top1)}년 전" in t["detail"], "F1 detail 평균연도·나이")
-eq(f"{years_top1_naive[newest_i]}년 「{W_BY_ID[top1_ids_naive[newest_i]]['title']}」" in t["detail"], True, "F1 최신 1위")
-eq(f"{years_top1_naive[oldest_i]}년 「{W_BY_ID[top1_ids_naive[oldest_i]]['title']}」" in t["detail"], True, "F1 최고령 1위")
+ok(f"{f1(avg_y)}년" in ctext(t) and f"{f1(age_top1)}년 전" in ctext(t), "F1 detail 평균연도·나이")
+eq(f"{years_top1_naive[newest_i]}년 「{W_BY_ID[top1_ids_naive[newest_i]]['title']}」" in ctext(t), True, "F1 최신 1위")
+eq(f"{years_top1_naive[oldest_i]}년 「{W_BY_ID[top1_ids_naive[oldest_i]]['title']}」" in ctext(t), True, "F1 최고령 1위")
 eq(newest_i, 6, "naive 최신 1위 index 6 (핑계고)")
 eq(oldest_i, 2, "naive 최고령 1위 index 2 (프렌즈)")
 eq(recent20, 16, "naive 2020년 이후 16편")
 eq(len(all_years_naive), 42, "naive 연도 확인 42편")
-ok(f"{recent20}편({f1(pct1(recent20, len(all_years_naive)))}%" in t["detail"] and "38.1%" in t["detail"], "F1 2020년 이후 비율 38.1%")
+ok(f"{recent20}편({f1(pct1(recent20, len(all_years_naive)))}%" in ctext(t) and "38.1%" in ctext(t), "F1 2020년 이후 비율 38.1%")
 eq(new23_top1, 0, "naive 2023년 이후 1위 0편")
 ok("2023년 이후 0편" in t["title"], "F1 title 2023년 이후 0편")
 
@@ -151,22 +160,23 @@ s = by_key["split"]
 eq(s["big"], f"{c_tab_naive}회", "F2 big == naive 네이버 AI탭 0회")
 eq((c_tab_naive, c_nb_naive, ans_naive), (0, 9, 32), "naive 갯마을 차차차 × (네이버 AI탭, AI 브리핑, 답변 수)")
 ok("답변 32개에서 0회" in s["title"] and "갯마을 차차차" in s["title"], "F2 title")
-ok(f"네이버 AI 브리핑 {c_nb_naive}회" in s["detail"] and "네이버 AI탭 0회" in s["detail"], "F2 detail 갯마을 차차차 6곳")
+ok(any(x["v"] == f"{c_nb_naive}회" and "네이버 AI 브리핑" in x["k"] for x in s["facts"]) and "네이버 AI탭 0회" in ctext(s), "F2 갯마을 차차차 6곳 — 네이버 AI 브리핑 9회(사실 칩) · 네이버 AI탭 0회")
 eq(spread_max, 10, "naive 최대 격차 10")
-ok(f"「{spread_row_naive['name']}」" in s["detail"] and "Gemini 10회 vs 네이버 AI탭 0회" in s["detail"], "F2 최대 격차 행")
+ok(f"「{spread_row_naive['name']}」" in ctext(s) and "Gemini 10회 vs 네이버 AI탭 0회" in ctext(s), "F2 최대 격차 행")
 eq((tot_gem, tot_gpt, tot_tab), (65, 37, 24), "naive 합산 언급 (Gemini, ChatGPT, 네이버 AI탭)")
-ok("Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회" in s["detail"] and "60칸" in s["detail"], "F2 합산 언급 문장")
+ok("Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회" in ctext(s) and "60칸" in ctext(s), "F2 합산 언급 문장")
 
 a = by_key["access"]
 eq(a["big"], f"{per_naive['disneyplus']}편", "F3 big == naive 디즈니+ 0편")
 eq((per_naive["disneyplus"], per_naive["laftel"], per_naive["netflix"], per_naive["tving"], per_naive["watcha"], per_naive["wavve"], per_naive["coupangplay"]), (0, 0, 25, 17, 17, 9, 1), "naive OTT 7곳 편수")
 for o, n in (("netflix", 25), ("tving", 17), ("watcha", 17), ("wavve", 9), ("coupangplay", 1)):
-    ok(f"{n}편({f1(pct1(n, 44))}%)" in a["detail"], f"F3 detail {o} {n}편 {f1(pct1(n, 44))}%")
-ok("디즈니+ 0편 · 라프텔 0편" in a["detail"] and "디즈니+ 0편 · 라프텔 0편" in a["title"], "F3 title·detail 디즈니+·라프텔 0편")
+    ok(f"{n}편({f1(pct1(n, 44))}%)" in ctext(a), f"F3 detail {o} {n}편 {f1(pct1(n, 44))}%")
+_norm3 = lambda x: x.replace("\u00a0", " ")
+ok("디즈니+ 0편 · 라프텔 0편" in _norm3(ctext(a)) and "디즈니+ 0편 · 라프텔 0편" in _norm3(a["title"]), "F3 title·detail 디즈니+·라프텔 0편")
 eq((nf_top1_naive, len(without_nf_naive)), (7, 2), "naive 넷플릭스 1위 7/9 · 넷플릭스 없이 2편")
 eq((len(no_any_naive), f1(pct1(len(no_any_naive), 44))), (4, "9.1"), "naive 어디에도 없는 4편 9.1%")
-ok("넷플릭스 없이 볼 수 있는 1위는 9편 중 2편" in a["detail"] and "4편(9.1%)" in a["detail"], "F3 detail 넷플릭스 없이 2편 · 4편(9.1%)")
-ok("유튜브 무료 「핑계고」" in a["detail"] and "「강철의 연금술사: BROTHERHOOD」" in a["detail"], "F3 detail 근거 작품명")
+ok("넷플릭스 없이 볼 수 있는 1위는 9편 중 2편" in ctext(a) and "4편(9.1%)" in ctext(a), "F3 detail 넷플릭스 없이 2편 · 4편(9.1%)")
+ok("유튜브 무료 「핑계고」" in ctext(a) and "「강철의 연금술사: BROTHERHOOD」" in ctext(a), "F3 detail 근거 작품명")
 eq((str(PRICING["otts"]["disneyplus"]["price"]), str(PRICING["otts"]["laftel"]["price"])), ("7000", "9900"), "요금 원문 7,000·9,900")
 ok("₩7,000" in a["bigk"] and "₩9,900" in a["bigk"], "F3 bigk 월 요금")
 
@@ -178,10 +188,10 @@ eq(unchanged_naive, 22, "naive 순위 그대로 22편")
 eq(len(changed_works), 17, "naive 순위 변동 17편")
 eq(len(pm1_works), 12, "naive ±1칸 12편")
 ok("지난주에도 1위였던 8곳 중 7곳" in fo["title"], "F4 title 7/8")
-ok("K-드라마 한 곳뿐이다(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1)" in fo["detail"], "F4 detail K-드라마 맞바꾸기")
-ok("일본 드라마는 이번 주 첫 측정이다" in fo["detail"], "F4 detail 일본 드라마 첫 측정")
-ok("비교 가능한 39편 중 22편(56.4%)" in fo["detail"] and "바뀐 17편 중 12편(70.6%)" in fo["detail"], "F4 detail 39편 22편 56.4% · 17편 12편 70.6%")
-ok("87.5%" in fo["detail"], "F4 detail 7/8 = 87.5%")
+ok("K-드라마 한 곳뿐이다(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1)" in ctext(fo), "F4 detail K-드라마 맞바꾸기")
+ok("일본 드라마는 이번 주 첫 측정이다" in ctext(fo), "F4 detail 일본 드라마 첫 측정")
+ok("비교 가능한 39편 중 22편(56.4%)" in ctext(fo) and "바뀐 17편 중 12편(70.6%)" in ctext(fo), "F4 detail 39편 22편 56.4% · 17편 12편 70.6%")
+ok("87.5%" in ctext(fo), "F4 detail 7/8 = 87.5%")
 
 # 모든 사실·링크
 for f in PY["list"]:
@@ -256,7 +266,12 @@ for f in PY["list"]:
     ok(f'data-finding="{f["key"]}"' in IDX, f"SSR data-finding {f['key']}")
     ok(f'<p class="acard__big"><b>{f["big"]}</b>' in IDX, f"SSR {f['key']} big {f['big']}")
     ok(f'<h3 class="acard__t">{f["title"]}</h3>'.replace("“", "“") in IDX, f"SSR {f['key']} title")
-    ok(f"<p class=\"acard__d\">{F._e(f['detail'])}</p>" in IDX, f"SSR {f['key']} detail 원문")
+    # v16.1 — 본문은 2~3줄 핵심 포인트(.acard__pt) 목록. detail 은 그 줄을 "\n" 으로 이은 값, 숫자는 emph 로 굵게.
+    ok(isinstance(f.get("points"), list) and 2 <= len(f["points"]) <= 3 and f["detail"] == "\n".join(f["points"]), f"{f['key']} 핵심 줄 2~3개 · detail == join(points)")
+    pts_html = "".join(f'<span class="acard__pt">{F.emph(pt)}</span>' for pt in f["points"])
+    ok(f'<p class="acard__d">{pts_html}</p>' in IDX, f"SSR {f['key']} detail 핵심 줄 원문(숫자 강조 포함)")
+    ok(f'<p class="acard__d">{F._e(f["detail"])}</p>' not in IDX, f"SSR {f['key']} 옛 줄글 문단 없음")
+    ok(any(f'<b class="acard__num">' in F.emph(pt) for pt in f["points"]) and all("<b class=\"acard__num\">" not in F.emph(t) for t in ("설명만", "일본 드라마는 이번 주 첫 측정이다.")), f"{f['key']} 핵심 줄 숫자 강조")
 for needle in ("AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 4가지", "scripts/verify_findings.py"):
     ok(needle in IDX, f"SSR 문구 — {needle}")
 # 첫 화면 영수증 안 딥링크 3종

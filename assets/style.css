@@ -3833,3 +3833,56 @@ span.todayplay__topposter { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .freshbar__skel { animation: none; } }
 @media (max-width: 360px) { .hx .hx__more { margin-top: 5px; } }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v16.1 — 전수 캡처 재검수 흠 6건 수리
+   ① 출처 딥링크 하이픈 절단  ② 저장 체크 SVG 1.5px  ③ 감사 카드 제목·본문
+   ④ 검색 0건 중복 목록·`/` 배지  ⑤ 배틀 AI 편향 진단 보조문  ⑥ 320·1024 폴드 여유
+   ══════════════════════════════════════════════════════════════════════════ */
+/* ① 영수증 출처 딥링크 — 「K-드라마 분야 ↗」가 하이픈 뒤에서 끊기지 않게 요소 통째로 한 줄 유지 */
+.rcpt__deep, .rcpt__deep > span { display: inline-block; white-space: nowrap; }
+.rcpt__srclink { display: inline-block; white-space: nowrap; }
+.rcpt__deep > span { margin-left: 1px; }
+
+/* ② 「이 브라우저에 저장됨」 체크 — 글리프 없이 인라인 SVG(1.5px stroke) */
+.rcpt__savedk .ico { vertical-align: -0.16em; }
+
+/* ③ AI 추천 감사 카드 — 제목 외톨이 줄바꿈 제거 + 본문을 짧은 핵심 포인트 2~3줄로 */
+.acard__t { word-break: keep-all; text-wrap: balance; }
+.acard__d { display: flex; flex-direction: column; gap: 3px; line-height: 1.5; }
+.acard__pt { display: block; text-wrap: pretty; }
+.acard__pt::before { content: "·"; display: inline-block; margin-right: 5px; color: #E8C27D; font-weight: 800; }
+
+/* ④ 부록 검색창 — `/` 힌트 배지가 입력 텍스트·테두리와 겹치지 않게 */
+.bar__search input { padding-right: 40px; }
+.searchkbd { right: 14px; }
+
+/* ⑤ 배틀 결과 — AI 편향 진단 보조문: 12px · WCAG AA 대비 · 1~2줄 */
+.todayplay__diagk { font-size: 11px; }
+.todayplay__diagd { font-size: 12px; line-height: 1.5; color: #2A2C30; letter-spacing: -0.005em; text-wrap: balance; }
+
+/* v16.1 ③ 감사 카드 — 핵심 줄 숫자 강조(굵게·아이보리) + 모바일 촘촘한 줄 간격 */
+.acard__num { font-weight: 800; color: #F7F6F2; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .acard__d { line-height: 1.48; gap: 2px; }
+}
+
+/* ⑥ 폴드 여유 — 320×720 영수증 bottom ≥ 12px · 1024×768 알약 bottom ≥ 12px */
+@media (max-width: 360px) and (max-height: 740px) {
+  .hx__in { padding-block: 0 14px; }
+  .hx__sub { line-height: 1.2; }
+  .hx .hero__ott { margin-top: 0; }
+  .hx .hero__otth { margin-bottom: 0; }
+  .hx .hero__ott #ottChips .astryx-toggle-button, .hx .hero__ott #ottChips .chip { height: 30px; min-height: 30px; }
+  .hx .rcpt { margin-top: 0; }
+  .hx .rcpt__paper { padding: 5px 11px 4px; }
+  .hx .hx__more { margin-top: 28px; }
+}
+@media (min-width: 768px) and (max-height: 790px) {
+  .hx__in { padding-block: 0 16px; }
+  .hx__h1 { font-size: clamp(1.55rem, 2.4vw, 2.05rem); }
+  .hx .hero__ott { margin-top: 0; }
+  .hx .hero__otth { margin-bottom: 0; }
+  .hx .rcpt { margin-top: 1px; }
+  .hx .rcpt__paper { padding: 10px 20px 8px; }
+}

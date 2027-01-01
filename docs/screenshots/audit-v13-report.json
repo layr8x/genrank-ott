@@ -1,6 +1,6 @@
 {
  "version": "v14.0",
- "generated_at": "2027-01-01T23:42:59+0900",
+ "generated_at": "2027-01-02T01:30:51+0900",
  "passed": 699,
  "total": 699,
  "failed": [],
@@ -33,7 +33,7 @@
   {
    "group": "A·320px",
    "ok": true,
-   "msg": "영수증 렌더 284×499"
+   "msg": "영수증 렌더 284×494"
   },
   {
    "group": "A·320px",
@@ -373,7 +373,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 2585 ≥ 900)"
+   "msg": "부록이 폴드 아래 (top 2602 ≥ 900)"
   },
   {
    "group": "B·1440×900",
@@ -553,7 +553,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 3287 ≥ 844)"
+   "msg": "부록이 폴드 아래 (top 3242 ≥ 844)"
   },
   {
    "group": "B·390×844",
@@ -1258,7 +1258,7 @@
   {
    "group": "D·데이터출처",
    "ok": true,
-   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 2700})"
+   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 2718})"
   },
   {
    "group": "D·데이터출처",
@@ -1278,12 +1278,12 @@
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -55, 'y': 3048, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 465, 'b': 507}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
+   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -55, 'y': 3066, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 464, 'b': 507}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
   },
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→3048 · wowTop -55)"
+   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→3066 · wowTop -55)"
   },
   {
    "group": "F·저장·WoW",
@@ -1298,7 +1298,7 @@
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "v13.3 「지구마불 세계여행」 행이 화면 안에 온전히 보인다 — rect {'t': 465, 'b': 507} (viewport 900)"
+   "msg": "v13.3 「지구마불 세계여행」 행이 화면 안에 온전히 보인다 — rect {'t': 464, 'b': 507} (viewport 900)"
   },
   {
    "group": "F·저장·WoW",
@@ -1348,7 +1348,7 @@
   {
    "group": "F·저장비교",
    "ok": true,
-   "msg": "티빙 단독 내 OTT 변동 — '이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2 ↻ 매주 월요일 06:00 자동 갱신· 점검 D-3 ›'"
+   "msg": "티빙 단독 내 OTT 변동 — '이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2 ↻ 매주 월요일 06:00 자동 갱신· 점검 D-2 ›'"
   },
   {
    "group": "F·저장비교",
@@ -1373,12 +1373,12 @@
   {
    "group": "F·저장비교",
    "ok": true,
-   "msg": "티빙+넷플릭스 내 OTT 변동 — {'count': '10', 'work': 'suits', 'delta': '202', 'txt': '이번 주 내 OTT 변동: 10편 순위 이동 · ▲ 슈츠 +202 ↻ 매주 월요일 06:00 자동 갱신· 점검 D-3 ›'}"
+   "msg": "티빙+넷플릭스 내 OTT 변동 — {'count': '10', 'work': 'suits', 'delta': '202', 'txt': '이번 주 내 OTT 변동: 10편 순위 이동 · ▲ 슈츠 +202 ↻ 매주 월요일 06:00 자동 갱신· 점검 D-2 ›'}"
   },
   {
    "group": "F·저장비교",
    "ok": true,
-   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 2652}"
+   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 2670}"
   },
   {
    "group": "F·저장비교",
@@ -1388,12 +1388,12 @@
   {
    "group": "F·0편·쿠팡플레이",
    "ok": true,
-   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-3 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
+   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-2 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
   },
   {
    "group": "F·0편·쿠팡플레이",
    "ok": true,
-   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-3 ›'"
+   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-2 ›'"
   },
   {
    "group": "F·0편·쿠팡플레이",
@@ -1403,12 +1403,12 @@
   {
    "group": "F·0편·구독 없음",
    "ok": true,
-   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-3 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
+   "msg": "변동 0편 — data-work 없음 · 화살표 없음 — {'count': '0', 'work': None, 'txt': '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-2 ›', 'ref': '매주 월요일 06:00 자동 갱신', 'refVis': True, 'hasMove': False}"
   },
   {
    "group": "F·0편·구독 없음",
    "ok": true,
-   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-3 ›'"
+   "msg": "「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」 모바일 노출 — '이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신 · 점검 D-2 ›'"
   },
   {
    "group": "F·0편·구독 없음",
@@ -1613,7 +1613,7 @@
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 736 ≤ 768)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 723 ≤ 768)"
   },
   {
    "group": "G2·폴드1024×768",
@@ -1623,37 +1623,37 @@
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 738, 'b': 766} (vh 768)"
+   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 725, 'b': 753} (vh 768)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 346)"
+   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 333)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "3칸 스트립 폴드 안 (bottom 405)"
+   "msg": "3칸 스트립 폴드 안 (bottom 392)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "1줄 처방 폴드 안 (bottom 587)"
+   "msg": "1줄 처방 폴드 안 (bottom 574)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 590, 'b': 624}"
+   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 577, 'b': 611}"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 701)"
+   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 688)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "각주 마지막 줄까지 폴드 안 (bottom 728)"
+   "msg": "각주 마지막 줄까지 폴드 안 (bottom 715)"
   },
   {
    "group": "G2·폴드1024×768",
@@ -1673,7 +1673,7 @@
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 718 ≤ 720)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 698 ≤ 720)"
   },
   {
    "group": "G2·폴드320×720",
@@ -1683,37 +1683,37 @@
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 723, 'b': 754} (vh 720)"
+   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 726, 'b': 757} (vh 720)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 349)"
+   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 331)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "3칸 스트립 폴드 안 (bottom 396)"
+   "msg": "3칸 스트립 폴드 안 (bottom 378)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "1줄 처방 폴드 안 (bottom 575)"
+   "msg": "1줄 처방 폴드 안 (bottom 557)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 578, 'b': 614}"
+   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 560, 'b': 596}"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 679)"
+   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 662)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "각주 마지막 줄까지 폴드 안 (bottom 712)"
+   "msg": "각주 마지막 줄까지 폴드 안 (bottom 694)"
   },
   {
    "group": "G2·폴드320×720",
@@ -2388,7 +2388,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": ".ics DTSTAMP UTC 형식 — 20270101T144150Z"
+   "msg": ".ics DTSTAMP UTC 형식 — 20270101T162942Z"
   },
   {
    "group": "H2·도구펼침",
@@ -2708,17 +2708,17 @@
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "OTT별 체크 → v2 저장(디즈니+) — {'prog': '확인 2/4', 'v2': '{\"version\":2,\"otts\":{\"disneyplus\":{\"checks\":{\"watch\":true,\"billing\":true},\"date\":\"\"}}}', 'v1': None, 'sum': '확인 2/4 · D-3', 'ddk': '다음 점검일', 'dd': 'D-3 · 1월 4일 점검 예정', 'saved': '0', 'woDd': '점검 D-3', 'woSaved': '0'}"
+   "msg": "OTT별 체크 → v2 저장(디즈니+) — {'prog': '확인 2/4', 'v2': '{\"version\":2,\"otts\":{\"disneyplus\":{\"checks\":{\"watch\":true,\"billing\":true},\"date\":\"\"}}}', 'v1': None, 'sum': '확인 2/4 · D-2', 'ddk': '다음 점검일', 'dd': 'D-2 · 1월 4일 점검 예정', 'saved': '0', 'woDd': '점검 D-2', 'woSaved': '0'}"
   },
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "요약줄·도구 머리 D-day — '확인 2/4 · D-3' / 다음 점검일 D-3 · 1월 4일 점검 예정 (saved 0)"
+   "msg": "요약줄·도구 머리 D-day — '확인 2/4 · D-2' / 다음 점검일 D-2 · 1월 4일 점검 예정 (saved 0)"
   },
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "첫 화면 WoW 줄 D-day 배지 — '점검 D-3' saved 0"
+   "msg": "첫 화면 WoW 줄 D-day 배지 — '점검 D-2' saved 0"
   },
   {
    "group": "I3·OTT별체크",
@@ -2728,17 +2728,17 @@
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "저장한 점검일 → 내 점검일 D-4 — D-4 · 1월 5일 점검 예정 (saved 1)"
+   "msg": "저장한 점검일 → 내 점검일 D-3 — D-3 · 1월 5일 점검 예정 (saved 1)"
   },
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "첫 화면 배지도 저장 점검일로 — 점검 D-4 · '내 점검일 1월 5일 (화) 09:00 KST'"
+   "msg": "첫 화면 배지도 저장 점검일로 — 점검 D-3 · '내 점검일 1월 5일 (화) 09:00 KST'"
   },
   {
    "group": "I3·OTT별체크",
    "ok": true,
-   "msg": "새로고침 후 유지 — 요약 '확인 2/4 · D-4' · WoW '점검 D-4' · 점검일 입력 2027-01-05"
+   "msg": "새로고침 후 유지 — 요약 '확인 2/4 · D-3' · WoW '점검 D-3' · 점검일 입력 2027-01-05"
   },
   {
    "group": "I3·OTT별체크",
@@ -2768,7 +2768,7 @@
   {
    "group": "I4·마이그레이션",
    "ok": true,
-   "msg": "v1 전역 체크 → 첫 대상(디즈니+) v2 로 마이그레이션 · v1 원본 보존 — {'prog': '확인 2/4', 'checked': ['watch', 'billing'], 'v2': '{\"version\":2,\"otts\":{\"disneyplus\":{\"checks\":{\"watch\":true,\"billing\":true},\"date\":\"\"}}}', 'v1': '{\"watch\":true,\"billing\":true}', 'sum': '확인 2/4 · D-3'}"
+   "msg": "v1 전역 체크 → 첫 대상(디즈니+) v2 로 마이그레이션 · v1 원본 보존 — {'prog': '확인 2/4', 'checked': ['watch', 'billing'], 'v2': '{\"version\":2,\"otts\":{\"disneyplus\":{\"checks\":{\"watch\":true,\"billing\":true},\"date\":\"\"}}}', 'v1': '{\"watch\":true,\"billing\":true}', 'sum': '확인 2/4 · D-2'}"
   },
   {
    "group": "I4·마이그레이션",
@@ -2823,7 +2823,7 @@
   {
    "group": "I5·외톨이제거320",
    "ok": true,
-   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 191px ≥ 77px (박스 240px) · [{'w': 240, 't': 1056}, {'w': 191, 't': 1069}]"
+   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 191px ≥ 77px (박스 240px) · [{'w': 240, 't': 1039}, {'w': 191, 't': 1051}]"
   },
   {
    "group": "I5·외톨이제거320",
@@ -2848,7 +2848,7 @@
   {
    "group": "I6·저장차단",
    "ok": true,
-   "msg": "저장 불가 상태에서도 도구 체크·점검일이 메모리로 동작 — {'prog': '확인 1/4', 'dd': 'D-5 · 1월 6일 점검 예정', 'saved': '1', 'boundary': False} errs []"
+   "msg": "저장 불가 상태에서도 도구 체크·점검일이 메모리로 동작 — {'prog': '확인 1/4', 'dd': 'D-4 · 1월 6일 점검 예정', 'saved': '1', 'boundary': False} errs []"
   },
   {
    "group": "I7·오류방어",
@@ -2908,7 +2908,7 @@
   {
    "group": "I8·접근성대비",
    "ok": true,
-   "msg": "자간 양수 (.rcpt__dday) — ls 0.17px (0.02em) · '점검 D-3'"
+   "msg": "자간 양수 (.rcpt__dday) — ls 0.17px (0.02em) · '점검 D-2'"
   },
   {
    "group": "I8·접근성대비",
@@ -2933,7 +2933,7 @@
   {
    "group": "I8·접근성대비",
    "ok": true,
-   "msg": "자간 양수 (.rctool__dd) — ls 0.15px (0.015em) · 'D-3 · 1월 4일 점검 예정'"
+   "msg": "자간 양수 (.rctool__dd) — ls 0.15px (0.015em) · 'D-2 · 1월 4일 점검 예정'"
   },
   {
    "group": "I8·접근성대비",
@@ -3048,7 +3048,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 736 ≤ 768"
+   "msg": "영수증 전체가 폴드 안 — bottom 723 ≤ 768"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3058,7 +3058,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 738, 'b': 766, 'h': 28, 'w': 520, 'l': 252, 'r': 772} (vh 768)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 725, 'b': 753, 'h': 28, 'w': 520, 'l': 252, 'r': 772} (vh 768)"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3073,7 +3073,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 275 · dday bottom 270 (vh 768)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 262 · dday bottom 257 (vh 768)"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3133,7 +3133,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 718 ≤ 720"
+   "msg": "영수증 전체가 폴드 안 — bottom 698 ≤ 720"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3143,7 +3143,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 723, 'b': 754, 'h': 31, 'w': 284, 'l': 18, 'r': 302} (vh 720)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 726, 'b': 757, 'h': 31, 'w': 284, 'l': 18, 'r': 302} (vh 720)"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3158,7 +3158,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 299 · dday bottom 297 (vh 720)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 282 · dday bottom 279 (vh 720)"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3173,7 +3173,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "320×720 영수증이 폴드 안 (하단 2px 여유)"
+   "msg": "320×720 영수증이 폴드 안 (하단 22px 여유)"
   },
   {
    "group": "I10·GenRank링크SEO",

@@ -64,7 +64,7 @@ export function IconFlame({size = 14}) {
 /* 체크 — 「봤어요」·「찜」·「이 브라우저에 저장됨」 */
 export function IconCheck({size = 14}) {
   return (
-    <svg {...base} width={size} height={size} strokeWidth={1.8}>
+    <svg {...base} width={size} height={size}>
       <path d="M2.9 8.4l3.4 3.3L13.1 4.4" />
     </svg>
   );

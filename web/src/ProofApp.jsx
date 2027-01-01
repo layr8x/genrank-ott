@@ -1180,6 +1180,9 @@ export default function ProofApp({ds}) {
 
   if (boom) throw new Error('gr:boom test');
 
+  /* v16.1 — 검색 결과 0건이면 빈 상태 아래 「01 전체 목록 · 02 하나만 더」 중복 헤더·목록을 숨간다. */
+  const hideDup = searching && listRows.length === 0;
+
   return (
     <>
       <section className="board" id="list" aria-labelledby="listScope">
@@ -1339,7 +1342,7 @@ export default function ProofApp({ds}) {
         </div>
       </section>
 
-      <section className="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle">
+      <section className="sec sec--rule allworks" id="allworks" aria-labelledby="allTitle" hidden={hideDup}>
         <div className="wrap">
           <div className="allhead">
             <div>
@@ -1414,7 +1417,7 @@ export default function ProofApp({ds}) {
         </div>
       </section>
 
-      <section className="sec sec--rule addone" id="addone" aria-labelledby="addOneTitle">
+      <section className="sec sec--rule addone" id="addone" aria-labelledby="addOneTitle" hidden={hideDup}>
         <div className="wrap">
           <p className="eyebrow">
             <span className="eyebrow__no">02</span>하나만 더 고른다면?

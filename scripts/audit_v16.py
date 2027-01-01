@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""v16 — 공식 감점 5축 돌파 Playwright 감사 (실제 빌드 번들 · 실제 클릭 · 실제 지연/실패 주입).
+"""v16.1 — v16 감사 + 흠 6건 수리 자동 검증 (실제 빌드 번들 · 실제 클릭 · 실제 지연/실패 주입).
+  v16.1 추가: ① 출처 딥링크 한 줄(nowrap·inline-block) ② 저장 체크 인라인 SVG(1.5px)·글리프 0
+  ③ 감사 카드 제목 keep-all·balance·외톨이 0 + 본문 2~3줄 핵심 포인트 ④ 검색 0건 중복 섹션 숨김 + input 우측 여백
+  ⑤ 배틀 편향 진단 보조문 12px·WCAG AA≥4.5·keep-all·1~2줄 ⑥ 320×720 영수증·1024×768 알약 폴드 여유 ≥12px
 
   A. 이모지 0 — 렌더된 DOM 텍스트 노드 · aria-label · title · placeholder, 그리고 빌드된 HTML 71쪽 전수에서
      이모지 문자(U+1F000~1FAFF · U+2600~27BF · U+FE0F · U+200D · U+2B00~2BFF · U+231A~23FF) 0건.
@@ -50,7 +53,7 @@ FINDINGS = FD.compute_findings(DS, PRICING)
 DEMO = {"otts": ["tving", "disneyplus"], "none": False}
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\u2B00-\u2BFF\u231A-\u23FF\u3030\u303D\u3297\u3299\u203C\u2049\u2139\u24C2]")
-EMOJI_JS = "() => { const re = /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}\\u{200D}\\u{2B00}-\\u{2BFF}\\u{231A}-\\u{23FF}]/u; const out = []; const push = (k, v) => { if (v && re.test(v)) out.push([k, v.slice(0, 40)]); }; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent; if (re.test(t)) out.push(['text', t.trim().slice(0, 40)]); } document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach((e) => { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) push(a, e.getAttribute(a)); }); return out; }"
+EMOJI_JS = "() => { const re = /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}\\u{200D}\\u{2B00}-\\u{2BFF}\\u{231A}-\\u{23FF}\\u{2705}\\u{2713}\\u{2714}\\u{2716}\\u{2717}]/u; const out = []; const push = (k, v) => { if (v && re.test(v)) out.push([k, v.slice(0, 40)]); }; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent; if (re.test(t)) out.push(['text', t.trim().slice(0, 40)]); } document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach((e) => { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) push(a, e.getAttribute(a)); }); return out; }"
 
 results: list[dict] = []
 
@@ -118,6 +121,10 @@ def main() -> int:
             ok(d["sw"] <= d["iw"], g, f"가로 넘침 0 — {d['sw']} ≤ {d['iw']}")
             ok(d["rcpt"]["b"] <= h, g, f"영수증 전체 폴드 안 — bottom {d['rcpt']['b']} ≤ {h}")
             ok(d["more"]["b"] <= h or d["more"]["t"] >= h, g, f"파레토·교체 비교 알약 줄 폴드 안 또는 온전히 아래 — {d['more']}")
+            if (w, h) == (320, 720):
+                ok(h - d["rcpt"]["b"] >= 12, g, f"⑥ 320×720 영수증 폴드 여유 ≥12px — bottom {d['rcpt']['b']}/{h} · 여유 {h - d['rcpt']['b']}px")
+            if (w, h) == (1024, 768):
+                ok(h - d["more"]["b"] >= 12, g, f"⑥ 1024×768 알약 폴드 여유 ≥12px — bottom {d['more']['b']}/{h} · 여유 {h - d['more']['b']}px")
             ok(d["eyebrow"]["t"] >= h, g, f"감사 섹션 머리는 폴드 아래에서 시작 — top {d['eyebrow']['t']} ≥ {h}")
             ok(d["playHead"]["t"] >= h - 1, g, f"놀이 섹션 머리도 폴드 아래 — top {d['playHead']['t']} ≥ {h - 1}")
             ok(d["straddle"] is None or len(d["straddle"]) == 0, g, f"폴드 선이 요소를 자르지 않는다 — {d['straddle']}")
@@ -179,6 +186,27 @@ def main() -> int:
         ok([x[1] for x in dl3] == [exp3["work"]["url"], exp3["category"]["url"], exp3["question"]["url"]], g, f"?ott=none 딥링크 = Python deep_links (종합 1위 폴백) — {dl3}")
         ok(len(errs) == 0, g, f"딥링크 전환 JS 오류 0 — {errs[:2]}")
         ctx.close()
+
+        # ══ B2. ① 출처 딥링크 한 줄 유지 — 「K-드라마 분야 ↗」 하이픈 중간 절단 0 (1440·390·320) ══
+        g = "B2·출처딥링크한줄"
+        for w, h in ((1440, 900), (390, 844), (320, 720)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#receipt .rcpt__deep", timeout=15000)
+            pg.wait_for_timeout(500)
+            links = js(pg, """() => Array.from(document.querySelectorAll('#receipt .rcpt__deep')).map((a) => {
+              const cs = getComputedStyle(a); const r = a.getBoundingClientRect();
+              const walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); const tops = new Set(); let n;
+              while ((n = walk.nextNode())) { const t = n.textContent; for (let i = 0; i < t.length; i++) { if (/\\s/.test(t[i])) continue; const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const b = rg.getBoundingClientRect(); if (b.width > 0) tops.add(Math.round(b.top)); } }
+              return {kind: a.dataset.genrankLink, txt: a.innerText.replace(/\\s+/g, ' ').trim(), ws: cs.whiteSpace, disp: cs.display, lines: tops.size, h: Math.round(r.height), inPaper: !!a.closest('.rcpt__paper')};
+            })""")
+            ok(len(links) == 3, g + str(w), f"출처 딥링크 3개 — {len(links)}")
+            for l in links:
+                ok(l["ws"] == "nowrap" and l["disp"] == "inline-block", g + str(w), f"딥링크 {l['kind']} white-space nowrap · inline-block — {l['ws']}/{l['disp']}")
+                ok(l["lines"] == 1, g + str(w), f"딥링크 {l['kind']} 한 줄 유지(하이픈 절단 0) — {l['lines']}줄 · {l['txt']!r}")
+            ok(any(l["kind"] == "category" and l["txt"] == "K-드라마 분야 ↗" and l["lines"] == 1 for l in links), g + str(w), f"「K-드라마 분야 ↗」 통째 한 줄 — {[l['txt'] for l in links]}")
+            ctx.close()
 
         # ══ C. 안정성 3상태 실측 ══
         # 1) 느린 응답 — 1.6초 지연: 300ms 뒤 로딩 스켈레톤, 도착하면 ok
@@ -292,6 +320,8 @@ def main() -> int:
         e0 = js(pg, """() => { const e = document.querySelector('[data-rcpt-empty]'); const b = document.querySelector('[data-rcpt-example]'); return {mode: document.querySelector('#receipt').dataset.mode, txt: e ? e.innerText.replace(/\\s+/g, ' ').trim() : null, btn: b ? b.innerText.trim() : null, btnH: b ? Math.round(b.getBoundingClientRect().height) : null, deep: document.querySelectorAll('#receipt .rcpt__deep').length, hval: document.querySelector('.rcpt__hval') ? document.querySelector('.rcpt__hval').textContent.trim() : null}; }""")
         ok(e0["mode"] == "empty" and "아직 고른 OTT가 없어요" in (e0["txt"] or "") and "예시로 보기 — 티빙 + 디즈니+" in (e0["btn"] or "") and e0["hval"] is None, g, f"OTT 0곳 → 빈 영수증 안내 + [예시로 보기] — {e0}")
         ok(e0["deep"] >= 1, g, f"빈 영수증에도 GenRank 원문 딥링크 유지 — {e0['deep']}")
+        sk = js(pg, """() => { const b = document.querySelector('.rcpt__savedk'); const s = b ? b.querySelector('svg.ico') : null; return {txt: b ? b.innerText.trim() : null, hasSvg: !!s, sw: s ? s.getAttribute('stroke-width') : null, glyph: /[\\u2713\\u2714\\u2705\\u2716\\u2717]/.test(b ? b.textContent : ''), path: s && s.querySelector('path') ? s.querySelector('path').getAttribute('d') : null}; }""")
+        ok(sk["hasSvg"] and sk["sw"] == "1.5" and not sk["glyph"] and "이 브라우저에 저장됨" in (sk["txt"] or "") and sk["path"] == "M2.9 8.4l3.4 3.3L13.1 4.4", g, f"② 「이 브라우저에 저장됨」 인라인 SVG 아이콘(1.5px stroke) · 체크 글리프 0 — {sk}")
         pg.click("[data-rcpt-example]")
         pg.wait_for_timeout(400)
         e1 = js(pg, """() => ({mode: document.querySelector('#receipt').dataset.mode, hval: document.querySelector('.rcpt__hval') ? document.querySelector('.rcpt__hval').textContent.trim() : null})""")
@@ -312,12 +342,17 @@ def main() -> int:
         pg.wait_for_timeout(700)
         se = js(pg, """() => { const e = document.querySelector('#empty'); if (!e) return null; const b = Array.from(e.querySelectorAll('button, a')).map((x) => x.innerText.trim()); const r = e.getBoundingClientRect(); return {title: e.querySelector('.empty__title') ? e.querySelector('.empty__title').innerText.trim() : null, txt: e.querySelector('.empty__txt') ? e.querySelector('.empty__txt').innerText.trim() : null, btns: b, vis: r.height > 0 && e.offsetParent !== null, count: document.querySelector('#listCount') ? document.querySelector('#listCount').innerText.trim() : null}; }""")
         ok(se is not None and se["vis"] and "「zzzz없는작품」에 맞는 작품이 없어요" in (se["title"] or "") and len(se["btns"]) >= 1 and se["count"] == "0편", g, f"검색 0건 → 빈 상태 + 복구 버튼 — {se}")
+        dup = js(pg, """() => { const q = (s) => document.querySelector(s); const vis = (e) => e ? (e.offsetParent !== null && e.getBoundingClientRect().height > 0) : null; const i = q('#searchBox input'); const k = q('#searchBox kbd'); const ib = i.getBoundingClientRect(); const kb = k ? k.getBoundingClientRect() : null; const cs = getComputedStyle(i); const wr = q('#searchBox .astryx-text-input'); return {empty: !!q('#empty'), allworks: vis(q('#allworks')), addone: vis(q('#addone')), allHidden: q('#allworks') ? q('#allworks').hidden : null, addHidden: q('#addone') ? q('#addone').hidden : null, pr: parseFloat(cs.paddingRight), contentRight: Math.round(ib.right - parseFloat(cs.paddingRight)), kbdLeft: kb ? Math.round(kb.left) : null, kbdRight: kb ? Math.round(kb.right) : null, wrRight: wr ? Math.round(wr.getBoundingClientRect().right) : null}; }""")
+        ok(dup["empty"] and dup["allworks"] is False and dup["addone"] is False and dup["allHidden"] is True and dup["addHidden"] is True, g, f"④ 검색 0건 — 아래 「01 전체 목록」·「02 하나만 더」 중복 섹션 숨김 — {dup}")
+        ok(dup["pr"] >= 36 and dup["contentRight"] <= dup["kbdLeft"] - 6 and dup["kbdRight"] <= dup["wrRight"] - 6, g, f"④ 검색 input 우측 여백 ≥36px · 텍스트 영역이 `/` 배지와 겹치지 않음 — {dup}")
         reset_btn = js(pg, """() => { const e = document.querySelector('#empty'); const b = Array.from(e.querySelectorAll('button, a')).find((x) => /초기화|지워/.test(x.innerText)); return b ? b.innerText.trim() : null; }""")
         if reset_btn:
             pg.click("#empty button, #empty a")
             pg.wait_for_timeout(500)
             rc = js(pg, """() => ({count: document.querySelector('#listCount') ? document.querySelector('#listCount').innerText.trim() : null, q: document.querySelector('#searchBox input') ? document.querySelector('#searchBox input').value : null})""")
             ok(rc["count"] == "9편" or rc["q"] == "", g, f"[{reset_btn}] 복구 → 목록 다시 {rc}")
+            dup2 = js(pg, """() => ({all: document.querySelector('#allworks') ? document.querySelector('#allworks').hidden : null, add: document.querySelector('#addone') ? document.querySelector('#addone').hidden : null, vis: document.querySelector('#allworks') ? document.querySelector('#allworks').offsetParent !== null : null})""")
+            ok(dup2["all"] is False and dup2["add"] is False and dup2["vis"] is True, g, f"④ [필터 초기화] → 중복 섹션 다시 표시 — {dup2}")
         ok(len(errs) == 0, g, f"빈 상태 조작 JS 오류 0 — {errs[:2]}")
         ctx.close()
 
@@ -330,11 +365,12 @@ def main() -> int:
         pg.goto(base, wait_until="networkidle")
         pg.wait_for_selector("#audit [data-finding]", timeout=15000)
         pg.wait_for_timeout(700)
-        au = js(pg, """() => { const s = document.querySelector('#audit'); if (!s) return null; const cards = Array.from(s.querySelectorAll('.acard')).map((c) => ({key: c.dataset.finding, big: c.querySelector('.acard__big b') ? c.querySelector('.acard__big b').innerText.trim() : null, title: c.querySelector('.acard__t') ? c.querySelector('.acard__t').innerText.trim() : null, detail: c.querySelector('.acard__d') ? c.querySelector('.acard__d').innerText.trim() : null, facts: Array.from(c.querySelectorAll('.acard__facts li')).map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), links: Array.from(c.querySelectorAll('.acard__link')).map((a) => ({kind: a.dataset.genrankLink, href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), txt: a.innerText.replace(/\\s+/g, ' ').trim()})), h: Math.round(c.getBoundingClientRect().height), w: Math.round(c.getBoundingClientRect().width) })); const h2 = s.querySelector('h2'); const r = s.getBoundingClientRect(); return {cards, h2: h2 ? h2.innerText.trim() : null, h1n: document.querySelectorAll('h1').length, eyebrow: s.querySelector('.audit__eyebrow') ? s.querySelector('.audit__eyebrow').innerText.replace(/\\s+/g, ' ').trim() : null, method: s.querySelector('.audit__method') ? s.querySelector('.audit__method').innerText.replace(/\\s+/g, ' ').trim() : null, sw: document.documentElement.scrollWidth, iw: innerWidth, top: Math.round(r.top), bottom: Math.round(r.bottom)}; }""")
+        au = js(pg, """() => { const s = document.querySelector('#audit'); if (!s) return null; const cards = Array.from(s.querySelectorAll('.acard')).map((c) => ({key: c.dataset.finding, big: c.querySelector('.acard__big b') ? c.querySelector('.acard__big b').innerText.trim() : null, title: c.querySelector('.acard__t') ? c.querySelector('.acard__t').innerText.trim() : null, detail: Array.from(c.querySelectorAll('.acard__pt')).map((x) => x.innerText.trim()).join('\\n') || null, pts: c.querySelectorAll('.acard__pt').length, nums: c.querySelectorAll('.acard__num').length, facts: Array.from(c.querySelectorAll('.acard__facts li')).map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), links: Array.from(c.querySelectorAll('.acard__link')).map((a) => ({kind: a.dataset.genrankLink, href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), txt: a.innerText.replace(/\\s+/g, ' ').trim()})), h: Math.round(c.getBoundingClientRect().height), w: Math.round(c.getBoundingClientRect().width) })); const h2 = s.querySelector('h2'); const r = s.getBoundingClientRect(); return {cards, h2: h2 ? h2.innerText.trim() : null, h1n: document.querySelectorAll('h1').length, eyebrow: s.querySelector('.audit__eyebrow') ? s.querySelector('.audit__eyebrow').innerText.replace(/\\s+/g, ' ').trim() : null, method: s.querySelector('.audit__method') ? s.querySelector('.audit__method').innerText.replace(/\\s+/g, ' ').trim() : null, sw: document.documentElement.scrollWidth, iw: innerWidth, top: Math.round(r.top), bottom: Math.round(r.bottom)}; }""")
         ok(au is not None and len(au["cards"]) == 4, g, f"#audit 카드 4장 — {len(au['cards']) if au else None}")
         ok([c["key"] for c in au["cards"]] == ["time", "split", "access", "fossil"], g, f"발견 순서 time·split·access·fossil — {[c['key'] for c in au['cards']]}")
         for c, f in zip(au["cards"], FINDINGS["list"]):
-            ok(c["big"] == f["big"] and c["title"] == f["title"] and c["detail"] == f["detail"], g, f"카드 {c['key']} big·title·detail == Python compute_findings — {c['big']} / {c['title'][:28]}")
+            ok(c["big"] == f["big"] and c["title"].replace("\\u00a0", " ") == f["title"].replace("\\u00a0", " ") and c["detail"] == f["detail"], g, f"카드 {c['key']} big·title·points == Python compute_findings — {c['big']} / {c['title'][:28]}")
+            ok(2 <= c["pts"] <= 3 and c["nums"] >= 1, g, f"카드 {c['key']} 핵심 줄 {c['pts']}개(2~3) · 숫자 강조 {c['nums']}개")
             ok(c["facts"] == [f"{x['v']} {x['k']}" for x in f["facts"]], g, f"카드 {c['key']} 사실 칩 3개 == Python — {c['facts']}")
             ok(len(c["links"]) == 3 and all(l["target"] == "_blank" and "noopener" in (l["rel"] or "") for l in c["links"]), g, f"카드 {c['key']} 근거 원문 3링크 _blank noopener — {[l['txt'] for l in c['links']]}")
             ok([l["href"] for l in c["links"]] == [x["url"] for x in f["links"]], g, f"카드 {c['key']} 링크 URL == Python")
@@ -376,7 +412,43 @@ def main() -> int:
             ok(abs(float(dm["diff"]) - dg["diff"]) < 1e-9, g + str(w), f"진단 diff == Python {dg['diff']} — {dm['diff']}")
             ok("AI 1위 9편 평균 2013.6년작(12.4년 전 · 2020년 이후 3/9편)" in dm["t"], g + str(w), "진단에 AI 1위 9편 기준 명시")
             ok(dm["sw"] <= dm["iw"], g + str(w), f"진단 가로 넘침 0 — {dm['sw']} ≤ {dm['iw']}")
+            if w == 390:
+                dr = js(pg, """() => { const e = document.querySelector('.todayplay__diagd'); const cs = getComputedStyle(e); const b = e.getBoundingClientRect();
+                  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+                  const tc = cs.color.match(/rgba?\\(([^)]+)\\)/)[1].split(',').map(Number);
+                  const dbg = document.querySelector('.todayplay__diag'); const ds = getComputedStyle(dbg).backgroundColor.match(/rgba?\\(([^)]+)\\)/)[1].split(',').map(Number); const a = ds.length > 3 ? ds[3] : 0.055;
+                  const base = [243, 239, 230]; const bg = [0, 1, 2].map((i) => base[i] * (1 - a) + ds[i] * a);
+                  const L1 = Math.max(lum(tc), lum(bg)); const L2 = Math.min(lum(tc), lum(bg)); const cr = (L1 + 0.05) / (L2 + 0.05);
+                  return {fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), lines: Math.round(b.height / parseFloat(cs.lineHeight)), wb: cs.wordBreak, cr: Math.round(cr * 100) / 100, color: cs.color, txt: e.innerText};
+                }""")
+                ok(dr["fs"] >= 12 and dr["cr"] >= 4.5 and dr["wb"] == "keep-all", g + "390", f"⑤ 편향 진단 보조문 — {dr['fs']}px · 대비 {dr['cr']}:1 (≥4.5 AA) · keep-all — {dr['txt'][:28]}")
+                ok(dr["lines"] <= 2, g + "390", f"⑤ 편향 진단 보조문 1~2줄 — {dr['lines']}줄 · {dr['txt']}")
             ok(len(errs) == 0, g + str(w), f"JS 오류 0 — {errs[:2]}")
+            ctx.close()
+
+        # ══ H. ③ 감사 카드 모바일 — 제목 외톨이 줄바꿈 0(keep-all·balance) · 본문 2~3줄 핵심 포인트 ══
+        g = "H·감사카드가독성"
+        TITLE_LINES_JS = """() => { const lines = (el) => { const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const out = []; let n; while ((n = walk.nextNode())) { const t = n.textContent; for (let i = 0; i < t.length; i++) { if (/\\s/.test(t[i])) continue; const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width > 0) out.push({ ch: t[i], top: Math.round(b.top) }); } } const ls = []; out.forEach((o) => { let L = ls.find((l) => Math.abs(l.top - o.top) <= 3); if (!L) { L = { top: o.top, chars: 0 }; ls.push(L); } L.chars += 1; }); return ls.sort((a, b) => a.top - b.top).map((l) => l.chars); };
+          const res = {}; document.querySelectorAll('#audit .acard').forEach((c) => { const t = c.querySelector('.acard__t'); const cs = getComputedStyle(t); const pts = Array.from(c.querySelectorAll('.acard__pt')); res[c.dataset.finding] = { wb: cs.wordBreak, tw: cs.textWrap || cs.textWrapStyle, titleLines: lines(t), pts: pts.map((p) => ({ disp: getComputedStyle(p).display, lines: lines(p) })), bodyLines: pts.reduce((s, p) => s + lines(p).length, 0), nums: c.querySelectorAll('.acard__num').length, h: Math.round(c.getBoundingClientRect().height) }; });
+          res.__lede = document.querySelector('.audit__lede') ? document.querySelector('.audit__lede').innerText.replace(/\\s+/g, ' ') : null; return res; }"""
+        for w, h in ((390, 844), (320, 720)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+            pg.wait_for_timeout(600)
+            au2 = js(pg, TITLE_LINES_JS)
+            ok("내 OTT 7곳 · 제작연도 · 모델별" in (au2["__lede"] or ""), g + str(w), f"③ 섹션 부제 가운데 점 좌우 간격 — {au2['__lede'][:40]!r}")
+            for k in ("time", "split", "access", "fossil"):
+                c = au2[k]
+                ok(c["wb"] == "keep-all" and c["tw"] == "balance", g + str(w), f"③ 카드 {k} 제목 word-break keep-all · text-wrap balance — {c['wb']}/{c['tw']}")
+                ok(len(c["titleLines"]) >= 1 and min(c["titleLines"]) >= 4, g + str(w), f"③ 카드 {k} 제목 외톨이(1~2글자) 줄 0 — 줄별 글자수 {c['titleLines']}")
+                ok(2 <= len(c["pts"]) <= 3 and all(p["disp"] == "block" for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 핵심 줄 2~3개 — {len(c['pts'])}개")
+                if w == 390:
+                    ok(all(len(p["lines"]) <= 3 for p in c["pts"]) and c["bodyLines"] <= 6, g + str(w), f"③ 카드 {k} 본문 줄바꿈 — 포인트별 {[len(p['lines']) for p in c['pts']]} · 합 {c['bodyLines']}줄")
+                else:
+                    ok(all(len(p["lines"]) <= 5 for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 포인트별 최대 3줄 이내(320) — {[len(p['lines']) for p in c['pts']]}")
+                ok(c["nums"] >= 1, g + str(w), f"③ 카드 {k} 숫자 강조 {c['nums']}개")
             ctx.close()
 
         # ══ G. 정적 SSR ══
@@ -390,7 +462,10 @@ def main() -> int:
         ok('data-fresh-state' not in idx and 'id="freshHost"' in idx, g, "SSR 최신 확인 칩 호스트 (JS 없으면 숨김)")
         ok('property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"' in idx, g, "og:image ?v=14 불변")
         ok(idx.count("<h1") == 1, g, "h1 1개")
-        ok(all(x not in idx for x in ("⚔", "⏱", "💰", "🔥", "✓")), g, "SSR 금지 이모지 문자 0")
+        ok(all(x not in idx for x in ("⚔", "⏱", "💰", "🔥", "✓", "✔", "✅")), g, "SSR 금지 이모지·체크 글리프 0")
+        bundle = (ROOT / "assets/bundle/genrank.js").read_text(encoding="utf-8")
+        ok(all(x not in bundle for x in ("✓", "✔", "✅")), g, "번들 genrank.js 체크 글리프 0")
+        ok('class="acard__pt"' in idx and 'class="acard__num"' in idx and 'acard__num' in bundle, g, "SSR·번들 감사 카드 핵심 줄·숫자 강조 마크업")
 
         br.close()
     httpd.shutdown()

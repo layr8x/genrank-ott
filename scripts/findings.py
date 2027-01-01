@@ -83,6 +83,12 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     recent_top1_new = sum(1 for y in ys1 if y >= NEW_YEAR)
     kd = next(c for c in cats if c["key"] == "content-tv-kdramas")
     kd_url = kd["genrank_url"]
+    # v16.1 — 카드 본문을 0.5초에 스캔되는 짧은 핵심 줄 3개(points)로 나눈다. detail 은 그 줄들을 "\n" 으로 이은 값.
+    t_points = [
+        f"1위 {top1_n}편 평균 {_f1(avg_year)}년작 → {ref_year}년 기준 {_f1(avg_age)}년 전",
+        f"최신 {newest_year}년 「{newest_w['title']}」 · 최고령 {oldest_year}년 「{oldest_w['title']}」({ref_year - oldest_year}년 전)",
+        f"{w_all}편 중 {RECENT_YEAR}년 이후 {recent_all}편({_pct(recent_all_pct)}% · 연도 확인 {len(wy)}편) · 1위 {top1_n}편 중 {NEW_YEAR}년 이후 {recent_top1_new}편",
+    ]
     f_time = {
         "key": "time",
         "no": "01",
@@ -90,15 +96,10 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         "big": f"{_f1(avg_age)}년",
         "bigk": f"AI 1위 {top1_n}편 평균 나이",
         "title": f"AI가 1위로 뽑은 {top1_n}편, 평균 {_f1(avg_year)}년작 — {NEW_YEAR}년 이후 {recent_top1_new}편",
-        "detail": (
-            f"9개 분야 1위 {top1_n}편(제작연도 확인 {len(ys1)}/{top1_n})의 평균 제작연도는 {_f1(avg_year)}년 — "
-            f"기준연도 {ref_year}년까지 {_f1(avg_age)}년 전이다. 가장 최신 1위는 {newest_year}년 「{newest_w['title']}」, "
-            f"가장 오래된 1위는 {oldest_year}년 「{oldest_w['title']}」({ref_year - oldest_year}년 전). "
-            f"같은 {w_all}편 가운데 {RECENT_YEAR}년 이후가 {recent_all}편({_pct(recent_all_pct)}% · 연도 확인 {len(wy)}편 기준)인데도 "
-            f"1위 {top1_n}편 중 {NEW_YEAR}년 이후는 {recent_top1_new}편이다."
-        ),
+        "points": t_points,
+        "detail": "\n".join(t_points),
         "facts": [
-            {"v": f"{_f1(avg_year)}년", "k": f"1위 {top1_n}편 평균 제작연도"},
+            {"v": f"{_f1(avg_year)}년", "k": f"9개 분야 1위 {top1_n}편(제작연도 확인 {len(ys1)}/{top1_n}) 평균 제작연도"},
             {"v": f"{recent_top1_new}편", "k": f"{NEW_YEAR}년 이후 1위"},
             {"v": f"{ref_year - oldest_year}년 전", "k": f"최고령 1위 「{oldest_w['title']}」({oldest_year})"},
         ],
@@ -129,6 +130,11 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     totals = [sum(r["counts"][i] for r in rows) for i in range(len(order))]
     tot = {k: totals[i] for i, k in enumerate(order)}
     cells = len(rows) * len(order)
+    s_points = [
+        f"표본 {mm.get('window', '')} · ChatGPT {c['chatgpt']}회 · 구글 AI 개요 {c['google_aio']}회 · Gemini {c['gemini']}회 · Claude {c['claude']}회",
+        f"격차 최대 「{srow['name']}」 — {panel[order[s_hi_i]]['service']} {srow['counts'][s_hi_i]}회 vs {panel[order[s_lo_i]]['service']} {srow['counts'][s_lo_i]}회",
+        f"6곳 합산 Gemini {tot['gemini']}회 · ChatGPT {tot['chatgpt']}회 · {panel['naver_tab']['service']} {tot['naver_tab']}회 ({len(rows)}편×{len(order)}곳={cells}칸)",
+    ]
     f_split = {
         "key": "split",
         "no": "02",
@@ -136,14 +142,8 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         "big": f"{c['naver_tab']}회",
         "bigk": f"「{kd_top1['title']}」 × {panel['naver_tab']['service']} (답변 {answers}개)",
         "title": f"K-드라마 1위 「{kd_top1['title']}」 — {panel['naver_tab']['service']}은 답변 {answers}개에서 {c['naver_tab']}회 언급",
-        "detail": (
-            f"같은 표본({mm.get('window', '')})에서 {panel['naver_briefing']['service']} {c['naver_briefing']}회 · "
-            f"ChatGPT {c['chatgpt']}회 · 구글 AI 개요 {c['google_aio']}회 · Gemini {c['gemini']}회 · Claude {c['claude']}회 · "
-            f"{panel['naver_tab']['service']} {c['naver_tab']}회. {len(rows)}편 중 모델 간 격차 최대는 「{srow['name']}」"
-            f"({panel[order[s_hi_i]]['service']} {srow['counts'][s_hi_i]}회 vs {panel[order[s_lo_i]]['service']} {srow['counts'][s_lo_i]}회). "
-            f"6곳 합산 언급은 Gemini {tot['gemini']}회 · ChatGPT {tot['chatgpt']}회 · {panel['naver_tab']['service']} {tot['naver_tab']}회"
-            f"({len(rows)}편×{len(order)}곳={cells}칸)."
-        ),
+        "points": s_points,
+        "detail": "\n".join(s_points),
         "facts": [
             {"v": f"{c['naver_tab']}회", "k": f"{panel['naver_tab']['service']} × 「{kd_top1['title']}」"},
             {"v": f"{c['naver_briefing']}회", "k": f"{panel['naver_briefing']['service']} × 「{kd_top1['title']}」"},
@@ -166,20 +166,20 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     no_any_pct = _pct1(len(no_any), w_all)
     pd = int(pricing["otts"]["disneyplus"]["price"])
     pl = int(pricing["otts"]["laftel"]["price"])
+    a_points = [
+        f"국내 OTT {w_all}편 대조(TMDB · {verified} 확인) — 넷플릭스 {per['netflix']}편({_pct(per_pct['netflix'])}%) · 티빙 {per['tving']}편({_pct(per_pct['tving'])}%) · 왓챠 {per['watcha']}편({_pct(per_pct['watcha'])}%) · 웨이브 {per['wavve']}편({_pct(per_pct['wavve'])}%) · 쿠팡플레이 {per['coupangplay']}편({_pct(per_pct['coupangplay'])}%) · 디즈니+ {per['disneyplus']}편 · 라프텔 {per['laftel']}편".replace("편(", "편(").replace(") · ", ")·").replace("편 · ", "편·"),
+        f"넷플릭스 없이 볼 수 있는 1위는 {top1_n}편 중 {len(without_nf)}편({without_txt})뿐",
+        f"국내 OTT·유튜브 어디에도 없는 작품이 {len(no_any)}편({_pct(no_any_pct)}%)",
+    ]
     f_access = {
         "key": "access",
         "no": "03",
         "kicker": "접근성 격차",
         "big": f"{per['disneyplus']}편",
         "bigk": f"디즈니+(월 {_won(pd)}) · 라프텔(월 {_won(pl)})에서 볼 수 있는 AI 1~5위 {w_all}편",
-        "title": f"AI 1~5위 {w_all}편 중 디즈니+ {per['disneyplus']}편 · 라프텔 {per['laftel']}편 — 넷플릭스는 {per['netflix']}편",
-        "detail": (
-            f"국내 OTT 제공 정보(TMDB · {verified} 확인)로 {w_all}편을 대조하면 넷플릭스 {per['netflix']}편({_pct(per_pct['netflix'])}%) · "
-            f"티빙 {per['tving']}편({_pct(per_pct['tving'])}%) · 왓챠 {per['watcha']}편({_pct(per_pct['watcha'])}%) · "
-            f"웨이브 {per['wavve']}편({_pct(per_pct['wavve'])}%) · 쿠팡플레이 {per['coupangplay']}편({_pct(per_pct['coupangplay'])}%) · "
-            f"디즈니+ {per['disneyplus']}편 · 라프텔 {per['laftel']}편. 넷플릭스 없이 볼 수 있는 1위는 {top1_n}편 중 {len(without_nf)}편({without_txt})뿐이고, "
-            f"국내 OTT·유튜브 어디에도 없는 작품이 {len(no_any)}편({_pct(no_any_pct)}%)이다."
-        ),
+        "title": f"AI 1~5위 {w_all}편 중 디즈니+ {per['disneyplus']}편\u00a0· 라프텔 {per['laftel']}편 — 넷플릭스는 {per['netflix']}편",
+        "points": a_points,
+        "detail": "\n".join(a_points),
         "facts": [
             {"v": f"{per['disneyplus']}편", "k": f"디즈니+ (월 {_won(pd)})"},
             {"v": f"{per['laftel']}편", "k": f"라프텔 (월 {_won(pl)})"},
@@ -226,6 +226,11 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     cc_new = by_id[cc["top"][0]["work"]]
     cc_old = by_id[cc["top"][1]["work"]]
     fresh_txt = (" " + "·".join(c["label"] for c in fresh_cats) + "는 이번 주 첫 측정이다.") if fresh_cats else ""
+    fo_points = [
+        f"비교되는 {len(top1_comparable)}곳 중 {top1_kept}곳({_pct(_pct1(top1_kept, len(top1_comparable)))}%) 1위 유지 — 자리가 바뀐 곳은 {cc['label']} 한 곳뿐이다(「{cc_new['title']}」 ▲1 ↔ 「{cc_old['title']}」 ▼1)",
+        f"{fresh_txt.strip() or '첫 측정 분야 없음'}",
+        f"비교 가능한 {comparable_works}편 중 {unchanged}편({_pct(_pct1(unchanged, comparable_works))}%) 순위 그대로 · 바뀐 {all_changed}편 중 {pm1}편({_pct(_pct1(pm1, all_changed))}%)은 위아래 1칸 맞바꾸기",
+    ]
     f_fossil = {
         "key": "fossil",
         "no": "04",
@@ -233,12 +238,8 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         "big": f"{top1_kept}/{len(top1_comparable)}",
         "bigk": "지난주에도 1위였던 분야 중 이번 주에도 1위",
         "title": f"지난주에도 1위였던 {len(top1_comparable)}곳 중 {top1_kept}곳이 이번 주 그대로 1위",
-        "detail": (
-            f"9개 분야 가운데 지난주 순위와 비교되는 {len(top1_comparable)}곳 중 {top1_kept}곳({_pct(_pct1(top1_kept, len(top1_comparable)))}%)이 1위를 지켰고, "
-            f"자리가 바뀐 곳은 {cc['label']} 한 곳뿐이다(「{cc_new['title']}」 ▲1 ↔ 「{cc_old['title']}」 ▼1).{fresh_txt} "
-            f"지난주와 비교 가능한 {comparable_works}편 중 {unchanged}편({_pct(_pct1(unchanged, comparable_works))}%)이 순위 그대로이고, "
-            f"바뀐 {all_changed}편 중 {pm1}편({_pct(_pct1(pm1, all_changed))}%)은 위아래 1칸 맞바꾸기다."
-        ),
+        "points": fo_points,
+        "detail": "\n".join(fo_points),
         "facts": [
             {"v": f"{top1_kept}/{len(top1_comparable)}", "k": "지난주 1위 유지"},
             {"v": f"{unchanged}/{comparable_works}편", "k": "순위 그대로"},
@@ -269,6 +270,23 @@ def _e(s) -> str:
     return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+_NUM_RE = None
+
+
+def emph(s) -> str:
+    """v16.1 — 카드 핵심 줄의 숫자 토큰을 <b class="acard__num"> 으로 감싼 HTML. web/src/AuditApp.jsx 와 같은 정규식."""
+    global _NUM_RE
+    if _NUM_RE is None:
+        _NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?%?")
+    out, pos = [], 0
+    for m in _NUM_RE.finditer(str(s)):
+        out.append(_e(str(s)[pos:m.start()]))
+        out.append(f'<b class="acard__num">{_e(m.group(0))}</b>')
+        pos = m.end()
+    out.append(_e(str(s)[pos:]))
+    return "".join(out)
+
+
 def findings_html(fd: dict) -> str:
     """v16 — 첫 화면 영수증 바로 아래 「AI 추천 감사」 4장. web/src/AuditApp.jsx 와 같은 DOM·문장."""
     cards = []
@@ -278,12 +296,13 @@ def findings_html(fd: dict) -> str:
             f'<a class="acard__link" href="{_e(l["url"])}" target="_blank" rel="noopener noreferrer" data-genrank-link="{_e(l["kind"])}">{_e(l["label"])} <span aria-hidden="true">↗</span></a>'
             for l in f["links"]
         )
+        points = "".join(f'<span class="acard__pt">{emph(pt)}</span>' for pt in f["points"])
         cards.append(
             f'<article class="acard" data-finding="{_e(f["key"])}">'
             f'<p class="acard__top"><span class="acard__no">{_e(f["no"])}</span><span class="acard__k">{_e(f["kicker"])}</span></p>'
             f'<p class="acard__big"><b>{_e(f["big"])}</b><span>{_e(f["bigk"])}</span></p>'
             f'<h3 class="acard__t">{_e(f["title"])}</h3>'
-            f'<p class="acard__d">{_e(f["detail"])}</p>'
+            f'<p class="acard__d">{points}</p>'
             f'<ul class="acard__facts">{facts}</ul>'
             f'<p class="acard__src"><span class="acard__srck">근거 원문</span>{links}</p>'
             f'</article>'
@@ -294,7 +313,7 @@ def findings_html(fd: dict) -> str:
         '<div class="audit__head">'
         '<p class="audit__eyebrow"><span class="audit__no">AI 추천 감사</span>데이터가 드러낸 4가지 · 요금÷편수 너머</p>'
         '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나</h2>'
-        '<p class="audit__lede">내 OTT 7곳·제작연도·모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
+        '<p class="audit__lede">내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
         '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였습니다.</p>'
         '</div>'
         f'<div class="audit__grid" data-audit-grid>{"".join(cards)}</div>'

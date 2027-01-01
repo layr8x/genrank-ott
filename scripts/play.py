@@ -216,7 +216,7 @@ def battle_diagnosis(ds: dict, picks) -> dict | None:
         text = f"{mine} — {ai}보다 {_fmt1(-diff)}년 더 오래된 작품이에요."
     else:
         text = f"{mine} — {ai}와 같은 나이예요."
-    detail = f"AI 일치율은 내가 AI와 같은 쪽을 고른 비율, 이 진단은 내가 고른 편들이 AI의 구작 편향(1위 9편 평균 {_fmt1(top_avg_age)}년 전)에서 얼마나 벗어났는지를 보여 줘요."
+    detail = f"AI 일치율은 같은 쪽 선택 비율, 이 진단은 AI 구작 편향(1위 {len(top1)}편 평균 {_fmt1(top_avg_age)}년 전)에서 얼마나 벗어났는지 보여 줘요."
     return {"n": n, "nYear": len(ys), "pickAvgYear": pick_avg_year, "pickAvgAge": pick_avg_age, "topAvgYear": top_avg_year,
             "topAvgAge": top_avg_age, "diff": diff, "recent": recent, "recentTop1": recent_top1, "topN": len(top1),
             "refYear": ref_year, "text": text, "detail": detail}
@@ -516,9 +516,8 @@ ICONS = {
 
 
 def ico(name: str, size: int = 15) -> str:
-    sw = ' stroke-width="1.8"' if name == "check" else ""
     return (f'<svg class="ico" viewBox="0 0 16 16" width="{size}" height="{size}" fill="none" stroke="currentColor" '
-            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"{sw} aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
 
 
 def play_ssr(ds: dict, pricing: dict, st: dict | None = None) -> str:

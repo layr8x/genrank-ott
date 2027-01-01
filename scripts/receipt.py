@@ -756,7 +756,7 @@ RECEIPT_KICKER = "OTT 구독 해지·교체 영수증 시뮬레이터"
 
 # v16 — 이모지 0: 저장 표시 체크는 단색 라인 SVG (web/src/icons.jsx IconCheck 와 같은 path)
 SAVED_CHECK_ICO = (
-    '<svg class="ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" '
+    '<svg class="ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.9 8.4l3.4 3.3L13.1 4.4"/></svg>'
 )
 

@@ -1878,7 +1878,7 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(20, 20, 22, 0.24);
 }
 .rcpt__totk, .rcpt__toty { font-size: 8.5px; font-weight: 700; letter-spacing: 0.07em; color: #5B5E64; }
-.rcpt__totsep { color: #9A9DA2; font-size: 9px; }
+.rcpt__totsep { color: #6A6D73; font-size: 9px; }
 .rcpt__totm { font-family: var(--rcpt-mono); font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; color: #2E3034; white-space: nowrap; }
 .rcpt__totm small { margin-left: 1px; font-family: "Pretendard", sans-serif; font-size: 8px; font-weight: 600; color: #6A6D73; letter-spacing: 0; }
 
@@ -2248,7 +2248,7 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
 .hx .rcpt__wow:focus-visible { outline: 2px solid #141416; outline-offset: -2px; }
 .hx .rcpt__wowk { font-weight: 800; color: #141416; }
 .hx .rcpt__wowc { font-weight: 800; color: #141416; }
-.hx .rcpt__sep { color: #8A8D92; }
+.hx .rcpt__sep { color: #6A6D73; }
 .hx .rcpt__wowm { color: #2E3034; font-weight: 700; }
 .hx .rcpt__wowv { font-weight: 800; }
 .hx .rcpt__wowv--up { color: #146C43; }
@@ -2410,7 +2410,6 @@ table.bias td[data-pct="0.0"] b { color: #6B7079; }
   .hx .rcpt__saved--demo b { padding: 1px 4px; font-size: 8.5px; }
   .hx .rcpt__wow { padding: 3px 16px 4px 7px; font-size: 9px; line-height: 1.35; }
   .hx .rcpt__wowref { font-size: 8px; }
-  .hx .rcpt__wow[data-count]:not([data-count="0"]) .rcpt__wowref { display: none; }
   .hx .rcpt__wowgo { right: 6px; font-size: 13px; }
   .hx .rcpt__rule { margin: 5px 0; }
   .hx .rcpt__hero { padding: 1px 0 5px; }
@@ -2701,13 +2700,13 @@ table.bias thead th, table.bias td b, table.bias td small { letter-spacing: 0.01
 .wow__meta { letter-spacing: 0.012em; }
 .allbar__count { letter-spacing: 0.015em; }
 
-/* ── ③ 모바일: 변동이 있어도 「↻ 매주 월요일 06:00 자동 갱신」을 한 줄 배지로 상시 노출 ── */
+/* ── ③ 모바일: 변동이 있어도 「↻ 매주 월요일 06:00 자동 갱신」을 한 줄 배지로 상시 노출 (v14: 점검 D-day 와 같은 줄) ── */
 @media (max-width: 767px) {
   .hx .rcpt__wowm { white-space: nowrap; }
-  .hx .rcpt__wow[data-count]:not([data-count="0"]) .rcpt__wowref {
-    display: flex; align-items: center; width: fit-content; margin-top: 2px; padding-top: 1px;
-    font-size: 8px; line-height: 1.3; font-weight: 700; letter-spacing: 0.015em; color: #5B5E64; white-space: nowrap;
-  }
+  .hx .rcpt__wowmeta { display: flex; align-items: center; flex-wrap: nowrap; gap: 3px; width: 100%; margin-top: 2px; padding-top: 1px; }
+  .hx .rcpt__wowmeta .rcpt__wowref { display: inline-flex; align-items: center; font-size: 8px; line-height: 1.3; font-weight: 700; letter-spacing: 0.015em; color: #5B5E64; white-space: nowrap; }
+  .hx .rcpt__wowmeta .rcpt__dday { font-size: 8px; }
+  .hx .rcpt__ddsep { margin: 0 2px 0 1px; }
 }
 
 /* ── ① WoW 「전체 변동 목록」 — TOP3 밖 변동작까지 전부 (기본 접힘) ── */
@@ -3355,4 +3354,152 @@ table.bias thead th, table.bias td b, table.bias td small { letter-spacing: 0.01
   .hx .rcpt__paper { padding-top: 9px; padding-bottom: 8px; }  /* 10/9 → 9/8 */
   .hx .rcpt__status { margin-top: 3px; }         /* 4 → 3 */
   .hx .rcpt__rule { margin: 2px 0; }             /* 3 → 2 (룰 3개 × 2px) */
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v14.0 — ① 중복 구독(겹침) 1줄 · ② 점검 D-day 배지(WoW 줄 + 도구) ·
+            ③ 교체 비교 1탭(파레토 알약 옆 같은 줄 · 닫힘 높이 0) ·
+            ④ OTT별 체크리스트/점검일 도구 · ⑤ 「울려요」 외톨이 줄바꿈 제거
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ② WoW 줄 점검 D-day 배지 (데스크톱: 자동 갱신 옆 인라인 / 모바일: 자동 갱신과 한 줄) ── */
+.hx .rcpt__ddw { display: inline; white-space: nowrap; }
+.hx .rcpt__ddsep { margin: 0 1px 0 3px; color: #6A6D73; }
+.hx .rcpt__dday { font-size: 8.5px; font-weight: 800; color: #8A5A00; letter-spacing: 0.02em; white-space: nowrap; }
+
+/* ── ① 중복 구독(겹침) 1줄 — 합계 아래 · 처방 위 (2곳 이상 고를 때만) ── */
+.rcpt__overlap { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; margin: 4px 0 0; padding: 3px 0 0; border-top: 1px dashed rgba(20, 20, 22, 0.34); font-size: 9.5px; line-height: 1.35; font-weight: 600; color: #3A3C41; letter-spacing: 0.012em; word-break: keep-all; }
+.rcpt__ovtag { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; border-radius: 2px; background: #B3261E; color: #F8F4EC; font-size: 8px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; }
+.rcpt__ovtag--ok { background: #141416; color: #F3EFE6; }
+.rcpt__ovtxt { font-weight: 700; color: #2E3034; word-spacing: 0.06em; }
+.rcpt__ovtxt b, .rcpt__ovtxt .tabular { font-variant-numeric: tabular-nums; letter-spacing: 0.015em; }
+
+/* ── ③ 알약 줄: [파레토 최적 조합] + [교체 비교] 같은 줄 반씩 (닫힘 첫 화면 높이 변화 0) ── */
+.hx .hx__more { --more-gap: 6px; display: flex; align-items: flex-start; gap: var(--more-gap); width: 100%; max-width: 520px; margin: 5px auto 0; }
+.hx .hx__more > .rcpt__pareto { flex: 1 1 0; min-width: 0; width: auto; max-width: none; margin: 0; }
+/* 펼치면 반쪽 폭을 넘어 알약 줄 전체 폭으로 펼쳐진다 (왼쪽 알약은 오른쪽으로, 오른쪽 알약은 왼쪽으로) */
+.hx .hx__more > .rcpt__pareto[open] > :not(summary) { width: calc(200% + var(--more-gap)); }
+.hx .hx__more > .rcpt__pareto:not(:first-child)[open] > :not(summary) { margin-left: calc(-100% - var(--more-gap)); }
+.hx .hx__more > .rcpt__pareto:only-child[open] > :not(summary) { width: 100%; margin-left: 0; }
+.hx .rcpt__pv-short { display: none; }
+.hx .rcpt__pareto-v { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 교체 비교 펼침 패널 (다크 배경 위 — 파레토 알약과 같은 톤) */
+.hx .rcpt__cmp { margin-top: 8px; padding: 8px 10px 9px; border: 1px solid rgba(245, 245, 244, 0.18); border-radius: 10px; background: rgba(245, 245, 244, 0.05); }
+.hx .rcpt__cmphead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px dashed rgba(245, 245, 244, 0.2); font-size: 10px; font-weight: 600; color: #B8BEC6; letter-spacing: 0.01em; }
+.hx .rcpt__cmpcol { white-space: nowrap; }
+.hx .rcpt__cmpcol b { margin-left: 3px; font-weight: 800; color: #F5F5F4; }
+.hx .rcpt__cmpcol--to b { color: #F4C56A; }
+.hx .rcpt__cmprow { display: grid; grid-template-columns: 52px minmax(0, 1fr) 12px minmax(0, 1fr) 60px; align-items: baseline; gap: 4px; padding: 3px 0; font-size: 10.5px; }
+.hx .rcpt__cmprow + .rcpt__cmprow { border-top: 1px solid rgba(245, 245, 244, 0.08); }
+.hx .rcpt__cmpl { font-weight: 700; color: #B8BEC6; white-space: nowrap; letter-spacing: 0.01em; }
+.hx .rcpt__cmpv { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Pretendard", sans-serif; font-variant-numeric: tabular-nums; font-weight: 800; color: #E6E8EB; letter-spacing: 0.015em; white-space: nowrap; text-align: right; }
+.hx .rcpt__cmpv--from { color: #C6CBD2; }
+.hx .rcpt__cmpv--to { color: #FFFFFF; }
+.hx .rcpt__cmparr { color: #9AA0A8; text-align: center; font-size: 10px; }
+.hx .rcpt__cmpd { font-style: normal; font-family: "Pretendard", sans-serif; font-variant-numeric: tabular-nums; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap; text-align: right; }
+.hx .rcpt__cmpd--good { color: #7ED9A0; }
+.hx .rcpt__cmpd--bad { color: #F08A82; }
+.hx .rcpt__cmpd--same { color: #9AA0A8; }
+
+/* ── ④ OTT별 체크리스트 고르기 알약 + 점검일 D-day 줄 ── */
+.rctool__otts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.rctool__ott { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border: 1.5px solid rgba(20, 20, 22, 0.42); border-radius: 999px; background: transparent; color: #141416; font-family: "Pretendard", sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.rctool__ott:hover { background: rgba(20, 20, 22, 0.08); }
+.rctool__ott.is-on { background: #141416; color: #F3EFE6; border-color: #141416; }
+.rctool__ott:focus-visible { outline: 2px solid #141416; outline-offset: 2px; }
+.rctool__ddline { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 5px; margin: 6px 0 0; font-size: 10px; line-height: 1.35; color: #5B5E64; letter-spacing: 0.01em; }
+.rctool__ddk { font-weight: 700; white-space: nowrap; }
+.rctool__dd { font-weight: 800; color: #141416; letter-spacing: 0.015em; white-space: nowrap; }
+.rctool__dd[data-saved="1"] { color: #8A5A00; }
+.rctool__ddlong { font-size: 9px; color: #6A6D73; white-space: nowrap; letter-spacing: 0.01em; }
+
+/* ── ⑤ 「울려요」 외톨이 줄바꿈 제거 — 가능한 균형 줄바꿈 ── */
+.rctool__note { text-wrap: pretty; }
+
+@media (max-width: 767px) {
+  .hx .rcpt__overlap { margin-top: 3px; padding-top: 3px; font-size: 9px; gap: 1px 4px; }
+  .rcpt__ovtag { height: 15px; padding: 0 4px; font-size: 7.5px; }
+  .hx .hx__more { margin-top: 5px; --more-gap: 5px; }
+  .hx .hx__more .rcpt__pareto-sum { padding: 8px 6px; font-size: 10px; gap: 3px; }
+  .hx .hx__more .rcpt__pareto-chev { width: 13px; height: 13px; }
+  .hx .rcpt__pv-full { display: none; }
+  .hx .rcpt__pv-short { display: inline; }
+  .hx .rcpt__cmprow { grid-template-columns: 46px minmax(0, 1fr) 10px minmax(0, 1fr) 54px; gap: 3px; font-size: 9.5px; }
+  .hx .rcpt__cmpd { font-size: 8.5px; }
+}
+
+/* ── v14 첫 화면 폴드: 겹침 1줄이 들어간 만큼 영수증 세로 여백을 조인다 (5해상도 전부 폴드 안) ── */
+@media (min-width: 768px) {
+  .hx .rcpt__paper { padding: 12px 22px 10px; }
+  .rcpt__overlap { margin-top: 2px; padding-top: 2px; line-height: 1.25; }
+  .hx .rcpt__rx { margin-top: 5px; }
+  .hx .rcpt__bars { height: 10px; }
+  .hx .rcpt__acts { margin-top: 5px; }
+}
+@media (min-width: 768px) and (max-height: 860px) {
+  .hx .rcpt__paper { padding: 10px 20px 8px; }
+  .rcpt__overlap { margin-top: 2px; padding-top: 2px; line-height: 1.25; font-size: 9px; }
+  .hx .rcpt__rx { margin-top: 4px; }
+  .hx .rcpt__bars { height: 8px; }
+  .hx .rcpt__acts { margin-top: 4px; }
+}
+@media (max-width: 767px) {
+  .hx .rcpt__paper { padding: 8px 13px 7px; }
+  .hx .rcpt__status { margin-top: 2px; }
+  .hx .rcpt__rule { margin: 1px 0; }
+  .hx .rcpt__overlap { margin-top: 2px; padding-top: 2px; line-height: 1.28; }
+  .hx .rcpt__rx { margin-top: 1px; }
+  .hx .rcpt__bars { height: 9px; }
+  .hx .rcpt__acts { margin-top: 4px; }
+}
+@media (max-width: 360px) and (max-height: 740px) {
+  .hx .rcpt__paper { padding: 8px 11px 6px; }
+  .hx .rcpt__rule { margin: 1px 0; }
+  .hx .rcpt__overlap { font-size: 8.5px; margin-top: 1px; padding-top: 2px; line-height: 1.25; }
+  .hx .rcpt__rx { margin-top: 1px; }
+  .hx .rcpt__bars { height: 8px; }
+  .hx .rcpt__acts { margin-top: 3px; }
+  .hx .rcpt__fine { line-height: 1.32; }
+}
+
+/* ── v14 폴드 미세 조임 ②: 390×844 하단 여유 ≥ 16px · 320×720 영수증 전체 폴드 안 ── */
+@media (min-width: 361px) and (max-width: 767px) {
+  .hx__sub { margin-top: 1px; }
+  .hx .hero__ott { margin-top: 3px; }
+  .hx .hero__otth { margin-bottom: 0; }
+  .hx .rcpt { margin-top: 1px; }
+  .hx .rcpt__saved { padding: 2px 7px 2px; }
+  .hx .rcpt__wow { padding: 2px 16px 2px 7px; }
+  .hx .rcpt__hero { padding: 0 0 3px; }
+}
+@media (max-width: 360px) and (max-height: 740px) {
+  .hx__in { padding-block: 2px 24px; }
+  .hx__sub { margin-top: 1px; }
+  .hx .hero__ott { margin-top: 2px; }
+  .hx .hero__otth { margin-bottom: 0; }
+  .hx .rcpt { margin-top: 1px; }
+  .hx .rcpt__saved { padding: 2px 7px 1px; }
+  .hx .rcpt__wow { padding: 2px 16px 2px 7px; }
+  .hx .rcpt__hero { padding: 0 0 3px; }
+  .hx .rcpt__item { padding-top: 2px; padding-bottom: 2px; }
+  .hx .rcpt__rx { padding: 3px 8px 3px; }
+  .hx .rcpt__swap { padding: 3px 6px 3px 7px; }
+}
+
+/* ── v14 폴드 최종 조임 (320×720 — 영수증 전체가 폴드 안, 파레토·교체비교 알약은 폴드 아래 온전히) ── */
+@media (max-width: 360px) and (max-height: 740px) {
+  .hx__h1 { margin-top: 0; }
+  .hx__sub { margin-top: 0; }
+  .hx .hero__ott #ottChips .astryx-toggle-button, .hx .hero__ott #ottChips .chip { height: 34px; min-height: 34px; }
+  .hx .rcpt__status { margin-top: 1px; }
+  .hx .rcpt__saved { padding: 1px 7px 1px; }
+  .hx .rcpt__wow { padding-top: 1px; padding-bottom: 1px; }
+  .hx .rcpt__hero { padding-bottom: 1px; }
+  .hx .rcpt__bars { height: 7px; }
+  .hx .rcpt__fine { margin-top: 1px; }
+}
+@media (max-width: 360px) and (max-height: 740px) {
+  .hx .rcpt__rx { font-size: 9px; line-height: 1.4; }
+  .hx .rcpt__swapbtn { height: 30px; }
 }

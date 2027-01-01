@@ -84,7 +84,7 @@ BACKDROPS = sum(1 for w in WORKS if w.get("backdrop"))
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
-from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr
+from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr
 from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
@@ -1537,7 +1537,7 @@ def build_home():
     DEMO_ST = {"otts": ["tving", "disneyplus"], "none": False}
     demo_model = compute_receipt(DATA, OTT_PRICING, DEMO_ST)
     rcpt_ssr = render_receipt_ssr(demo_model, demo=True)
-    pareto_ssr = render_pareto_ssr(demo_model)
+    pareto_ssr = render_more_ssr(demo_model)
 
     if miss == 0:
         vline = f"{free}편은 유튜브에서 무료로 볼 수 있어요" if free else f"{len(TOP1)}편 모두 볼 수 있어요"

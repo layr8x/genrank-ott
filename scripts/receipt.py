@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -299,6 +300,7 @@ def compute_swap(model: dict, rows: list[dict], names: dict, keys: list[str], to
             "save_monthly": save_monthly, "save_yearly": save_yearly,
             "add_covered": add_covered, "add_top1": add_top1,
             "route": route, "save_text": save_text, "add_text": add_text, "top1_text": top1_text, "text": text,
+            "compare": swap_compare(model, r, save_yearly, add_covered, add_top1),
         }
 
     # v13.2 — 교체 처방도 파레토 최적도 아닌 상태 = 단순 해지(부분집합)만이 절약책. 가장 많이 아끼는 부분집합 1개를 요약한다.
@@ -375,6 +377,74 @@ def _pareto_frontier(rows: list[dict], names: dict, keys: list[str], top1_total:
                 "current": False,
             })
     return out
+
+
+def swap_compare(model: dict, r: dict, save_yearly: int, add_covered: int, add_top1: int) -> dict:
+    """v14 — 「교체 비교」: 현재 조합 vs 교체 조합 4지표 (연 비용 · 편당 가격 · AI 1위 · 전체 편수).
+    web/src/receipt.js swapCompare 와 같은 문장·같은 부호."""
+    from_per = int(model["monthly"] / model["covered_all"] + 0.5) if model["covered_all"] > 0 else None
+    to_per = int(r["cost"] / r["covered"] + 0.5) if r["covered"] > 0 else None
+
+    def signed_won(d: int) -> str:
+        if d > 0:
+            return f"−{won(d)}"
+        if d < 0:
+            return f"+{won(-d)}"
+        return "변화 없음"
+
+    if from_per is None or to_per is None:
+        per_delta, per_dir = "—", "same"
+    elif to_per < from_per:
+        per_delta, per_dir = f"−{won(from_per - to_per)}", "good"
+    elif to_per > from_per:
+        per_delta, per_dir = f"+{won(to_per - from_per)}", "bad"
+    else:
+        per_delta, per_dir = "변화 없음", "same"
+
+    def cnt(d: int) -> str:
+        if d > 0:
+            return f"+{d}편"
+        if d < 0:
+            return f"{d}편"
+        return "변화 없음"
+
+    rows = [
+        {"key": "yearly", "label": "연 비용", "from": won(model["yearly"]), "to": won(r["cost"] * 12), "delta": signed_won(save_yearly), "dir": "good" if save_yearly > 0 else ("bad" if save_yearly < 0 else "same")},
+        {"key": "per", "label": "편당 가격", "from": "—" if from_per is None else won(from_per), "to": "—" if to_per is None else won(to_per), "delta": per_delta, "dir": per_dir},
+        {"key": "top1", "label": "AI 1위", "from": f'{model["top1_on"]}/{model["top1_total"]}', "to": f'{r["top1"]}/{model["top1_total"]}', "delta": cnt(add_top1), "dir": "good" if add_top1 > 0 else ("bad" if add_top1 < 0 else "same")},
+        {"key": "all", "label": "전체 편수", "from": f'{model["covered_all"]}/{model["all_total"]}', "to": f'{r["covered"]}/{model["all_total"]}', "delta": cnt(add_covered), "dir": "good" if add_covered > 0 else ("bad" if add_covered < 0 else "same")},
+    ]
+    return {"rows": rows, "from_per": from_per, "to_per": to_per, "from_monthly": model["monthly"], "to_monthly": r["cost"]}
+
+
+def compute_overlap(dataset: dict, sel: list[str], items: list[dict], covered_all: int, top1_on: int) -> dict | None:
+    """v14 — 중복 구독(겹침) 계산. web/src/receipt.js computeOverlap 과 같은 규칙·같은 문장.
+    dup = 고른 OTT 중 2곳 이상에서 볼 수 있는 작품 수(distinct) · net = 합집합 − 가장 넓은 단일 OTT."""
+    if not sel or len(sel) < 2:
+        return None
+    selset = set(sel)
+    by_id = {w["id"]: w for w in dataset["works"]}
+    top1 = [by_id[i] for i in dataset["top1_ids"] if i in by_id]
+
+    def on_n(w: dict) -> int:
+        return sum(1 for k in (w.get("ott_keys") or []) if k in selset)
+
+    dup = sum(1 for w in dataset["works"] if on_n(w) >= 2)
+    top1_dup = sum(1 for w in top1 if on_n(w) >= 2)
+    slots = sum(it["all"] for it in items)
+    top1_slots = sum(it["top1"] for it in items)
+    single_max = max(it["all"] for it in items)
+    top1_single_max = max(it["top1"] for it in items)
+    net = covered_all - single_max
+    top1_net = top1_on - top1_single_max
+    joined = "+".join(it["name"] for it in items)
+    text = f"겹침 {dup}편(AI 1위 {top1_dup}편) — 실질 순증 {net}편" if dup > 0 else f"겹침 0편 — 실질 순증 {net}편"
+    title = f"{joined} 합집합 {covered_all}편 = 개별 {slots}편 − 중복 슬롯 {slots - covered_all}편 · 가장 넓은 단일 OTT {single_max}편보다 새로 보는 {net}편"
+    return {
+        "n": len(sel), "joined": joined, "slots": slots, "union": covered_all, "dup": dup, "extra": slots - covered_all,
+        "top1_slots": top1_slots, "top1_union": top1_on, "top1_dup": top1_dup, "single_max": single_max, "top1_single_max": top1_single_max,
+        "net": net, "top1_net": top1_net, "warn": dup > 0, "text": text, "title": title,
+    }
 
 
 def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
@@ -528,6 +598,8 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
     result["save_first"] = save_first
     # v13.2 — 이번 주 내 OTT 변동(WoW 실측) · 저장 스냅샷
     result["my_wow"] = compute_my_wow(dataset, st)
+    # v14 — 중복 구독(겹침) 경고: 2곳 이상 고른 상태에서만
+    result["overlap"] = compute_overlap(dataset, sel, items, covered_all, top1_on)
     result["snapshot"] = snapshot_of(result)
     return result
 
@@ -683,11 +755,11 @@ def sim_html(sim: dict) -> str:
 RECEIPT_KICKER = "OTT 구독 해지·교체 영수증 시뮬레이터"
 
 
-def status_html(m: dict, demo: bool = False, cmp: dict | None = None) -> str:
+def status_html(m: dict, demo: bool = False, cmp: dict | None = None, dday: dict | None = None, dday_saved: bool = False) -> str:
     """v13.2 — 영수증 맨 위 「저장 상태 & 지난주 대비 변동」 띠 (web/src/HeroApp.jsx StatusBand 와 같은 DOM·문장).
     · 예시 미리보기(demo)면 「예시 미리보기 — 저장 안 함」 (localStorage 에 쓰지 않는다)
     · 실제 선택이면 「✓ 이 브라우저에 저장됨 · 지난번 … → 지금 …」 (gr-ott:last_receipt 비교)
-    · 두 번째 줄 = 이번 주 내 OTT 변동(WoW) — 누르면 부록 주간 탭 #wow 로 이동"""
+    · 두 번째 줄 = 이번 주 내 OTT 변동(WoW) — 누르면 부록 주간 탭 #wow 로 이동 + v14 점검 D-day 배지"""
     if demo:
         # v13.4 — 「저장 안 함」 대신 실제 동작을 긍정적으로: 예시 조합은 저장하지 않고, 내 OTT를 고르면 이 브라우저에 자동 저장.
         saved = (
@@ -705,9 +777,11 @@ def status_html(m: dict, demo: bool = False, cmp: dict | None = None) -> str:
         )
         kind = c["kind"]
     w = m.get("my_wow") or compute_my_wow_none()
+    if dday is None:
+        dday = dday_info(default_check_date())
     return (
         f'<div class="rcpt__status" data-rcpt-status data-save="{_e(kind)}">'
-        + saved + wow_html(w) + '</div>'
+        + saved + wow_html(w, dday, dday_saved) + '</div>'
     )
 
 
@@ -718,10 +792,27 @@ def compute_my_wow_none() -> dict:
     }
 
 
-def wow_html(w: dict) -> str:
-    """v13.2 — 「이번 주 내 OTT 변동」 줄. 변동 있으면 「N편 순위 이동 · ▲ 제목 +K」, 없으면 「0편 · 매주 월요일 06:00 자동 갱신」."""
+def dday_badge_html(dday: dict | None, saved: bool = False) -> str:
+    """v14 — 「점검 D-3」 배지(WoW 줄 끝). saved=1 이면 내가 저장한 점검일, 0 이면 다음 월요일 기본 점검일."""
+    if not dday:
+        return ""
+    tip = (
+        f"내 점검일 {dday['long']}" if saved
+        else f"다음 점검일 {dday['long']} — 해지 실행 도구에서 점검일을 정하면 그 날짜로 바뀝니다"
+    )
+    return (
+        '<span class="rcpt__ddw"><span class="rcpt__ddsep" aria-hidden="true">·</span> '
+        f'<b class="rcpt__dday tabular" data-rcpt-dday data-days="{dday["days"]}" data-saved="{1 if saved else 0}" '
+        f'title="{_e(tip)}" aria-label="점검 {_e(dday["label"])} · {_e(dday["long"])}">점검 {_e(dday["label"])}</b></span>'
+    )
+
+
+def wow_html(w: dict, dday: dict | None = None, dday_saved: bool = False) -> str:
+    """v13.2 — 「이번 주 내 OTT 변동」 줄. 변동 있으면 「N편 순위 이동 · ▲ 제목 +K」, 없으면 「0편 · 매주 월요일 06:00 자동 갱신」.
+    v14 — 자동 갱신 옆에 점검 D-day 배지(기본 = 다음 월요일)."""
     n = int(w.get("count") or 0)
     lead = w.get("lead")
+    dd = dday_badge_html(dday, dday_saved)
     if n > 0 and lead:
         up = w.get("dir") == "up"
         arrow = "▲" if up else "▼"
@@ -731,7 +822,7 @@ def wow_html(w: dict) -> str:
             f'<b class="rcpt__wowc tabular">{n}편 순위 이동</b> '
             '<span class="rcpt__sep" aria-hidden="true">·</span> '
             f'<span class="rcpt__wowm"><b class="rcpt__wowv rcpt__wowv--{"up" if up else "down"}" aria-hidden="true">{arrow}</b> {_e(lead["title"])} <b class="rcpt__wowd tabular">{_e(signed)}</b></span>'
-            f' <span class="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>'
+            f'<span class="rcpt__wowmeta"><span class="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>{dd}</span>'
         )
         attrs = (
             f'data-rcpt-wow data-count="{n}" data-jump="weekly" data-work="{_e(lead["id"])}" '
@@ -742,12 +833,29 @@ def wow_html(w: dict) -> str:
             '<span class="rcpt__wowk">이번 주 내 OTT 변동</span> '
             '<b class="rcpt__wowc tabular">0편</b> '
             '<span class="rcpt__sep" aria-hidden="true">·</span> '
-            f'<span class="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>'
+            f'<span class="rcpt__wowmeta"><span class="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>{dd}</span>'
         )
         attrs = 'data-rcpt-wow data-count="0" data-jump="weekly"'
     return (
         f'<button type="button" class="rcpt__wow" {attrs}>{inner}'
         '<span class="rcpt__wowgo" aria-hidden="true">›</span></button>'
+    )
+
+
+def overlap_html(m: dict) -> str:
+    """v14 — 2곳 이상 구독 시 중복(겹침) 경고 1줄. web/src/HeroApp.jsx OverlapLine 과 같은 DOM·문장."""
+    ov = m.get("overlap")
+    if not ov:
+        return ""
+    if ov["dup"] > 0:
+        tag = '<span class="rcpt__ovtag" data-rcpt-overlap-tag>중복 구독</span>'
+        body = f'겹침 {ov["dup"]}편(AI 1위 {ov["top1_dup"]}편) — 실질 순증 {ov["net"]}편'
+    else:
+        tag = '<span class="rcpt__ovtag rcpt__ovtag--ok">2곳 합계</span>'
+        body = f'겹침 0편 — 실질 순증 {ov["net"]}편'
+    return (
+        f'<p class="rcpt__overlap" data-rcpt-overlap data-dup="{ov["dup"]}" data-net="{ov["net"]}" data-top1dup="{ov["top1_dup"]}" title="{_e(ov["title"])}">'
+        f'{tag} <span class="rcpt__ovtxt">{_e(body)}</span></p>'
     )
 
 
@@ -846,6 +954,7 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         '<p class="rcpt__rx" data-rcpt-rx aria-live="polite"><span class="rcpt__rxk">처방</span>'
         f'<b>{_e(m["prescription"])}</b></p>'
     )
+    overlap = "" if sim else overlap_html(m)
     top_block = sim_html(sim) if sim else (_hero_html(m) + _strip_html(m))
     swap = m.get("swap")
     save_first = m.get("save_first")
@@ -877,7 +986,7 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         '<div class="rcpt__rule" aria-hidden="true"></div>'
         f'{top_block}'
         '<div class="rcpt__rule" aria-hidden="true"></div>'
-        f'<ul class="rcpt__items" data-rcpt-items>{items_block}</ul>{totals}{rx}{swap_block}'
+        f'<ul class="rcpt__items" data-rcpt-items>{items_block}</ul>{totals}{overlap}{rx}{swap_block}'
         '<div class="rcpt__rule rcpt__rule--dash" aria-hidden="true"></div>'
         f'{foot}</div></aside>'
     )
@@ -905,13 +1014,54 @@ def pareto_html(m: dict) -> str:
     return (
         '<details class="rcpt__pareto" data-rcpt-pareto>'
         '<summary class="rcpt__pareto-sum"><span class="rcpt__pareto-k">파레토 최적 조합</span>'
-        f'<span class="rcpt__pareto-v">예산별 최다 커버 {len(steps)}단계</span>'
+        f'<span class="rcpt__pareto-v"><span class="rcpt__pv-full">예산별 최다 커버 {len(steps)}단계</span><span class="rcpt__pv-short">{len(steps)}단계</span></span>'
         '<svg class="rcpt__pareto-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
         '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>'
         f'<p class="rcpt__pareto-chain">{_e(chain)}</p>'
         f'<div class="rcpt__pareto-list" role="group" aria-label="예산별 파레토 최적 조합 — 누르면 영수증에 적용">{"".join(btns)}</div>'
         '</details>'
     )
+
+
+def compare_html(m: dict) -> str:
+    """v14 — 「교체 비교」 접이식 1탭 비교(현재 vs 최적 교체). 파레토 알약 옆 같은 줄에 서서 첫 화면 높이 변화 0.
+    펼치면 연 비용 · 편당 가격 · AI 1위 · 전체 편수 4지표를 현재 → 교체 나란히 보여 준다. web/src/HeroApp.jsx CompareStrip 과 같은 DOM."""
+    swap = m.get("swap")
+    if m.get("mode") != "selected" or not swap or not swap.get("compare"):
+        return ""
+    rows = []
+    for r in swap["compare"]["rows"]:
+        rows.append(
+            f'<div class="rcpt__cmprow" data-cmp-row="{_e(r["key"])}" data-dir="{_e(r["dir"])}">'
+            f'<span class="rcpt__cmpl">{_e(r["label"])}</span>'
+            f'<b class="rcpt__cmpv rcpt__cmpv--from tabular">{_e(r["from"])}</b>'
+            '<span class="rcpt__cmparr" aria-hidden="true">→</span>'
+            f'<b class="rcpt__cmpv rcpt__cmpv--to tabular">{_e(r["to"])}</b>'
+            f'<em class="rcpt__cmpd rcpt__cmpd--{_e(r["dir"])}">{_e(r["delta"])}</em>'
+            '</div>'
+        )
+    return (
+        f'<details class="rcpt__pareto rcpt__pareto--cmp" data-rcpt-cmp data-to="{_e(",".join(swap["to_keys"]))}">'
+        '<summary class="rcpt__pareto-sum"><span class="rcpt__pareto-k">교체 비교</span>'
+        f'<span class="rcpt__pareto-v"><span class="rcpt__pv-full">현재 vs {_e(swap["to_joined"])}</span><span class="rcpt__pv-short">vs {_e(swap["to_joined"])}</span></span>'
+        '<svg class="rcpt__pareto-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">'
+        '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>'
+        '<div class="rcpt__cmp" data-cmp-table>'
+        f'<p class="rcpt__cmphead"><span class="rcpt__cmpcol rcpt__cmpcol--from">현재 <b>{_e(swap["from_joined"])}</b></span>'
+        f'<span class="rcpt__cmpcol rcpt__cmpcol--to">교체 <b>{_e(swap["to_joined"])}</b></span></p>'
+        f'{"".join(rows)}'
+        '</div>'
+        '</details>'
+    )
+
+
+def more_html(m: dict) -> str:
+    """v14 — 영수증 바로 아래 접이식 알약 줄: [파레토 최적 조합] + (교체 처방이 있으면) [교체 비교]. 빈 상태·구독 없음엔 없다."""
+    a = pareto_html(m)
+    b = compare_html(m)
+    if not a and not b:
+        return ""
+    return f'<div class="hx__more">{a}{b}</div>'
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -939,9 +1089,184 @@ CANCEL_CHECKLIST = [
 ]
 
 PUBLIC_SITE_URL = "https://layr8x.github.io/genrank-ott/"
-CHECK_KEY_STORE = "gr-ott:cancel_check"
+CHECK_KEY_STORE = "gr-ott:cancel_check"  # v13.4 레거시(전역 체크리스트) — v14 에서 v2 로 마이그레이션
+CANCEL_STATE_KEY = "gr-ott:cancel_check_v2"  # v14 — OTT별 체크리스트 + OTT별 점검일
+CANCEL_STATE_VERSION = 2
 ICS_HOUR = "0900"
 ICS_END_HOUR = "0930"
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# v14 — OTT별 해지 체크리스트 + OTT별 점검일(gr-ott:cancel_check_v2) + D-day
+# web/src/receipt.js 의 같은 이름 함수와 규칙·문장이 같다 (verify_receipt.py 가 교차 검산).
+# ══════════════════════════════════════════════════════════════════════════
+def _parse_json_safe(raw):
+    if raw is None:
+        return None
+    if isinstance(raw, (dict, list)):
+        return raw
+    try:
+        return json.loads(raw)
+    except Exception:  # noqa: BLE001 - 깨진 저장값은 없는 것으로 본다
+        return None
+
+
+def _fresh_cancel_state() -> dict:
+    return {"version": CANCEL_STATE_VERSION, "otts": {}}
+
+
+def sanitize_cancel_state(obj) -> dict | None:
+    """v2 상태 검증·정규화. 형식이 v2 가 아니면 None."""
+    if not isinstance(obj, dict) or isinstance(obj, list):
+        return None
+    try:
+        ver = int(obj.get("version"))
+    except Exception:  # noqa: BLE001
+        return None
+    if ver != CANCEL_STATE_VERSION:
+        return None
+    src = obj.get("otts")
+    if not isinstance(src, dict):
+        return None
+    out = {}
+    for k, v in src.items():
+        if not isinstance(k, str) or not re.fullmatch(r"[a-z][a-z0-9]*", k):
+            continue
+        if not isinstance(v, dict):
+            continue
+        checks = {}
+        vc = v.get("checks")
+        if isinstance(vc, dict):
+            for c in CANCEL_CHECKLIST:
+                if vc.get(c["id"]) is True:
+                    checks[c["id"]] = True
+        date = normalize_check_date(v.get("date"))
+        if checks or date:
+            out[k] = {"checks": checks, "date": date}
+    return {"version": CANCEL_STATE_VERSION, "otts": out}
+
+
+def legacy_cancel_checks(v1) -> dict | None:
+    """v13.4 전역 체크리스트({watch:true,…}) → 체크된 항목만. 비었으면 None."""
+    if not isinstance(v1, dict):
+        return None
+    checks = {c["id"]: True for c in CANCEL_CHECKLIST if v1.get(c["id"]) is True}
+    return checks or None
+
+
+def migrate_cancel_state(v2raw, v1raw, targets) -> dict:
+    """v2 가 있으면 그대로, 없으면 v1 전역 체크를 첫 대상 OTT(targets[0])로 옮긴다(마이그레이션 1회)."""
+    v2 = sanitize_cancel_state(_parse_json_safe(v2raw))
+    if v2 is not None:
+        return {"state": v2, "migrated": False}
+    st = _fresh_cancel_state()
+    legacy = legacy_cancel_checks(_parse_json_safe(v1raw))
+    lst = [k for k in (targets or []) if isinstance(k, str) and k]
+    if legacy and lst:
+        st["otts"][lst[0]] = {"checks": legacy, "date": ""}
+        return {"state": st, "migrated": True}
+    return {"state": st, "migrated": False}
+
+
+def ott_cancel_state(state, key) -> dict:
+    v = (state or {}).get("otts", {}).get(key) if key else None
+    if not isinstance(v, dict):
+        return {"checks": {}, "date": ""}
+    return {"checks": dict(v.get("checks") or {}), "date": v.get("date") or ""}
+
+
+def cancel_done(state, key) -> int:
+    cur = ott_cancel_state(state, key)
+    return sum(1 for c in CANCEL_CHECKLIST if cur["checks"].get(c["id"]) is True)
+
+
+def set_cancel_check(state, key, cid: str, on: bool) -> dict:
+    """체크 1개 토글 → 새 v2 상태(입력은 건드리지 않는다)."""
+    base = sanitize_cancel_state(state) or _fresh_cancel_state()
+    if not key or not any(c["id"] == cid for c in CANCEL_CHECKLIST):
+        return base
+    cur = ott_cancel_state(base, key)
+    checks = dict(cur["checks"])
+    if on:
+        checks[cid] = True
+    else:
+        checks.pop(cid, None)
+    otts = dict(base["otts"])
+    if checks or cur["date"]:
+        otts[key] = {"checks": checks, "date": cur["date"]}
+    else:
+        otts.pop(key, None)
+    return {"version": CANCEL_STATE_VERSION, "otts": otts}
+
+
+def set_cancel_date(state, key, date) -> dict:
+    """점검일 저장(정규화). 잘못된 날짜면 상태를 바꾸지 않는다."""
+    base = sanitize_cancel_state(state) or _fresh_cancel_state()
+    d = normalize_check_date(date)
+    if not key or not d:
+        return base
+    cur = ott_cancel_state(base, key)
+    otts = dict(base["otts"])
+    otts[key] = {"checks": cur["checks"], "date": d}
+    return {"version": CANCEL_STATE_VERSION, "otts": otts}
+
+
+def kst_today(now=None) -> str:
+    """오늘(KST) YYYY-MM-DD"""
+    return (_as_utc(now) + timedelta(hours=9)).date().isoformat()
+
+
+def day_diff(from_date: str, to_date: str):
+    """날짜 두 개(YYYY-MM-DD)의 일 차이 to − from. 잘못된 날짜면 None."""
+    a = normalize_check_date(from_date)
+    b = normalize_check_date(to_date)
+    if not a or not b:
+        return None
+    return (datetime(int(b[0:4]), int(b[5:7]), int(b[8:10])) - datetime(int(a[0:4]), int(a[5:7]), int(a[8:10]))).days
+
+
+_WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"]
+
+
+def dday_info(date_str, now=None) -> dict | None:
+    """D-day — 점검일까지 남은 날(오늘 KST 기준). label 「D-3」/「D-DAY」/「D+2」, text 「D-3 · 1월 4일 점검 예정」"""
+    d = normalize_check_date(date_str)
+    if not d:
+        return None
+    today = kst_today(now)
+    days = day_diff(today, d)
+    y, mo, da = int(d[0:4]), int(d[5:7]), int(d[8:10])
+    wd = _WEEK_KO[datetime(y, mo, da).weekday()]
+    md = f"{mo}월 {da}일"
+    long = f"{md} ({wd}) 09:00 KST"
+    if days > 0:
+        label, text = f"D-{days}", f"D-{days} · {md} 점검 예정"
+    elif days == 0:
+        label, text = "D-DAY", f"D-DAY · 오늘 {md} 점검"
+    else:
+        label, text = f"D+{-days}", f"{md} 점검일 지남"
+    return {"date": d, "today": today, "days": days, "label": label, "text": text, "long": long, "md": md, "weekday": wd, "overdue": days < 0, "is_today": days == 0}
+
+
+def cancel_summary(state, targets, now=None, default_date: str | None = None) -> dict:
+    """「해지 실행 도구」 요약줄·D-day 배지용 — 대상 중 저장된 상태가 있는 첫 OTT, 없으면 targets[0]."""
+    lst = list(targets or [])
+    def_ = normalize_check_date(default_date) or default_check_date(now)
+    key = None
+    any_saved = False
+    for k in lst:
+        cur = ott_cancel_state(state, k)
+        if cur["checks"] or cur["date"]:
+            key, any_saved = k, True
+            break
+    if key is None:
+        key = lst[0] if lst else None
+    cur = ott_cancel_state(state, key) if key else {"checks": {}, "date": ""}
+    done = cancel_done(state, key) if key else 0
+    saved_date = bool(cur["date"])
+    dd = dday_info(cur["date"] if saved_date else def_, now)
+    text = f"확인 {done}/4 · {dd['label']}" if any_saved else "체크리스트 · 텍스트 · .ics"
+    return {"key": key, "done": done, "saved_date": saved_date, "date": cur["date"] if saved_date else "", "default_date": def_, "dday": dd, "any_saved": any_saved, "text": text}
 
 
 def cancel_targets(m: dict, sim: dict | None = None) -> list[str]:
@@ -1106,14 +1431,15 @@ def ics_content(m: dict, sim: dict | None = None, date: str | None = None, now=N
     return "\r\n".join(ics_fold(x) for x in lines) + "\r\n"
 
 
-def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None) -> str:
+def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None, dday_now=None) -> str:
     """v13.4 — 영수증 바닥 [이 판정 링크 복사] 옆 「해지 실행 도구」 접이식 details (기본 닫힘).
-    web/src/HeroApp.jsx ActionTools 와 같은 DOM·문장. 펼치면 체크리스트 · 공식 안내 링크 · 텍스트 복사 · .ics.
-    selected 상태가 아니면(빈 상태·구독 없음) 아예 없다."""
+    v14 — OTT별 체크리스트·점검일(gr-ott:cancel_check_v2) · 대상이 2곳 이상이면 OTT별 고르기 알약 · 점검 D-day 배지.
+    web/src/HeroApp.jsx ActionTools 와 같은 DOM·문장. selected 상태가 아니면(빈 상태·구독 없음) 아예 없다."""
     targets = cancel_targets(m, sim)
     if m.get("mode") != "selected" or not targets:
         return ""
-    date = normalize_check_date(default_date) or default_check_date()
+    date = normalize_check_date(default_date) or default_check_date(dday_now)
+    dd = dday_info(date, dday_now)
     names = [CANCEL_LINKS[k]["name"] if k in CANCEL_LINKS else k for k in targets]
     tgt = "·".join(names)
     items = []
@@ -1132,11 +1458,27 @@ def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None
                 f'<a class="rctool__a" href="{_e(l["url"])}" target="_blank" rel="noopener noreferrer" data-rctool-link="{_e(k)}">{_e(l["label"])} <span aria-hidden="true">↗</span></a>'
             )
     link_html = '<span class="rctool__linksp" aria-hidden="true"> · </span>'.join(links)
+    pills = ""
+    if len(targets) > 1:
+        pills = (
+            '<div class="rctool__otts" role="group" aria-label="OTT별 체크리스트 고르기 — OTT마다 체크와 점검일을 따로 저장해요">'
+            + "".join(
+                f'<button type="button" class="rctool__ott{" is-on" if i == 0 else ""}" data-rctool-ott="{_e(k)}" aria-pressed="{"true" if i == 0 else "false"}">{_e(CANCEL_LINKS[k]["name"] if k in CANCEL_LINKS else k)}</button>'
+                for i, k in enumerate(targets)
+            )
+            + '</div>'
+        )
+    dd_html = (
+        '<p class="rctool__ddline" data-rctool-ddline>'
+        '<span class="rctool__ddk" data-rctool-ddk>다음 점검일</span> '
+        f'<b class="rctool__dd tabular" data-rctool-dday data-days="{dd["days"]}" data-saved="0">{_e(dd["text"])}</b> '
+        f'<span class="rctool__ddlong" data-rctool-ddaylong>· ({_e(dd["weekday"])}) 09:00 KST</span></p>'
+    ) if dd else ""
     return (
         '<details class="rcpt__tools" data-rcpt-tools>'
         '<summary class="rcpt__toolbtn" data-rctool-toggle aria-controls="rcptTools">'
         '<span class="rcpt__toolk">해지 실행 도구</span>'
-        '<span class="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>'
+        '<span class="rcpt__toolv" data-rctool-summary>체크리스트 · 텍스트 · .ics</span>'
         '<svg class="rcpt__toolchev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">'
         '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         '</summary>'
@@ -1145,6 +1487,7 @@ def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None
         '<p class="rctool__k">해지 전 확인<span class="rctool__prog" data-rctool-prog aria-live="polite">확인 0/4</span></p>'
         f'<p class="rctool__t">대상 <b data-rctool-target>{_e(tgt)}</b></p>'
         '</div>'
+        f'{pills}{dd_html}'
         f'<ol class="rctool__list" aria-label="해지 전 확인 체크리스트">{"".join(items)}</ol>'
         f'<p class="rctool__link"><span class="rctool__linkk">공식 안내</span>{link_html}</p>'
         '<div class="rctool__acts">'
@@ -1156,7 +1499,7 @@ def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None
         '</div>'
         '</div>'
         '<p class="rctool__msg" data-rctool-msg role="status" aria-live="polite"></p>'
-        '<p class="rctool__note">해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 캘린더 알림은 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST)에 울려요.</p>'
+        '<p class="rctool__note">해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST) 알림이 등록돼요.</p>'
         '</div>'
         '</details>'
     )

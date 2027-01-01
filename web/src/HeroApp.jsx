@@ -7,7 +7,9 @@ import {
   computeReceipt, computeCancelSim, compareSnapshot, snapshotOf,
   won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER,
   cancelTargets, receiptText, defaultCheckDate, normalizeCheckDate, icsContent, icsFilename,
-  CANCEL_CHECKLIST, CANCEL_LINKS, CHECK_KEY_STORE,
+  CANCEL_CHECKLIST, CANCEL_LINKS, CHECK_KEY_STORE, CANCEL_STATE_KEY,
+  migrateCancelState, ottCancelState, cancelDone, setCancelCheck, setCancelDate,
+  ddayInfo, cancelSummary,
 } from './receipt.js';
 import PRICING from './ott_pricing.json';
 import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
@@ -36,9 +38,24 @@ function saveSnapshot(snap) {
 }
 
 /* ── v13.2 「이번 주 내 OTT 변동」 줄 — 누르면 부록 주간 탭 #wow 로 이동(enhance.js 위임 클릭) ── */
-function WoWRow({w}) {
+function WoWRow({w, dday, ddaySaved}) {
   const n = (w && w.count) || 0;
   const lead = w && w.lead;
+  const dd = dday ? (
+    <span className="rcpt__ddw">
+      <span className="rcpt__ddsep" aria-hidden="true">·</span>{' '}
+      <b
+        className="rcpt__dday tabular"
+        data-rcpt-dday
+        data-days={dday.days}
+        data-saved={ddaySaved ? 1 : 0}
+        title={ddaySaved ? `내 점검일 ${dday.long}` : `다음 점검일 ${dday.long} — 해지 실행 도구에서 점검일을 정하면 그 날짜로 바뀝니다`}
+        aria-label={`점검 ${dday.label} · ${dday.long}`}
+      >
+        점검 {dday.label}
+      </b>
+    </span>
+  ) : null;
   if (n > 0 && lead) {
     const up = w.dir === 'up';
     const signed = lead.delta > 0 ? `+${lead.delta}` : String(lead.delta);
@@ -61,7 +78,7 @@ function WoWRow({w}) {
           <b className={'rcpt__wowv rcpt__wowv--' + (up ? 'up' : 'down')} aria-hidden="true">{up ? '▲' : '▼'}</b> {lead.title}{' '}
           <b className="rcpt__wowd tabular">{signed}</b>
         </span>{' '}
-        <span className="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>
+        <span className="rcpt__wowmeta"><span className="rcpt__wowref" data-rcpt-refresh>↻ {REFRESH_LABEL}</span>{dd}</span>
         <span className="rcpt__wowgo" aria-hidden="true">›</span>
       </button>
     );
@@ -71,14 +88,14 @@ function WoWRow({w}) {
       <span className="rcpt__wowk">이번 주 내 OTT 변동</span>{' '}
       <b className="rcpt__wowc tabular">0편</b>{' '}
       <span className="rcpt__sep" aria-hidden="true">·</span>{' '}
-      <span className="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>
+      <span className="rcpt__wowmeta"><span className="rcpt__wowref" data-rcpt-refresh>{REFRESH_LABEL}</span>{dd}</span>
       <span className="rcpt__wowgo" aria-hidden="true">›</span>
     </button>
   );
 }
 
 /* ── v13.2 「저장 상태 & 지난주 대비 변동」 띠 (scripts/receipt.py status_html 과 같은 DOM·문장) ── */
-function StatusBand({demo, cmp, wow}) {
+function StatusBand({demo, cmp, wow, dday, ddaySaved}) {
   const c = cmp || {kind: 'first', detail: '조합을 바꾸면 지난 판정과 비교해 드려요'};
   return (
     <div className="rcpt__status" data-rcpt-status data-save={demo ? 'demo' : c.kind}>
@@ -95,7 +112,7 @@ function StatusBand({demo, cmp, wow}) {
           <b className="rcpt__savedk">✓ 이 브라우저에 저장됨</b> <span data-saved-cmp>{c.detail}</span>
         </p>
       )}
-      <WoWRow w={wow} />
+      <WoWRow w={wow} dday={dday} ddaySaved={ddaySaved} />
     </div>
   );
 }
@@ -257,7 +274,10 @@ function ParetoStrip({m, onApply}) {
     <details className="rcpt__pareto" data-rcpt-pareto>
       <summary className="rcpt__pareto-sum">
         <span className="rcpt__pareto-k">파레토 최적 조합</span>
-        <span className="rcpt__pareto-v">예산별 최다 커버 {steps.length}단계</span>
+        <span className="rcpt__pareto-v">
+          <span className="rcpt__pv-full">예산별 최다 커버 {steps.length}단계</span>
+          <span className="rcpt__pv-short">{steps.length}단계</span>
+        </span>
         <svg className="rcpt__pareto-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -284,30 +304,43 @@ function ParetoStrip({m, onApply}) {
   );
 }
 
-/* ── v13.4 해지 실행 도구 — 영수증 바닥 [이 판정 링크 복사] 옆 접이식 details (scripts/receipt.py tools_html 과 같은 DOM)
-   체크리스트(localStorage gr-ott:cancel_check 유지) · 공식 해지 안내 링크 · 「이 판정 텍스트로 복사」 · .ics 캘린더 알림 내려받기. ── */
-export function loadChecks() {
+/* ── v14 해지 실행 도구 — 영수증 바닥 [이 판정 링크 복사] 옆 접이식 details (scripts/receipt.py tools_html 과 같은 DOM)
+   · OTT별 체크리스트 + OTT별 점검일 — localStorage gr-ott:cancel_check_v2 {version:2, otts:{key:{checks, date}}}
+   · v13.4 전역 키(gr-ott:cancel_check)는 첫 대상 OTT로 1회 마이그레이션
+   · 대상이 2곳 이상이면 OTT별 고르기 알약 · 점검 D-day 배지 · 공식 해지 안내 링크 · 텍스트 복사 · .ics ── */
+export function loadCancelStore(targets) {
+  let v2 = null;
+  let v1 = null;
   try {
-    const raw = localStorage.getItem(CHECK_KEY_STORE);
-    if (raw != null) {
-      const o = JSON.parse(raw);
-      if (o && typeof o === 'object') {
-        const out = {};
-        CANCEL_CHECKLIST.forEach((c) => {
-          if (o[c.id]) out[c.id] = true;
-        });
-        return out;
-      }
+    v2 = localStorage.getItem(CANCEL_STATE_KEY);
+    v1 = localStorage.getItem(CHECK_KEY_STORE);
+  } catch (e) {
+    /* localStorage 비활성(프라이빗 모드 등) — 저장 없이 메모리로만 동작 */
+  }
+  const r = migrateCancelState(v2, v1, targets);
+  if (r.migrated) {
+    try {
+      localStorage.setItem(CANCEL_STATE_KEY, JSON.stringify(r.state));
+    } catch (e) {
+      /* ignore */
     }
+  }
+  return r.state;
+}
+
+function persistCancelState(state) {
+  try {
+    localStorage.setItem(CANCEL_STATE_KEY, JSON.stringify(state));
   } catch (e) {
     /* ignore */
   }
-  return {};
 }
 
-function ActionTools({m, sim, targets, open, onToggleOpen}) {
-  const [checks, setChecks] = useState(loadChecks);
-  const [date, setDate] = useState(() => defaultCheckDate());
+const TOOL_NOTE = '해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST) 알림이 등록돼요.';
+
+function ActionTools({m, sim, targets, open, onToggleOpen, cancelState, onCancelState}) {
+  const [active, setActive] = useState(targets[0]);
+  const [draft, setDraft] = useState(null);
   const [msg, setMsg] = useState('');
   const msgTimer = useRef(null);
   useEffect(() => () => clearTimeout(msgTimer.current), []);
@@ -317,22 +350,41 @@ function ActionTools({m, sim, targets, open, onToggleOpen}) {
     msgTimer.current = setTimeout(() => setMsg(''), 5000);
   };
 
+  const targetKey = targets.join(',');
+  useEffect(() => {
+    if (targets.indexOf(active) < 0) {
+      setActive(targets[0]);
+      setDraft(null);
+    }
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [targetKey]);
+
+  const key = targets.indexOf(active) >= 0 ? active : targets[0];
+  const cur = ottCancelState(cancelState, key);
+  const now = new Date();
+  const defDate = defaultCheckDate(now);
+  const savedDate = cur.date;
+  const effDate = savedDate || defDate;
+  const shownDate = draft !== null ? draft : effDate;
+  const dd = ddayInfo(normalizeCheckDate(effDate) || defDate, now);
+  const done = cancelDone(cancelState, key);
+  const summary = cancelSummary(cancelState, targets, now, {default_date: defDate});
   const names = targets.map((k) => (CANCEL_LINKS[k] ? CANCEL_LINKS[k].name : k));
   const tgt = names.join('·');
-  const done = CANCEL_CHECKLIST.filter((c) => checks[c.id]).length;
 
   const toggle = (id) => {
-    setChecks((prev) => {
-      const next = {...prev};
-      if (next[id]) delete next[id];
-      else next[id] = true;
-      try {
-        localStorage.setItem(CHECK_KEY_STORE, JSON.stringify(next));
-      } catch (e) {
-        /* ignore */
-      }
-      return next;
-    });
+    const on = cur.checks[id] !== true;
+    onCancelState(setCancelCheck(cancelState, key, id, on));
+  };
+
+  const onDate = (v) => {
+    setDraft(v);
+    const d = normalizeCheckDate(v);
+    if (d) {
+      const next = setCancelDate(cancelState, key, d);
+      onCancelState(next);
+      persistCancelState(next);
+    }
   };
 
   const onCopyText = () => {
@@ -342,7 +394,11 @@ function ActionTools({m, sim, targets, open, onToggleOpen}) {
   };
 
   const onIcs = () => {
-    const d = normalizeCheckDate(date) || defaultCheckDate();
+    const d = normalizeCheckDate(shownDate) || defDate;
+    const next = setCancelDate(cancelState, key, d);
+    onCancelState(next);
+    persistCancelState(next);
+    setDraft(null);
     const text = icsContent(m, sim, {date: d, now: new Date()});
     const fname = icsFilename(d);
     try {
@@ -386,7 +442,7 @@ function ActionTools({m, sim, targets, open, onToggleOpen}) {
         }}
       >
         <span className="rcpt__toolk">해지 실행 도구</span>
-        <span className="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>
+        <span className="rcpt__toolv" data-rctool-summary>{summary.text}</span>
         <svg className="rcpt__toolchev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
           <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -401,11 +457,38 @@ function ActionTools({m, sim, targets, open, onToggleOpen}) {
             대상 <b data-rctool-target>{tgt}</b>
           </p>
         </div>
+        {targets.length > 1 ? (
+          <div className="rctool__otts" role="group" aria-label="OTT별 체크리스트 고르기 — OTT마다 체크와 점검일을 따로 저장해요">
+            {targets.map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={'rctool__ott' + (k === key ? ' is-on' : '')}
+                data-rctool-ott={k}
+                aria-pressed={k === key ? 'true' : 'false'}
+                onClick={() => {
+                  setActive(k);
+                  setDraft(null);
+                  say('');
+                }}
+              >
+                {CANCEL_LINKS[k] ? CANCEL_LINKS[k].name : k}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {dd ? (
+          <p className="rctool__ddline" data-rctool-ddline>
+            <span className="rctool__ddk" data-rctool-ddk>{savedDate ? '내 점검일' : '다음 점검일'}</span>{' '}
+            <b className="rctool__dd tabular" data-rctool-dday data-days={dd.days} data-saved={savedDate ? 1 : 0}>{dd.text}</b>{' '}
+            <span className="rctool__ddlong" data-rctool-ddaylong>· ({dd.weekday}) 09:00 KST</span>
+          </p>
+        ) : null}
         <ol className="rctool__list" aria-label="해지 전 확인 체크리스트">
           {CANCEL_CHECKLIST.map((c) => (
             <li key={c.id} className="rctool__item">
               <label className="rctool__lab">
-                <input type="checkbox" className="rctool__cb" data-rctool-check={c.id} checked={!!checks[c.id]} onChange={() => toggle(c.id)} />
+                <input type="checkbox" className="rctool__cb" data-rctool-check={c.id} checked={cur.checks[c.id] === true} onChange={() => toggle(c.id)} />
                 <span className="rctool__tx">
                   <b className="rctool__tt">{c.text}</b>
                   <small className="rctool__ts">{c.sub}</small>
@@ -435,21 +518,78 @@ function ActionTools({m, sim, targets, open, onToggleOpen}) {
           </button>
           <div className="rctool__ics">
             <label className="rctool__dl" htmlFor="rctoolDate">점검일</label>
-            <input type="date" className="rctool__date" id="rctoolDate" data-rctool-date value={date} aria-label="해지 점검일" onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className="rctool__date" id="rctoolDate" data-rctool-date value={shownDate} aria-label="해지 점검일" onChange={(e) => onDate(e.target.value)} />
             <button type="button" className="rctool__btn" data-rctool-ics onClick={onIcs}>
               캘린더 알림 .ics
             </button>
           </div>
         </div>
         <p className="rctool__msg" data-rctool-msg role="status" aria-live="polite">{msg}</p>
-        <p className="rctool__note">해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 캘린더 알림은 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST)에 울려요.</p>
+        <p className="rctool__note">{TOOL_NOTE}</p>
+      </div>
+    </details>
+  );
+}
+
+/* ── v14 중복 구독(겹침) 경고 1줄 — 2곳 이상 고르면 (scripts/receipt.py overlap_html 과 같은 DOM·문장) ── */
+function OverlapLine({ov}) {
+  return (
+    <p
+      className="rcpt__overlap"
+      data-rcpt-overlap
+      data-dup={ov.dup}
+      data-net={ov.net}
+      data-top1dup={ov.top1_dup}
+      title={ov.title}
+    >
+      {ov.dup > 0 ? (
+        <span className="rcpt__ovtag" data-rcpt-overlap-tag>중복 구독</span>
+      ) : (
+        <span className="rcpt__ovtag rcpt__ovtag--ok">2곳 합계</span>
+      )}{' '}
+      <span className="rcpt__ovtxt">
+        {ov.dup > 0 ? `겹침 ${ov.dup}편(AI 1위 ${ov.top1_dup}편) — 실질 순증 ${ov.net}편` : `겹침 0편 — 실질 순증 ${ov.net}편`}
+      </span>
+    </p>
+  );
+}
+
+/* ── v14 「교체 비교」 접이식 1탭 비교 — 현재 vs 최적 교체 (scripts/receipt.py compare_html 과 같은 DOM) ── */
+function CompareStrip({swap}) {
+  if (!swap || !swap.compare) return null;
+  return (
+    <details className="rcpt__pareto rcpt__pareto--cmp" data-rcpt-cmp data-to={swap.to_keys.join(',')}>
+      <summary className="rcpt__pareto-sum">
+        <span className="rcpt__pareto-k">교체 비교</span>
+        <span className="rcpt__pareto-v">
+          <span className="rcpt__pv-full">현재 vs {swap.to_joined}</span>
+          <span className="rcpt__pv-short">vs {swap.to_joined}</span>
+        </span>
+        <svg className="rcpt__pareto-chev" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="rcpt__cmp" data-cmp-table>
+        <p className="rcpt__cmphead">
+          <span className="rcpt__cmpcol rcpt__cmpcol--from">현재 <b>{swap.from_joined}</b></span>
+          <span className="rcpt__cmpcol rcpt__cmpcol--to">교체 <b>{swap.to_joined}</b></span>
+        </p>
+        {swap.compare.rows.map((r) => (
+          <div key={r.key} className="rcpt__cmprow" data-cmp-row={r.key} data-dir={r.dir}>
+            <span className="rcpt__cmpl">{r.label}</span>
+            <b className="rcpt__cmpv rcpt__cmpv--from tabular">{r.from}</b>
+            <span className="rcpt__cmparr" aria-hidden="true">→</span>
+            <b className="rcpt__cmpv rcpt__cmpv--to tabular">{r.to}</b>
+            <em className={'rcpt__cmpd rcpt__cmpd--' + r.dir}>{r.delta}</em>
+          </div>
+        ))}
       </div>
     </details>
   );
 }
 
 /* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply, tools}) {
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply, tools, dday, ddaySaved}) {
   const checked = pricing.checked_at || m.checked_at || '';
   const basis = pricing.basis || m.basis || '';
   const footnote = pricing.footnote || m.footnote || '';
@@ -468,7 +608,7 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
       </p>
     </header>
   );
-  const status = <StatusBand demo={demo} cmp={cmp} wow={m.my_wow} />;
+  const status = <StatusBand demo={demo} cmp={cmp} wow={m.my_wow} dday={dday} ddaySaved={ddaySaved} />;
   const foot = (
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
@@ -655,6 +795,7 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
             {won(m.yearly)}<small>/년</small>
           </b>
         </div>
+        {!sim && m.mode === 'selected' && m.overlap ? <OverlapLine ov={m.overlap} /> : null}
         <p className="rcpt__rx" data-rcpt-rx aria-live="polite">
           <span className="rcpt__rxk">처방</span>
           <b>{m.prescription}</b>
@@ -784,9 +925,33 @@ export default function HeroApp({ds}) {
     [store.sim]
   );
   const targets = useMemo(() => cancelTargets(rcpt, sim), [rcpt, sim]);
+  /* v14 — OTT별 체크리스트·점검일(gr-ott:cancel_check_v2). 첫 마운트에 한 번 읽어(레거시 v1 마이그레이션 포함) 이 상태를 도구·D-day 배지가 함께 쓴다. */
+  const [cancelState, setCancelState] = useState({version: 2, otts: {}});
+  const cancelLoaded = useRef(false);
+  const targetsRef = useRef(targets);
+  targetsRef.current = targets;
+  useEffect(() => {
+    if (cancelLoaded.current) return;
+    cancelLoaded.current = true;
+    setCancelState(loadCancelStore(targetsRef.current));
+  }, []);
+  const onCancelState = useCallback((next) => {
+    setCancelState(next);
+    persistCancelState(next);
+  }, []);
+  const nowTick = new Date();
+  const cancelSum = cancelSummary(cancelState, targets, nowTick);
   const toolsNode =
     rcpt.mode === 'selected' && targets.length ? (
-      <ActionTools m={rcpt} sim={sim} targets={targets} open={toolsOpen} onToggleOpen={() => setToolsOpen((o) => !o)} />
+      <ActionTools
+        m={rcpt}
+        sim={sim}
+        targets={targets}
+        open={toolsOpen}
+        onToggleOpen={() => setToolsOpen((o) => !o)}
+        cancelState={cancelState}
+        onCancelState={onCancelState}
+      />
     ) : null;
   const onSwapApply = useCallback(() => {
     if (rcpt.swap) select(rcpt.swap.to_keys, false);
@@ -862,8 +1027,13 @@ export default function HeroApp({ds}) {
           onSimApply={onSimApply}
           onSwapApply={onSwapApply}
           tools={toolsNode}
+          dday={cancelSum.dday}
+          ddaySaved={cancelSum.saved_date}
         />
-        <ParetoStrip m={rcpt} onApply={onParetoApply} />
+        <div className="hx__more">
+          <ParetoStrip m={rcpt} onApply={onParetoApply} />
+          {!sim && rcpt.mode === 'selected' && rcpt.swap ? <CompareStrip swap={rcpt.swap} /> : null}
+        </div>
       </div>
     </section>
   );

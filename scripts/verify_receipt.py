@@ -358,6 +358,63 @@ def naive_my_wow(st):
             "text": text, "refresh": REFRESH_TEXT, "empty": n == 0}
 
 
+def naive_overlap(st, m):
+    """v14 — 중복 구독(겹침) 독립 재계산: 집합 연산만. receipt.compute_overlap 을 쓰지 않는다."""
+    if m["mode"] != "selected" or len(m["otts"]) < 2:
+        return None
+    sel = set(m["otts"])
+    grab = lambda w: set(w.get("ott_keys") or []) & sel
+    dup = len([w for w in WORKS if len(grab(w)) >= 2])
+    top1_dup = len([w for w in TOP1 if len(grab(w)) >= 2])
+    items = m["items"]
+    slots = sum(len([w for w in WORKS if k in set(w.get("ott_keys") or [])]) for k in m["otts"])
+    top1_slots = sum(len([w for w in TOP1 if k in set(w.get("ott_keys") or [])]) for k in m["otts"])
+    union = len([w for w in WORKS if grab(w)])
+    top1_union = len([w for w in TOP1 if grab(w)])
+    single_max = max(len([w for w in WORKS if k in set(w.get("ott_keys") or [])]) for k in m["otts"])
+    top1_single_max = max(len([w for w in TOP1 if k in set(w.get("ott_keys") or [])]) for k in m["otts"])
+    net = union - single_max
+    top1_net = top1_union - top1_single_max
+    names = [NAMES.get(k, k) for k in m["otts"]]
+    joined = "+".join(names)
+    text = f"겹침 {dup}편(AI 1위 {top1_dup}편) — 실질 순증 {net}편" if dup > 0 else f"겹침 0편 — 실질 순증 {net}편"
+    title = f"{joined} 합집합 {union}편 = 개별 {slots}편 − 중복 슬롯 {slots - union}편 · 가장 넓은 단일 OTT {single_max}편보다 새로 보는 {net}편"
+    return {
+        "n": len(m["otts"]), "joined": joined, "slots": slots, "union": union, "dup": dup, "extra": slots - union,
+        "top1_slots": top1_slots, "top1_union": top1_union, "top1_dup": top1_dup, "single_max": single_max,
+        "top1_single_max": top1_single_max, "net": net, "top1_net": top1_net, "warn": dup > 0, "text": text, "title": title,
+    }
+
+
+def naive_swap_compare(st, m, sw):
+    """v14 — 교체 비교 4지표 독립 재계산 (naive 값만 사용)."""
+    n = naive(st)
+    from_per = math.floor(n["monthly"] / n["covered_all"] + 0.5) if n["covered_all"] > 0 else None
+    to_per = math.floor(sw["to_cost"] / sw["to_covered_all"] + 0.5) if sw["to_covered_all"] > 0 else None
+    w = lambda v: f"₩{int(v):,}"
+    save_y = (n["monthly"] - sw["to_cost"]) * 12
+    add_c = sw["to_covered_all"] - n["covered_all"]
+    add_t = sw["to_top1"] - n["top1_on"]
+    def swon(d):
+        return f"−{w(d)}" if d > 0 else (f"+{w(-d)}" if d < 0 else "변화 없음")
+    if from_per is None or to_per is None:
+        pd_, pdir = "—", "same"
+    elif to_per < from_per:
+        pd_, pdir = f"−{w(from_per - to_per)}", "good"
+    elif to_per > from_per:
+        pd_, pdir = f"+{w(to_per - from_per)}", "bad"
+    else:
+        pd_, pdir = "변화 없음", "same"
+    cnt = lambda d: f"+{d}편" if d > 0 else (f"{d}편" if d < 0 else "변화 없음")
+    rows = [
+        {"key": "yearly", "label": "연 비용", "from": w(n["yearly"]), "to": w(sw["to_cost"] * 12), "delta": swon(save_y), "dir": "good" if save_y > 0 else ("bad" if save_y < 0 else "same")},
+        {"key": "per", "label": "편당 가격", "from": "—" if from_per is None else w(from_per), "to": "—" if to_per is None else w(to_per), "delta": pd_, "dir": pdir},
+        {"key": "top1", "label": "AI 1위", "from": f'{n["top1_on"]}/{len(TOP1)}', "to": f'{sw["to_top1"]}/{len(TOP1)}', "delta": cnt(add_t), "dir": "good" if add_t > 0 else ("bad" if add_t < 0 else "same")},
+        {"key": "all", "label": "전체 편수", "from": f'{n["covered_all"]}/{len(WORKS)}', "to": f'{sw["to_covered_all"]}/{len(WORKS)}', "delta": cnt(add_c), "dir": "good" if add_c > 0 else ("bad" if add_c < 0 else "same")},
+    ]
+    return {"rows": rows, "from_per": from_per, "to_per": to_per, "from_monthly": n["monthly"], "to_monthly": sw["to_cost"]}
+
+
 def naive_core(m):
     if m["mode"] == "empty":
         return "아직 선택 없음"
@@ -434,7 +491,7 @@ def main() -> int:
             ok(m["my_wow"]["text"] == "이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신" and m["my_wow"]["lead"] is None, f"{tag} · my_wow 0편 문장 — {m['my_wow']['text']}")
         # v13.1 — 교체 처방 · 파레토 독립 재계산 일치
         es, eo, et, ep, esf = naive_swap(st, m, combos)
-        ok(m["swap"] == es, f"{tag} · swap: receipt.py={m['swap']!r} naive={es!r}")
+        ok(({k: v for k, v in m["swap"].items() if k != "compare"} if m["swap"] else m["swap"]) == es, f"{tag} · swap: receipt.py={m['swap']!r} naive={es!r}")
         ok(m["pareto_optimal"] == eo, f"{tag} · pareto_optimal: {m['pareto_optimal']} != {eo}")
         ok(m["pareto_text"] == et, f"{tag} · pareto_text: {m['pareto_text']!r} != {et!r}")
         ok(m["pareto"] == ep, f"{tag} · pareto 단계 불일치")
@@ -449,6 +506,19 @@ def main() -> int:
             ok(sf["save_yearly"] == (m["monthly"] - sf["after_cost"]) * 12 and sf["save_yearly"] > 0, f"{tag} · save_first 절약액")
             ok(sf["text"].startswith("·".join(sf["drop_names"]) + " 해지 → 월 ") and "  " not in sf["text"], f"{tag} · save_first 문장 — {sf['text']}")
             ok(sf["label"] == "해지 절약 우선" and f"월 ₩{sf['after_cost']:,}" in sf["text"], f"{tag} · save_first 라벨·요금")
+        # v14 — 중복 구독(겹침) 독립 재계산 일치
+        ov_naive = naive_overlap(st, m)
+        ok(m["overlap"] == ov_naive, f"{tag} · overlap: receipt.py={m['overlap']!r} naive={ov_naive!r}")
+        if m["mode"] == "selected" and len(m["otts"]) >= 2:
+            ok(m["overlap"] is not None and m["overlap"]["dup"] >= 0 and m["overlap"]["net"] >= 0, f"{tag} · overlap 2곳 이상인데 누락")
+            ov = m["overlap"]
+            ok(ov["union"] == m["covered_all"] and ov["slots"] >= ov["union"] and ov["dup"] <= ov["extra"] if len(m["otts"]) == 2 else True, f"{tag} · overlap 합집합·중복 슬롯 관계")
+            if len(m["otts"]) == 2:
+                ok(ov["extra"] == ov["dup"], f"{tag} · 2곳이면 distinct 겹침 == 중복 슬롯 — {ov['dup']} vs {ov['extra']}")
+            ok(ov["text"] == (f"겹침 {ov['dup']}편(AI 1위 {ov['top1_dup']}편) — 실질 순증 {ov['net']}편" if ov["dup"] > 0 else f"겹침 0편 — 실질 순증 {ov['net']}편"), f"{tag} · overlap 문장 — {ov['text']}")
+            ok(ov["warn"] == (ov["dup"] > 0), f"{tag} · overlap warn")
+        else:
+            ok(m["overlap"] is None, f"{tag} · 1곳 이하인데 overlap 있음")
         if m["swap"]:
             swap_count += 1
             sw = m["swap"]
@@ -463,6 +533,10 @@ def main() -> int:
             ok(sw["save_monthly"] == m["monthly"] - sw["to_cost"] and sw["save_yearly"] == sw["save_monthly"] * 12, f"{tag} · swap 절약액")
             ok(sw["add_covered"] == sw["to_covered_all"] - m["covered_all"] and sw["add_top1"] == sw["to_top1"] - m["top1_on"], f"{tag} · swap 증감")
             ok(sw["add_top1"] >= 0, f"{tag} · swap 는 AI 1위를 줄이지 않는다 ({sw['add_top1']})")
+            ok(sw["compare"] == naive_swap_compare(st, m, sw), f"{tag} · swap.compare 불일치 — {sw['compare']!r}")
+            ok([r["key"] for r in sw["compare"]["rows"]] == ["yearly", "per", "top1", "all"], f"{tag} · compare 지표 4개")
+            ok(all(r["dir"] in ("good", "bad", "same") and r["delta"] for r in sw["compare"]["rows"]), f"{tag} · compare delta/dir")
+            ok(sw["compare"]["rows"][0]["delta"] == (f"−₩{sw['save_yearly']:,}" if sw["save_yearly"] > 0 else ("+" + f"₩{-sw['save_yearly']:,}" if sw["save_yearly"] < 0 else "변화 없음")), f"{tag} · compare 연 비용 delta")
             ok(sw["route"] == f"{sw['from_joined']} → {sw['to_joined']}" and sw["text"].startswith(sw["route"]), f"{tag} · swap 문장")
             ok(sw["save_text"] in sw["text"] and sw["add_text"] in sw["text"] and (not sw["top1_text"] or sw["top1_text"] in sw["text"]), f"{tag} · swap 문장 구성")
             ok("  " not in sw["text"] and sw["text"].strip() == sw["text"] and "→" in sw["text"], f"{tag} · swap 문장 공백 — {sw['text']}")
@@ -892,7 +966,7 @@ def main() -> int:
     #   (6) SSR details — 영수증 바닥 [이 판정 링크 복사] 옆 「해지 실행 도구」 (기본 닫힘)
     ok("rcpt__tools" not in h_emp and "rcpt__tools" not in h_none, "v13.4 SSR 빈 상태·구독 없음에는 해지 실행 도구 없음")
     ok('<div class="rcpt__acts rcpt__acts--pair">' in h_demo and 'class="rcpt__tools" data-rcpt-tools>' in h_demo and h_demo.count("data-rctool-check=\"") == 4, "v13.4 SSR 액션 줄 — 복사 버튼 + 해지 실행 도구(details 닫힘) · 체크박스 4")
-    ok('<summary class="rcpt__toolbtn" data-rctool-toggle aria-controls="rcptTools"><span class="rcpt__toolk">해지 실행 도구</span><span class="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>' in h_demo, "v13.4 SSR 요약줄 — 해지 실행 도구 · 체크리스트 · 텍스트 · .ics")
+    ok('<summary class="rcpt__toolbtn" data-rctool-toggle aria-controls="rcptTools"><span class="rcpt__toolk">해지 실행 도구</span><span class="rcpt__toolv" data-rctool-summary>체크리스트 · 텍스트 · .ics</span>' in h_demo, "v13.4 SSR 요약줄 — 해지 실행 도구 · 체크리스트 · 텍스트 · .ics (v14 data-rctool-summary)")
     ok('data-rctool data-rctool-targets="disneyplus"' in h_demo and 'data-rctool-target>디즈니+<' in h_demo and 'data-rctool-prog aria-live="polite">확인 0/4<' in h_demo, "v13.4 SSR 도구 머리 — 대상 디즈니+ · 확인 0/4")
     ok('href="https://help.disneyplus.com/ko/article/disneyplus-cancel" target="_blank" rel="noopener noreferrer" data-rctool-link="disneyplus"' in h_demo and "디즈니+ 고객센터 — 멤버십 취소 안내" in h_demo, "v13.4 SSR 공식 해지 안내 링크 — 디즈니+ 고객센터(실제 확인 URL)")
     ok(f'data-rctool-date value="{rc.default_check_date()}" aria-label="해지 점검일"' in h_demo and 'id="rctoolDate"' in h_demo, f"v13.4 SSR 점검일 입력 — 기본 {rc.default_check_date()} (다음 월요일)")
@@ -904,6 +978,127 @@ def main() -> int:
     ok('data-rctool-targets="disneyplus"' in h_td_sim and "해지 시뮬" in h_td_sim, "v13.4 SSR 시뮬 중에도 해지 대상 = 해지 시뮬 OTT")
     ok("download" not in h_demo.lower() and "사진 저장" not in h_demo and "공유 PNG" not in h_demo and "<canvas" not in h_demo, "v13.4 SSR — download 속성·사진 저장·공유 PNG·canvas 0건")
     ok("AI가 " not in h_demo and "스마트하게" not in h_demo, "v13.4 SSR — 가짜 AI 문구 0건")
+
+    # 2e) v14 — 중복 구독(겹침) · 교체 비교 · OTT별 체크리스트/점검일/D-day · 이전 키 마이그레이션
+    ov_two = fx_nt["overlap"] if "fx_nt" in dir() else _m(["netflix", "tving"])["overlap"]
+    ok(ov_two is not None and ov_two["dup"] == 9 and ov_two["top1_dup"] == 2 and ov_two["net"] == 8 and ov_two["top1_net"] == 1, f"v14 겹침 핀 — 넷플릭스+티빙: {ov_two}")
+    ok(ov_two["text"] == "겹침 9편(AI 1위 2편) — 실질 순증 8편" and ov_two["warn"] is True, f"v14 겹침 문장 — {ov_two['text']}")
+    ok(_m(["tving", "disneyplus"])["overlap"]["text"] == "겹침 0편 — 실질 순증 0편" and _m(["tving", "disneyplus"])["overlap"]["warn"] is False, "v14 겹침 0(티빙+디즈니+ — 디즈니+ 0편)")
+    ov_all = _m(KEYS)["overlap"]
+    ok(ov_all is not None and ov_all["dup"] > 0 and ov_all["extra"] >= ov_all["dup"] and ov_all["net"] == _m(KEYS)["covered_all"] - max(i["all"] for i in _m(KEYS)["items"]) and ov_all["net"] == 11, f"v14 겹침 7곳 — {ov_all['dup']}편(슬롯 {ov_all['extra']}) 순증 {ov_all['net']}")
+    ov_states = sum(1 for x in py_models if x["overlap"] is not None)
+    ok(ov_states == 120, f"v14 겹침 있는 2곳 이상 상태 {ov_states} != 120")
+    # 대표 교체 비교 핀 — 티빙+디즈니+ → 넷플릭스
+    _swcmp = m_td["swap"]["compare"]
+    ok([(r["key"], r["from"], r["to"], r["delta"], r["dir"]) for r in _swcmp["rows"]] == [
+        ("yearly", "₩150,000", "₩84,000", "−₩66,000", "good"),
+        ("per", "₩735", "₩280", "−₩455", "good"),
+        ("top1", "3/9", "7/9", "+4편", "good"),
+        ("all", "17/44", "25/44", "+8편", "good"),
+    ], f"v14 교체 비교 핀(티빙+디즈니+→넷플릭스) — {[(r['key'], r['from'], r['to'], r['delta'], r['dir']) for r in _swcmp['rows']]}")
+    ok(_swcmp["from_monthly"] == 12500 and _swcmp["to_monthly"] == 7000 and _swcmp["from_per"] == 735 and _swcmp["to_per"] == 280, f"v14 교체 비교 요금·편당 — {_swcmp}")
+    ok(m_td["swap"]["text"] == "티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편", "v14 교체 처방 문장 회귀 0")
+    ok(rc.compare_html(m_td).count('data-cmp-row="') == 4 and 'data-rcpt-cmp data-to="netflix"' in rc.compare_html(m_td), "v14 SSR 교체 비교 — 4지표 · data-to netflix")
+    ok(rc.compare_html(fx_n) == "" and rc.compare_html(_mn) == "" and rc.compare_html(_m([])) == "", "v14 SSR 교체 비교 — 교체 처방 없는 상태(파레토 최적·구독 없음·빈 상태)엔 없음")
+    ok('data-rcpt-overlap data-dup="0" data-net="0" data-top1dup="0"' in h_demo and "겹침 0편 — 실질 순증 0편" in h_demo and ">2곳 합계<" in h_demo, "v14 SSR 겹침 줄 — 예시(티빙+디즈니+) 0편 · 2곳 합계 태그")
+    h_nt = rc.receipt_html(_m(["netflix", "tving"]))
+    ok('data-rcpt-overlap data-dup="9" data-net="8" data-top1dup="2"' in h_nt and ">중복 구독<" in h_nt and "겹침 9편(AI 1위 2편) — 실질 순증 8편" in h_nt, "v14 SSR 겹침 줄 — 넷플릭스+티빙 중복 구독 경고")
+    ok("data-rcpt-overlap" not in rc.receipt_html(fx_n) and "data-rcpt-overlap" not in h_none and "data-rcpt-overlap" not in h_emp, "v14 SSR 겹침 줄 — 1곳·구독 없음·빈 상태엔 없음")
+    ok("data-rcpt-overlap" not in rc.receipt_html(m_td, demo=True, sim=sim_d), "v14 SSR 해지 시뮬 중에는 겹침 줄 숨김")
+    ok(rc.more_html(m_td).count("data-rcpt-cmp") == 1 and rc.more_html(m_td).count("data-rcpt-pareto") == 1 and '<div class="hx__more">' in rc.more_html(m_td), "v14 SSR 알약 줄 — 파레토 + 교체 비교 같은 줄")
+    ok(rc.more_html(fx_n).count("data-rcpt-cmp") == 0 and rc.more_html(fx_n).count("data-rcpt-pareto") == 1 and rc.more_html(_mn).count("data-rcpt-cmp") == 0 and rc.more_html(_mn).count("data-rcpt-pareto") == 1 and rc.more_html(_m([])) == "", "v14 SSR 알약 줄 — 교체 처방 없으면 파레토만(구독 없음 포함) · 빈 상태엔 없음")
+    ok('class="rcpt__pv-full">예산별 최다 커버 6단계</span><span class="rcpt__pv-short">6단계</span>' in rc.pareto_html(m_td), "v14 SSR 파레토 요약 — 긴 라벨/짧은 라벨 쌍")
+    ok('class="rcpt__pv-full">현재 vs 넷플릭스</span><span class="rcpt__pv-short">vs 넷플릭스</span>' in rc.compare_html(m_td), "v14 SSR 교체 비교 요약 — 긴 라벨/짧은 라벨 쌍")
+
+    #   (v14-1) D-day — KST 자정 경계 · 월 경계 · 윤년
+    DD_CASES = [
+        ("2027-01-04", "2027-01-01T07:17:00Z", 3, "D-3", "D-3 · 1월 4일 점검 예정", "1월 4일 (월) 09:00 KST", "2027-01-01"),
+        ("2027-01-04", "2027-01-03T14:59:00Z", 1, "D-1", "D-1 · 1월 4일 점검 예정", "1월 4일 (월) 09:00 KST", "2027-01-03"),
+        ("2027-01-04", "2027-01-03T15:00:00Z", 0, "D-DAY", "D-DAY · 오늘 1월 4일 점검", "1월 4일 (월) 09:00 KST", "2027-01-04"),
+        ("2027-01-04", "2027-01-04T15:30:00Z", -1, "D+1", "1월 4일 점검일 지남", "1월 4일 (월) 09:00 KST", "2027-01-05"),
+        ("2026-12-31", "2027-01-01T07:00:00Z", -1, "D+1", "12월 31일 점검일 지남", "12월 31일 (목) 09:00 KST", "2027-01-01"),
+        ("2028-02-29", "2028-02-27T15:00:00Z", 1, "D-1", "D-1 · 2월 29일 점검 예정", "2월 29일 (화) 09:00 KST", "2028-02-28"),
+        ("2027-12-31", "2027-01-01T00:00:00Z", 364, "D-364", "D-364 · 12월 31일 점검 예정", "12월 31일 (금) 09:00 KST", "2027-01-01"),
+        ("2027-01-01", "2027-01-01T00:00:00Z", 0, "D-DAY", "D-DAY · 오늘 1월 1일 점검", "1월 1일 (금) 09:00 KST", "2027-01-01"),
+    ]
+    for dstr, now, days, label, text, long_, today in DD_CASES:
+        info = rc.dday_info(dstr, now)
+        ok(info is not None and info["days"] == days and info["label"] == label and info["text"] == text and info["long"] == long_ and info["today"] == today, f"v14 D-day[{dstr}@{now}] — {info}")
+        ok(info["overdue"] == (days < 0) and info["is_today"] == (days == 0), f"v14 D-day overdue/is_today[{dstr}@{now}]")
+    ok(rc.dday_info("2027-02-30", "2027-01-01T00:00:00Z") is None and rc.dday_info("", None) is None and rc.dday_info(None, None) is None, "v14 D-day — 잘못된 날짜는 None")
+    ok(rc.day_diff("2027-01-01", "2027-01-04") == 3 and rc.day_diff("2027-01-04", "2027-01-01") == -3 and rc.day_diff("2027-02-30", "2027-01-01") is None and rc.day_diff("2026-12-31", "2027-01-01") == 1, "v14 day_diff 부호·경계")
+    ok(rc.kst_today("2027-01-01T14:59:59Z") == "2027-01-01" and rc.kst_today("2027-01-01T15:00:00Z") == "2027-01-02", "v14 kst_today KST 자정 경계")
+
+    #   (v14-2) 이전 전역 키(gr-ott:cancel_check) → v2 마이그레이션
+    mig1 = rc.migrate_cancel_state(None, '{"watch":true,"billing":true}', ["disneyplus"])
+    ok(mig1["migrated"] is True and mig1["state"] == {"version": 2, "otts": {"disneyplus": {"checks": {"watch": True, "billing": True}, "date": ""}}}, f"v14 마이그레이션 — v1 전역 체크 → 첫 대상 OTT — {mig1}")
+    mig2 = rc.migrate_cancel_state(None, '{"watch":true}', ["netflix", "tving"])
+    ok(mig2["migrated"] is True and list(mig2["state"]["otts"].keys()) == ["netflix"], f"v14 마이그레이션 — targets[0] 로 — {mig2}")
+    mig3 = rc.migrate_cancel_state("not json", '{"profile":true}', ["tving"])
+    ok(mig3["migrated"] is True and mig3["state"]["otts"]["tving"]["checks"] == {"profile": True}, "v14 마이그레이션 — v2 깨진 JSON 이면 v1 로")
+    v2ok = '{"version":2,"otts":{"tving":{"checks":{"watch":true},"date":"2027-02-01"}}}'
+    mig4 = rc.migrate_cancel_state(v2ok, '{"watch":true}', ["tving"])
+    ok(mig4["migrated"] is False and mig4["state"] == {"version": 2, "otts": {"tving": {"checks": {"watch": True}, "date": "2027-02-01"}}}, "v14 마이그레이션 — v2 가 있으면 그대로(덮어쓰지 않음)")
+    mig5 = rc.migrate_cancel_state('{"version":1,"otts":{"tving":{"checks":{"watch":true}}}}', '{"profile":true}', ["tving"])
+    ok(mig5["migrated"] is True and mig5["state"]["otts"]["tving"]["checks"] == {"profile": True}, "v14 마이그레이션 — v2 아님(version 1) → v1 에서")
+    mig6 = rc.migrate_cancel_state(None, '{"watch":true}', [])
+    ok(mig6["migrated"] is False and mig6["state"] == {"version": 2, "otts": {}}, "v14 마이그레이션 — 대상 OTT 없으면 옮기지 않음")
+    mig7 = rc.migrate_cancel_state(None, '{"contract":false}', ["tving"])
+    ok(mig7["migrated"] is False and mig7["state"]["otts"] == {}, "v14 마이그레이션 — 켜진 항목 없으면 빈 상태")
+    mig8 = rc.migrate_cancel_state(None, None, ["tving"])
+    ok(mig8["migrated"] is False and mig8["state"] == {"version": 2, "otts": {}}, "v14 마이그레이션 — 저장값 없음 → 빈 v2")
+
+    #   (v14-3) v2 상태 검증·정규화 — 모르는 항목·잘못된 날짜·빈 OTT 제거
+    san1 = rc.sanitize_cancel_state({"version": 2, "otts": {"BAD": {"checks": {"watch": True}}, "tving": {"checks": {"nope": True, "watch": True}, "date": "2027-02-30"}, "wavve": {"checks": {}, "date": ""}, "watcha": {"checks": {"billing": True}, "date": "2027-03-08"}}})
+    ok(san1 == {"version": 2, "otts": {"tving": {"checks": {"watch": True}, "date": ""}, "watcha": {"checks": {"billing": True}, "date": "2027-03-08"}}}, f"v14 sanitize — {san1}")
+    for badv in ({"version": 2, "otts": []}, {"version": 2}, {"version": 3, "otts": {}}, [], "nope", None):
+        ok(rc.sanitize_cancel_state(badv) is None, f"v14 sanitize — 잘못된 형식 {badv!r} → None")
+    ok(rc.sanitize_cancel_state({"version": 2, "otts": {"tving": {"checks": {"watch": True}, "date": "2027-02-30"}}}) == {"version": 2, "otts": {"tving": {"checks": {"watch": True}, "date": ""}}}, "v14 sanitize — 잘못된 날짜는 빈 문자열")
+    ok(rc.sanitize_cancel_state({"version": 2, "otts": {"tving": {"checks": {"watch": "yes"}, "date": "2027-01-04"}}}) == {"version": 2, "otts": {"tving": {"checks": {}, "date": "2027-01-04"}}}, "v14 sanitize — true 가 아닌 체크값 무시")
+
+    #   (v14-4) 상태기계 — OTT별 독립 체크·해제·점검일 저장·불변성
+    s0 = rc.migrate_cancel_state(None, None, ["netflix", "tving"])["state"]
+    s1 = rc.set_cancel_check(s0, "tving", "watch", True)
+    s2 = rc.set_cancel_check(s1, "tving", "billing", True)
+    ok(s0 == {"version": 2, "otts": {}} and s1 == {"version": 2, "otts": {"tving": {"checks": {"watch": True}, "date": ""}}}, "v14 set_cancel_check — 입력 불변 · 새 상태 반환")
+    ok(rc.cancel_done(s2, "tving") == 2 and rc.cancel_done(s2, "netflix") == 0, "v14 OTT별 독립 — tving 2/4 · netflix 0/4")
+    s3 = rc.set_cancel_check(s2, "tving", "watch", False)
+    ok(rc.cancel_done(s3, "tving") == 1 and rc.cancel_done(s2, "tving") == 2, "v14 체크 해제 — tving 1/4 (원본 s2 는 2/4 그대로)")
+    s4 = rc.set_cancel_date(s3, "tving", "2027-01-05")
+    ok(s4["otts"]["tving"] == {"checks": {"billing": True}, "date": "2027-01-05"}, f"v14 set_cancel_date — 체크 유지 + 날짜 저장 — {s4}")
+    ok(rc.set_cancel_date(s4, "tving", "2027-02-30") == rc.sanitize_cancel_state(s4) and rc.ott_cancel_state(s4, "tving")["date"] == "2027-01-05", "v14 set_cancel_date — 잘못된 날짜는 무시")
+    s5 = rc.set_cancel_check(s4, "tving", "billing", False)
+    ok(s5["otts"]["tving"] == {"checks": {}, "date": "2027-01-05"}, "v14 마지막 체크 해제 — 점검일이 있으면 OTT 항목 유지")
+    s6 = rc.set_cancel_date(s0, "netflix", "2027-01-06")
+    s7 = rc.set_cancel_check(s6, "netflix", "contract", True)
+    ok(s7["otts"]["netflix"] == {"checks": {"contract": True}, "date": "2027-01-06"} and "tving" not in s7["otts"], "v14 netflix 점검일+체크 독립 저장")
+    ok(rc.set_cancel_check(s7, "netflix", "nope", True) == s7 and rc.set_cancel_check(s7, "", "watch", True) == s7 and rc.set_cancel_check(s7, "bogusott", "watch", True)["otts"]["bogusott"] == {"checks": {"watch": True}, "date": ""}, "v14 모르는 체크 항목·빈 OTT 키는 무시 · 알 수 없는 OTT 키도 형식이 맞으면 저장(yes)")
+    ok(rc.ott_cancel_state(s7, "disneyplus") == {"checks": {}, "date": ""} and rc.ott_cancel_state(None, "x") == {"checks": {}, "date": ""}, "v14 저장 없는 OTT → 빈 체크·빈 날짜")
+
+    #   (v14-5) 요약줄·D-day 배지 — cancel_summary
+    NOW0 = "2027-01-01T07:17:00Z"
+    cs0 = rc.cancel_summary({"version": 2, "otts": {}}, ["disneyplus"], NOW0)
+    ok(cs0["text"] == "체크리스트 · 텍스트 · .ics" and cs0["any_saved"] is False and cs0["saved_date"] is False and cs0["dday"]["label"] == "D-3" and cs0["default_date"] == "2027-01-04", f"v14 cancel_summary — 저장 없음 → 기본 문구 · 다음 월요일 D-3 — {cs0}")
+    cs1 = rc.cancel_summary({"version": 2, "otts": {"disneyplus": {"checks": {"watch": True, "billing": True}, "date": ""}}}, ["disneyplus"], NOW0)
+    ok(cs1["text"] == "확인 2/4 · D-3" and cs1["done"] == 2 and cs1["saved_date"] is False, f"v14 cancel_summary — 체크만 저장 → 확인 2/4 · D-3 — {cs1}")
+    cs2 = rc.cancel_summary({"version": 2, "otts": {"netflix": {"checks": {"watch": True}, "date": "2027-01-05"}}}, ["netflix", "tving"], NOW0)
+    ok(cs2["key"] == "netflix" and cs2["text"] == "확인 1/4 · D-4" and cs2["saved_date"] is True and cs2["date"] == "2027-01-05" and cs2["dday"]["text"] == "D-4 · 1월 5일 점검 예정", f"v14 cancel_summary — 저장 점검일 → 내 점검 D-4 — {cs2}")
+    cs3 = rc.cancel_summary({"version": 2, "otts": {"tving": {"checks": {}, "date": "2027-01-04"}}}, ["netflix", "tving"], "2027-01-04T15:00:00Z")
+    ok(cs3["key"] == "tving" and cs3["text"] == "확인 0/4 · D+1" and cs3["dday"]["overdue"] is True, f"v14 cancel_summary — 저장된 두 번째 대상 · 지난 점검일 D+1 — {cs3}")
+    cs4 = rc.cancel_summary({"version": 2, "otts": {}}, [], NOW0)
+    ok(cs4["key"] is None and cs4["text"] == "체크리스트 · 텍스트 · .ics" and cs4["dday"]["label"] == "D-3", "v14 cancel_summary — 대상 없음")
+    ok(rc.cancel_summary({"version": 2, "otts": {}}, ["tving"], NOW0, default_date="2027-01-11")["default_date"] == "2027-01-11", "v14 cancel_summary — default_date 덮어쓰기")
+
+    #   (v14-6) SSR 도구 — D-day 줄 · 다중 대상 OTT 알약 · 새 각주(울려요 제거) · 요약 data 속성
+    tn = rc.tools_html(_m(["netflix", "tving"]), None, "2027-01-04", "2027-01-01T07:17:00Z")
+    ok('data-rctool-ott="netflix"' in tn and 'data-rctool-ott="tving"' in tn and 'class="rctool__ott is-on" data-rctool-ott="netflix" aria-pressed="true"' in tn and 'rctool__maybe' not in tn, "v14 SSR 도구 — 2곳 이상이면 OTT별 알약(첫 OTT 활성)")
+    ok(rc.tools_html(m_td, None, "2027-01-04", "2027-01-01T07:17:00Z").count("data-rctool-ott=") == 0, "v14 SSR 도구 — 1곳이면 OTT 알약 없음")
+    ok('data-rctool-dday data-days="3" data-saved="0">D-3 · 1월 4일 점검 예정</b> <span class="rctool__ddlong" data-rctool-ddaylong>· (월) 09:00 KST</span>' in tn and 'data-rctool-summary>체크리스트 · 텍스트 · .ics<' in tn and 'data-rctool-ddk>다음 점검일<' in tn, "v14 SSR 도구 — 점검일 D-day 줄 · 요약줄 data 속성")
+    ok("울려요" not in tn and "울려요" not in h_demo and "점검일 09:00(KST) 알림이 등록돼요." in tn and "내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면" in tn, "v14 SSR 도구 각주 — 「울려요」 제거 · 점검일 09:00(KST) 알림 등록 안내")
+    st_dd = rc.status_html(_m(["tving", "disneyplus"]), True, None, rc.dday_info("2027-01-04", "2027-01-01T07:17:00Z"), False)
+    ok('data-rcpt-dday data-days="3" data-saved="0"' in st_dd and "점검 D-3</b>" in st_dd and 'title="다음 점검일 1월 4일 (월) 09:00 KST — 해지 실행 도구에서 점검일을 정하면 그 날짜로 바뀝니다"' in st_dd and 'class="rcpt__wowmeta"' in st_dd, "v14 SSR WoW 줄 — 점검 D-3 배지(기본 · 다음 점검일 title)")
+    st_dd2 = rc.status_html(_m(["tving", "disneyplus"]), False, None, rc.dday_info("2027-01-05", "2027-01-01T07:17:00Z"), True)
+    ok('data-rcpt-dday data-days="4" data-saved="1"' in st_dd2 and 'title="내 점검일 1월 5일 (화) 09:00 KST"' in st_dd2 and "점검 D-4</b>" in st_dd2, "v14 SSR WoW 줄 — 저장한 내 점검일 D-4 배지")
 
     # 2) Node(receipt.js) 교차 — 같은 130개 상태 + 2059개 해지 시뮬
     node = os.environ.get("NODE_BIN") or shutil.which("node")
@@ -926,7 +1121,7 @@ def main() -> int:
             ok(len(js_out) == len(states), f"JS 상태 수 {len(js_out)} != {len(states)}")
             for i, (py, jso) in enumerate(zip(py_models, js_out)):
                 jm = jso["model"]
-                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline", "best_value_key", "prescription", "swap", "pareto_optimal", "pareto_text", "pareto", "swap_apply_label", "save_first", "my_wow", "snapshot"):
+                for fld in ("mode", "otts", "monthly", "yearly", "top1_on", "top1_free", "top1_miss", "covered_all", "covered_all_pct", "cost_per_title", "classic", "waste_keys", "waste_yearly", "headline", "best_value_key", "prescription", "swap", "pareto_optimal", "pareto_text", "pareto", "swap_apply_label", "save_first", "my_wow", "overlap", "snapshot"):
                     ok(py[fld] == jm[fld], f"state#{i} {jso['state']} · {fld}: py={py[fld]!r} js={jm[fld]!r}")
                 # v13.2 — 129×129 저장 스냅샷 비교 JS 교차
                 for j, row in enumerate(py_models):
@@ -964,6 +1159,48 @@ def main() -> int:
         ok(vics.get("demo", {}).get("def") == ics_demo and vics.get("demoSim", {}).get("def") == ics_demo_sim, "v13.4 .ics date=None JS 기본 점검일 == 2027-01-04")
         ok(payload.get("vdates") == [{"t": t, "d": rc.default_check_date(t)} for t, _ in dd_cases], f"v13.4 defaultCheckDate JS != Python — {payload.get('vdates')}")
         ok(payload.get("vnorm") == [{"x": x, "n": rc.normalize_check_date(x)} for x in ("2027-01-04", "2027-02-30", "2027-1-4", "", "abc", "2027-12-31", "2028-02-29")], f"v13.4 normalizeCheckDate JS != Python — {payload.get('vnorm')}")
+        # v14 — D-day · dayDiff · kstToday · 마이그레이션 · sanitize · 상태기계 · 요약줄 JS 교차
+        V_DDAY = [("2027-01-04", "2027-01-01T07:17:00Z"), ("2027-01-04", "2027-01-03T14:59:00Z"), ("2027-01-04", "2027-01-03T15:00:00Z"), ("2027-01-04", "2027-01-04T15:30:00Z"), ("2026-12-31", "2027-01-01T07:00:00Z"), ("2028-02-29", "2028-02-27T15:00:00Z"), ("2027-12-31", "2027-01-01T00:00:00Z"), ("2027-02-30", "2027-01-01T00:00:00Z"), ("", "2027-01-01T00:00:00Z"), ("2027-01-01", "2027-01-01T00:00:00Z")]
+        ok(payload.get("vdday") == [{"d": d_, "now": n_, "out": rc.dday_info(d_, n_), "today": rc.kst_today(n_)} for d_, n_ in V_DDAY], f"v14 ddayInfo JS != Python — {payload.get('vdday')}")
+        ok(payload.get("vdiff") == [{"a": a_, "b": b_, "out": rc.day_diff(a_, b_)} for a_, b_ in [("2027-01-01", "2027-01-04"), ("2027-01-04", "2027-01-01"), ("2027-01-01", "2027-01-01"), ("2027-02-30", "2027-01-01"), ("2026-12-31", "2027-01-01")]], f"v14 dayDiff JS != Python — {payload.get('vdiff')}")
+        MIG_CASES = [
+            (None, '{"watch":true,"billing":true}', ["disneyplus"]), (None, '{"watch":true,"billing":true}', ["netflix", "tving"]),
+            (None, '{"contract":false}', ["tving"]), ("not json", '{"profile":true}', ["tving"]),
+            ('{"version":2,"otts":{"tving":{"checks":{"watch":true},"date":"2027-02-01"}}}', '{"watch":true}', ["tving"]),
+            ('{"version":1,"otts":{"tving":{"checks":{"watch":true}}}}', '{"profile":true}', ["tving"]),
+            (None, None, ["tving"]), (None, '{"watch":true}', []),
+            ('{"version":2,"otts":{"BAD":{"checks":{"watch":true}},"tving":{"checks":{"nope":true,"watch":true},"date":"2027-02-30"},"wavve":{"checks":{},"date":""},"watcha":{"checks":{"billing":true},"date":"2027-03-08"}}}', None, ["tving"]),
+            ("[]", None, ["tving"]),
+        ]
+        ok(payload.get("vmig") == [{"v2": v2_, "v1": v1_, "targets": t_, "out": rc.migrate_cancel_state(v2_, v1_, t_)} for v2_, v1_, t_ in MIG_CASES], f"v14 migrateCancelState JS != Python — {payload.get('vmig')}")
+        SAN_CASES = ['{"version":2,"otts":{"tving":{"checks":{"watch":true,"bogus":true},"date":"2027-02-30"}}}', '{"version":2,"otts":[]}', '{"version":2}', '{"version":3,"otts":{}}', "nope"]
+        ok(payload.get("vsan") == [{"x": x_, "out": rc.sanitize_cancel_state(rc._parse_json_safe(x_))} for x_ in SAN_CASES], f"v14 sanitizeCancelState JS != Python — {payload.get('vsan')}")
+        js_op = payload.get("vop") or []
+        ok([x["label"] for x in js_op] == ["init", "tving2", "tving1", "tvingdate", "baddate", "netflix1", "netflix0", "badott", "badid", "tving0date"], f"v14 상태기계 라벨 — {[x['label'] for x in js_op]}")
+        # 같은 순서를 Python 으로 재현해 상태·확인 수·요약이 문자 단위로 같은지
+        py_st = rc.migrate_cancel_state(None, None, ["netflix", "tving"])["state"]
+        def _snap(label, st_):
+            return {"label": label, "state": st_, "done_n": rc.cancel_done(st_, "netflix"), "done_t": rc.cancel_done(st_, "tving"), "cur_n": rc.ott_cancel_state(st_, "netflix"), "cur_t": rc.ott_cancel_state(st_, "tving"), "sum": rc.cancel_summary(st_, ["netflix", "tving"], "2027-01-01T07:17:00Z")}
+        exp_op = [_snap("init", py_st)]
+        py_st = rc.set_cancel_check(py_st, "tving", "watch", True); py_st = rc.set_cancel_check(py_st, "tving", "billing", True); exp_op.append(_snap("tving2", py_st))
+        py_st = rc.set_cancel_check(py_st, "tving", "watch", False); exp_op.append(_snap("tving1", py_st))
+        py_st = rc.set_cancel_date(py_st, "tving", "2027-01-05"); exp_op.append(_snap("tvingdate", py_st))
+        py_st = rc.set_cancel_date(py_st, "tving", "2027-02-30"); exp_op.append(_snap("baddate", py_st))
+        py_st = rc.set_cancel_check(py_st, "netflix", "profile", True); exp_op.append(_snap("netflix1", py_st))
+        py_st = rc.set_cancel_check(py_st, "netflix", "profile", False); exp_op.append(_snap("netflix0", py_st))
+        py_st = rc.set_cancel_check(py_st, "bogusott", "watch", True); exp_op.append(_snap("badott", py_st))
+        py_st = rc.set_cancel_check(py_st, "tving", "nope", True); exp_op.append(_snap("badid", py_st))
+        py_st = rc.set_cancel_check(py_st, "tving", "billing", False); exp_op.append(_snap("tving0date", py_st))
+        for exp_, got_ in zip(exp_op, js_op):
+            ok(exp_ == got_, f"v14 상태기계[{exp_['label']}] JS != Python — py={exp_!r} js={got_!r}")
+        VSUM = [
+            ({"version": 2, "otts": {}}, ["disneyplus"], "2027-01-01T07:17:00Z"),
+            ({"version": 2, "otts": {"disneyplus": {"checks": {"watch": True, "billing": True}, "date": ""}}}, ["disneyplus"], "2027-01-01T07:17:00Z"),
+            ({"version": 2, "otts": {"netflix": {"checks": {"watch": True}, "date": "2027-01-05"}}}, ["netflix", "tving"], "2027-01-01T07:17:00Z"),
+            ({"version": 2, "otts": {"tving": {"checks": {}, "date": "2027-01-04"}}}, ["netflix", "tving"], "2027-01-04T15:00:00Z"),
+            ({"version": 2, "otts": {}}, [], "2027-01-01T07:17:00Z"),
+        ]
+        ok(payload.get("vsum") == [{"state": st_, "targets": t_, "now": n_, "out": rc.cancel_summary(st_, t_, n_)} for st_, t_, n_ in VSUM], f"v14 cancelSummary JS != Python — {payload.get('vsum')}")
 
     # 2b) v13 SSR — 시뮬 띠 HTML · 예시 띠 · 해지해 보기 버튼 · 자동 갱신 문구
     m_td = rc.compute_receipt(DS, PRICING, {"otts": ["tving", "disneyplus"], "none": False})
@@ -1103,6 +1340,9 @@ def main() -> int:
     print("v13.1 파레토 최적 — 넷플릭스 단독:", fx_n["pareto_text"], f"(월 ₩{fx_n['monthly']:,} · {fx_n['covered_all']}편)")
     print("v13 대표 시뮬 — 티빙+디즈니+ 에서 디즈니+ 해지:", h_sim.replace('><', '> <')[:0] or "연 ₩84,000 절약 · 잃는 AI 1위 0편(없음) · 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000")
     print("v13 대표 시뮬 — 넷플릭스 해지:", "연 ₩84,000 절약 · 잃는 AI 1위 7편(갯마을 차차차 · Breaking Bad 외 5편) · 25편 → 0편 (-25편) · 해지 후 월 ₩0 · 연 ₩0")
+    print(f"v14 중복 구독(겹침) {ov_states}상태 — 넷플릭스+티빙: {ov_two['text']} · 티빙+디즈니+: {_m(['tving', 'disneyplus'])['overlap']['text']}")
+    print(f"v14 교체 비교 — 티빙+디즈니+ → 넷플릭스: " + " · ".join(f"{r['label']} {r['from']}→{r['to']} ({r['delta']})" for r in _swcmp["rows"]))
+    print("v14 OTT별 체크리스트·점검일(v2) — 마이그레이션 케이스 8 · sanitize 8 · 상태기계 10단계 · D-day 8경계 · 요약 5케이스 — Python vs JS 교차검산")
     print(f"v13.4 해지 실행 도구 — 공식 링크 7곳(2027-01-01 확인) · 체크리스트 {len(rc.CANCEL_CHECKLIST)}항목 · 텍스트 영수증 {text_states}상태 + 해지 시뮬 전수 · .ics {len(ics_cases)}케이스 RFC 5545 파싱 PASS (+ 기본 점검일 {rc.default_check_date('2027-01-01T07:17:00Z')} 09:00 KST)")
     print("v13.4 기본 점검일 (금 2027-01-01 KST 기준):", rc.default_check_date("2027-01-01T07:17:00Z"), "· .ics 파일:", rc.ics_filename(rc.default_check_date("2027-01-01T07:17:00Z")), "·", len(ics_demo.encode("utf-8")), "bytes")
     print("v13.4 대표 텍스트 영수증 (티빙+디즈니+):\n" + rc.receipt_text(wy, None))

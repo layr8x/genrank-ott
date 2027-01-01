@@ -311,6 +311,8 @@ export function computeReceipt(ds, pricing, st) {
   result.save_first = sw.save_first;
   // v13.2 — 이번 주 내 OTT 변동(WoW 실측) · 저장 스냅샷
   result.my_wow = computeMyWow(ds, st);
+  // v14 — 중복 구독(겹침) 경고: 2곳 이상 고른 상태에서만
+  result.overlap = computeOverlap(ds, sel, items, coveredAll, top1On);
   result.snapshot = snapshotOf(result);
   return result;
 }
@@ -464,6 +466,7 @@ export function computeSwap(model, rows, names, keys, top1FreeAll, top1Total, al
       save_monthly: saveMonthly, save_yearly: saveYearly,
       add_covered: addCovered, add_top1: addTop1,
       route, save_text: saveText, add_text: addText, top1_text: top1Text, text,
+    compare: swapCompare(model, r, saveYearly, addCovered, addTop1),
     };
   }
   // v13.2 — 교체 처방도 파레토 최적도 아닌 상태 = 단순 해지만이 절약책. 가장 많이 아끼는 부분집합 1개를 요약한다.
@@ -511,6 +514,58 @@ export function computeSwap(model, rows, names, keys, top1FreeAll, top1Total, al
     current: !s.free && s.keys.length === cur.length && s.keys.every((k) => cur.indexOf(k) >= 0),
   }));
   return {swap, pareto_optimal: paretoOptimal, pareto, save_first: saveFirst};
+}
+
+/* v14 — 「교체 비교」: 현재 조합 vs 교체 조합을 4개 지표로 나란히 (연 비용 · 편당 가격 · AI 1위 · 전체 편수).
+   값은 전부 computeSwap 에서 이미 계산한 실측(to_cost·to_covered·to_top1)과 model 에서만 만든다.
+   scripts/receipt.py compute_swap 의 swap["compare"] 와 같은 문장·같은 부호. */
+export function swapCompare(model, r, saveYearly, addCovered, addTop1) {
+  const fromPer = model.covered_all > 0 ? Math.floor(model.monthly / model.covered_all + 0.5) : null;
+  const toPer = r.covered > 0 ? Math.floor(r.cost / r.covered + 0.5) : null;
+  const signedWon = (d) => (d > 0 ? `−${won(d)}` : d < 0 ? `+${won(-d)}` : '변화 없음');
+  const perDelta = fromPer == null || toPer == null ? '—' : toPer < fromPer ? `−${won(fromPer - toPer)}` : toPer > fromPer ? `+${won(toPer - fromPer)}` : '변화 없음';
+  const perDir = fromPer == null || toPer == null ? 'same' : toPer < fromPer ? 'good' : toPer > fromPer ? 'bad' : 'same';
+  const cnt = (d) => (d > 0 ? `+${d}편` : d < 0 ? `${d}편` : '변화 없음');
+  const rows = [
+    {key: 'yearly', label: '연 비용', from: won(model.yearly), to: won(r.cost * 12), delta: signedWon(saveYearly), dir: saveYearly > 0 ? 'good' : saveYearly < 0 ? 'bad' : 'same'},
+    {key: 'per', label: '편당 가격', from: fromPer == null ? '—' : won(fromPer), to: toPer == null ? '—' : won(toPer), delta: perDelta, dir: perDir},
+    {key: 'top1', label: 'AI 1위', from: `${model.top1_on}/${model.top1_total}`, to: `${r.top1}/${model.top1_total}`, delta: cnt(addTop1), dir: addTop1 > 0 ? 'good' : addTop1 < 0 ? 'bad' : 'same'},
+    {key: 'all', label: '전체 편수', from: `${model.covered_all}/${model.all_total}`, to: `${r.covered}/${model.all_total}`, delta: cnt(addCovered), dir: addCovered > 0 ? 'good' : addCovered < 0 ? 'bad' : 'same'},
+  ];
+  return {rows, from_per: fromPer, to_per: toPer, from_monthly: model.monthly, to_monthly: r.cost};
+}
+
+/* v14 — 중복 구독(겹침) 계산: 2곳 이상 고르면 「같은 작품이 몇 편 겹치는지 · 실질 순증이 몇 편인지」를 실측으로 센다.
+   · dup     = 고른 OTT 중 2곳 이상에서 볼 수 있는 작품 수(겹치는 작품 편수, distinct)
+   · extra   = 개별 커버 합 − 합집합(중복 슬롯 수)
+   · net     = 합집합 − 가장 넓은 단일 OTT 커버 (둘째 OTT부터 실제로 새로 보는 편수)
+   · top1_*  = 같은 계산을 AI 1위 9편에 대해
+   scripts/receipt.py compute_overlap 과 같은 규칙·같은 문장. */
+export function computeOverlap(ds, sel, items, coveredAll, top1On) {
+  if (!sel || sel.length < 2) return null;
+  const onN = (w) => {
+    const ks = w.ott_keys || [];
+    return sel.reduce((n, k) => n + (ks.indexOf(k) >= 0 ? 1 : 0), 0);
+  };
+  const byId = {};
+  ds.works.forEach((w) => (byId[w.id] = w));
+  const top1 = ds.top1_ids.map((i) => byId[i]).filter(Boolean);
+  const dup = ds.works.reduce((n, w) => n + (onN(w) >= 2 ? 1 : 0), 0);
+  const top1Dup = top1.reduce((n, w) => n + (onN(w) >= 2 ? 1 : 0), 0);
+  const slots = items.reduce((s, it) => s + it.all, 0);
+  const top1Slots = items.reduce((s, it) => s + it.top1, 0);
+  const singleMax = Math.max.apply(null, items.map((it) => it.all));
+  const top1SingleMax = Math.max.apply(null, items.map((it) => it.top1));
+  const net = coveredAll - singleMax;
+  const top1Net = top1On - top1SingleMax;
+  const joined = items.map((it) => it.name).join('+');
+  const text = dup > 0 ? `겹침 ${dup}편(AI 1위 ${top1Dup}편) — 실질 순증 ${net}편` : `겹침 0편 — 실질 순증 ${net}편`;
+  const title = `${joined} 합집합 ${coveredAll}편 = 개별 ${slots}편 − 중복 슬롯 ${slots - coveredAll}편 · 가장 넓은 단일 OTT ${singleMax}편보다 새로 보는 ${net}편`;
+  return {
+    n: sel.length, joined, slots, union: coveredAll, dup, extra: slots - coveredAll,
+    top1_slots: top1Slots, top1_union: top1On, top1_dup: top1Dup, single_max: singleMax, top1_single_max: top1SingleMax,
+    net, top1_net: top1Net, warn: dup > 0, text, title,
+  };
 }
 
 /* v13 — 원클릭 해지 시뮬레이션. 실제 선택(st)은 그대로 두고, 선택된 OTT 가운데 cancelKeys 를
@@ -607,7 +662,9 @@ export const CANCEL_CHECKLIST = [
 ];
 
 export const PUBLIC_SITE_URL = 'https://layr8x.github.io/genrank-ott/';
-export const CHECK_KEY_STORE = 'gr-ott:cancel_check';
+export const CHECK_KEY_STORE = 'gr-ott:cancel_check'; /* v13.4 레거시(전역 체크리스트) — v14 에서 v2 로 마이그레이션 */
+export const CANCEL_STATE_KEY = 'gr-ott:cancel_check_v2'; /* v14 — OTT별 체크리스트 + OTT별 점검일 */
+export const CANCEL_STATE_VERSION = 2;
 export const ICS_HOUR = '0900';
 export const ICS_END_HOUR = '0930';
 
@@ -623,6 +680,178 @@ export function cancelTargets(m, sim) {
 
 function plainSpaces(s) {
   return String(s == null ? '' : s).replace(/\u00A0/g, ' ');
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v14 — OTT별 해지 체크리스트 + OTT별 점검일(localStorage gr-ott:cancel_check_v2) + D-day
+   · v13.4 전역 키(gr-ott:cancel_check = {watch:true,…}) 는 첫 대상 OTT 로 1회 마이그레이션한다.
+   scripts/receipt.py 의 같은 이름 함수와 규칙·문장이 같다 (verify_receipt.py 가 교차 검산).
+   ══════════════════════════════════════════════════════════════════════════ */
+function parseJsonSafe(raw) {
+  if (raw == null) return undefined;
+  if (typeof raw === 'object') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return undefined;
+  }
+}
+
+function freshCancelState() {
+  return {version: CANCEL_STATE_VERSION, otts: {}};
+}
+
+/* v2 상태를 검증·정규화한다. 형식이 v2 가 아니면 null (마이그레이션 판단용). */
+export function sanitizeCancelState(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  if (Number(obj.version) !== CANCEL_STATE_VERSION) return null;
+  const src = obj.otts;
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return null;
+  const out = {};
+  Object.keys(src).forEach((k) => {
+    if (!/^[a-z][a-z0-9]*$/.test(k)) return;
+    const v = src[k];
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    const checks = {};
+    if (v.checks && typeof v.checks === 'object' && !Array.isArray(v.checks)) {
+      CANCEL_CHECKLIST.forEach((c) => {
+        if (v.checks[c.id] === true) checks[c.id] = true;
+      });
+    }
+    const date = normalizeCheckDate(v.date);
+    if (Object.keys(checks).length || date) out[k] = {checks, date};
+  });
+  return {version: CANCEL_STATE_VERSION, otts: out};
+}
+
+/* v13.4 전역 체크리스트({watch:true,…}) → 체크된 항목만. 비었으면 null. */
+export function legacyCancelChecks(v1) {
+  if (!v1 || typeof v1 !== 'object' || Array.isArray(v1)) return null;
+  const checks = {};
+  CANCEL_CHECKLIST.forEach((c) => {
+    if (v1[c.id] === true) checks[c.id] = true;
+  });
+  return Object.keys(checks).length ? checks : null;
+}
+
+/* v2 가 있으면 그대로, 없으면 v1 전역 체크를 첫 대상 OTT(targets[0])로 옮긴다(마이그레이션 1회). */
+export function migrateCancelState(v2raw, v1raw, targets) {
+  const v2 = sanitizeCancelState(parseJsonSafe(v2raw));
+  if (v2) return {state: v2, migrated: false};
+  const st = freshCancelState();
+  const legacy = legacyCancelChecks(parseJsonSafe(v1raw));
+  const list = Array.isArray(targets) ? targets.filter((k) => typeof k === 'string' && k) : [];
+  if (legacy && list.length) {
+    st.otts[list[0]] = {checks: legacy, date: ''};
+    return {state: st, migrated: true};
+  }
+  return {state: st, migrated: false};
+}
+
+export function ottCancelState(state, key) {
+  const v = state && state.otts && key ? state.otts[key] : null;
+  if (!v) return {checks: {}, date: ''};
+  return {checks: v.checks ? {...v.checks} : {}, date: v.date || ''};
+}
+
+export function cancelDone(state, key) {
+  const cur = ottCancelState(state, key);
+  return CANCEL_CHECKLIST.filter((c) => cur.checks[c.id] === true).length;
+}
+
+/* 체크 1개 토글 → 새 v2 상태(입력은 건드리지 않는다). */
+export function setCancelCheck(state, key, id, on) {
+  const base = sanitizeCancelState(state) || freshCancelState();
+  if (!key || !CANCEL_CHECKLIST.some((c) => c.id === id)) return base;
+  const cur = ottCancelState(base, key);
+  const checks = {...cur.checks};
+  if (on) checks[id] = true;
+  else delete checks[id];
+  const otts = {...base.otts};
+  if (Object.keys(checks).length || cur.date) otts[key] = {checks, date: cur.date};
+  else delete otts[key];
+  return {version: CANCEL_STATE_VERSION, otts};
+}
+
+/* 점검일 저장(정규화). 잘못된 날짜면 상태를 바꾸지 않는다. */
+export function setCancelDate(state, key, date) {
+  const base = sanitizeCancelState(state) || freshCancelState();
+  const d = normalizeCheckDate(date);
+  if (!key || !d) return base;
+  const cur = ottCancelState(base, key);
+  const otts = {...base.otts};
+  otts[key] = {checks: cur.checks, date: d};
+  return {version: CANCEL_STATE_VERSION, otts};
+}
+
+/* 오늘(KST) YYYY-MM-DD */
+export function kstToday(now) {
+  const t = now ? new Date(now) : new Date();
+  const k = new Date(t.getTime() + 9 * 3600 * 1000);
+  return `${k.getUTCFullYear()}-${pad2(k.getUTCMonth() + 1)}-${pad2(k.getUTCDate())}`;
+}
+
+/* 날짜 두 개(YYYY-MM-DD)의 일 차이 to − from. 잘못된 날짜면 null. */
+export function dayDiff(fromDate, toDate) {
+  const a = normalizeCheckDate(fromDate);
+  const b = normalizeCheckDate(toDate);
+  if (!a || !b) return null;
+  const ta = Date.UTC(Number(a.slice(0, 4)), Number(a.slice(5, 7)) - 1, Number(a.slice(8, 10)));
+  const tb = Date.UTC(Number(b.slice(0, 4)), Number(b.slice(5, 7)) - 1, Number(b.slice(8, 10)));
+  return Math.round((tb - ta) / 86400000);
+}
+
+const WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+/* D-day — 점검일까지 남은 날(오늘 KST 기준). label 「D-3」/「D-DAY」/「D+2」, text 「D-3 · 1월 4일 점검 예정」 */
+export function ddayInfo(dateStr, now) {
+  const d = normalizeCheckDate(dateStr);
+  if (!d) return null;
+  const today = kstToday(now);
+  const days = dayDiff(today, d);
+  const y = Number(d.slice(0, 4));
+  const mo = Number(d.slice(5, 7));
+  const da = Number(d.slice(8, 10));
+  const wd = WEEK_KO[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
+  const md = `${mo}월 ${da}일`;
+  const long = `${md} (${wd}) 09:00 KST`;
+  let label;
+  let text;
+  if (days > 0) {
+    label = `D-${days}`;
+    text = `D-${days} · ${md} 점검 예정`;
+  } else if (days === 0) {
+    label = 'D-DAY';
+    text = `D-DAY · 오늘 ${md} 점검`;
+  } else {
+    label = `D+${-days}`;
+    text = `${md} 점검일 지남`;
+  }
+  return {date: d, today, days, label, text, long, md, weekday: wd, overdue: days < 0, is_today: days === 0};
+}
+
+/* 「해지 실행 도구」 요약줄·D-day 배지용 — 대상 중 저장된 상태가 있는 첫 OTT, 없으면 targets[0]. */
+export function cancelSummary(state, targets, now, opts) {
+  const o = opts || {};
+  const list = Array.isArray(targets) ? targets : [];
+  const def = normalizeCheckDate(o.default_date) || defaultCheckDate(now);
+  let key = null;
+  let anySaved = false;
+  for (const k of list) {
+    const cur = ottCancelState(state, k);
+    if (Object.keys(cur.checks).length || cur.date) {
+      key = k;
+      anySaved = true;
+      break;
+    }
+  }
+  if (!key) key = list[0] || null;
+  const cur = key ? ottCancelState(state, key) : {checks: {}, date: ''};
+  const done = key ? cancelDone(state, key) : 0;
+  const savedDate = !!cur.date;
+  const dd = ddayInfo(savedDate ? cur.date : def, now);
+  const text = anySaved ? `확인 ${done}/4 · ${dd ? dd.label : ''}` : '체크리스트 · 텍스트 · .ics';
+  return {key, done, saved_date: savedDate, date: savedDate ? cur.date : '', default_date: def, dday: dd, any_saved: anySaved, text};
 }
 
 /* v13.4 — 「이 판정 텍스트로 복사」에 담기는 깔끔한 요약 영수증 (단톡방·메모 붙여넣기용).

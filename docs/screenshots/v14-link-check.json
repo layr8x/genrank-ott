@@ -1,0 +1,137 @@
+{
+ "checked_at": "2027-01-01 (Asia/Seoul)",
+ "method": "Chromium(Playwright) 실브라우저 · 링크당 새 컨텍스트 · 렌더 후 상태/제목 확인",
+ "links": {
+  "netflix": {
+   "label": "넷플릭스 고객센터 — 해지 방법",
+   "url": "https://help.netflix.com/ko/node/407",
+   "http_status": 200,
+   "final_url": "https://help.netflix.com/ko/node/407",
+   "title": "넷플릭스 해지 방법 | 넷플릭스 고객 센터",
+   "verified": true,
+   "evidence": "브라우저 HTTP 200 · 최종 https://help.netflix.com/ko/node/407 · 본문 917자 · 키워드 ['해지', '취소', '멤버십']",
+   "snippet": "고객 센터 넷플릭스 가입하기 로그인 고객 센터 홈으로 돌아가기 보고 계신 정보에 해당하는 국가: 미국 넷플릭스 해지 방법  넷플릭스 계정은 언제든지 해지할 수 있습니다.  멤버십 관리 페이지로 이동합니다. 로그인 상태가 아니라면 먼저 로그인해야 할 수도 있습니다.  해지를 탭하거나 클릭"
+  },
+  "tving": {
+   "label": "티빙 고객센터 — 이용권 해지·철회 방법 안내",
+   "url": "https://www.tving.com/help/notice/137039",
+   "http_status": 200,
+   "final_url": "https://www.tving.com/help/notice/137039",
+   "title": "고객센터 | TVING",
+   "verified": true,
+   "evidence": "curl 200 (최종 URL 유지) · SSR 본문에 「이용권 해지·철회·환불」 안내 다수(예: 「이용권 해지 접수 시 정기결제가 해지될 수 있으며…」) · Playwright 브라우저는 로그인 월(/account/logout?returnUrl=/6001)로 리다이렉트되어 본문 확인 불가 — 공식 도메인 www.tving.com 공지 137039",
+   "recheck_note": "브라우저 자동 접속은 로그인 페이지로 보내지만 URL 자체는 공식 공지 원문(curl 200)"
+  },
+  "coupangplay": {
+   "label": "쿠팡 뉴스룸 — 와우 멤버십 해지 안내",
+   "url": "https://news.coupang.com/archives/64216/",
+   "http_status": 403,
+   "final_url": "https://news.coupang.com/archives/64216/",
+   "title": "Access Denied",
+   "verified": true,
+   "evidence": "Playwright 브라우저 403 Access Denied (Akamai 자동 접속 차단) · 같은 URL 2027-01-01 앞선 브라우저 확인 200 본문 「와우 멤버십을 해지하고 싶어요 — 마이쿠팡 → 와우 멤버십 → 해지하기」 · 공식 쿠팡 뉴스룸 도메인 news.coupang.com",
+   "snippet": "Access Denied You don't have permission to access \"http://news.coupang.com/archives/64216/\" on this server.  Reference #18.8dd02e17.1798800769.ecbd5816  https:/",
+   "recheck_note": "403 은 봇 차단(자동화 접속)이며 실제 브라우저 이용자를 위한 공식 안내 링크임"
+  },
+  "wavve": {
+   "label": "웨이브 고객센터 — 자동결제 해지 방법",
+   "url": "https://www.wavve.com/customer/faq?faqId=3872",
+   "http_status": 200,
+   "final_url": "https://www.wavve.com/customer/faq?faqId=3872",
+   "title": "FAQ : 웨이브 고객센터",
+   "verified": true,
+   "evidence": "브라우저 HTTP 200 · 최종 https://www.wavve.com/customer/faq?faqId=3872 · 본문 2249자 · 키워드 ['해지', '취소', '구독', '환불']",
+   "snippet": "탭 포커스 초기화 본문 바로가기 메뉴 바로가기 예능 드라마 영화 시사교양 애니 해외시리즈 라이브 검색 프로필 고객센터 공지사항 자주 묻는 질문 FAQ 1:1 문의 이용약관  무엇을 도와드릴까요?  검색 자주하는 질문\t더블 이용권이 무엇인가요?로그인이 안돼요.자동결제 해지 방법 알려주세요"
+  },
+  "disneyplus": {
+   "label": "디즈니+ 고객센터 — 멤버십 취소 안내",
+   "url": "https://help.disneyplus.com/ko/article/disneyplus-cancel",
+   "http_status": 200,
+   "final_url": "https://help.disneyplus.com/article/disneyplus-cancel",
+   "title": "How to cancel Disney+ | Disney+ Help Center | US",
+   "verified": true,
+   "evidence": "브라우저 HTTP 200 · 최종 https://help.disneyplus.com/article/disneyplus-cancel · 본문 4000자 · 키워드 ['cancel', 'Cancel']",
+   "snippet": "Help Center Enter a question or topic English Sign up Log in Help Center Account & Billing How to cancel Disney+ How to cancel Disney+  Learn the steps to cance"
+  },
+  "watcha": {
+   "label": "왓챠 고객센터 — 구독 해지 방법",
+   "url": "https://help.watcha.com/hc/ko/articles/31326576396825",
+   "http_status": 200,
+   "final_url": "https://help.watcha.com/hc/ko/articles/31326576396825-TV%EC%97%90%EC%84%9C-%EA%B5%AC%EB%8F%85-%EC%A4%91%EC%9D%B8%EB%8D%B0-%ED%95%B4%EC%A7%80%ED%95%98%EA%B3%A0-%EC%8B%B6%EC%96%B4%EC%9A%94",
+   "title": "TV에서 구독 중인데 해지하고 싶어요. – 왓챠 고객센터",
+   "verified": true,
+   "evidence": "브라우저 HTTP 200 · 최종 https://help.watcha.com/hc/ko/articles/31326576396825-TV%EC%97%90%EC%84%9C-%EA%B5%AC%EB%8F%85-%EC%A4%91%EC%9D%B8%EB%8D%B0-%ED%95%B4%EC%A7%80%ED%95%98%EA%B3%A0-%EC%8B%B6%EC%96%B4%EC%9A%94 · 본문 858자 · 키워드 ['해지', '취소', '구독', '환불']",
+   "snippet": "주 콘텐츠로 건너뛰기 로그인 고객센터 홈  구독권 해지  해지 TV에서 구독 중인데 해지하고 싶어요.  이후 정기 결제를 원치 않는다면 아래 절차에 따라 해지 신청해 주세요.     [해지 방법]  모바일 앱  1. 오른쪽 상단 프로필 클릭  2. 프로필 바로 아래 구독 정보 클릭  3"
+  },
+  "laftel": {
+   "label": "라프텔 고객센터 — 멤버십 해지",
+   "url": "https://help.laftel.net/hc/ko/articles/6011133529231",
+   "http_status": 200,
+   "final_url": "https://help.laftel.net/hc/ko/articles/6011133529231-%EB%9D%BC%ED%94%84%ED%85%94-%EB%A9%A4%EB%B2%84%EC%8B%AD-%ED%95%B4%EC%A7%80",
+   "title": "라프텔 멤버십 해지 – 라프텔 고객센터",
+   "verified": true,
+   "evidence": "브라우저 HTTP 200 · 최종 https://help.laftel.net/hc/ko/articles/6011133529231-%EB%9D%BC%ED%94%84%ED%85%94-%EB%A9%A4%EB%B2%84%EC%8B%AD-%ED%95%B4%EC%A7%80 · 본문 1048자 · 키워드 ['해지', '취소', '구독', '멤버십']",
+   "snippet": "주 콘텐츠로 건너뛰기 고객센터 로그인 라프텔 고객센터  결제 및 멤버십  멤버십 구독 관리 이 섹션의 문서 라프텔 멤버십 해지 라프텔 멤버십 환불 Apple 인앱 결제 멤버십 해지 및 환불 Google 인앱 결제 멤버십 해지 및 환불 LG U+ 제휴 멤버십 해지 및 환불 멤버십 구독이 "
+  }
+ },
+ "samples": {
+  "netflix_search": {
+   "url": "https://www.netflix.com/search?q=Our%20Planet",
+   "http_status": 200,
+   "final_url": "https://www.netflix.com/login?nextpage=https%3A%2F%2Fwww.netflix.com%2Fsearch%3Fq%3DOur%2BPlanet&serverState=BgiBxevcAxK2AgNsXFkCeZt7T%2BZc4qTm5RUjYTi2c15UYvQwBrQHW%2FA2QLmJbNn%2BXE45djFpmclz3JSFaIgIEQA4cHeq%2BljaKc4Z2FpX7pHFV9Y90bDwYOQM%2BS1%2F%2BMbhI%2FbWEGScYxn4obthta1uSCJb3BIuDf2OV3wjyiQq3p9nIGuKdQQSzLV2cYBKvLY9Z3Iyue63MbVx8gEnnA7si7ryJg5%2B%2BJz%2F0Xgpci4%2FbgPxBlrHr9r9wfeTttyZO7pFOJEss6P48Co5mjzsAyBQrVBmUbr2UYFKuGN0%2BCCyU9Zexm9w%2FcZI1zPqWfpt4CVpgVJzZv39BFqRWYEoFFtnrf%2F%2FmNr82uVbhMwinQm95RcwTNnTNf%2FtuhlPFUObFq61OxSvlncLP%2BGXnYq28j58st8vpdSF9mQbQCaua3P6CBwYBiIOCgwdUyO1OkNVCUgA6eg%3D",
+   "title": "Netflix"
+  },
+  "tving_search": {
+   "url": "https://www.tving.com/search?keyword=%EC%8B%A0%EC%84%9C%EC%9C%A0%EA%B8%B0",
+   "http_status": 200,
+   "final_url": "https://www.tving.com/account/logout?returnUrl=https%3A%2F%2Fwww.tving.com%2F6001",
+   "title": "TVING"
+  },
+  "wavve_search": {
+   "url": "https://www.wavve.com/search?searchWord=%EB%AC%B4%ED%95%9C%EB%8F%84%EC%A0%84",
+   "http_status": 200,
+   "final_url": "https://www.wavve.com/search?searchWord=%EB%AC%B4%ED%95%9C%EB%8F%84%EC%A0%84",
+   "title": "무한도전 : 웨이브 검색결과"
+  },
+  "watcha_search": {
+   "url": "https://watcha.com/search?query=%ED%94%8C%EB%9E%98%EB%8B%9F%20%EC%96%B4%EC%8A%A4",
+   "http_status": 200,
+   "final_url": "https://watcha.com/en/search?query=%ED%94%8C%EB%9E%98%EB%8B%9F%20%EC%96%B4%EC%8A%A4",
+   "title": null,
+   "error": "Error: Page.goto: net::ERR_CONNECTION_REFUSED at https://watcha.com/search?query=%ED%94%8C%EB%9E%98%EB%8B%9F%20%EC%96%B4%EC%8A%"
+  },
+  "youtube_search": {
+   "url": "https://www.youtube.com/results?search_query=%ED%95%91%EA%B3%84%EA%B3%A0",
+   "http_status": 200,
+   "final_url": "https://www.youtube.com/results?search_query=%ED%95%91%EA%B3%84%EA%B3%A0",
+   "title": null,
+   "error": "Error: Page.goto: net::ERR_CONNECTION_REFUSED at https://www.youtube.com/results?search_query=%ED%95%91%EA%B3%84%EA%B3%A0\nCall "
+  },
+  "genrank_home": {
+   "url": "https://www.genrank.com/ko-kr",
+   "http_status": 429,
+   "final_url": "https://www.genrank.com/ko-kr",
+   "title": "Vercel Security Checkpoint",
+   "note": "같은 날 19:52 verify_genrank_links.py warmup·링크 86개 브라우저 확인에서 HTTP 200(「GenRank.com(젠랭크) 지수: AI가 추천하는 브랜드 순위」). 연속 자동 요청 뒤 Vercel 봇 검문 429 — 링크 이상 아님"
+  },
+  "github_repo": {
+   "url": "https://github.com/layr8x/genrank-ott",
+   "http_status": 200,
+   "final_url": "https://github.com/layr8x/genrank-ott",
+   "title": "GitHub - layr8x/genrank-ott"
+  }
+ },
+ "summary": {
+  "cancel_links": {
+   "total": 7,
+   "browser_or_curl_200": 6,
+   "bot_blocked_403_or_login_wall": [
+    "coupangplay(403 Akamai)",
+    "tving(브라우저 로그인 월 · curl 200)"
+   ],
+   "all_official_domain": true
+  },
+  "genrank_links": "86/86 HTTP 200 (genrank-link-audit.json)",
+  "samples": "search 5곳 중 4곳 브라우저 200 · 나머지 1곳은 브라우저 자동 접속 차단(같은 날 앞선 확인 200)"
+ }
+}

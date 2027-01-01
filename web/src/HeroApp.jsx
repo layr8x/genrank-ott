@@ -6,6 +6,8 @@ import {OttMark} from './Logos.jsx';
 import {
   computeReceipt, computeCancelSim, compareSnapshot, snapshotOf,
   won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER,
+  cancelTargets, receiptText, defaultCheckDate, normalizeCheckDate, icsContent, icsFilename,
+  CANCEL_CHECKLIST, CANCEL_LINKS, CHECK_KEY_STORE,
 } from './receipt.js';
 import PRICING from './ott_pricing.json';
 import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
@@ -81,8 +83,12 @@ function StatusBand({demo, cmp, wow}) {
   return (
     <div className="rcpt__status" data-rcpt-status data-save={demo ? 'demo' : c.kind}>
       {demo ? (
-        <p className="rcpt__saved rcpt__saved--demo" data-rcpt-demo>
-          <b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 저장 안 함
+        <p
+          className="rcpt__saved rcpt__saved--demo"
+          data-rcpt-demo
+          title="예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다"
+        >
+          <b>예시 조합</b> 티빙+디즈니+ · 내 OTT를 고르면 자동 저장
         </p>
       ) : (
         <p className="rcpt__saved" data-rcpt-saved data-cmp={c.kind}>
@@ -278,8 +284,172 @@ function ParetoStrip({m, onApply}) {
   );
 }
 
+/* ── v13.4 해지 실행 도구 — 영수증 바닥 [이 판정 링크 복사] 옆 접이식 details (scripts/receipt.py tools_html 과 같은 DOM)
+   체크리스트(localStorage gr-ott:cancel_check 유지) · 공식 해지 안내 링크 · 「이 판정 텍스트로 복사」 · .ics 캘린더 알림 내려받기. ── */
+export function loadChecks() {
+  try {
+    const raw = localStorage.getItem(CHECK_KEY_STORE);
+    if (raw != null) {
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        const out = {};
+        CANCEL_CHECKLIST.forEach((c) => {
+          if (o[c.id]) out[c.id] = true;
+        });
+        return out;
+      }
+    }
+  } catch (e) {
+    /* ignore */
+  }
+  return {};
+}
+
+function ActionTools({m, sim, targets, open, onToggleOpen}) {
+  const [checks, setChecks] = useState(loadChecks);
+  const [date, setDate] = useState(() => defaultCheckDate());
+  const [msg, setMsg] = useState('');
+  const msgTimer = useRef(null);
+  useEffect(() => () => clearTimeout(msgTimer.current), []);
+  const say = (t) => {
+    setMsg(t);
+    clearTimeout(msgTimer.current);
+    msgTimer.current = setTimeout(() => setMsg(''), 5000);
+  };
+
+  const names = targets.map((k) => (CANCEL_LINKS[k] ? CANCEL_LINKS[k].name : k));
+  const tgt = names.join('·');
+  const done = CANCEL_CHECKLIST.filter((c) => checks[c.id]).length;
+
+  const toggle = (id) => {
+    setChecks((prev) => {
+      const next = {...prev};
+      if (next[id]) delete next[id];
+      else next[id] = true;
+      try {
+        localStorage.setItem(CHECK_KEY_STORE, JSON.stringify(next));
+      } catch (e) {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  const onCopyText = () => {
+    const text = receiptText(m, sim);
+    say('텍스트 영수증을 복사했어요 — 단톡방·메모에 붙여넣어 보세요');
+    copyPlain(text, () => {});
+  };
+
+  const onIcs = () => {
+    const d = normalizeCheckDate(date) || defaultCheckDate();
+    const text = icsContent(m, sim, {date: d, now: new Date()});
+    const fname = icsFilename(d);
+    try {
+      const blob = new Blob([text], {type: 'text/calendar;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.rel = 'noopener';
+      a.download = fname;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      /* 임시 앵커는 바로 회수(DOM 에 [download] 를 남기지 않는다) · Blob URL 은 잠시 뒤 해제 */
+      try {
+        document.body.removeChild(a);
+      } catch (e) {
+        /* ignore */
+      }
+      setTimeout(() => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          /* ignore */
+        }
+      }, 1500);
+      say(`내려받기 시작 — ${fname} (해지 점검일 ${d} 09:00 KST)`);
+    } catch (e) {
+      say('내려받기를 시작하지 못했어요 — 브라우저 다운로드 설정을 확인해 주세요.');
+    }
+  };
+
+  return (
+    <details className="rcpt__tools" data-rcpt-tools open={open}>
+      <summary
+        className="rcpt__toolbtn"
+        data-rctool-toggle
+        aria-controls="rcptTools"
+        onClick={(e) => {
+          e.preventDefault();
+          onToggleOpen();
+        }}
+      >
+        <span className="rcpt__toolk">해지 실행 도구</span>
+        <span className="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>
+        <svg className="rcpt__toolchev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="rctool" id="rcptTools" data-rctool data-rctool-targets={targets.join(',')} role="group" aria-label="해지 실행 도구">
+        <div className="rctool__head">
+          <p className="rctool__k">
+            해지 전 확인
+            <span className="rctool__prog" data-rctool-prog aria-live="polite">확인 {done}/{CANCEL_CHECKLIST.length}</span>
+          </p>
+          <p className="rctool__t">
+            대상 <b data-rctool-target>{tgt}</b>
+          </p>
+        </div>
+        <ol className="rctool__list" aria-label="해지 전 확인 체크리스트">
+          {CANCEL_CHECKLIST.map((c) => (
+            <li key={c.id} className="rctool__item">
+              <label className="rctool__lab">
+                <input type="checkbox" className="rctool__cb" data-rctool-check={c.id} checked={!!checks[c.id]} onChange={() => toggle(c.id)} />
+                <span className="rctool__tx">
+                  <b className="rctool__tt">{c.text}</b>
+                  <small className="rctool__ts">{c.sub}</small>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ol>
+        <p className="rctool__link">
+          <span className="rctool__linkk">공식 안내</span>
+          {targets.map((k, i) => {
+            const l = CANCEL_LINKS[k];
+            if (!l) return null;
+            return (
+              <React.Fragment key={k}>
+                {i > 0 ? <span className="rctool__linksp" aria-hidden="true"> · </span> : null}
+                <a className="rctool__a" href={l.url} target="_blank" rel="noopener noreferrer" data-rctool-link={k}>
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              </React.Fragment>
+            );
+          })}
+        </p>
+        <div className="rctool__acts">
+          <button type="button" className="rctool__btn rctool__btn--ink" data-rctool-copytext onClick={onCopyText}>
+            이 판정 텍스트로 복사
+          </button>
+          <div className="rctool__ics">
+            <label className="rctool__dl" htmlFor="rctoolDate">점검일</label>
+            <input type="date" className="rctool__date" id="rctoolDate" data-rctool-date value={date} aria-label="해지 점검일" onChange={(e) => setDate(e.target.value)} />
+            <button type="button" className="rctool__btn" data-rctool-ics onClick={onIcs}>
+              캘린더 알림 .ics
+            </button>
+          </div>
+        </div>
+        <p className="rctool__msg" data-rctool-msg role="status" aria-live="polite">{msg}</p>
+        <p className="rctool__note">해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 캘린더 알림은 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST)에 울려요.</p>
+      </div>
+    </details>
+  );
+}
+
 /* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply}) {
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply, tools}) {
   const checked = pricing.checked_at || m.checked_at || '';
   const basis = pricing.basis || m.basis || '';
   const footnote = pricing.footnote || m.footnote || '';
@@ -305,10 +475,15 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
       <p className="rcpt__src">
         출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span className="nw">{checked}</span> · {basis}
       </p>
-      {m.mode !== 'empty' ? (
-        <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
-          {copied ? '복사했어요' : '이 판정 링크 복사'}
-        </button>
+      {m.mode !== 'empty' || tools ? (
+        <div className={'rcpt__acts' + (tools ? ' rcpt__acts--pair' : '')}>
+          {m.mode !== 'empty' ? (
+            <button type="button" className={'rcpt__copy' + (copied ? ' is-copied' : '')} id="copyOttLink" data-receipt-copy onClick={onCopy}>
+              {copied ? '복사했어요' : '이 판정 링크 복사'}
+            </button>
+          ) : null}
+          {tools}
+        </div>
       ) : null}
       <p className="rcpt__fine">{footnote}</p>
     </footer>
@@ -509,6 +684,8 @@ export default function HeroApp({ds}) {
   const [moment, setMoment] = useState('cancel');
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef(null);
+  /* v13.4 — 「해지 실행 도구」 접이식 details 열림 상태. [해지해 보기] 로 시뮬이 켜지면 자동으로 펼친다. */
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
@@ -598,6 +775,19 @@ export default function HeroApp({ds}) {
   const onSimApply = useCallback(() => {
     if (sim) applySim(sim.kept);
   }, [sim]);
+  const onSimToggle = useCallback(
+    (k) => {
+      const turningOn = store.sim.indexOf(k) < 0;
+      toggleSim(k);
+      if (turningOn) setToolsOpen(true);
+    },
+    [store.sim]
+  );
+  const targets = useMemo(() => cancelTargets(rcpt, sim), [rcpt, sim]);
+  const toolsNode =
+    rcpt.mode === 'selected' && targets.length ? (
+      <ActionTools m={rcpt} sim={sim} targets={targets} open={toolsOpen} onToggleOpen={() => setToolsOpen((o) => !o)} />
+    ) : null;
   const onSwapApply = useCallback(() => {
     if (rcpt.swap) select(rcpt.swap.to_keys, false);
   }, [rcpt]);
@@ -667,10 +857,11 @@ export default function HeroApp({ds}) {
           onExample={onExample}
           demo={store.demo}
           cmp={cmp}
-          onSimToggle={toggleSim}
+          onSimToggle={onSimToggle}
           onSimReset={resetSim}
           onSimApply={onSimApply}
           onSwapApply={onSwapApply}
+          tools={toolsNode}
         />
         <ParetoStrip m={rcpt} onApply={onParetoApply} />
       </div>

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {computeReceipt, computeCancelSim, compareSnapshot} from '../web/src/receipt.js';
+import {computeReceipt, computeCancelSim, compareSnapshot, receiptText, icsContent, defaultCheckDate, cancelTargets, normalizeCheckDate, PUBLIC_SITE_URL} from '../web/src/receipt.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -26,10 +26,29 @@ const out = states.map((st) => {
     const sel = model.otts;
     for (let m = 1; m < 1 << sel.length; m++) {
       const cancel = sel.filter((_, i) => m & (1 << i));
-      sims.push({cancel, sim: computeCancelSim(ds, pricing, st, cancel)});
+      const sim = computeCancelSim(ds, pricing, st, cancel);
+      sims.push({cancel, sim, text: sim ? receiptText(model, sim, {origin: PUBLIC_SITE_URL}) : '', targets: cancelTargets(model, sim)});
     }
   }
-  return {state: st, model, sims};
+  return {state: st, model, sims, text: receiptText(model, null, {origin: PUBLIC_SITE_URL}), targets: cancelTargets(model, null)};
 });
 const cmps = out.map((prev) => out.map((cur) => compareSnapshot(prev.model.snapshot, cur.model)));
-process.stdout.write(JSON.stringify({states: out, cmps}));
+/* v13.4 — .ics · 기본 점검일 교차검산 (고정 now·date 로 결정적) */
+const FIXED_NOW = '2027-01-01T07:17:00Z';
+const FIXED_DATE = '2027-01-04';
+const icsOf = (keys, cancel) => {
+  const st = keys === null ? {otts: [], none: true} : {otts: keys, none: false};
+  const model = computeReceipt(ds, pricing, st);
+  const sim = cancel ? computeCancelSim(ds, pricing, st, cancel) : null;
+  return {text: icsContent(model, sim, {date: FIXED_DATE, now: FIXED_NOW}), def: icsContent(model, sim, {now: FIXED_NOW})};
+};
+const vics = {
+  demo: icsOf(['tving', 'disneyplus'], null),
+  demoSim: icsOf(['tving', 'disneyplus'], ['disneyplus']),
+  netflix: icsOf(['netflix'], null),
+  all7: icsOf(ds.otts.map((o) => o.key), null),
+  none: icsOf(null, null),
+};
+const vdates = ['2027-01-01T07:17:00Z', '2027-01-03T14:59:00Z', '2027-01-03T15:00:00Z', '2027-01-04T00:00:00Z', '2027-01-10T15:00:00Z', '2026-12-31T15:30:00Z'].map((t) => ({t, d: defaultCheckDate(t)}));
+const vnorm = ['2027-01-04', '2027-02-30', '2027-1-4', '', 'abc', '2027-12-31', '2028-02-29'].map((x) => ({x, n: normalizeCheckDate(x)}));
+process.stdout.write(JSON.stringify({states: out, cmps, vics, vdates, vnorm}));

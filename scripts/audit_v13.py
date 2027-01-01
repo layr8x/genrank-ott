@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v13.3 — 🧾 내 OTT 해지 영수증 + WoW 「전체 변동 목록」·지구마불 행 강조 + 중간·초소형 폴드(1280×800·1024×768·320×720) + 모바일 자동 갱신 상시 + 부록 아이보리 톤 + 금액 자간 Playwright 감사.
+"""v13.4 — 🧾 내 OTT 해지 영수증 + 해지 실행 도구(체크리스트·공식 해지 안내 링크·텍스트 영수증 복사·.ics 점검 알림) + 예시 문구 · 「7곳 최저 유료」 1줄 · 390×844 하단 여유 · v13.3 회귀 0 Playwright 감사.
 
 로컬 HTTP 서버(contests/genrank-ott)로 실제 빌드 번들(assets/bundle/genrank.js)과 index.html 을 검사한다.
 
@@ -13,7 +13,8 @@
   D. 부록 4탭 실클릭
   E. 정적: 사진 저장/공유 PNG/download 0건 · 라팔텔 오타 0건 · SSR(index.html) v13.2 마크업 · title/meta/부제 AI 6곳 · 교체 처방·파레토 6단계
   F. v13.2: 예시는 저장 안 함 · 실제 선택 ✓ 저장됨 + gr-ott:last_receipt 비교(변경·재방문·같은 판정) · 내 OTT 주간 변동(4편 ▲지구마불 +2 / 0편) · 띠 클릭 → #wow · 해지 절약 우선(전체 7곳) · 파레토 라벨 · 시뮬 중 중복 숨김
-  G. v13.3: ① WoW 전체 변동 목록(16편) + 지구마불 세계여행 행 자동 펼침·강조(is-jump/is-flash·화면 안) ② 1280×800·1024×768·320×720 첫 화면 폴드(영수증 전체 + 폴드 가로지름 0) ③ 모바일 변동 4편에서도 자동 갱신 노출 ④ 부록 4탭 아이보리 톤 + WCAG AA 대비 0건 미달 ⑤ 금액 자간 전수(letter-spacing ≥ 0.008em·tabular-nums·모바일 넘침 0)
+  G. v13.3(회귀 0): ① WoW 전체 변동 목록(16편) + 지구마불 세계여행 행 자동 펼침·강조 ② 1280×800·1024×768·320×720 첫 화면 폴드 ③ 모바일 자동 갱신 상시 ④ 부록 4탭 아이보리 톤 + WCAG AA 0건 미달 ⑤ 금액 자간 전수(letter-spacing ≥ 0.008em·tabular-nums)
+  H. v13.4: ① 해지 실행 도구 — 닫힘(첫 화면 높이 변화 0·복사 버튼과 같은 줄) → 펼침(체크리스트 4·공식 링크·확인 n/4 localStorage 유지·텍스트 영수증 복사==Python·.ics Blob 다운로드 RFC 5545 파싱·날짜 변경) · [해지해 보기] 시뮬 활성 시 자동 펼침 · 적용 뒤 넷플릭스 · 구독 없음엔 없음 ② 예시 문구 「예시 조합 · 내 OTT를 고르면 자동 저장」(+title 실제 동작) · 「저장 안 함」 0 ③ 「7곳 최저 유료」 1줄(nowrap·상자 1개·높이 ≤16px) ④ 390×844 하단 여유 ≥ 16px
 결과: docs/screenshots/audit-v13-report.json · 실패 시 exit 1.
 """
 from __future__ import annotations
@@ -232,8 +233,8 @@ def main() -> int:
             ok(d["hv"] == "₩84,000" and "연" in d["hlText"] and "낭비" in d["hlText"], g, f"빨간 잉크 「연 ₩84,000 낭비」 — {d['hlText']!r}")
             ok(d["hvFs"] >= 40 and d["hvFs"] <= 52, g, f"메인 타이포 {d['hvFs']}px (40~48px tabular-nums)")
             ok(d["hlInPaper"] is True, g, "헤드라인이 감열지 안쪽에 머문다")
-            ok(d["demoAttr"] == "1" and d["mode"] == "selected", g, f"기본 진입 = 예시 미리보기 (mode {d['mode']} · demo {d['demoAttr']})")
-            ok(d["demoVisible"] and "예시 미리보기" in d["demo"] and "티빙+디즈니+" in d["demo"] and "저장 안 함" in d["demo"], g, f"예시 미리보기 · 저장 안 함 — {d['demo']!r}")
+            ok(d["demoAttr"] == "1" and d["mode"] == "selected", g, f"기본 진입 = 예시 조합 (mode {d['mode']} · demo {d['demoAttr']})")
+            ok(d["demoVisible"] and d["demo"] == "예시 조합 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" and "저장 안 함" not in d["demo"] and "예시 미리보기" not in d["demo"], g, f"v13.4 예시 문구 — 「예시 조합 · 내 OTT를 고르면 자동 저장」 (부정 문구 제거) — {d['demo']!r}")
             ok(d["status"] is not None and d["status"]["save"] == "demo" and d["status"]["inPaper"] is True and d["savedRow"] is False, g, f"v13.2 저장 상태 띠 = demo · 감열지 안 · 저장 행 없음 — {d['status']}")
             ww = d["wow"]
             ok(ww is not None and ww["tag"] == "BUTTON" and ww["count"] == "4" and ww["work"] == "earth-arcade" and ww["dir"] == "up" and ww["delta"] == "2" and ww["jump"] == "weekly", g, f"v13.2 내 OTT 변동 띠 — {ww}")
@@ -990,13 +991,336 @@ def main() -> int:
         ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
         ctx.close()
 
+        # ── H. v13.4 — ① 해지 실행 도구(체크리스트·공식 링크·텍스트 영수증·.ics) ② 예시 문구 ③ 「7곳 최저 유료」 1줄 · 390×844 하루 여유 ──
+        import datetime as _dt
+
+        def _ics_parse(text: str) -> dict:
+            errs_: list[str] = []
+            raw = text.encode("utf-8")
+            if not raw.endswith(b"\r\n"):
+                errs_.append("CRLF 종료 아님")
+            if b"\n" in raw.replace(b"\r\n", b"") or b"\r" in raw.replace(b"\r\n", b""):
+                errs_.append("CRLF 아닌 줄바꿈")
+            phys = text.split("\r\n")
+            if phys and phys[-1] == "":
+                phys = phys[:-1]
+            for i, ln in enumerate(phys):
+                if len(ln.encode("utf-8")) > 75:
+                    errs_.append(f"line {i + 1}: 75옥텟 초과 {len(ln.encode('utf-8'))}")
+                if i and ln.startswith(" ") is False and False:
+                    pass
+            logical: list[str] = []
+            for ln in phys:
+                if ln.startswith(" ") and logical:
+                    logical[-1] += ln[1:]
+                else:
+                    logical.append(ln)
+            comps: list[dict] = []
+            stack: list[dict] = []
+            for ln in logical:
+                if ":" not in ln:
+                    errs_.append(f"':' 없음 {ln[:40]!r}")
+                    continue
+                head, val = ln.split(":", 1)
+                parts = head.split(";")
+                name = parts[0].upper()
+                params = {}
+                for pt in parts[1:]:
+                    if "=" in pt:
+                        pk, pv = pt.split("=", 1)
+                        params[pk.upper()] = pv
+                if name == "BEGIN":
+                    c = {"type": val.upper(), "props": {}, "children": []}
+                    (stack[-1]["children"] if stack else comps).append(c)
+                    stack.append(c)
+                elif name == "END":
+                    if not stack or stack[-1]["type"] != val.upper():
+                        errs_.append(f"BEGIN/END 불일치 END:{val}")
+                    else:
+                        stack.pop()
+                elif stack:
+                    stack[-1]["props"].setdefault(name, []).append({"value": val, "params": params})
+                else:
+                    errs_.append(f"컴포넌트 밖 속성 {name}")
+            if stack:
+                errs_.append("닫히지 않은 컴포넌트")
+            return {"errors": errs_, "comps": comps, "physical": phys, "logical": logical}
+
+        def _find(parsed, ctype):
+            for c in parsed["comps"]:
+                if c["type"] == ctype:
+                    return c
+            for c in parsed["comps"]:
+                for ch in c["children"]:
+                    if ch["type"] == ctype:
+                        return ch
+            return None
+
+        # H1. 도구 닫힘(첫 화면) — 1440×900 · 390×844: 복사 버튼과 같은 줄 · 높이 변화 0 · 390 하단 여유 ≥ 16px
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base, errs, bad)
+            g = f"H1·닫힘{w}"
+            d = js(pg, """() => {
+              const q = (s) => document.querySelector(s);
+              const r = (s) => { const e = q(s); if (!e) return null; const b = e.getBoundingClientRect(); return {top: Math.round(b.top), bottom: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width)}; };
+              const det = q('[data-rcpt-tools]');
+              return {open: det ? det.open : null, sum: r('.rcpt__toolbtn'), copy: r('.rcpt__copy'), acts: r('.rcpt__acts'), tool: r('#rcptTools'),
+                toolDisp: q('#rcptTools') ? getComputedStyle(q('#rcptTools')).display : null,
+                sumTxt: q('.rcpt__toolbtn') ? q('.rcpt__toolbtn').innerText.replace(/\\s+/g, ' ').trim() : null,
+                sumTag: q('.rcpt__toolbtn') ? q('.rcpt__toolbtn').tagName : null,
+                rcpt: r('#receipt'), pareto: r('.rcpt__pareto'), vh: window.innerHeight,
+                slack: q('.rcpt__pareto') ? Math.round(window.innerHeight - q('.rcpt__pareto').getBoundingClientRect().bottom) : null,
+                demo: q('[data-rcpt-demo]') ? q('[data-rcpt-demo]').innerText.replace(/\\s+/g, ' ').trim() : null,
+                demoTitle: q('[data-rcpt-demo]') ? q('[data-rcpt-demo]').getAttribute('title') : null,
+                demoH: q('[data-rcpt-demo]') ? Math.round(q('[data-rcpt-demo]').getBoundingClientRect().height) : null,
+                downloadEls: document.querySelectorAll('[download]').length, canvas: document.querySelectorAll('canvas').length};
+            }""")
+            ok(d["open"] is False and d["toolDisp"] == "none" and d["tool"] is not None and d["tool"]["h"] == 0, g, f"해지 실행 도구 details 기본 닫힘 · 본문 높이 0 — open {d['open']} · disp {d['toolDisp']} · tool {d['tool']}")
+            ok(d["sumTag"] == "SUMMARY" and d["sum"] is not None and d["copy"] is not None and d["sum"]["top"] == d["copy"]["top"] and abs(d["sum"]["h"] - d["copy"]["h"]) <= 1 and abs(d["sum"]["bottom"] - d["copy"]["bottom"]) <= 1, g, f"요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {d['copy']} · sum {d['sum']}")
+            ok(d["sumTxt"] == ("해지 실행 도구 체크리스트 · 텍스트 · .ics" if w >= 768 else "해지 실행 도구"), g, f"요약 버튼 문구 — {d['sumTxt']!r}")
+            ok(d["acts"]["h"] == d["copy"]["h"] and d["acts"]["bottom"] <= d["rcpt"]["bottom"], g, f"액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {d['acts']} · copy {d['copy']}")
+            ok(d["pareto"] is not None and d["pareto"]["bottom"] <= h, g, f"파레토 알약이 폴드 안 — bottom {d['pareto']['bottom']} ≤ {h}")
+            if w == 390:
+                ok(d["slack"] is not None and d["slack"] >= 16, g, f"390×844 하단 여유 ≥ 16px — slack {d['slack']}px (pareto bottom {d['pareto']['bottom']}, vh {d['vh']})")
+            ok(d["demo"] == "예시 조합 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" and "저장 안 함" not in (d["demo"] or "") and "예시 미리보기" not in (d["demo"] or ""), g, f"첫 화면 예시 문구 — 부정적 「저장 안 함」 대신 「예시 조합 · 내 OTT를 고르면 자동 저장」 — {d['demo']!r}")
+            ok(d["demoTitle"] == "예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다", g, f"예시 문구 title — 실제 동작(예시는 저장 안 함 → OTT를 고르면 이 브라우저에 자동 저장) — {d['demoTitle']!r}")
+            ok(d["demoH"] is not None and d["demoH"] <= (20 if w == 390 else 26), g, f"v13.4 예시 문구 1줄 유지 (모바일 390 줄바꿈 0) — 높이 {d['demoH']}px")
+            ok(d["downloadEls"] == 0 and d["canvas"] == 0, g, f"닫힌 화면에 [download]·canvas 0건 — {d['downloadEls']}/{d['canvas']}")
+            ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+            ctx.close()
+
+        # H2. 도구 펼침 — 체크리스트(localStorage 유지) · 공식 링크 · 텍스트 복사 · .ics 다운로드(파싱 PASS) · 날짜 변경
+        exp_date = rc.default_check_date()
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", accept_downloads=True, permissions=["clipboard-read", "clipboard-write"], locale="ko-KR")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "H2·도구펼침"
+        pg.click("[data-rctool-toggle]")
+        pg.wait_for_timeout(500)
+        d = js(pg, """() => {
+          const q = (s) => document.querySelector(s);
+          const det = q('[data-rcpt-tools]');
+          const box = q('#rcptTools').getBoundingClientRect(); const paper = q('.rcpt__paper').getBoundingClientRect();
+          return {open: det.open, aria: q('[data-rctool-toggle]').getAttribute('aria-controls'),
+            vis: q('#rcptTools').offsetParent !== null, h: Math.round(box.height), w: Math.round(box.width),
+            inPaper: box.left >= paper.left - 1 && box.right <= paper.right + 1 && box.bottom <= paper.bottom + 1,
+            k: q('.rctool__k') ? q('.rctool__k').innerText.replace(/\\s+/g, ' ').trim() : null,
+            target: q('[data-rctool-target]') ? q('[data-rctool-target]').textContent.trim() : null,
+            targets: q('[data-rctool-targets]') ? q('[data-rctool-targets]').dataset.rctoolTargets : null,
+            prog: q('[data-rctool-prog]') ? q('[data-rctool-prog]').textContent.trim() : null,
+            checks: Array.from(document.querySelectorAll('[data-rctool-check]')).map((e) => ({id: e.dataset.rctoolCheck, ch: e.checked, h: Math.round(e.getBoundingClientRect().height), vis: e.getBoundingClientRect().width > 0})),
+            items: Array.from(document.querySelectorAll('.rctool__item')).map((e) => e.innerText.replace(/\\s+/g, ' ').trim()),
+            linkHref: q('[data-rctool-link]') ? q('[data-rctool-link]').getAttribute('href') : null,
+            linkTxt: q('[data-rctool-link]') ? q('[data-rctool-link]').innerText.replace(/\\s+/g, ' ').trim() : null,
+            linkTarget: q('[data-rctool-link]') ? q('[data-rctool-link]').getAttribute('target') : null,
+            linkRel: q('[data-rctool-link]') ? q('[data-rctool-link]').getAttribute('rel') : null,
+            copyTxt: q('[data-rctool-copytext]') ? q('[data-rctool-copytext]').textContent.trim() : null,
+            icsTxt: q('[data-rctool-ics]') ? q('[data-rctool-ics]').textContent.trim() : null,
+            dateVal: q('[data-rctool-date]') ? q('[data-rctool-date]').value : null,
+            dateMin: q('[data-rctool-date]') ? q('[data-rctool-date]').min : null,
+            note: q('.rctool__note') ? q('.rctool__note').innerText.replace(/\\s+/g, ' ').trim() : null,
+            msg: q('[data-rctool-msg]') ? q('[data-rctool-msg]').innerText.trim() : null,
+            sumBg: getComputedStyle(q('[data-rctool-toggle]')).backgroundColor};
+        }""")
+        ok(d["open"] is True and d["vis"] is True and d["h"] > 250 and d["inPaper"] is True, g, f"요약 클릭 → 도구 펼침 · 감열지 안 · 높이 {d['h']}px · 폭 {d['w']}px")
+        ok("해지 전 확인" in (d["k"] or "") and "확인 0/4" in (d["k"] or "") and d["target"] == "디즈니+" and d["targets"] == "disneyplus", g, f"도구 머리 — 해지 전 확인 · 확인 0/4 · 대상 디즈니+ — {d['k']!r} / {d['target']!r}")
+        ok(len(d["checks"]) == 4 and all(x["ch"] is False and x["vis"] and x["h"] >= 14 for x in d["checks"]) and [x["id"] for x in d["checks"]] == ["watch", "billing", "profile", "contract"], g, f"체크리스트 4항목 체크박스(미체크) — {d['checks']}")
+        ok(len(d["items"]) == 4 and "시청 중인 작품·남은 회차 마무리" in d["items"][0] and "다음 결제일 확인" in d["items"][1] and "프로필·시청 기록·찜 목록 백업" in d["items"][2] and "연간 약정·할인 위약금 확인" in d["items"][3], g, f"체크리스트 문구 4줄 — {d['items']}")
+        ok(d["linkHref"] == "https://help.disneyplus.com/ko/article/disneyplus-cancel" and d["linkTarget"] == "_blank" and "noopener" in (d["linkRel"] or "") and d["linkTxt"] == "디즈니+ 고객센터 — 멤버십 취소 안내 ↗", g, f"공식 해지 안내 링크 — {d['linkHref']} · {d['linkTxt']!r}")
+        ok(d["copyTxt"] == "이 판정 텍스트로 복사" and d["icsTxt"] == "캘린더 알림 .ics", g, f"버튼 라벨 — {d['copyTxt']!r} / {d['icsTxt']!r}")
+        ok(d["dateVal"] == exp_date, g, f"점검일 기본값 = 다음 월요일 — {d['dateVal']} (기대 {exp_date})")
+        ok("해지는 각 OTT 공식 앱·웹에서 직접 진행해요" in (d["note"] or "") and "09:00(KST)" in (d["note"] or ""), g, f"도구 각주 — 정직 안내 — {d['note']!r}")
+        ok(d["sumBg"] == "rgb(20, 20, 22)", g, f"펼친 요약 버튼 활성(잉크) — {d['sumBg']}")
+
+        # 체크 → 확인 n/4 · localStorage gr-ott:cancel_check · 새로고침 후 유지
+        pg.check('[data-rctool-check="watch"]')
+        pg.check('[data-rctool-check="billing"]')
+        pg.wait_for_timeout(300)
+        c1 = js(pg, """() => ({prog: document.querySelector('[data-rctool-prog]').textContent.trim(), ls: localStorage.getItem('gr-ott:cancel_check'), m1: document.querySelector('[data-rctool-check=\"watch\"]').checked, m2: document.querySelector('[data-rctool-check=\"profile\"]').checked})""")
+        ok(c1["prog"] == "확인 2/4" and c1["m1"] is True and c1["m2"] is False, g, f"체크리스트 2개 확인 → 확인 2/4 — {c1}")
+        ok(c1["ls"] == '{"watch":true,"billing":true}', g, f"체크리스트 localStorage gr-ott:cancel_check 저장 — {c1['ls']!r}")
+        ok("확인 2/4" in (js(pg, "() => document.querySelector('[data-rctool-prog]').textContent")), g, "진행 표시 갱신")
+        pg.reload(wait_until="networkidle")
+        pg.wait_for_selector("[data-receipt]")
+        pg.wait_for_timeout(500)
+        r1 = js(pg, """() => ({open: document.querySelector('[data-rcpt-tools]').open})""")
+        pg.click("[data-rctool-toggle]")
+        pg.wait_for_timeout(400)
+        r2 = js(pg, """() => ({checked: Array.from(document.querySelectorAll('[data-rctool-check]')).filter((e) => e.checked).map((e) => e.dataset.rctoolCheck), prog: document.querySelector('[data-rctool-prog]').textContent.trim()})""")
+        ok(r1["open"] is False and r2["checked"] == ["watch", "billing"] and r2["prog"] == "확인 2/4", g, f"새로고침 후 체크리스트 유지 — {r2}")
+        # 체크 해제 → 저장값에서 빠진다
+        pg.uncheck('[data-rctool-check="watch"]')
+        pg.wait_for_timeout(250)
+        c2 = js(pg, """() => ({prog: document.querySelector('[data-rctool-prog]').textContent.trim(), ls: localStorage.getItem('gr-ott:cancel_check')})""")
+        ok(c2["prog"] == "확인 1/4" and c2["ls"] == '{"billing":true}', g, f"체크 해제 → 확인 1/4 · 저장값 갱신 — {c2}")
+        pg.check('[data-rctool-check="watch"]')
+        pg.wait_for_timeout(200)
+
+        # 텍스트 영수증 복사 — 클립보드 실측 == Python receipt_text(예시 상태)
+        exp_text = rc.receipt_text(rc.compute_receipt(DS, PRICING, DEMO_ST), None)
+        pg.click("[data-rctool-copytext]")
+        pg.wait_for_timeout(500)
+        clip = js(pg, "() => navigator.clipboard.readText()")
+        ok(clip == exp_text, g, f"「이 판정 텍스트로 복사」 클립보드 == 깔끔한 요약 영수증 7줄 — got {clip[:90]!r}…")
+        cl = clip.split("\n") if clip else []
+        ok(len(cl) == 7 and cl[0] == "내 OTT 해지 영수증 · GenRank.com 2026-53주" and cl[1] == "현재 조합: 티빙 + 디즈니+ (월 ₩12,500 · 연 ₩150,000)" and cl[2] == "판정: 연 ₩84,000 낭비" and cl[3] == "처방: 디즈니+는 AI 추천 0편 — 해지하면 연 ₩84,000 절약" and cl[4].startswith("교체 처방: 티빙+디즈니+ → 넷플릭스") and cl[5] == "출처: GenRank.com 2026-53주 · https://www.genrank.com/ko-kr" and cl[6] == "내 영수증: https://layr8x.github.io/genrank-ott/?ott=tving,disneyplus", g, f"텍스트 영수증 구성 — 조합·금액·낭비액·처방·교체·출처 URL·내 링크 — {cl}")
+        ok(js(pg, "() => document.querySelector('[data-rctool-msg]').innerText").find("텍스트 영수증을 복사했어요") >= 0, g, "복사 안내 메시지 표시")
+        ok(js(pg, "() => document.activeElement ? document.activeElement.tagName : ''") != "CANVAS", g, "복사 후 포커스 정상")
+
+        # .ics 내려받기 — Blob 다운로드 · 실제 파일 파싱(RFC 5545)
+        with pg.expect_download(timeout=8000) as dl:
+            pg.click("[data-rctool-ics]")
+        dls = dl.value
+        fn = dls.suggested_filename
+        ics_bytes = open(dls.path(), "rb").read()
+        ics_text = ics_bytes.decode("utf-8")
+        parsed = _ics_parse(ics_text)
+        ok(fn == f"genrank-ott-cancel-check-{exp_date}.ics", g, f".ics 파일명 — {fn}")
+        ok(not parsed["errors"], g, f".ics RFC 5545 파싱 오류 0 — {parsed['errors'][:3]}")
+        ok(ics_text.startswith("BEGIN:VCALENDAR\r\n") and ics_text.endswith("END:VCALENDAR\r\n") and b"\r\n" in ics_bytes, g, ".ics BEGIN:VCALENDAR ~ END:VCALENDAR · CRLF")
+        vcal = _find(parsed, "VCALENDAR")
+        tz = _find(parsed, "VTIMEZONE")
+        ev = _find(parsed, "VEVENT")
+        ok(vcal is not None and vcal["props"]["VERSION"][0]["value"] == "2.0" and any(p["value"].startswith("-//GenRank OTT//") for p in vcal["props"].get("PRODID", [])), g, ".ics VERSION 2.0 · PRODID")
+        ok(tz is not None and tz["props"]["TZID"][0]["value"] == "Asia/Seoul", g, ".ics VTIMEZONE Asia/Seoul")
+        ok(ev is not None, g, ".ics VEVENT 존재")
+        if ev:
+            P = ev["props"]
+            dd = exp_date.replace("-", "")
+            ok(P["DTSTART"][0]["value"] == f"{dd}T090000" and P["DTSTART"][0]["params"].get("TZID") == "Asia/Seoul", g, f".ics DTSTART = 점검일 09:00 KST — {P['DTSTART'][0]['value']}")
+            ok(P["DTEND"][0]["value"] == f"{dd}T093000" and P["DTEND"][0]["params"].get("TZID") == "Asia/Seoul", g, f".ics DTEND = 09:30 KST — {P['DTEND'][0]['value']}")
+            ok(P["SUMMARY"][0]["value"] == "OTT 해지 점검 — 디즈니+", g, f".ics SUMMARY — {P['SUMMARY'][0]['value']!r}")
+            import re as _re
+            ok(bool(_re.match(r"^\d{8}T\d{6}Z$", P["DTSTAMP"][0]["value"])), g, f".ics DTSTAMP UTC 형식 — {P['DTSTAMP'][0]['value']}")
+            ok(P["UID"][0]["value"] == f"genrank-ott-cancel-{dd}-disneyplus@layr8x.github.io", g, f".ics UID — {P['UID'][0]['value']}")
+            desc = P["DESCRIPTION"][0]["value"]
+            ok("\\n" in desc and "현재 조합: 티빙 + 디즈니+" in desc and "판정: 연 ₩84" in desc and "처방: 디즈니+" in desc and "https://www.genrank.com/ko-kr" in desc and "https://help.disneyplus.com/ko/article/disneyplus-cancel" in desc, g, f".ics DESCRIPTION — 조합·판정·처방·출처·공식 링크 (접힘 펼침 후 원문) — {desc[:120]!r}")
+            ok(P["URL"][0]["value"] == "https://www.genrank.com/ko-kr", g, ".ics URL = GenRank 출처")
+            alarm = [c for c in ev["children"] if c["type"] == "VALARM"]
+            ok(bool(alarm) and alarm[0]["props"]["ACTION"][0]["value"] == "DISPLAY" and alarm[0]["props"]["TRIGGER"][0]["value"] == "PT0S", g, ".ics VALARM 알림 DISPLAY · PT0S")
+        ok(len(parsed["physical"]) > len(parsed["logical"]) and all(len(x.encode("utf-8")) <= 75 for x in parsed["physical"]), g, f".ics 75옥텟 줄 접기 — 물리 {len(parsed['physical'])} / 논리 {len(parsed['logical'])} 줄")
+        msg1 = js(pg, "() => document.querySelector('[data-rctool-msg]').innerText")
+        ok(f"내려받기 시작 — genrank-ott-cancel-check-{exp_date}.ics" in msg1 and "09:00 KST" in msg1, g, f".ics 내려받기 안내 — {msg1!r}")
+        ok(js(pg, "() => document.querySelectorAll('[download]').length") == 0 and js(pg, "() => document.querySelectorAll('canvas').length") == 0, g, "내려받기 뒤에도 DOM [download]·canvas 0건 (임시 앵커 회수)")
+
+        # 날짜 변경 → 새 날짜로 다시 내려받기 (DTSTART·UID·파일명 반영)
+        pg.fill("[data-rctool-date]", "2027-02-01")
+        pg.wait_for_timeout(300)
+        with pg.expect_download(timeout=8000) as dl2:
+            pg.click("[data-rctool-ics]")
+        dls2 = dl2.value
+        ics2 = open(dls2.path(), "rb").read().decode("utf-8")
+        p2 = _ics_parse(ics2)
+        ev2 = _find(p2, "VEVENT")
+        ok(dls2.suggested_filename == "genrank-ott-cancel-check-2027-02-01.ics" and not p2["errors"], g, f"날짜 변경(2027-02-01) → 파일명·파싱 — {dls2.suggested_filename}")
+        ok(ev2 is not None and ev2["props"]["DTSTART"][0]["value"] == "20270201T090000" and ev2["props"]["DTEND"][0]["value"] == "20270201T093000" and ev2["props"]["UID"][0]["value"] == "genrank-ott-cancel-20270201-disneyplus@layr8x.github.io", g, f"날짜 변경 → DTSTART·DTEND·UID 반영 — {ev2['props']['DTSTART'][0]['value'] if ev2 else None}")
+        ok(ics2 != ics_text, g, "날짜별 .ics 내용 다름")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # H3. 시뮬 활성 → 도구 자동 펼침 · 대상 = 시뮬 해지 OTT · 텍스트·.ics 에 해지 시뮬 반영
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", accept_downloads=True, permissions=["clipboard-read", "clipboard-write"], locale="ko-KR")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "H3·시뮬자동열림"
+        pg.click('[data-sim-toggle="disneyplus"]')
+        pg.wait_for_timeout(700)
+        d = js(pg, """() => { const q = (s) => document.querySelector(s); const t = q('#rcptTools'); return {sim: !!q('.rcpt__sim'), open: q('[data-rcpt-tools]').open, vis: t ? t.offsetParent !== null : false, target: q('[data-rctool-target]') ? q('[data-rctool-target]').textContent.trim() : null, link: q('[data-rctool-link]') ? q('[data-rctool-link]').getAttribute('href') : null, toolH: t ? Math.round(t.getBoundingClientRect().height) : 0}; }""")
+        ok(d["sim"] is True and d["open"] is True and d["vis"] is True and d["toolH"] > 250, g, f"[해지해 보기] → 시뮬 띠 + 해지 실행 도구 자동 펼침 — {d}")
+        ok(d["target"] == "디즈니+" and d["link"] == "https://help.disneyplus.com/ko/article/disneyplus-cancel", g, f"시뮬 대상 = 해지 시뮬 OTT 디즈니+ · 공식 링크 유지 — {d}")
+        exp_sim_text = rc.receipt_text(rc.compute_receipt(DS, PRICING, DEMO_ST), rc.compute_cancel_sim(DS, PRICING, DEMO_ST, ["disneyplus"]))
+        pg.click("[data-rctool-copytext]")
+        pg.wait_for_timeout(500)
+        clip2 = js(pg, "() => navigator.clipboard.readText()")
+        ok(clip2 == exp_sim_text and "해지 시뮬: 디즈니+를 해지하면 연 ₩84,000 절약 · 잃는 AI 1위 0편(없음) · 전체 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000" in clip2 and "교체 처방:" not in clip2, g, f"시뮬 중 텍스트 영수증 — 해지 시뮬 줄 포함 · 교체 처방 줄 없음 — {clip2[:160]!r}")
+        with pg.expect_download(timeout=8000) as dl3:
+            pg.click("[data-rctool-ics]")
+        ics3 = open(dl3.value.path(), "rb").read().decode("utf-8")
+        p3 = _ics_parse(ics3)
+        ev3 = _find(p3, "VEVENT")
+        ok(not p3["errors"] and ev3 is not None and ev3["props"]["SUMMARY"][0]["value"] == "OTT 해지 점검 — 디즈니+" and "해지 시뮬: 디즈니+를 해지하면" in ev3["props"]["DESCRIPTION"][0]["value"], g, ".ics(시뮬) — SUMMARY 디즈니+ · DESCRIPTION 해지 시뮬 줄 · 파싱 오류 0")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # H4. 교체 처방 적용 뒤(넷플릭스 단독) — 대상 = 현재 조합 넷플릭스 · 링크·텍스트·ics 반영
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", accept_downloads=True, permissions=["clipboard-read", "clipboard-write"], locale="ko-KR")
+        errs, bad = [], []
+        pg = open_page(ctx, base, errs, bad)
+        g = "H4·적용뒤"
+        pg.click("[data-swap-apply]")
+        pg.wait_for_timeout(700)
+        pg.click("[data-rctool-toggle]")
+        pg.wait_for_timeout(500)
+        d = js(pg, """() => { const q = (s) => document.querySelector(s); return {open: q('[data-rcpt-tools]').open, target: q('[data-rctool-target]') ? q('[data-rctool-target]').textContent.trim() : null, link: q('[data-rctool-link]') ? q('[data-rctool-link]').getAttribute('href') : null, linkTxt: q('[data-rctool-link]') ? q('[data-rctool-link]').innerText.replace(/\\s+/g, ' ').trim() : null, demo: q('[data-receipt]').dataset.demo, saved: localStorage.getItem('gr-ott:otts')}; }""")
+        ok(d["open"] is True and d["target"] == "넷플릭스" and d["link"] == "https://help.netflix.com/ko/node/407" and "넷플릭스 고객센터 — 해지 방법" in (d["linkTxt"] or ""), g, f"[이 조합 적용하기] → 넷플릭스 단독: 도구 대상 넷플릭스 · 공식 링크 넷플릭스 고객센터 — {d}")
+        ok(d["demo"] == "0" and d["saved"] == '["netflix"]', g, f"적용 뒤 실제 선택으로 저장 — {d['saved']!r}")
+        pg.click("[data-rctool-copytext]")
+        pg.wait_for_timeout(500)
+        clip3 = js(pg, "() => navigator.clipboard.readText()")
+        sl = clip3.split("\n")
+        ok(sl[1] == "현재 조합: 넷플릭스 (월 ₩7,000 · 연 ₩84,000)" and "판정: 편당 ₩280" in clip3 and "파레토 최적: 동일 예산 최강 조합 ✓" in clip3 and "내 영수증: https://layr8x.github.io/genrank-ott/?ott=netflix" in clip3 and "교체 처방:" not in clip3, g, f"적용 뒤 텍스트 영수증 — 넷플릭스 단독 · 편당 ₩280 · 파레토 최적 — {clip3!r}")
+        with pg.expect_download(timeout=8000) as dl4:
+            pg.click("[data-rctool-ics]")
+        ics4 = open(dl4.value.path(), "rb").read().decode("utf-8")
+        p4 = _ics_parse(ics4)
+        ev4 = _find(p4, "VEVENT")
+        ok(not p4["errors"] and ev4 is not None and ev4["props"]["SUMMARY"][0]["value"] == "OTT 해지 점검 — 넷플릭스" and "https://help.netflix.com/ko/node/407" in ev4["props"]["DESCRIPTION"][0]["value"] and ev4["props"]["UID"][0]["value"].endswith("-20270104-netflix@layr8x.github.io"), g, f".ics(넷플릭스) — SUMMARY·공식 링크·UID — {ev4['props']['UID'][0]['value'] if ev4 else None}")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # H5. 구독 없음 — 도구 없음(해지할 OTT 없음) · 복사 버튼은 전체 폭 유지
+        ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        errs, bad = [], []
+        pg = open_page(ctx, base + "?ott=none", errs, bad)
+        g = "H5·구독없음"
+        d = js(pg, """() => { const q = (s) => document.querySelector(s); const c = q('.rcpt__copy'); const a = q('.rcpt__acts'); return {tools: !!q('[data-rcpt-tools]'), copyW: c ? Math.round(c.getBoundingClientRect().width) : null, actsW: a ? Math.round(a.getBoundingClientRect().width) : null, txt: q('.rcpt__copy') ? q('.rcpt__copy').textContent.trim() : null}; }""")
+        ok(d["tools"] is False and d["txt"] == "이 판정 링크 복사" and d["copyW"] == d["actsW"], g, f"구독 없음에는 해지 실행 도구 없음 · 복사 버튼 전체 폭 — {d}")
+        ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+        ctx.close()
+
+        # H6. 부록 주간 탭 「이번 주 한눈에」 — 「7곳 최저 유료」 1줄 (1440 · 390)
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            errs, bad = [], []
+            pg = open_page(ctx, base, errs, bad)
+            g = f"H6·주간한줄{w}"
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(500)
+            pg.click('[data-appx-tab="weekly"]')
+            pg.wait_for_timeout(800)
+            d = js(pg, """() => {
+              const cell = document.querySelector('.weekly .wsum__cell[data-wsum="checked"]');
+              const cs = cell.querySelector('.wsum__cs'); const cv = cell.querySelector('.wsum__cv');
+              const rb = cs.getBoundingClientRect(); const rv = cv.getBoundingClientRect(); const st = getComputedStyle(cs);
+              const cb = cell.getBoundingClientRect();
+              return {txt: cs.textContent.trim(), ws: st.whiteSpace, h: Math.round(rb.height * 10) / 10, w: Math.round(rb.width), sw: cs.scrollWidth, cw: cs.clientWidth,
+                rects: cs.getClientRects().length, top: Math.round(rb.top), bottom: Math.round(rb.bottom), cvb: Math.round(rv.bottom), cvTop: Math.round(rv.top),
+                cellW: Math.round(cb.width), cellSW: cell.scrollWidth, cellCW: cell.clientWidth, cellH: Math.round(cb.height),
+                cvTxt: cv.textContent.trim(), fs: parseFloat(st.fontSize)};
+            }""")
+            ok(d["txt"] == "7곳 최저 유료" and d["cvTxt"] == "2027-01-01", g, f"요금 기준일 칸 문구 — {d['cvTxt']!r} / {d['txt']!r}")
+            ok(d["ws"] == "nowrap" and d["rects"] == 1 and d["h"] <= 16 and d["sw"] <= d["cw"] + 1, g, f"「7곳 최저 유료」 한 줄 표시 — nowrap {d['ws']} · 상자 {d['rects']}개 · 높이 {d['h']}px ≤ 16 · 넘침 {d['sw']}/{d['cw']} · 글자 {d['fs']}px")
+            ok(d["cellSW"] <= d["cellCW"] + 1, g, f"칸 가로 넘침 0 — cell scroll {d['cellSW']} ≤ {d['cellCW']}")
+            if w >= 768:
+                ok(d["top"] >= d["cvb"] - 1, g, f"「7곳 최저 유료」가 값 아래 자기 줄에 온전히 (top {d['top']} ≥ 값 bottom {d['cvb']}) — 값 옆에서 쪼개지지 않는다")
+            ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
+            ctx.close()
+
         # ── E. 정적 검사 ──
         g = "E·정적"
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
         ok('id="h1"' in idx and "<h1 class=\"hx__h1\" id=\"h1\">내 OTT 해지 영수증</h1>" in idx, g, "SSR h1 「내 OTT 해지 영수증」")
         ok('data-receipt data-mode="selected" data-demo="1"' in idx and 'data-kind="partial_waste" data-tone="danger"' in idx, g, "SSR 첫 화면 — 예시(티빙+디즈니+) · 부분 낭비(danger)")
         ok("₩84,000" in idx and "낭비" in idx and "AI 추천 0편 OTT 1곳 해지 가능" in idx, g, "SSR 영수증 — 연 ₩84,000 낭비")
-        ok("data-rcpt-demo" in idx and "예시 미리보기" in idx and "저장 안 함" in idx and 'data-rcpt-status data-save="demo"' in idx, g, "SSR v13.2 저장 상태 띠 — 예시 미리보기 · 저장 안 함")
+        ok("data-rcpt-demo" in idx and "<b>예시 조합</b> 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" in idx and "저장 안 함" not in idx and 'data-rcpt-status data-save="demo"' in idx and 'title="예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다"' in idx, g, "SSR v13.4 저장 상태 띠 — 예시 조합 · 내 OTT를 고르면 자동 저장 (+ 실제 동작 title)")
+        ok('<div class="rcpt__acts rcpt__acts--pair"><button type="button" class="rcpt__copy" id="copyOttLink" data-receipt-copy>이 판정 링크 복사</button><details class="rcpt__tools" data-rcpt-tools>' in idx, g, "SSR v13.4 액션 줄 — [이 판정 링크 복사] + [해지 실행 도구] 접이식 details 한 줄")
+        ok(idx.count('data-rctool-check="') == 4 and 'data-rctool-prog aria-live="polite">확인 0/4<' in idx and 'data-rctool-target>디즈니+<' in idx and 'data-rctool-targets="disneyplus"' in idx, g, "SSR v13.4 해지 실행 도구 — 체크박스 4 · 확인 0/4 · 대상 디즈니+")
+        ok('href="https://help.disneyplus.com/ko/article/disneyplus-cancel" target="_blank" rel="noopener noreferrer" data-rctool-link="disneyplus">디즈니+ 고객센터 — 멤버십 취소 안내' in idx, g, "SSR v13.4 공식 해지 안내 링크 — 디즈니+ 고객센터")
+        ok('data-rctool-date value="' in idx and 'aria-label="해지 점검일"' in idx and 'data-rctool-copytext>이 판정 텍스트로 복사<' in idx and 'data-rctool-ics>캘린더 알림 .ics<' in idx, g, "SSR v13.4 점검일 입력 · 텍스트 복사 · .ics 버튼")
+        ok(idx.count('data-rcpt-tools') == 1 and idx.count('rcpt__acts--pair') == 1, g, "SSR v13.4 해지 실행 도구 1개 · 페어 액션 줄 1개")
+        ok("7곳 최저 유료" in idx and idx.count("7곳 최저 유료") >= 1, g, "SSR 「7곳 최저 유료」 (주간 탭 요약) 유지")
         ok('data-rcpt-saved' not in idx and "gr-ott:last_receipt" not in idx, g, "SSR 예시에는 저장 행 없음")
         ok('data-rcpt-wow data-count="4" data-jump="weekly" data-work="earth-arcade" data-dir="up" data-delta="2"' in idx and '>이번 주 내 OTT 변동:</span> <b class="rcpt__wowc tabular">4편 순위 이동</b>' in idx and '>▲</b> 지구마불 세계여행 <b class="rcpt__wowd tabular">+2</b>' in idx, g, "SSR v13.2 내 OTT 변동 띠 — 4편 순위 이동 · ▲ 지구마불 세계여행 +2")
         ok('data-rcpt-refresh>↻ 매주 월요일 06:00 자동 갱신</span>' in idx and 'class="rcpt__refresh"' not in idx, g, "SSR v13.2 자동 갱신 — 띠 안으로 이동(발바닥 별도 줄 0)")
@@ -1047,7 +1371,7 @@ def main() -> int:
     total = len(results)
     failed = [r for r in results if not r["ok"]]
     out = {
-        "version": "v13.3", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
+        "version": "v13.4", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "passed": passed, "total": total,
         "failed": [f"{r['group']} · {r['msg']}" for r in failed], "results": results,
     }
     rep_path = ROOT / "docs/screenshots/audit-v13-report.json"

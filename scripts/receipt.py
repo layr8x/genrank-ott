@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import json
 import math
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -688,9 +689,11 @@ def status_html(m: dict, demo: bool = False, cmp: dict | None = None) -> str:
     · 실제 선택이면 「✓ 이 브라우저에 저장됨 · 지난번 … → 지금 …」 (gr-ott:last_receipt 비교)
     · 두 번째 줄 = 이번 주 내 OTT 변동(WoW) — 누르면 부록 주간 탭 #wow 로 이동"""
     if demo:
+        # v13.4 — 「저장 안 함」 대신 실제 동작을 긍정적으로: 예시 조합은 저장하지 않고, 내 OTT를 고르면 이 브라우저에 자동 저장.
         saved = (
-            '<p class="rcpt__saved rcpt__saved--demo" data-rcpt-demo>'
-            '<b>예시 미리보기</b> 티빙+디즈니+ 구독 중 가정 — 저장 안 함</p>'
+            '<p class="rcpt__saved rcpt__saved--demo" data-rcpt-demo '
+            'title="예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다">'
+            '<b>예시 조합</b> 티빙+디즈니+ · 내 OTT를 고르면 자동 저장</p>'
         )
         kind = "demo"
     else:
@@ -771,11 +774,17 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
         '<button type="button" class="rcpt__copy" id="copyOttLink" data-receipt-copy>이 판정 링크 복사</button>'
         if m["mode"] != "empty" else ""
     )
+    # v13.4 — 바닥 액션 줄: [이 판정 링크 복사] + [해지 실행 도구 ▾ details] 를 한 줄(36px)에 나란히.
+    #   접힌 summary 가 복사 버튼과 같은 높이를 나눠 쓰므로 첫 화면 높이는 그대로다.
+    tools = tools_html(m, sim)
+    acts_block = ""
+    if copy_btn or tools:
+        acts_block = '<div class="rcpt__acts' + (" rcpt__acts--pair" if tools else "") + '">' + copy_btn + tools + '</div>'
     foot = (
         '<footer class="rcpt__foot">'
         + bars
         + f'<p class="rcpt__src">출처: <a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
-        + copy_btn
+        + acts_block
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'
     )
@@ -901,6 +910,254 @@ def pareto_html(m: dict) -> str:
         '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>'
         f'<p class="rcpt__pareto-chain">{_e(chain)}</p>'
         f'<div class="rcpt__pareto-list" role="group" aria-label="예산별 파레토 최적 조합 — 누르면 영수증에 적용">{"".join(btns)}</div>'
+        '</details>'
+    )
+
+
+# ══════════════════════════════════════════════════════════════════════════
+# v13.4 — 해지 실행 도구: 체크리스트 · 공식 해지 안내 링크 · 텍스트 영수증 · .ics 점검 알림
+# web/src/receipt.js 의 같은 이름 함수와 규칙·문장이 같다 (verify_receipt.py 가 교차 검산).
+# ══════════════════════════════════════════════════════════════════════════
+
+# 공식 해지 안내·멤버십 페이지 — 2027-01-01 직접 열어 확인한 URL 만 싣는다 (추정 URL 금지).
+CANCEL_LINKS = {
+    "netflix": {"name": "넷플릭스", "label": "넷플릭스 고객센터 — 해지 방법", "url": "https://help.netflix.com/ko/node/407"},
+    "tving": {"name": "티빙", "label": "티빙 고객센터 — 이용권 해지·철회 방법 안내", "url": "https://www.tving.com/help/notice/137039"},
+    "coupangplay": {"name": "쿠팡플레이", "label": "쿠팡 뉴스룸 — 와우 멤버십 해지 안내", "url": "https://news.coupang.com/archives/64216/"},
+    "wavve": {"name": "웨이브", "label": "웨이브 고객센터 — 자동결제 해지 방법", "url": "https://www.wavve.com/customer/faq?faqId=3872"},
+    "disneyplus": {"name": "디즈니+", "label": "디즈니+ 고객센터 — 멤버십 취소 안내", "url": "https://help.disneyplus.com/ko/article/disneyplus-cancel"},
+    "watcha": {"name": "왓챠", "label": "왓챠 고객센터 — 구독 해지 방법", "url": "https://help.watcha.com/hc/ko/articles/31326576396825"},
+    "laftel": {"name": "라프텔", "label": "라프텔 고객센터 — 멤버십 해지", "url": "https://help.laftel.net/hc/ko/articles/6011133529231"},
+}
+
+# 해지 전 확인 체크리스트 — localStorage(gr-ott:cancel_check) 에 유지
+CANCEL_CHECKLIST = [
+    {"id": "watch", "text": "시청 중인 작품·남은 회차 마무리", "sub": "다운로드해 둔 콘텐츠 포함"},
+    {"id": "billing", "text": "다음 결제일 확인", "sub": "결제일 전에 해지하면 다음 달 청구가 없어요"},
+    {"id": "profile", "text": "프로필·시청 기록·찜 목록 백업", "sub": "재가입하면 초기화될 수 있어요"},
+    {"id": "contract", "text": "연간 약정·할인 위약금 확인", "sub": "해지 전에 약정·할인 조건부터 보기"},
+]
+
+PUBLIC_SITE_URL = "https://layr8x.github.io/genrank-ott/"
+CHECK_KEY_STORE = "gr-ott:cancel_check"
+ICS_HOUR = "0900"
+ICS_END_HOUR = "0930"
+
+
+def cancel_targets(m: dict, sim: dict | None = None) -> list[str]:
+    """해지 실행 대상 — 시뮬 중이면 그 해지 대상, 아니면 AI 추천 0편(낭비) OTT, 둘 다 없으면 현재 조합 전체."""
+    if not m or m.get("mode") != "selected":
+        return []
+    if sim and sim.get("cancel"):
+        return [k for k in m["otts"] if k in set(sim["cancel"])]
+    if m.get("waste_keys"):
+        return list(m["waste_keys"])
+    return list(m["otts"])
+
+
+def _plain_spaces(s) -> str:
+    return str(s if s is not None else "").replace("\u00a0", " ")
+
+
+def receipt_text(m: dict, sim: dict | None = None, origin: str = PUBLIC_SITE_URL) -> str:
+    """v13.4 — 「이 판정 텍스트로 복사」에 담기는 깔끔한 요약 영수증 (단톡방·메모 붙여넣기용)."""
+    if not m or m.get("mode") == "empty":
+        return ""
+    week = m.get("week_label") or ""
+    lines = [f"내 OTT 해지 영수증 · GenRank.com {week}"]
+    if m["mode"] == "none":
+        lines.append("현재 조합: 구독 없음 (월 ₩0)")
+    else:
+        names = " + ".join(it["name"] for it in m["items"])
+        lines.append(f"현재 조합: {names} (월 {won(m['monthly'])} · 연 {won(m['yearly'])})")
+    if sim and sim.get("cancel"):
+        sh = sim["headline"]
+        lines.append(_plain_spaces(
+            f"해지 시뮬: {sim['what']} {sh['lead']} {sh['value']} {sh['tail']} · 잃는 AI 1위 {sim['lost_top1']}편({sim['lost_line']}) · 전체 {sim['all_line']} · 해지 후 {sim['after_line']}"
+        ))
+    h = m.get("headline")
+    if h:
+        tail = f" {h['tail']}" if h.get("tail") else ""
+        lines.append(_plain_spaces(f"판정: {h['lead']} {h['value']}{tail}"))
+    if m.get("prescription"):
+        lines.append(_plain_spaces(f"처방: {m['prescription']}"))
+    if not (sim and sim.get("cancel")):
+        if m["mode"] == "selected" and m.get("swap"):
+            lines.append(_plain_spaces(f"교체 처방: {m['swap']['text']}"))
+        elif m["mode"] == "selected" and m.get("pareto_optimal"):
+            lines.append(_plain_spaces(f"파레토 최적: {m['pareto_text']}"))
+        elif m["mode"] == "selected" and m.get("save_first"):
+            sf = m["save_first"]
+            lines.append(_plain_spaces(f"{sf['label']}: {sf['text']}"))
+    lines.append(f"출처: GenRank.com {week} · {GENRANK_SOURCE_URL}")
+    q = "none" if m["mode"] == "none" else ",".join(m["otts"])
+    if q:
+        lines.append(f"내 영수증: {origin}?ott={q}")
+    return "\n".join(lines)
+
+
+def _as_utc(now) -> datetime:
+    if now is None:
+        return datetime.now(timezone.utc)
+    if isinstance(now, datetime):
+        return now.astimezone(timezone.utc) if now.tzinfo else now.replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(str(now).replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
+def default_check_date(now=None) -> str:
+    """v13.4 — 해지 점검일 기본값: 오늘(KST) 기준 다음 월요일 YYYY-MM-DD (월요일이면 7일 뒤)."""
+    kst = _as_utc(now) + timedelta(hours=9)
+    wd = kst.weekday()  # 0=월 … 6=일
+    add = (7 - wd) % 7
+    if add == 0:
+        add = 7
+    return (kst + timedelta(days=add)).date().isoformat()
+
+
+def normalize_check_date(s) -> str:
+    t = str(s if s is not None else "").strip()
+    if len(t) != 10 or t[4] != "-" or t[7] != "-":
+        return ""
+    y, mo, da = t[0:4], t[5:7], t[8:10]
+    if not (y.isdigit() and mo.isdigit() and da.isdigit()):
+        return ""
+    try:
+        d = datetime(int(y), int(mo), int(da))  # noqa: DTZ - 날짜만 검증
+    except ValueError:
+        return ""
+    return f"{d.year:04d}-{d.month:02d}-{d.day:02d}"
+
+
+def ics_escape(s) -> str:
+    t = str(s if s is not None else "")
+    t = t.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+    return t.replace("\r\n", "\\n").replace("\n", "\\n")
+
+
+def ics_fold(line: str) -> str:
+    """RFC 5545 §3.1 — 한 줄은 75옥텟 이하, 넘치면 CRLF + 공백 1개로 이어 쓴다."""
+    out: list[str] = []
+    cur = ""
+    cur_bytes = 0
+    for ch in line:
+        b = len(ch.encode("utf-8"))
+        limit = 75 if not out else 74
+        if cur_bytes + b > limit:
+            out.append(cur)
+            cur = ch
+            cur_bytes = b
+        else:
+            cur += ch
+            cur_bytes += b
+    out.append(cur)
+    return "\r\n ".join(out)
+
+
+def ics_filename(date: str) -> str:
+    return f"genrank-ott-cancel-check-{date}.ics"
+
+
+def ics_content(m: dict, sim: dict | None = None, date: str | None = None, now=None) -> str:
+    """v13.4 — RFC 5545 .ics (VTIMEZONE Asia/Seoul + VEVENT + VALARM). 09:00–09:30 KST."""
+    date = normalize_check_date(date) or default_check_date(now)
+    stamp = _as_utc(now).strftime("%Y%m%dT%H%M%SZ")
+    targets = cancel_targets(m, sim)
+    names = [CANCEL_LINKS[k]["name"] if k in CANCEL_LINKS else k for k in targets]
+    title = f"OTT 해지 점검 — {'·'.join(names)}" if targets else "OTT 구독 점검"
+    d = date.replace("-", "")
+    desc_lines = [receipt_text(m, sim, PUBLIC_SITE_URL)]
+    for k in targets:
+        l = CANCEL_LINKS.get(k)
+        if l:
+            desc_lines.append(f"공식 안내: {l['label']} {l['url']}")
+    desc_lines.append(f"점검일 {date} 09:00 KST — 해지는 각 OTT 공식 앱·웹에서 직접 진행해요.")
+    desc = "\n".join(desc_lines)
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//GenRank OTT//Cancel Check//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE",
+        "TZID:Asia/Seoul",
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0900",
+        "TZOFFSETTO:+0900",
+        "TZNAME:KST",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        f"UID:genrank-ott-cancel-{d}-{'-'.join(targets) or 'all'}@layr8x.github.io",
+        f"DTSTAMP:{stamp}",
+        f"DTSTART;TZID=Asia/Seoul:{d}T{ICS_HOUR}00",
+        f"DTEND;TZID=Asia/Seoul:{d}T{ICS_END_HOUR}00",
+        f"SUMMARY:{ics_escape(title)}",
+        f"DESCRIPTION:{ics_escape(desc)}",
+        f"URL:{GENRANK_SOURCE_URL}",
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        f"DESCRIPTION:{ics_escape(title)}",
+        "TRIGGER:PT0S",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+    ]
+    return "\r\n".join(ics_fold(x) for x in lines) + "\r\n"
+
+
+def tools_html(m: dict, sim: dict | None = None, default_date: str | None = None) -> str:
+    """v13.4 — 영수증 바닥 [이 판정 링크 복사] 옆 「해지 실행 도구」 접이식 details (기본 닫힘).
+    web/src/HeroApp.jsx ActionTools 와 같은 DOM·문장. 펼치면 체크리스트 · 공식 안내 링크 · 텍스트 복사 · .ics.
+    selected 상태가 아니면(빈 상태·구독 없음) 아예 없다."""
+    targets = cancel_targets(m, sim)
+    if m.get("mode") != "selected" or not targets:
+        return ""
+    date = normalize_check_date(default_date) or default_check_date()
+    names = [CANCEL_LINKS[k]["name"] if k in CANCEL_LINKS else k for k in targets]
+    tgt = "·".join(names)
+    items = []
+    for i, c in enumerate(CANCEL_CHECKLIST):
+        items.append(
+            f'<li class="rctool__item"><label class="rctool__lab">'
+            f'<input type="checkbox" class="rctool__cb" data-rctool-check="{c["id"]}">'
+            f'<span class="rctool__tx"><b class="rctool__tt">{_e(c["text"])}</b><small class="rctool__ts">{_e(c["sub"])}</small></span>'
+            f'</label></li>'
+        )
+    links = []
+    for k in targets:
+        l = CANCEL_LINKS.get(k)
+        if l:
+            links.append(
+                f'<a class="rctool__a" href="{_e(l["url"])}" target="_blank" rel="noopener noreferrer" data-rctool-link="{_e(k)}">{_e(l["label"])} <span aria-hidden="true">↗</span></a>'
+            )
+    link_html = '<span class="rctool__linksp" aria-hidden="true"> · </span>'.join(links)
+    return (
+        '<details class="rcpt__tools" data-rcpt-tools>'
+        '<summary class="rcpt__toolbtn" data-rctool-toggle aria-controls="rcptTools">'
+        '<span class="rcpt__toolk">해지 실행 도구</span>'
+        '<span class="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>'
+        '<svg class="rcpt__toolchev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">'
+        '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        '</summary>'
+        f'<div class="rctool" id="rcptTools" data-rctool data-rctool-targets="{_e(",".join(targets))}" role="group" aria-label="해지 실행 도구">'
+        '<div class="rctool__head">'
+        '<p class="rctool__k">해지 전 확인<span class="rctool__prog" data-rctool-prog aria-live="polite">확인 0/4</span></p>'
+        f'<p class="rctool__t">대상 <b data-rctool-target>{_e(tgt)}</b></p>'
+        '</div>'
+        f'<ol class="rctool__list" aria-label="해지 전 확인 체크리스트">{"".join(items)}</ol>'
+        f'<p class="rctool__link"><span class="rctool__linkk">공식 안내</span>{link_html}</p>'
+        '<div class="rctool__acts">'
+        '<button type="button" class="rctool__btn rctool__btn--ink" data-rctool-copytext>이 판정 텍스트로 복사</button>'
+        '<div class="rctool__ics">'
+        '<label class="rctool__dl" for="rctoolDate">점검일</label>'
+        f'<input type="date" class="rctool__date" id="rctoolDate" data-rctool-date value="{_e(date)}" aria-label="해지 점검일">'
+        '<button type="button" class="rctool__btn" data-rctool-ics>캘린더 알림 .ics</button>'
+        '</div>'
+        '</div>'
+        '<p class="rctool__msg" data-rctool-msg role="status" aria-live="polite"></p>'
+        '<p class="rctool__note">해지는 각 OTT 공식 앱·웹에서 직접 진행해요. 캘린더 알림은 내려받은 .ics 파일을 캘린더 앱에서 열어 추가하면 점검일 09:00(KST)에 울려요.</p>'
+        '</div>'
         '</details>'
     )
 

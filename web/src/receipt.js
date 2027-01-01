@@ -580,3 +580,189 @@ export function computeCancelSim(ds, pricing, st, cancelKeys) {
     headline: {lead: '연', value: won(savedYearly), tail: '절약'},
   };
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v13.4 — 해지 실행 도구: 체크리스트 · 공식 해지 안내 링크 · 텍스트 영수증 · .ics 점검 알림
+   scripts/receipt.py 의 같은 이름 함수와 규칙·문장이 같다 (verify_receipt.py 가 교차 검산).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 공식 해지 안내·멤버십 페이지 — 2027-01-01 직접 열어 확인한 URL 만 싣는다 (추정 URL 금지).
+   watcha·laftel 고객센터는 국가별 접속 차단/봇 확인 뒤 정상 200 으로 열렸다. */
+export const CANCEL_LINKS = {
+  netflix: {name: '넷플릭스', label: '넷플릭스 고객센터 — 해지 방법', url: 'https://help.netflix.com/ko/node/407'},
+  tving: {name: '티빙', label: '티빙 고객센터 — 이용권 해지·철회 방법 안내', url: 'https://www.tving.com/help/notice/137039'},
+  coupangplay: {name: '쿠팡플레이', label: '쿠팡 뉴스룸 — 와우 멤버십 해지 안내', url: 'https://news.coupang.com/archives/64216/'},
+  wavve: {name: '웨이브', label: '웨이브 고객센터 — 자동결제 해지 방법', url: 'https://www.wavve.com/customer/faq?faqId=3872'},
+  disneyplus: {name: '디즈니+', label: '디즈니+ 고객센터 — 멤버십 취소 안내', url: 'https://help.disneyplus.com/ko/article/disneyplus-cancel'},
+  watcha: {name: '왓챠', label: '왓챠 고객센터 — 구독 해지 방법', url: 'https://help.watcha.com/hc/ko/articles/31326576396825'},
+  laftel: {name: '라프텔', label: '라프텔 고객센터 — 멤버십 해지', url: 'https://help.laftel.net/hc/ko/articles/6011133529231'},
+};
+
+/* 해지 전 확인 체크리스트 — localStorage(gr-ott:cancel_check) 에 유지 */
+export const CANCEL_CHECKLIST = [
+  {id: 'watch', text: '시청 중인 작품·남은 회차 마무리', sub: '다운로드해 둔 콘텐츠 포함'},
+  {id: 'billing', text: '다음 결제일 확인', sub: '결제일 전에 해지하면 다음 달 청구가 없어요'},
+  {id: 'profile', text: '프로필·시청 기록·찜 목록 백업', sub: '재가입하면 초기화될 수 있어요'},
+  {id: 'contract', text: '연간 약정·할인 위약금 확인', sub: '해지 전에 약정·할인 조건부터 보기'},
+];
+
+export const PUBLIC_SITE_URL = 'https://layr8x.github.io/genrank-ott/';
+export const CHECK_KEY_STORE = 'gr-ott:cancel_check';
+export const ICS_HOUR = '0900';
+export const ICS_END_HOUR = '0930';
+
+/* 해지 실행 대상 — 시뮬 중이면 그 해지 대상, 아니면 AI 추천 0편(낭비) OTT, 둘 다 없으면 현재 조합 전체. */
+export function cancelTargets(m, sim) {
+  if (!m || m.mode !== 'selected') return [];
+  if (sim && Array.isArray(sim.cancel) && sim.cancel.length) {
+    return m.otts.filter((k) => sim.cancel.indexOf(k) >= 0);
+  }
+  if (m.waste_keys && m.waste_keys.length) return m.waste_keys.slice();
+  return m.otts.slice();
+}
+
+function plainSpaces(s) {
+  return String(s == null ? '' : s).replace(/\u00A0/g, ' ');
+}
+
+/* v13.4 — 「이 판정 텍스트로 복사」에 담기는 깔끔한 요약 영수증 (단톡방·메모 붙여넣기용).
+   현재 조합 · 연 낭비액/절약액 판정 · 처방 · (시뮬/교체/파레토/해지 절약 우선) · GenRank 출처 URL · 내 영수증 URL. */
+export function receiptText(m, sim, opts) {
+  if (!m || m.mode === 'empty') return '';
+  const o = opts || {};
+  const origin = o.origin || PUBLIC_SITE_URL;
+  const week = m.week_label || '';
+  const lines = [`내 OTT 해지 영수증 · GenRank.com ${week}`];
+  if (m.mode === 'none') {
+    lines.push('현재 조합: 구독 없음 (월 ₩0)');
+  } else {
+    lines.push(`현재 조합: ${m.items.map((it) => it.name).join(' + ')} (월 ${won(m.monthly)} · 연 ${won(m.yearly)})`);
+  }
+  if (sim && sim.cancel && sim.cancel.length) {
+    const sh = sim.headline;
+    lines.push(plainSpaces(`해지 시뮬: ${sim.what} ${sh.lead} ${sh.value} ${sh.tail} · 잃는 AI 1위 ${sim.lost_top1}편(${sim.lost_line}) · 전체 ${sim.all_line} · 해지 후 ${sim.after_line}`));
+  }
+  if (m.headline) {
+    const h = m.headline;
+    lines.push(plainSpaces(`판정: ${h.lead} ${h.value}${h.tail ? ' ' + h.tail : ''}`));
+  }
+  if (m.prescription) lines.push(plainSpaces(`처방: ${m.prescription}`));
+  if (!(sim && sim.cancel && sim.cancel.length)) {
+    if (m.mode === 'selected' && m.swap) lines.push(plainSpaces(`교체 처방: ${m.swap.text}`));
+    else if (m.mode === 'selected' && m.pareto_optimal) lines.push(plainSpaces(`파레토 최적: ${m.pareto_text}`));
+    else if (m.mode === 'selected' && m.save_first) lines.push(plainSpaces(`${m.save_first.label}: ${m.save_first.text}`));
+  }
+  lines.push(`출처: GenRank.com ${week} · ${GENRANK_SOURCE_URL}`);
+  const q = m.mode === 'none' ? 'none' : m.otts.join(',');
+  if (q) lines.push(`내 영수증: ${origin}?ott=${q}`);
+  return lines.join('\n');
+}
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/* v13.4 — 해지 점검일 기본값: 오늘(KST) 기준 「다음 월요일」 YYYY-MM-DD (월요일이면 7일 뒤). */
+export function defaultCheckDate(now) {
+  const t = now ? new Date(now) : new Date();
+  const kst = new Date(t.getTime() + 9 * 3600 * 1000);
+  const wd = kst.getUTCDay(); /* 0=일 … 6=토 */
+  let add = (8 - wd) % 7;
+  if (add === 0) add = 7;
+  const d = new Date(kst.getTime() + add * 86400000);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+export function normalizeCheckDate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? '' : s).trim());
+  if (!m) return '';
+  const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+  const dt = new Date(Date.UTC(y, mo - 1, da));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return '';
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
+function icsEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n');
+}
+
+/* RFC 5545 §3.1 — 한 줄은 75옥텟 이하, 넘치면 CRLF + 공백 1개로 이어 쓴다. UTF-8 글자 중간은 자르지 않는다. */
+function icsFold(line) {
+  const s = String(line);
+  const out = [];
+  let cur = '';
+  let curBytes = 0;
+  for (const ch of s) {
+    const b = new TextEncoder().encode(ch).length;
+    const limit = out.length === 0 ? 75 : 74;
+    if (curBytes + b > limit) {
+      out.push(cur);
+      cur = ch;
+      curBytes = b;
+    } else {
+      cur += ch;
+      curBytes += b;
+    }
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+export function icsFilename(date) {
+  return `genrank-ott-cancel-check-${date}.ics`;
+}
+
+/* v13.4 — RFC 5545 .ics (VTIMEZONE Asia/Seoul + VEVENT + VALARM). 09:00–09:30 KST.
+   parse 로 되읽어 검증한다 (audit_v13 · verify_receipt.py). */
+export function icsContent(m, sim, opts) {
+  const o = opts || {};
+  const date = normalizeCheckDate(o.date) || defaultCheckDate(o.now);
+  const nowD = o.now ? new Date(o.now) : new Date();
+  const stamp = `${nowD.getUTCFullYear()}${pad2(nowD.getUTCMonth() + 1)}${pad2(nowD.getUTCDate())}T${pad2(nowD.getUTCHours())}${pad2(nowD.getUTCMinutes())}${pad2(nowD.getUTCSeconds())}Z`;
+  const targets = cancelTargets(m, sim);
+  const names = targets.map((k) => (CANCEL_LINKS[k] ? CANCEL_LINKS[k].name : k));
+  const title = targets.length ? `OTT 해지 점검 — ${names.join('·')}` : 'OTT 구독 점검';
+  const d = date.replace(/-/g, '');
+  const body = receiptText(m, sim, {origin: PUBLIC_SITE_URL});
+  const descLines = [body];
+  targets.forEach((k) => {
+    const l = CANCEL_LINKS[k];
+    if (l) descLines.push(`공식 안내: ${l.label} ${l.url}`);
+  });
+  descLines.push(`점검일 ${date} 09:00 KST — 해지는 각 OTT 공식 앱·웹에서 직접 진행해요.`);
+  const desc = descLines.join('\n');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//GenRank OTT//Cancel Check//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Seoul',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:+0900',
+    'TZOFFSETTO:+0900',
+    'TZNAME:KST',
+    'END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    `UID:genrank-ott-cancel-${d}-${targets.join('-') || 'all'}@layr8x.github.io`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=Asia/Seoul:${d}T${ICS_HOUR}00`,
+    `DTEND;TZID=Asia/Seoul:${d}T${ICS_END_HOUR}00`,
+    `SUMMARY:${icsEscape(title)}`,
+    `DESCRIPTION:${icsEscape(desc)}`,
+    `URL:${GENRANK_SOURCE_URL}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEscape(title)}`,
+    'TRIGGER:PT0S',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}

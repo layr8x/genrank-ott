@@ -3240,3 +3240,119 @@ table.bias thead th, table.bias td b, table.bias td small { letter-spacing: 0.01
   .hx .rcpt__pareto { margin-top: 12px; }
   .hx .rcpt__pareto-sum { padding: 6px 10px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v13.4 — ① 해지 실행 도구(영수증 바닥 접이식 details) · ②「7곳 최저 유료」 1줄
+           ③ 390×844 하단 여유 ≥ 16px (첫 화면 높이 변화 0 — 접힌 도구는 복사 버튼과 같은 줄)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 바닥 액션 줄: [이 판정 링크 복사] + [해지 실행 도구 ▾] 가 한 줄(복사 버튼 높이 그대로)을 반씩 ── */
+/* 한 줄 flex: [복사 버튼 flex 1][details flex 1]. 닫히면 summary 가 복사 버튼과 같은 높이를 나눠 써 첫 화면 높이 변화 0.
+   펼치면 details 안 .rctool 이 두 칸 폭(200% + gap)으로 왼쪽 칸까지 거슬러 올라가 액션 줄 전체 폭을 쓴다 (종이 안, 흐름 안). */
+.hx .rcpt__acts { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 6px; margin-top: 9px; }
+.hx .rcpt__acts > .rcpt__copy { flex: 1 1 0; min-width: 0; margin-top: 0; }
+.hx .rcpt__tools { flex: 1 1 0; min-width: 0; }
+.hx .rcpt__acts--pair > .rcpt__copy, .hx .rcpt__acts--pair > .rcpt__tools { flex: 0 0 calc(50% - 3px); }  /* 두 칸 정확히 반씩 — 펼친 .rctool 의 200% 계산이 액션 줄 전체 폭과 일치 */
+.hx .rcpt__toolbtn {
+  display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 38px; padding: 0 6px;
+  border: 1.5px solid #141416; border-radius: 6px; background: transparent; color: #141416;
+  font-family: "Pretendard", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+  cursor: pointer; list-style: none; box-shadow: inset 0 0 0 1px rgba(20, 20, 22, 0.06);
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.hx .rcpt__toolbtn::-webkit-details-marker { display: none; }
+.hx .rcpt__toolbtn:hover { background: #141416; color: #F3EFE6; }
+.hx .rcpt__toolbtn:focus-visible { outline: 2px solid #141416; outline-offset: 2px; }
+.hx .rcpt__toolk { font-weight: 800; }
+.hx .rcpt__toolv { display: none; font-size: 9px; font-weight: 600; color: #6A6D73; letter-spacing: 0.01em; }
+.hx .rcpt__toolbtn:hover .rcpt__toolv { color: #C9C5BC; }
+.hx .rcpt__toolchev { flex: none; transition: transform 0.2s var(--ease-standard, ease); }
+.hx .rcpt__tools[open] .rcpt__toolchev { transform: rotate(180deg); }
+.hx .rcpt__tools[open] .rcpt__toolbtn { background: #141416; color: #F3EFE6; }
+.hx .rcpt__tools[open] .rcpt__toolv { color: #C9C5BC; }
+.hx .rcpt__tools:not([open]) > .rctool { display: none; }
+.hx .rcpt__tools[open] > .rctool { width: calc(200% + 6px); margin-left: calc(-100% - 6px); }
+@media (min-width: 768px) { .hx .rcpt__toolv { display: inline; } }
+/* summary 높이 = 같은 줄 [이 판정 링크 복사] 버튼 높이 (브레이크포인트별) — 닫힘 높이 변화 0 */
+@media (max-width: 767px) { .hx .rcpt__toolbtn { height: 36px; } }
+@media (min-width: 768px) { .hx .rcpt__toolbtn { height: 36px; } }
+@media (min-width: 768px) and (max-height: 860px) { .hx .rcpt__toolbtn { height: 32px; } }
+@media (max-width: 360px) and (max-height: 740px) { .hx .rcpt__toolbtn { height: 30px; } }
+
+/* ── ① 펼친 도구 본문 — 영수증 감열지 톤(아이보리·잉크 #141416) ── */
+.hx .rctool {
+  margin-top: 6px; padding: 9px 10px 9px; border: 1px solid rgba(20, 20, 22, 0.3); border-radius: 6px;
+  background: rgba(255, 255, 255, 0.34); text-align: left;
+  font-family: "Pretendard", sans-serif; color: #141416; letter-spacing: 0;
+}
+.rctool__head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }
+.rctool__k { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: -0.005em; color: #141416; }
+.rctool__prog { display: inline-flex; align-items: center; height: 17px; padding: 0 6px; border-radius: 999px; background: #141416; color: #F3EFE6; font-size: 8.5px; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; }
+.rctool__t { font-size: 10px; font-weight: 700; color: #5B5E64; white-space: nowrap; }
+.rctool__t b { font-weight: 800; color: #141416; }
+.rctool__list { list-style: none; margin: 7px 0 0; padding: 7px 0 0; border-top: 1px dashed rgba(20, 20, 22, 0.32); display: grid; gap: 1px; }
+.rctool__item { min-width: 0; }
+.rctool__lab { display: flex; align-items: flex-start; gap: 7px; padding: 4px 0; cursor: pointer; }
+/* 체크박스: 다크 테마 네이티브(어두운 채움) 대신 감열지 톤 자체 도형 — 빈 칸은 종이색 빈 사각형, 체크하면 잉크 칠 + 아이보리 ✓ */
+.rctool__cb { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 15px; height: 15px; margin: 2px 0 0; border: 1.5px solid #141416; border-radius: 3px; background: #FBF8F1; cursor: pointer; }
+.rctool__cb:checked { background: #141416; }
+.rctool__cb:checked::after { content: ""; position: absolute; left: 3px; top: 0.5px; width: 5px; height: 8.5px; border: solid #F3EFE6; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.rctool__cb:focus-visible { outline: 2px solid #141416; outline-offset: 2px; }
+.rctool__tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rctool__tt { font-size: 11px; font-weight: 700; letter-spacing: -0.005em; line-height: 1.35; color: #141416; word-break: keep-all; }
+.rctool__ts { font-size: 9px; font-weight: 500; color: #66696F; line-height: 1.32; letter-spacing: 0.005em; word-break: keep-all; }
+.rctool__lab:has(.rctool__cb:checked) .rctool__tt { color: #565A61; text-decoration: line-through; text-decoration-thickness: 1px; }
+.rctool__lab:has(.rctool__cb:checked) .rctool__ts { color: #8A8D92; }
+.rctool__link { margin-top: 6px; padding-top: 7px; border-top: 1px dashed rgba(20, 20, 22, 0.32); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; font-size: 10px; line-height: 1.45; color: #3A3C41; word-break: keep-all; }
+.rctool__linkk { flex: none; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; color: #5B5E64; }
+.rctool__a { color: #141416; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.rctool__a:hover { color: #B3261E; }
+.rctool__a:focus-visible { outline: 2px solid #141416; outline-offset: 2px; border-radius: 2px; }
+.rctool__linksp { color: #8A8D92; }
+.rctool__acts { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.rctool__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 8px;
+  border: 1.5px solid #141416; border-radius: 5px; background: transparent; color: #141416;
+  font-family: "Pretendard", sans-serif; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.rctool__btn:hover { background: #141416; color: #F3EFE6; }
+.rctool__btn--ink { background: #141416; color: #F3EFE6; }
+.rctool__btn--ink:hover { background: #2B2C30; }
+.rctool__btn:focus-visible { outline: 2px solid #141416; outline-offset: 2px; }
+.rctool__ics { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rctool__dl { font-size: 10px; font-weight: 700; color: #5B5E64; white-space: nowrap; letter-spacing: 0.01em; }
+.rctool__date {
+  flex: 0 0 128px; width: 128px; height: 36px; padding: 0 6px; border: 1.5px solid #141416; border-radius: 5px;
+  background: #FBF8F1; color: #141416; font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Pretendard", monospace; font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em;
+}
+.rctool__date:focus-visible { outline: 2px solid #141416; outline-offset: 2px; }
+.rctool__ics .rctool__btn { flex: 1 1 auto; }
+.rctool__msg { margin: 0; font-size: 9.5px; line-height: 1.4; font-weight: 700; color: #14532D; letter-spacing: 0.005em; word-break: keep-all; }
+.rctool__msg:empty { display: none; }
+.rctool__note { margin-top: 6px; font-size: 8.5px; line-height: 1.45; color: #66696F; letter-spacing: 0.005em; word-break: keep-all; }
+/* 금액·숫자 자간 규칙(양수) — v13.3 ⑤ 와 같은 계열 */
+.rctool__prog, .rctool__date { font-variant-numeric: tabular-nums; letter-spacing: 0.015em; }
+
+/* ── ① 액션 줄 윗여백: 기존 복사 버튼의 윗여백과 같은 값 (첫 화면 높이 변화 0) ── */
+@media (min-width: 768px) { .hx .rcpt__acts { margin-top: 6px; } }
+@media (min-width: 768px) and (max-height: 860px) { .hx .rcpt__acts { margin-top: 5px; } }
+@media (max-width: 767px) { .hx .rcpt__acts { margin-top: 5px; } }
+@media (max-width: 360px) and (max-height: 740px) { .hx .rcpt__acts { margin-top: 4px; } }
+
+/* ── ③-a 주간 탭 「이번 주 한눈에」 요금 기준일 칸: 「7곳 최저 / 유료」 2줄 쪼개짐 제거 — 값 아래 한 줄로 ── */
+.weekly .wsum__cell[data-wsum="checked"] .wsum__cs { white-space: nowrap; overflow: visible; text-overflow: clip; }
+@media (min-width: 768px) {
+  .weekly .wsum__cell[data-wsum="checked"] { grid-template-columns: minmax(0, 1fr); row-gap: 1px; }
+}
+
+/* ── ③-b 390×844 하단 여유 ≥ 16px: 모바일(361~767px)에서 영수증 세로 여백만 13px 조인다 ──
+   (320×720 은 전용 블록 그대로, 1440/1280/1024 데스크톱 폴드 블록은 손대지 않는다) */
+@media (min-width: 361px) and (max-width: 767px) {
+  .hx__in { padding-top: 2px; }                  /* 4 → 2 */
+  .hx .hero__otth { margin-bottom: 1px; }        /* 2 → 1 */
+  .hx .rcpt { margin-top: 2px; }                 /* 3 → 2 */
+  .hx .rcpt__paper { padding-top: 9px; padding-bottom: 8px; }  /* 10/9 → 9/8 */
+  .hx .rcpt__status { margin-top: 3px; }         /* 4 → 3 */
+  .hx .rcpt__rule { margin: 2px 0; }             /* 3 → 2 (룰 3개 × 2px) */
+}

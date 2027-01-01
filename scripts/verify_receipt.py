@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -659,6 +660,251 @@ def main() -> int:
     ok(sim_combos == 2059, f"해지 시뮬 조합 수 {sim_combos} != 2059 (3^7 - 2^7)")
     ok(single_combos == 448, f"단일 해지 조합 수 {single_combos} != 448 (7 × 2^6)")
 
+    # 2d) v13.4 — 해지 실행 도구: 공식 링크 · 체크리스트 · 텍스트 영수증 · .ics(RFC 5545) · SSR details
+    _wy0 = {"otts": ["tving", "disneyplus"], "none": False}
+    m_td = rc.compute_receipt(DS, PRICING, _wy0)
+    sim_d = rc.compute_cancel_sim(DS, PRICING, _wy0, ["disneyplus"])
+    h_demo = rc.receipt_html(m_td, demo=True)
+    h_emp = rc.receipt_html(_m([]))
+    _mn = rc.compute_receipt(DS, PRICING, {"otts": [], "none": True})
+    h_none = rc.receipt_html(_mn)
+    #   (1) 공식 링크 표 — 7곳 전부 https · 공식 도메인 화이트리스트 · 2027-01-01 직접 확인
+    ok(set(rc.CANCEL_LINKS.keys()) == set(KEYS), f"v13.4 CANCEL_LINKS 키 {sorted(rc.CANCEL_LINKS)} != OTT 7곳")
+    OFFICIAL_HOSTS = {
+        "netflix": "help.netflix.com", "tving": "www.tving.com", "coupangplay": "news.coupang.com",
+        "wavve": "www.wavve.com", "disneyplus": "help.disneyplus.com", "watcha": "help.watcha.com", "laftel": "help.laftel.net",
+    }
+    seen_urls = set()
+    for k in KEYS:
+        l = rc.CANCEL_LINKS.get(k, {})
+        host = l.get("url", "").split("/")[2] if l.get("url", "").startswith("https://") else ""
+        ok(l.get("url", "").startswith("https://") and host == OFFICIAL_HOSTS[k], f"v13.4 {k} 공식 링크 도메인 — {l.get('url')}")
+        ok(bool(l.get("label")) and NAMES[k] in l.get("label", "") or k == "coupangplay", f"v13.4 {k} 공식 링크 라벨 — {l.get('label')}")
+        ok(l.get("url") not in seen_urls, f"v13.4 {k} 공식 링크 중복")
+        seen_urls.add(l.get("url"))
+    ok(len(rc.CANCEL_CHECKLIST) == 4 and len({c["id"] for c in rc.CANCEL_CHECKLIST}) == 4, "v13.4 체크리스트 4개 · id 중복 없음")
+    ok(all(c["text"] and c["sub"] for c in rc.CANCEL_CHECKLIST), "v13.4 체크리스트 항목 문구 누락")
+    ok(rc.CHECK_KEY_STORE == "gr-ott:cancel_check", "v13.4 체크리스트 localStorage 키")
+
+    #   (2) 해지 실행 대상 — 시뮬이면 해지 대상, 아니면 낭비 OTT, 없으면 현재 조합
+    wy = _m(["tving", "disneyplus"])
+    ok(rc.cancel_targets(wy, None) == ["disneyplus"], f"v13.4 해지 대상 — 티빙+디즈니+ → 디즈니+ (낭비 OTT): {rc.cancel_targets(wy, None)}")
+    ok(rc.cancel_targets(wy, sim_d) == ["disneyplus"], "v13.4 해지 대상 — 시뮬 대상 우선")
+    sim_both = rc.compute_cancel_sim(DS, PRICING, {"otts": ["tving", "disneyplus"], "none": False}, ["tving", "disneyplus"])
+    ok(rc.cancel_targets(wy, sim_both) == ["tving", "disneyplus"], "v13.4 해지 대상 — 두 곳 동시 시뮬")
+    ok(rc.cancel_targets(fx_n, None) == ["netflix"] and rc.cancel_targets(m_td, None) == ["disneyplus"], "v13.4 해지 대상 — 파레토 최적 넷플릭스 단독은 현재 조합")
+    ok(rc.cancel_targets(_m([]), None) == [] and rc.cancel_targets(_mn, None) == [], "v13.4 해지 대상 — 빈 상태·구독 없음은 없음")
+
+    #   (3) 텍스트 영수증 — 129개 상태 + 해지 시뮬 전수 구조 검사
+    text_states = 0
+    for st, m in zip(states, py_models):
+        tag = f"{st}"
+        txt = rc.receipt_text(m, None)
+        if m["mode"] == "empty":
+            ok(txt == "", f"{tag} · 빈 상태 텍스트 영수증은 빈 문자열")
+            continue
+        text_states += 1
+        lines = txt.split("\n")
+        ok(lines[0] == f"내 OTT 해지 영수증 · GenRank.com {m['week_label']}", f"{tag} · 텍스트 영수증 첫 줄 — {lines[0]!r}")
+        ok(lines[-1] == f"내 영수증: {rc.PUBLIC_SITE_URL}?ott={'none' if m['mode'] == 'none' else ','.join(m['otts'])}", f"{tag} · 텍스트 영수증 내 영수증 URL — {lines[-1]!r}")
+        ok(lines[-2] == f"출처: GenRank.com {m['week_label']} · https://www.genrank.com/ko-kr", f"{tag} · 텍스트 영수증 출처 URL — {lines[-2]!r}")
+        ok(any(x.startswith("처방: ") and m["prescription"].replace("\u00a0", " ") in x for x in lines), f"{tag} · 텍스트 영수증 처방 줄")
+        hl = m["headline"]
+        if hl:
+            exp = rc._plain_spaces(f"판정: {hl['lead']} {hl['value']}" + (f" {hl['tail']}" if hl.get("tail") else ""))
+            ok(exp in lines, f"{tag} · 텍스트 영수증 판정 줄 — {exp!r}")
+        if m["mode"] == "none":
+            ok("현재 조합: 구독 없음 (월 ₩0)" in lines, f"{tag} · 텍스트 영수증 구독 없음 조합")
+        else:
+            ok(f"현재 조합: {' + '.join(it['name'] for it in m['items'])} (월 ₩{m['monthly']:,} · 연 ₩{m['yearly']:,})" in lines, f"{tag} · 텍스트 영수증 현재 조합·금액")
+            ok(any(x.startswith("교체 처방: ") == bool(m["swap"]) for x in lines), f"{tag} · 텍스트 영수증 교체 처방 유무")
+            ok(any(x.startswith("파레토 최적: ") == bool(m["pareto_optimal"]) for x in lines), f"{tag} · 텍스트 영수증 파레토 줄 유무")
+            ok(any(x.startswith("해지 절약 우선: ") == bool(m["save_first"]) for x in lines), f"{tag} · 텍스트 영수증 해지 절약 우선 유무")
+        ok("\u00a0" not in txt and "  " not in txt, f"{tag} · 텍스트 영수증 비분리 공백·이중 공백 0")
+        ok(all(len(x) > 0 for x in lines), f"{tag} · 텍스트 영수증 빈 줄 없음")
+    ok(text_states == 128, f"v13.4 텍스트 영수증 상태 수 {text_states} != 128 (empty 제외)")
+    txt_sim = rc.receipt_text(wy, sim_d)
+    ok("해지 시뮬: 디즈니+를 해지하면 연 ₩84,000 절약 · 잃는 AI 1위 0편(없음) · 전체 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000" in txt_sim, f"v13.4 텍스트 영수증 해지 시뮬 줄 — {txt_sim}")
+    ok("교체 처방:" not in txt_sim, "v13.4 텍스트 영수증 — 해지 시뮬 중에는 교체 처방 줄 없음")
+    ok(txt_sim.split("\n")[1] == "현재 조합: 티빙 + 디즈니+ (월 ₩12,500 · 연 ₩150,000)", f"v13.4 대표 텍스트 영수증 현재 조합 — {txt_sim.split(chr(10))[1]}")
+    txt_demo = rc.receipt_text(wy, None)
+    ok("교체 처방: 티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편" in txt_demo, "v13.4 대표 텍스트 영수증 교체 처방 줄")
+    ok(txt_demo.count("\n") == 6, f"v13.4 대표 텍스트 영수증 7줄 — {txt_demo.count(chr(10)) + 1}줄")
+
+    #   (4) 기본 점검일 — 다음 월요일 09:00 KST (KST 자정 경계 포함)
+    dd_cases = [
+        ("2027-01-01T07:17:00Z", "2027-01-04"),   # 금요일 → 다음 월요일
+        ("2027-01-03T14:59:00Z", "2027-01-04"),   # 일요일 23:59 KST
+        ("2027-01-03T15:00:00Z", "2027-01-11"),   # 월요일 00:00 KST → 그 다음 주 월요일
+        ("2027-01-04T00:00:00Z", "2027-01-11"),   # 월요일 09:00 KST → 7일 뒤
+        ("2027-01-10T15:00:00Z", "2027-01-18"),
+        ("2026-12-31T15:30:00Z", "2027-01-04"),   # 2027-01-01 00:30 KST 금요일
+    ]
+    for t, exp in dd_cases:
+        ok(rc.default_check_date(t) == exp, f"v13.4 기본 점검일 {t} → {rc.default_check_date(t)} != {exp}")
+    for bad in ("2027-02-30", "2027-1-4", "", "abc", "2027/01/04"):
+        ok(rc.normalize_check_date(bad) == "", f"v13.4 잘못된 날짜 거부 {bad!r}")
+    for good in ("2027-01-04", "2027-12-31", "2028-02-29"):
+        ok(rc.normalize_check_date(good) == good, f"v13.4 날짜 통과 {good!r}")
+
+    #   (5) .ics — RFC 5545 독립 파서로 되읽어 검사
+    def ics_parse(text: str) -> dict:
+        errs_: list[str] = []
+        raw = text.encode("utf-8")
+        if not raw.endswith(b"\r\n"):
+            errs_.append("파일이 CRLF 로 끝나지 않는다")
+        if b"\r\n" in raw:
+            stripped = raw.replace(b"\r\n", b"")
+            if b"\n" in stripped or b"\r" in stripped:
+                errs_.append("CRLF 아닌 줄바꿈(LF/CR 단독)이 있다")
+        phys = text.split("\r\n")
+        if phys and phys[-1] == "":
+            phys = phys[:-1]
+        for i, ln in enumerate(phys):
+            if len(ln.encode("utf-8")) > 75:
+                errs_.append(f"physical line {i + 1} 이 75옥텟 초과 ({len(ln.encode('utf-8'))})")
+            try:
+                ln.encode("utf-8").decode("utf-8")
+            except UnicodeDecodeError:
+                errs_.append(f"physical line {i + 1} 이 UTF-8 글자 중간을 자른다")
+            if i == 0 and ln.startswith(" "):
+                errs_.append("첫 줄이 공백으로 시작한다")
+        logical: list[str] = []
+        for ln in phys:
+            if ln.startswith(" ") and logical:
+                logical[-1] += ln[1:]
+            else:
+                logical.append(ln)
+        comps: list[dict] = []
+        stack: list[dict] = []
+        for ln in logical:
+            if ":" not in ln:
+                errs_.append(f"속성 구분자(:) 없음 — {ln[:40]!r}")
+                continue
+            head, val = ln.split(":", 1)
+            parts = head.split(";")
+            name = parts[0].upper()
+            params = {}
+            for pt in parts[1:]:
+                if "=" in pt:
+                    pk, pv = pt.split("=", 1)
+                    params[pk.upper()] = pv
+                else:
+                    errs_.append(f"파라미터 형식 오류 — {pt!r}")
+            if name == "BEGIN":
+                c = {"type": val.upper(), "props": {}, "children": []}
+                if stack:
+                    stack[-1]["children"].append(c)
+                else:
+                    comps.append(c)
+                stack.append(c)
+            elif name == "END":
+                if not stack or stack[-1]["type"] != val.upper():
+                    errs_.append(f"BEGIN/END 짝 불일치 — END:{val}")
+                else:
+                    stack.pop()
+            else:
+                if not stack:
+                    errs_.append(f"컴포넌트 밖 속성 — {name}")
+                else:
+                    stack[-1]["props"].setdefault(name, []).append({"value": val, "params": params})
+        if stack:
+            errs_.append("닫히지 않은 컴포넌트 — " + ",".join(c["type"] for c in stack))
+        return {"errors": errs_, "comps": comps, "physical": phys, "logical": logical}
+
+    def find_comp(parsed, ctype):
+        for c in parsed["comps"]:
+            if c["type"] == ctype:
+                return c
+            for ch in c["children"]:
+                if ch["type"] == ctype:
+                    return ch
+        return None
+
+    OK_NOW = "2027-01-01T07:17:00Z"
+    ics_demo = rc.ics_content(wy, None, date="2027-01-04", now=OK_NOW)
+    ics_demo_sim = rc.ics_content(wy, sim_d, date="2027-01-04", now=OK_NOW)
+    ics_netflix = rc.ics_content(fx_n, None, date="2027-02-01", now=OK_NOW)
+    ics_all7 = rc.ics_content(fx_all, None, date="2027-01-04", now=OK_NOW)
+    ics_cases = [
+        ("demo", ics_demo, "OTT 해지 점검 — 디즈니+", "20270104T090000", "20270104T093000", "20270104-disneyplus"),
+        ("demoSim", ics_demo_sim, "OTT 해지 점검 — 디즈니+", "20270104T090000", "20270104T093000", "20270104-disneyplus"),
+        ("netflix", ics_netflix, "OTT 해지 점검 — 넷플릭스", "20270201T090000", "20270201T093000", "20270201-netflix"),
+        ("all7", ics_all7, "OTT 해지 점검 — 디즈니+·라프텔", "20270104T090000", "20270104T093000", "20270104-disneyplus-laftel"),
+    ]
+    for name, ics, exp_sum, exp_dt, exp_de, exp_uid in ics_cases:
+        pr = ics_parse(ics)
+        ok(not pr["errors"], f"v13.4 .ics[{name}] RFC 5545 파싱 오류 0 — {pr['errors'][:3]}")
+        ok(pr["comps"] and pr["comps"][0]["type"] == "VCALENDAR", f"v13.4 .ics[{name}] 루트 VCALENDAR")
+        ok(ics.startswith("BEGIN:VCALENDAR\r\n") and ics.endswith("END:VCALENDAR\r\n"), f"v13.4 .ics[{name}] BEGIN:VCALENDAR ~ END:VCALENDAR · CRLF")
+        vcal = pr["comps"][0]
+        ok([p["value"] for p in vcal["props"].get("VERSION", [])] == ["2.0"], f"v13.4 .ics[{name}] VERSION:2.0")
+        ok(any(p["value"].startswith("-//GenRank OTT//") for p in vcal["props"].get("PRODID", [])), f"v13.4 .ics[{name}] PRODID")
+        tz = find_comp(pr, "VTIMEZONE")
+        ok(tz is not None and tz["props"]["TZID"][0]["value"] == "Asia/Seoul", f"v13.4 .ics[{name}] VTIMEZONE Asia/Seoul")
+        std = [c for c in (tz["children"] if tz else []) if c["type"] == "STANDARD"]
+        ok(bool(std) and std[0]["props"]["TZOFFSETTO"][0]["value"] == "+0900" and std[0]["props"]["TZOFFSETFROM"][0]["value"] == "+0900", f"v13.4 .ics[{name}] 표준시 +0900")
+        ev = find_comp(pr, "VEVENT")
+        ok(ev is not None, f"v13.4 .ics[{name}] VEVENT")
+        if ev:
+            P = ev["props"]
+            ok(P["UID"][0]["value"] == f"genrank-ott-cancel-{exp_uid}@layr8x.github.io", f"v13.4 .ics[{name}] UID — {P['UID'][0]['value']}")
+            ok(P["DTSTAMP"][0]["value"] == "20270101T071700Z", f"v13.4 .ics[{name}] DTSTAMP — {P['DTSTAMP'][0]['value']}")
+            ok(P["DTSTART"][0]["value"] == exp_dt and P["DTSTART"][0]["params"].get("TZID") == "Asia/Seoul", f"v13.4 .ics[{name}] DTSTART — {P['DTSTART'][0]}")
+            ok(P["DTEND"][0]["value"] == exp_de and P["DTEND"][0]["params"].get("TZID") == "Asia/Seoul", f"v13.4 .ics[{name}] DTEND — {P['DTEND'][0]}")
+            ok(P["SUMMARY"][0]["value"] == exp_sum, f"v13.4 .ics[{name}] SUMMARY — {P['SUMMARY'][0]['value']!r}")
+            desc = P["DESCRIPTION"][0]["value"]
+            def ics_unescape(v: str) -> str:
+                out_ = []
+                i_ = 0
+                while i_ < len(v):
+                    if v[i_] == "\\" and i_ + 1 < len(v):
+                        nx_ = v[i_ + 1]
+                        out_.append("\n" if nx_ in ("n", "N") else nx_)
+                        i_ += 2
+                    else:
+                        out_.append(v[i_])
+                        i_ += 1
+                return "".join(out_)
+            desc_plain = ics_unescape(desc)
+            ok("\\n" in desc and "\n" not in desc, f"v13.4 .ics[{name}] DESCRIPTION 줄바꿈은 \\n 리터럴")
+            ok("현재 조합:" in desc_plain and "판정:" in desc_plain and "처방:" in desc_plain and "https://www.genrank.com/ko-kr" in desc_plain, f"v13.4 .ics[{name}] DESCRIPTION 요지 — 조합·판정·처방·출처 URL")
+            _exp_txt = rc.receipt_text(fx_all if name == "all7" else (fx_n if name == "netflix" else wy), sim_d if name == "demoSim" else None, rc.PUBLIC_SITE_URL)
+            ok(desc_plain.startswith(_exp_txt + "\n"), f"v13.4 .ics[{name}] DESCRIPTION 첫 블록 == 텍스트 영수증")
+            ok(P["URL"][0]["value"] == "https://www.genrank.com/ko-kr", f"v13.4 .ics[{name}] URL 속성")
+            alarm = [c for c in ev["children"] if c["type"] == "VALARM"]
+            ok(bool(alarm) and alarm[0]["props"]["ACTION"][0]["value"] == "DISPLAY" and alarm[0]["props"]["TRIGGER"][0]["value"] == "PT0S", f"v13.4 .ics[{name}] VALARM DISPLAY·PT0S")
+            if name == "demo":
+                ok("공식 안내: 디즈니+ 고객센터 — 멤버십 취소 안내 https://help.disneyplus.com/ko/article/disneyplus-cancel" in desc_plain, "v13.4 .ics[demo] DESCRIPTION 에 공식 안내 URL")
+            if name == "demoSim":
+                ok("해지 시뮬: 디즈니+를 해지하면 연 ₩84,000 절약" in desc_plain, "v13.4 .ics[demoSim] DESCRIPTION 에 해지 시뮬 줄")
+        # 줄 접기: 물리 줄이 논리 줄보다 많고(긴 DESCRIPTION), 논리 줄 수 = 비접힘 속성 수 + DESCRIPTION 1
+        ok(len(pr["physical"]) > len(pr["logical"]), f"v13.4 .ics[{name}] 75옥텟 접기 실제 발생 ({len(pr['physical'])} 물리 / {len(pr['logical'])} 논리)")
+    # 날짜를 바꾸면 DTSTART·UID 가 바뀐다 · 잘못된 날짜는 기본값으로
+    ics_feb = rc.ics_content(wy, None, date="2027-03-08", now=OK_NOW)
+    ok("DTSTART;TZID=Asia/Seoul:20270308T090000" in ics_feb and "20270308-disneyplus" in ics_feb, "v13.4 .ics 날짜 변경 → DTSTART·UID 반영")
+    ok(ics_demo != ics_feb, "v13.4 .ics 날짜별 내용 다름")
+    ok(rc.ics_content(wy, None, date=None, now=OK_NOW) == ics_demo, "v13.4 .ics date=None → 기본 점검일(다음 월요일) 2027-01-04")
+    ok(rc.ics_content(wy, None, date="2027-02-30", now=OK_NOW) == ics_demo, "v13.4 .ics 잘못된 날짜 → 기본 점검일로 대체")
+    ok(rc.ics_filename("2027-01-04") == "genrank-ott-cancel-check-2027-01-04.ics", "v13.4 .ics 파일명")
+    ok(rc.ics_content(_m(["tving", "disneyplus"]), None, date="2027-01-04", now=OK_NOW).count("BEGIN:VEVENT") == 1 and ics_demo.count("BEGIN:VTIMEZONE") == 1, "v13.4 .ics 컴포넌트 1 VEVENT · 1 VTIMEZONE")
+
+    #   (6) SSR details — 영수증 바닥 [이 판정 링크 복사] 옆 「해지 실행 도구」 (기본 닫힘)
+    ok("rcpt__tools" not in h_emp and "rcpt__tools" not in h_none, "v13.4 SSR 빈 상태·구독 없음에는 해지 실행 도구 없음")
+    ok('<div class="rcpt__acts rcpt__acts--pair">' in h_demo and 'class="rcpt__tools" data-rcpt-tools>' in h_demo and h_demo.count("data-rctool-check=\"") == 4, "v13.4 SSR 액션 줄 — 복사 버튼 + 해지 실행 도구(details 닫힘) · 체크박스 4")
+    ok('<summary class="rcpt__toolbtn" data-rctool-toggle aria-controls="rcptTools"><span class="rcpt__toolk">해지 실행 도구</span><span class="rcpt__toolv">체크리스트 · 텍스트 · .ics</span>' in h_demo, "v13.4 SSR 요약줄 — 해지 실행 도구 · 체크리스트 · 텍스트 · .ics")
+    ok('data-rctool data-rctool-targets="disneyplus"' in h_demo and 'data-rctool-target>디즈니+<' in h_demo and 'data-rctool-prog aria-live="polite">확인 0/4<' in h_demo, "v13.4 SSR 도구 머리 — 대상 디즈니+ · 확인 0/4")
+    ok('href="https://help.disneyplus.com/ko/article/disneyplus-cancel" target="_blank" rel="noopener noreferrer" data-rctool-link="disneyplus"' in h_demo and "디즈니+ 고객센터 — 멤버십 취소 안내" in h_demo, "v13.4 SSR 공식 해지 안내 링크 — 디즈니+ 고객센터(실제 확인 URL)")
+    ok(f'data-rctool-date value="{rc.default_check_date()}" aria-label="해지 점검일"' in h_demo and 'id="rctoolDate"' in h_demo, f"v13.4 SSR 점검일 입력 — 기본 {rc.default_check_date()} (다음 월요일)")
+    ok("<button type=\"button\" class=\"rctool__btn rctool__btn--ink\" data-rctool-copytext>이 판정 텍스트로 복사</button>" in h_demo, "v13.4 SSR 「이 판정 텍스트로 복사」 버튼")
+    ok("<button type=\"button\" class=\"rctool__btn\" data-rctool-ics>캘린더 알림 .ics</button>" in h_demo, "v13.4 SSR 「캘린더 알림 .ics」 버튼")
+    ok('data-rctool-msg role="status" aria-live="polite">' in h_demo and "해지는 각 OTT 공식 앱·웹에서 직접 진행해요" in h_demo, "v13.4 SSR 상태 알림 · 정직 각주")
+    ok("data-rctool-check=\"watch\"" in h_demo and "시청 중인 작품·남은 회차 마무리" in h_demo and "다음 결제일 확인" in h_demo and "프로필·시청 기록·찜 목록 백업" in h_demo and "연간 약정·할인 위약금 확인" in h_demo, "v13.4 SSR 체크리스트 4항목 — 작품 마무리·결제일·프로필 백업·연간 약정")
+    h_td_sim = rc.receipt_html(wy, demo=False, sim=sim_d)
+    ok('data-rctool-targets="disneyplus"' in h_td_sim and "해지 시뮬" in h_td_sim, "v13.4 SSR 시뮬 중에도 해지 대상 = 해지 시뮬 OTT")
+    ok("download" not in h_demo.lower() and "사진 저장" not in h_demo and "공유 PNG" not in h_demo and "<canvas" not in h_demo, "v13.4 SSR — download 속성·사진 저장·공유 PNG·canvas 0건")
+    ok("AI가 " not in h_demo and "스마트하게" not in h_demo, "v13.4 SSR — 가짜 AI 문구 0건")
+
     # 2) Node(receipt.js) 교차 — 같은 130개 상태 + 2059개 해지 시뮬
     node = os.environ.get("NODE_BIN") or shutil.which("node")
     if not node:
@@ -702,6 +948,23 @@ def main() -> int:
                     for fld in SIM_FIELDS:
                         ok(py_sim[fld] == js_sim[fld], f"state#{i} 해지={item['cancel']} · {fld}: py={py_sim[fld]!r} js={js_sim[fld]!r}")
 
+            # v13.4 — 텍스트 영수증 · 해지 대상 · .ics · 기본 점검일 · 날짜 정규화 JS 교차
+            ok(py_models[i] and payload["states"][i].get("text") == rc.receipt_text(py_models[i], None, rc.PUBLIC_SITE_URL), f"state#{i} · receiptText(py) != receiptText(js)")
+            ok(payload["states"][i].get("targets") == rc.cancel_targets(py_models[i], None), f"state#{i} · cancelTargets py/js 불일치")
+            for si, item in enumerate(payload["states"][i].get("sims", [])):
+                py_sim_txt = rc.receipt_text(py_models[i], rc.compute_cancel_sim(DS, PRICING, payload["states"][i]["state"], item["cancel"]), rc.PUBLIC_SITE_URL)
+                ok(item.get("text") == py_sim_txt, f"state#{i} 해지={item['cancel']} · receiptText(sim) py/js 불일치")
+        # v13.4 — .ics JS 교차 (고정 now·date)
+        vics = payload.get("vics") or {}
+        ok(vics.get("demo", {}).get("text") == ics_demo, "v13.4 .ics[demo] Python != JS")
+        ok(vics.get("demoSim", {}).get("text") == ics_demo_sim, "v13.4 .ics[demoSim] Python != JS")
+        ok(vics.get("netflix", {}).get("text") == rc.ics_content(fx_n, None, date="2027-01-04", now=OK_NOW), "v13.4 .ics[netflix] Python != JS")
+        ok(vics.get("all7", {}).get("text") == rc.ics_content(fx_all, None, date="2027-01-04", now=OK_NOW), "v13.4 .ics[all7] Python != JS")
+        ok(vics.get("none", {}).get("text") == rc.ics_content(_mn, None, date="2027-01-04", now=OK_NOW), "v13.4 .ics[none] Python != JS")
+        ok(vics.get("demo", {}).get("def") == ics_demo and vics.get("demoSim", {}).get("def") == ics_demo_sim, "v13.4 .ics date=None JS 기본 점검일 == 2027-01-04")
+        ok(payload.get("vdates") == [{"t": t, "d": rc.default_check_date(t)} for t, _ in dd_cases], f"v13.4 defaultCheckDate JS != Python — {payload.get('vdates')}")
+        ok(payload.get("vnorm") == [{"x": x, "n": rc.normalize_check_date(x)} for x in ("2027-01-04", "2027-02-30", "2027-1-4", "", "abc", "2027-12-31", "2028-02-29")], f"v13.4 normalizeCheckDate JS != Python — {payload.get('vnorm')}")
+
     # 2b) v13 SSR — 시뮬 띠 HTML · 예시 띠 · 해지해 보기 버튼 · 자동 갱신 문구
     m_td = rc.compute_receipt(DS, PRICING, {"otts": ["tving", "disneyplus"], "none": False})
     sim_d = rc.compute_cancel_sim(DS, PRICING, {"otts": ["tving", "disneyplus"], "none": False}, ["disneyplus"])
@@ -716,7 +979,7 @@ def main() -> int:
     ok("data-sim-lost>7편<" in h_simn and "data-sim-titles>갯마을 차차차 · Breaking Bad 외 5편<" in h_simn, "SSR 시뮬 띠 — 넷플릭스 해지 시 잃는 1위 7편 + 작품 2편 외 5편")
     ok("data-sim-all>25편 → 0편 (-25편)<" in h_simn and "data-sim-after>월 ₩0 · 연 ₩0<" in h_simn, "SSR 시뮬 띠 — 넷플릭스 해지 후 25편 → 0편")
     h_demo = rc.receipt_html(m_td, demo=True)
-    ok('data-demo="1"' in h_demo and "data-rcpt-demo" in h_demo and "예시 미리보기" in h_demo, "SSR 예시 미리보기 띠")
+    ok('data-demo="1"' in h_demo and "data-rcpt-demo" in h_demo and "<b>예시 조합</b> 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" in h_demo and "저장 안 함" not in h_demo, "v13.4 SSR 예시 조합 띠 — 「예시 조합 · 내 OTT를 고르면 자동 저장」 (저장 안 함 문구 제거)")
     ok('data-sim-toggle="tving"' in h_demo and 'data-sim-toggle="disneyplus"' in h_demo and h_demo.count("해지해 보기") == 2, "SSR 품목마다 [해지해 보기] 버튼")
     ok("매주 월요일 06:00 자동 갱신" in h_demo and "GenRank.com 2026-53주" in h_demo, "SSR 영수증 — 자동 갱신 · GenRank.com 주차 출처")
     ok('data-demo="1"' not in rc.receipt_html(m_td) and "data-rcpt-demo" not in rc.receipt_html(m_td), "demo=False 면 예시 띠 없음")
@@ -726,7 +989,7 @@ def main() -> int:
     ok("data-rcpt-swap" not in h_td and "data-rcpt-pareto-ok" not in h_td and "data-rcpt-savefirst" not in h_td, "v13.2 시뮬 중에는 교체 처방·파레토 ✓·해지 절약 우선을 숨긴다")
     # v13.2 — 저장 상태 & 지난주 대비 변동 띠 SSR
     status_demo = rc.status_html(m_td, demo=True)
-    ok('data-rcpt-status data-save="demo"' in status_demo and 'data-rcpt-demo' in status_demo and "예시 미리보기" in status_demo and "저장 안 함" in status_demo, "v13.2 SSR 띠 — 예시 미리보기 · 저장 안 함")
+    ok('data-rcpt-status data-save="demo"' in status_demo and 'data-rcpt-demo' in status_demo and "예시 조합" in status_demo and "내 OTT를 고르면 자동 저장" in status_demo and "저장 안 함" not in status_demo and 'title="예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다"' in status_demo, "v13.4 SSR 띠 — 예시 조합 · 내 OTT를 고르면 자동 저장 (+ 실제 동작 title)")
     ok('data-rcpt-wow data-count="4" data-jump="weekly" data-work="earth-arcade" data-dir="up" data-delta="2"' in status_demo, "v13.2 SSR 띠 — 내 OTT 변동 4편 · 지구마불 +2")
     ok(">이번 주 내 OTT 변동:</span> <b class=\"rcpt__wowc tabular\">4편 순위 이동</b>" in status_demo and "<b class=\"rcpt__wowv rcpt__wowv--up\" aria-hidden=\"true\">▲</b> 지구마불 세계여행 <b class=\"rcpt__wowd tabular\">+2</b>" in status_demo, "v13.2 SSR 띠 — 「이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2」")
     ok('data-rcpt-refresh' in status_demo and "↻ 매주 월요일 06:00 자동 갱신" in status_demo, "v13.2 SSR 띠 — 자동 갱신 문구")
@@ -840,6 +1103,11 @@ def main() -> int:
     print("v13.1 파레토 최적 — 넷플릭스 단독:", fx_n["pareto_text"], f"(월 ₩{fx_n['monthly']:,} · {fx_n['covered_all']}편)")
     print("v13 대표 시뮬 — 티빙+디즈니+ 에서 디즈니+ 해지:", h_sim.replace('><', '> <')[:0] or "연 ₩84,000 절약 · 잃는 AI 1위 0편(없음) · 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000")
     print("v13 대표 시뮬 — 넷플릭스 해지:", "연 ₩84,000 절약 · 잃는 AI 1위 7편(갯마을 차차차 · Breaking Bad 외 5편) · 25편 → 0편 (-25편) · 해지 후 월 ₩0 · 연 ₩0")
+    print(f"v13.4 해지 실행 도구 — 공식 링크 7곳(2027-01-01 확인) · 체크리스트 {len(rc.CANCEL_CHECKLIST)}항목 · 텍스트 영수증 {text_states}상태 + 해지 시뮬 전수 · .ics {len(ics_cases)}케이스 RFC 5545 파싱 PASS (+ 기본 점검일 {rc.default_check_date('2027-01-01T07:17:00Z')} 09:00 KST)")
+    print("v13.4 기본 점검일 (금 2027-01-01 KST 기준):", rc.default_check_date("2027-01-01T07:17:00Z"), "· .ics 파일:", rc.ics_filename(rc.default_check_date("2027-01-01T07:17:00Z")), "·", len(ics_demo.encode("utf-8")), "bytes")
+    print("v13.4 대표 텍스트 영수증 (티빙+디즈니+):\n" + rc.receipt_text(wy, None))
+    print("v13.4 대표 텍스트 영수증 (디즈니+ 해지 시뮬):\n" + rc.receipt_text(wy, sim_d))
+    print("v13.4 .ics VEVENT 요약 —", [ln for ln in ics_demo.split("\r\n") if ln.startswith(("UID:", "DTSTAMP:", "DTSTART", "DTEND", "SUMMARY:", "URL:"))])
     if diffs:
         print("\n불일치:")
         for d in diffs[:30]:

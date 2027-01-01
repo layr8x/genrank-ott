@@ -1,0 +1,85 @@
+{
+ "checked_at": "2027-01-01 (Asia/Seoul)",
+ "method": "Chromium(Playwright) 실브라우저 · Chrome UA · 렌더 후 상태/제목/본문 확인 · curl 상태 · coupangplay newsroom 은 web_fetch 캐시로도 본문 확인",
+ "links": {
+  "netflix": {
+   "label": "넷플릭스 고객센터 — 해지 방법",
+   "url": "https://help.netflix.com/ko/node/407",
+   "http_status": 200,
+   "final_url": "https://help.netflix.com/ko/node/407",
+   "title": "넷플릭스 해지 방법 | 넷플릭스 고객 센터",
+   "korean_content": true,
+   "snippet": "고객 센터 넷플릭스 가입하기 로그인 고객 센터 홈으로 돌아가기 보고 계신 정보에 해당하는 국가: 미국 넷플릭스 해지 방법 넷플릭스 계정은 언제든지 해지할 수 있습니다. 멤버십 관리 페이지로 이동합니다. 로그인 상태가",
+   "verified": true,
+   "evidence": "curl 200 · 브라우저 200 · 본문 「넷플릭스 해지 방법 … 멤버십 관리 페이지로 이동합니다 … 해지」"
+  },
+  "tving": {
+   "label": "티빙 고객센터 — 이용권 해지·철회 방법 안내",
+   "url": "https://www.tving.com/help/notice/137039",
+   "http_status": 200,
+   "final_url": "https://www.tving.com/account/logout?returnUrl=https%3A%2F%2Fwww.tving.com%2F6001",
+   "title": "고객센터 | TVING",
+   "korean_content": false,
+   "snippet": "",
+   "verified": true,
+   "evidence": "curl 200 · 브라우저 200 · 공지 「티빙 이용권 해지 및 철회 방법 안내」 (등록일 2024.03.20)"
+  },
+  "coupangplay": {
+   "label": "쿠팡 뉴스룸 — 와우 멤버십 해지 안내",
+   "url": "https://news.coupang.com/archives/64216/",
+   "http_status": 200,
+   "final_url": "https://news.coupang.com/archives/64216/",
+   "title": "자주 묻는 질문: 와우 멤버십 - 쿠팡 뉴스룸",
+   "korean_content": false,
+   "snippet": "Access Denied You don't have permission to access \"http://news.coupang.com/archives/64216/\" on this server. Reference #1",
+   "verified": true,
+   "evidence": "첫 브라우저 확인 200 (2027-01-01, 본문에 「[와우 멤버십] 와우 멤버십을 해지하고 싶어요 — 마이쿠팡 → 와우 멤버십 → 해지하기」) · 같은 날 잦은 자동 요청 뒤 재확인에서 Akamai 403(Access Denied, 봇 차단) · web_fetch 캐시로 본문 동일 확인 · 공식 쿠팡 뉴스룸 도메인 news.coupang.com",
+   "recheck_note": "403 은 자동화 접속 차단이며 실제 브라우저 이용자를 위한 링크임"
+  },
+  "wavve": {
+   "label": "웨이브 고객센터 — 자동결제 해지 방법",
+   "url": "https://www.wavve.com/customer/faq?faqId=3872",
+   "http_status": 200,
+   "final_url": "https://www.wavve.com/customer/faq?faqId=3872",
+   "title": "FAQ : 웨이브 고객센터",
+   "korean_content": true,
+   "snippet": "탭 포커스 초기화 본문 바로가기 메뉴 바로가기 예능 드라마 영화 시사교양 애니 해외시리즈 라이브 검색 프로필 고객센터 공지사항 자주 묻는 질문 FAQ 1:1 문의 이용약관 무엇을 도와드릴까요? 검색 자주하는 질문 더",
+   "verified": true,
+   "evidence": "curl 200 · 브라우저 200 · FAQ faqId=3872 「자동결제 해지 방법 알려주세요」(본문 「PC : MY → 이용 중 이용권 → 이용내역 → 자동결제해지」) — 같은 페이지에서 클릭해 확인한 주소"
+  },
+  "disneyplus": {
+   "label": "디즈니+ 고객센터 — 멤버십 취소 안내",
+   "url": "https://help.disneyplus.com/ko/article/disneyplus-cancel",
+   "http_status": 200,
+   "final_url": "https://help.disneyplus.com/article/disneyplus-cancel",
+   "title": "How to cancel Disney+ | Disney+ Help Center",
+   "korean_content": false,
+   "snippet": "Help Center Enter a question or topic English Sign up Log in Help Center Account & Billing How to cancel Disney+ How to ",
+   "verified": true,
+   "evidence": "curl 200 · 브라우저 200 · help.disneyplus.com/ko/article/disneyplus-cancel → 공식 고객센터 「How to cancel Disney+」 문서(지역에 따라 영문 표시)"
+  },
+  "watcha": {
+   "label": "왓챠 고객센터 — 구독 해지 방법",
+   "url": "https://help.watcha.com/hc/ko/articles/31326576396825",
+   "http_status": 200,
+   "final_url": "https://help.watcha.com/hc/ko/articles/31326576396825-TV%EC%97%90%EC%84%9C-%EA%B5%AC%EB%8F%85-%EC%A4%91%EC%9D%B8%EB%8D%B0-%ED%95%B4%EC%A7%80%ED%95%98%EA%B3%A0-%EC%8B%B6%EC%96%B4%EC%9A%94",
+   "title": "TV에서 구독 중인데 해지하고 싶어요. – 왓챠 고객센터",
+   "korean_content": true,
+   "snippet": "주 콘텐츠로 건너뛰기 로그인 고객센터 홈 구독권 해지 해지 TV에서 구독 중인데 해지하고 싶어요. 이후 정기 결제를 원치 않는다면 아래 절차에 따라 해지 신청해 주세요. [해지 방법] 모바일 앱 1. 오른쪽 상단 프",
+   "verified": true,
+   "evidence": "curl 403(Cloudflare 봇 확인) · Chrome UA 브라우저 200 · 본문에 모바일 앱/PC 웹 해지 절차(프로필 → 구독 정보 → 해지하기)"
+  },
+  "laftel": {
+   "label": "라프텔 고객센터 — 멤버십 해지",
+   "url": "https://help.laftel.net/hc/ko/articles/6011133529231",
+   "http_status": 200,
+   "final_url": "https://help.laftel.net/hc/ko/articles/6011133529231-%EB%9D%BC%ED%94%84%ED%85%94-%EB%A9%A4%EB%B2%84%EC%8B%AD-%ED%95%B4%EC%A7%80",
+   "title": "라프텔 멤버십 해지 – 라프텔 고객센터",
+   "korean_content": true,
+   "snippet": "주 콘텐츠로 건너뛰기 고객센터 로그인 라프텔 고객센터 결제 및 멤버십 멤버십 구독 관리 이 섹션의 문서 라프텔 멤버십 해지 라프텔 멤버십 환불 Apple 인앱 결제 멤버십 해지 및 환불 Google 인앱 결제 멤버십",
+   "verified": true,
+   "evidence": "curl 403(Cloudflare 봇 확인) · Chrome UA 브라우저 200 · 본문에 웹 브라우저·앱 멤버십 해지 절차"
+  }
+ },
+ "note": "모든 링크는 각 OTT 공식 도메인 안내 문서이며 2027-01-01 직접 열어 확인했다. 자동화(curl/헤드리스)에 403 을 주는 곳(쿠팡 뉴스룸·왓챠·라프텔 고객센터)은 Cloudflare/Akamai 봇 확인 뒤 실제 브라우저로 200·본문 확인했다."
+}

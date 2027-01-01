@@ -170,7 +170,7 @@ ok(any(x["v"] == f"{c_nb_naive}회" and "네이버 AI 브리핑" in x["k"] for x
 eq(spread_max, 10, "naive 최대 격차 10")
 ok(f"「{spread_row_naive['name']}」" in ctext(s) and "Gemini 10회 vs 네이버 AI탭 0회" in ctext(s), "F2 최대 격차 행")
 eq((tot_gem, tot_gpt, tot_tab), (65, 37, 24), "naive 합산 언급 (Gemini, ChatGPT, 네이버 AI탭)")
-ok("Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회" in ctext(s) and "60칸" in ctext(s), "F2 합산 언급 문장")
+ok("6곳 중 Gemini 65회(최다)" in ctext(s) and "ChatGPT 37회" in ctext(s) and "네이버 AI탭 24회(최소)" in ctext(s) and "곳별 합산" in ctext(s) and "60칸" in ctext(s) and "6곳 합산" not in ctext(s), "F2 v17.1 합산 표현 — 6곳 중 Gemini 65회(최다) … 네이버 AI탭 24회(최소) · 곳별 합산")
 
 a = by_key["access"]
 eq(a["big"], f"{per_naive['disneyplus']}편", "F3 big == naive 디즈니+ 0편")

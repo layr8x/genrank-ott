@@ -19,7 +19,7 @@ export default function AuditApp({ds}) {
     <section className="audit" id="audit" aria-labelledby="auditTitle" data-audit>
       <div className="wrap audit__in">
         <div className="audit__head">
-          <p className="audit__eyebrow"><span className="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · 요금÷편수 너머</p>
+          <p className="audit__eyebrow"><span className="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · <span className="nw">요금 계산 너머</span></p>
           <h2 className="audit__title" id="auditTitle">AI가 “1위”라고 추천한 {fd.top1N}편 — 몇{' '}년{' '}전 작품이고, AI끼리 얼마나 갈리나</h2>
           <p className="audit__lede">
             내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문({fd.week} · AI 6곳)과 대조해 감사했어요. 영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.
@@ -45,10 +45,12 @@ export default function AuditApp({ds}) {
                 <span className="acard__srck">근거 원문</span>
                 {f.links.map((l, i) => (
                   <React.Fragment key={i}>
-                    {i > 0 ? ' · ' : null}
-                    <a className="acard__link" href={l.url} target="_blank" rel="noopener noreferrer" data-genrank-link={l.kind}>
-                      {l.label} <span aria-hidden="true">↗</span>
-                    </a>
+                    {i > 0 ? <span className="acard__sep" aria-hidden="true"> · </span> : null}
+                    <span className="acard__srci">
+                      <a className="acard__link" href={l.url} target="_blank" rel="noopener noreferrer" data-genrank-link={l.kind}>
+                        {l.label} <span aria-hidden="true">↗</span>
+                      </a>
+                    </span>
                   </React.Fragment>
                 ))}
               </p>

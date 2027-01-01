@@ -1723,7 +1723,7 @@ def main() -> int:
         ok('brand__strong">AI 추천 청문회</b>' in idx and 'og:site_name" content="AI 추천 청문회 — AI 추천 감사 · OTT 해지 청구서"' in idx, g, "SSR 헤더 워드마크·og:site_name — v17 청문회 정체성")
         ok('<b>01</b> 판정 근거 44편<span class="appx__tabe"> (영수증 커버 원천)</span></button>' in idx and '<b>02</b> AI 6곳 산출 내역</button>' in idx and '<b>03</b> 주간 변동 데이터<span class="appx__tabe"> (WoW)</span></button>' in idx and '<b>04</b> 데이터 출처 · API</button>' in idx, g, "SSR v13.2 부록 탭 라벨 4개 (Y1 괄호 설명은 .appx__tabe)")
         ok('id="appxTitle">판정 근거 데이터 (심사·검증용 원본)</h2>' in idx and '영수증 숫자의 감사 근거' in idx and '원본 검증용' in idx, g, "SSR v13.2 부록 제목·요약 — 심사·검증용 원본")
-        ok('id="heroMoment">구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에</p>' in idx, g, "SSR h1 아래 부제에 「AI 6곳」")
+        ok('id="heroMoment">구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에 확인하세요.</p>' in idx, g, "SSR h1 아래 부제에 「AI 6곳」 · v17.1 완결문")
         ok('class="rcpt__srclink" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings"' in idx, g, "SSR 영수증 출처 GenRank.com 2026-53주 — 클릭 가능한 실제 링크(HTTP 200 확인 주소)")
         ok('data-rcpt-swap data-to="netflix"' in idx and 'data-swap-route>티빙+디즈니+ → 넷플릭스<' in idx and 'data-swap-save>연 ₩66,000 절약<' in idx and 'data-swap-add>+8편<' in idx and 'data-swap-top1>AI 1위 +4편<' in idx, g, "SSR 교체 처방 강조 줄(티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편)")
         ok('data-swap-apply>이 조합 적용하기<' in idx and 'class="rcpt__swaptag">교체 처방<' in idx, g, "SSR [이 조합 적용하기] 1탭 버튼")

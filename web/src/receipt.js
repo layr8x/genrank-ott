@@ -38,6 +38,19 @@ export function eulReul(name) {
 export const SWAP_APPLY_LABEL = '이 조합 적용하기';
 export const SAVE_FIRST_LABEL = '해지 절약 우선';
 export const REFRESH_LABEL = '매주 월요일 06:00 자동 갱신';
+/* v17.1 R4 — 다음 자동 갱신(weekly_refresh.yml cron "0 21 * * 0" UTC = 월요일 06:00 KST) 라벨.
+   scripts/receipt.py next_refresh_label 과 같은 규칙. 예: 「1월 4일(월) 06:00 KST」 */
+export const REFRESH_WORKFLOW_URL = 'https://github.com/layr8x/genrank-ott/blob/main/.github/workflows/weekly_refresh.yml';
+export function nextRefreshLabel(now) {
+  const t = now instanceof Date ? now : new Date();
+  const dt = new Date(t.getTime());
+  const add = (7 - dt.getUTCDay()) % 7; // 다음 일요일(UTC)
+  let target = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate() + add, 21, 0, 0);
+  if (target <= t.getTime()) target += 7 * 24 * 3600 * 1000;
+  const k = new Date(target + 9 * 3600 * 1000); // KST = UTC+9 → 월요일 06:00
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][k.getUTCDay()];
+  return `${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${wd}) ${String(k.getUTCHours()).padStart(2, '0')}:00 KST`;
+}
 export const RECEIPT_KICKER = 'OTT 구독 해지·교체 영수증 시뮬레이터';
 export const GENRANK_SOURCE_URL = 'https://www.genrank.com/ko-kr'; // 2027-01-01 브라우저 확인 HTTP 200
 

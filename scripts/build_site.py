@@ -89,7 +89,7 @@ BACKDROPS = sum(1 for w in WORKS if w.get("backdrop"))
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
-from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr, won
+from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr, won, next_refresh_label, REFRESH_WORKFLOW_URL
 from play import play_ssr
 from findings import compute_findings, findings_html
 from viral import compute_viral
@@ -102,7 +102,7 @@ WSUM = VIRAL["week_summary"]
 DISCOVER = discover_cards(INSIGHTS)
 # v9 — 구체적인 순간 문구(홈 첫 줄 + 상황 스위치). web/src/logic.js MOMENTS 와 같은 문장.
 MOMENTS = [
-    {"key": "cancel", "label": "구독 해지 전", "text": "구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에"},
+    {"key": "cancel", "label": "구독 해지 전", "text": "구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에 확인하세요."},
     {"key": "pay", "label": "결제 직전 30초", "text": "OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요."},
     {"key": "friday", "label": "금요일 밤", "text": "금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요."},
 ]
@@ -1094,6 +1094,9 @@ def data_section() -> str:
         '<section class="sec sec--rule" id="data" aria-labelledby="dataTitle"><div class="wrap">'
         '<p class="eyebrow"><span class="eyebrow__no">04</span>데이터 출처</p>'
         '<h2 class="sec__title" id="dataTitle">이 데이터는 어디서 왔나요?</h2>'
+        f'<p class="refresh-next" data-next-refresh>다음 자동 갱신: <b>{esc(next_refresh_label())}</b> · '
+        f'<a class="refresh-next__link" href="{REFRESH_WORKFLOW_URL}" target="_blank" rel="noopener noreferrer">weekly_refresh.yml</a>'
+        ' <span class="refresh-next__m">— GitHub Actions 예약 실행(cron 0 21 * * 0 UTC = 매주 월요일 06:00 KST)</span></p>'
         + fresh_status_ssr() +
         f'<div class="qa">{qa_html}</div>'
         '<div id="dataApp" class="data__app">'

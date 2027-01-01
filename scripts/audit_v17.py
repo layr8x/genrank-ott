@@ -39,6 +39,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import court as C  # noqa: E402
 import schedule as S  # noqa: E402
+import receipt as RC  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 DS = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
@@ -56,8 +57,10 @@ EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\u2B00-\u2
 EMOJI_JS = "() => { const re = /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}\\u{200D}\\u{2B00}-\\u{2BFF}\\u{231A}-\\u{23FF}\\u{2705}\\u{2713}\\u{2714}\\u{2716}\\u{2717}]/u; const out = []; const push = (k, v) => { if (v && re.test(v)) out.push([k, v.slice(0, 40)]); }; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent; if (re.test(t)) out.push(['text', t.trim().slice(0, 40)]); } document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach((e) => { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) push(a, e.getAttribute(a)); }); return out; }"
 
 CONTRAST_JS = """() => {
-  const lum = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return {L: 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]), a: p.length > 3 ? p[3] : 1}; };
-  const bgOf = (e) => { let n = e; while (n && n !== document.documentElement) { const cs = getComputedStyle(n); if (n.classList && (n.classList.contains('rcpt__paper') || n.classList.contains('todayplay__paper'))) return 'rgb(243,239,230)'; const m = cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); if (m) { const p = m[1].split(',').map((x) => parseFloat(x)); const a = p.length > 3 ? p[3] : 1; if (a > 0.5) return cs.backgroundColor; } n = n.parentElement; } return 'rgb(237,230,214)'; };
+  const parse = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); return {r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1}; };
+  const over = (f, b) => ({r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1});
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const bgOf = (e) => { let n = e; const layers = []; while (n && n !== document.documentElement) { if (n.classList && (n.classList.contains('rcpt__paper') || n.classList.contains('todayplay__paper'))) { layers.push({r: 243, g: 239, b: 230, a: 1}); break; } const c = parse(getComputedStyle(n).backgroundColor); if (c && c.a > 0) { layers.push(c); if (c.a >= 0.999) break; } n = n.parentElement; } let base = {r: 237, g: 230, b: 214, a: 1}; for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base); return base; };
   const out = [];
   document.querySelectorAll('body.page--home main *, body.page--home .freshbar, body.page--home .freshbar *').forEach((e) => {
     if (e.closest('[hidden]') || e.closest('.sr-only') || e.closest('[aria-hidden="true"]')) return;
@@ -68,10 +71,9 @@ CONTRAST_JS = """() => {
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return;
     let op = 1, n = e; while (n && n !== document.body) { op *= parseFloat(getComputedStyle(n).opacity || '1'); n = n.parentElement; }
     if (op < 0.5) return;
-    const fg = lum(cs.color), bg = lum(bgOf(e)); if (!fg || !bg) return;
-    const L1 = Math.max(fg.L, bg.L), L2 = Math.min(fg.L, bg.L); const cr = (L1 + 0.05) / (L2 + 0.05);
+    const fg0 = parse(cs.color); if (!fg0) return; const bg = bgOf(e); const fg = over(fg0, bg); const L1 = Math.max(lum(fg), lum(bg)), L2 = Math.min(lum(fg), lum(bg)); const cr = (L1 + 0.05) / (L2 + 0.05);
     const fs = parseFloat(cs.fontSize), fw = parseInt(cs.fontWeight) || 400; const large = fs >= 24 || (fs >= 18.66 && fw >= 700); const need = large ? 3.0 : 4.5;
-    if (cr < need) out.push([String(e.className).slice(0, 36), own.slice(0, 22), cs.color, bgOf(e), Math.round(cr * 100) / 100, fs]);
+    if (cr < need) out.push([String(e.className).slice(0, 36), own.slice(0, 22), cs.color, 'rgb(' + Math.round(bg.r) + ',' + Math.round(bg.g) + ',' + Math.round(bg.b) + ')', Math.round(cr * 100) / 100, fs]);
   });
   return out.slice(0, 12);
 }"""
@@ -401,6 +403,10 @@ def main() -> int:
             pg.wait_for_timeout(450)
             low2 = js(pg, CONTRAST_JS)
             ok(len(low2) == 0, g + str(w), f"홈 전체 WCAG AA 대비 0건 미달(판결·반전·채우기 후) — {low2[:3]}")
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(500)
+            low3 = js(pg, CONTRAST_JS)
+            ok(len(low3) == 0, g + str(w), f"부록 펼친 상태 WCAG AA 대비 0건 미달(v17.1 Y1 사각지대 봉합 · rgba 합성) — {low3[:4]}")
             if w == 1440:
                 ty = js(pg, """() => {
                   const get = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return {ls: c.letterSpacing === 'normal' ? 0 : parseFloat(c.letterSpacing), fv: c.fontVariantNumeric, wb: c.wordBreak, fs: parseFloat(c.fontSize), ff: c.fontFamily}; };
@@ -443,6 +449,117 @@ def main() -> int:
             ok(r["area1"] == 0 and r["area2"] == 0, g + str(w), f"R1 두 패널·글자 겹침 0px² — {r['area1']}/{r['area2']}")
             ok(r["stack"] and abs(r["pW"] - r["moreW"]) <= 1 and abs(r["cW"] - r["moreW"]) <= 1, g + str(w), f"R1 세로 스택 전체 폭 — pW {r['pW']} · cW {r['cW']} · moreW {r['moreW']}")
             ok(r["sw"] <= r["iw"], g + str(w), f"R1 펼침 가로 넘침 0 — {r['sw']} ≤ {r['iw']}")
+            ctx.close()
+
+        # ══ H·v17.1 수리 검증 — R1~R4 · Y1~Y6 ══
+        g = "H·v171수리"
+        SPACE_JS = r"""(sel) => {
+          const el = document.querySelector(sel); if (!el) return null;
+          const cs = getComputedStyle(el);
+          const probe = document.createElement('span');
+          probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;letter-spacing:' + cs.letterSpacing + ';word-spacing:' + cs.wordSpacing + ';font-family:' + cs.fontFamily + ';font-size:' + cs.fontSize + ';font-weight:' + cs.fontWeight + ';';
+          document.body.appendChild(probe);
+          probe.textContent = 'AI가 1위로'; const a = probe.getBoundingClientRect().width;
+          probe.textContent = 'AI가1위로'; const b = probe.getBoundingClientRect().width;
+          probe.remove();
+          return Math.round((a - b) * 100) / 100;
+        }"""
+        HIT_JS = r"""(sels) => {
+          const out = {};
+          sels.forEach((sel) => {
+            out[sel] = Array.from(document.querySelectorAll(sel)).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); }).map((e) => {
+              e.scrollIntoView({block: 'center', inline: 'nearest'});
+              const r = e.getBoundingClientRect();
+              const af = getComputedStyle(e, '::after');
+              let t = 0, b = 0, has = false;
+              if (af && af.content && af.content !== 'none' && af.position === 'absolute') { has = true; t = af.top && af.top.endsWith('px') ? -parseFloat(af.top) : 0; b = af.bottom && af.bottom.endsWith('px') ? -parseFloat(af.bottom) : 0; }
+              const effH = r.height + Math.max(0, t) + Math.max(0, b);
+              const cx = Math.round(r.left + r.width / 2); const cy = Math.round(r.top + r.height / 2);
+              const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, cx)), Math.min(innerHeight - 1, Math.max(0, cy)));
+              const mid = !!(hit && (hit === e || e.contains(hit)));
+              return {txt: (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 22), h: Math.round(r.height * 10) / 10, effH: Math.round(effH * 10) / 10, has: has, mid: mid};
+            });
+          });
+          return out;
+        }"""
+        TINY_JS = r"""() => {
+          const out = []; const w = document.createTreeWalker(document.querySelector('#receipt'), NodeFilter.SHOW_TEXT); let n; const seen = new Set();
+          while ((n = w.nextNode())) {
+            const t = n.textContent.trim(); if (!t) continue;
+            const el = n.parentElement; if (!el || seen.has(el)) continue;
+            const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+            if (el.closest('[hidden]')) continue;
+            if (el.closest('[aria-hidden="true"]') && !el.closest('.rcpt__ddsep')) continue;
+            const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+            seen.add(el);
+            const fs = parseFloat(cs.fontSize); if (fs < 10.5) out.push([(el.className || el.tagName).toString().slice(0, 32), t.slice(0, 16), fs]);
+          }
+          return out.slice(0, 14);
+        }"""
+        want_next = f"다음 자동 갱신: {RC.next_refresh_label()} · weekly_refresh.yml"
+        for w, h in ((1440, 900), (390, 844), (320, 720)):
+            g2 = g + str(w)
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", locale="ko-KR")
+            errs = []
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+            pg.wait_for_timeout(650)
+            r = js(pg, r"""() => {
+              const q = (s) => document.querySelector(s);
+              const em = q('#heroMoment'); const badge = q('.audit__no'); const br = badge ? badge.getBoundingClientRect() : null; const bcs = badge ? getComputedStyle(badge) : null;
+              const eb = q('.audit__eyebrow'); const ebr = eb ? eb.getBoundingClientRect() : null;
+              const split = q('#audit [data-finding="split"]'); const rcpt = q('#receipt');
+              const nx = q('#receipt [data-next-refresh]'); const nxa = nx ? nx.querySelector('a') : null;
+              const fresh = q('[data-freshbar]'); const fr = fresh ? fresh.getBoundingClientRect() : null;
+              return {
+                moment: em ? em.innerText.trim() : null,
+                badge: badge ? {txt: badge.innerText.trim(), h: Math.round(br.height * 10) / 10, w: Math.round(br.width * 10) / 10, ws: bcs.whiteSpace, ebRight: Math.round(ebr.right), iw: innerWidth} : null,
+                splitTxt: split ? split.innerText.replace(/\s+/g, ' ').trim() : null,
+                eyebrowTxt: eb ? eb.innerText.replace(/\s+/g, ' ').trim() : null,
+                receiptTxt: rcpt ? rcpt.innerText.replace(/\s+/g, ' ') : null,
+                next: nx ? {txt: nx.innerText.replace(/\s+/g, ' ').trim(), href: nxa ? nxa.getAttribute('href') : null, target: nxa ? nxa.getAttribute('target') : null, rel: nxa ? nxa.getAttribute('rel') : null, h: Math.round(nx.getBoundingClientRect().height)} : null,
+                fresh: fresh ? {w: Math.round(fr.width), h: Math.round(fr.height), left: Math.round(fr.left), right: Math.round(fr.right), bottom: Math.round(fr.bottom), iw: innerWidth, state: fresh.dataset.freshState} : null,
+                sw: document.documentElement.scrollWidth
+              };
+            }""")
+            ok(r["moment"] == "구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에 확인하세요.", g2, f"R1 순간 칩 완결문 — {r['moment']!r}")
+            bd = r["badge"] or {}
+            ok(bd.get("txt") == "제2~5호 증거" and bd.get("ws") == "nowrap" and bd.get("h", 99) <= 26 and bd.get("ebRight", 9999) <= w, g2, f"R2 증거 배지 1줄 고정 — {bd}")
+            ok(r["splitTxt"] is not None and "6곳 중 Gemini 65회(최다)" in r["splitTxt"] and "ChatGPT 37회" in r["splitTxt"] and "네이버 AI탭 24회(최소)" in r["splitTxt"] and "곳별 합산" in r["splitTxt"] and "6곳 합산" not in r["splitTxt"], g2, "Y4 표심 격차 문장 — 「6곳 중 Gemini 65회(최다) … 네이버 AI탭 24회(최소)」")
+            ok("요금 계산 너머" in (r["eyebrowTxt"] or "") and "요금÷편수" not in (r["eyebrowTxt"] or ""), g2, f"Y6 증거 머리 문구 — {r['eyebrowTxt']!r}")
+            ok("자동 갱신 · 점검" in r["receiptTxt"] and "자동 갱신·" not in r["receiptTxt"], g2, "Y6 가운뎃점 양쪽 공백 — 「자동 갱신 · 점검 D-n」")
+            nx = r["next"] or {}
+            ok(nx.get("txt") == want_next and nx.get("href") == "https://github.com/layr8x/genrank-ott/blob/main/.github/workflows/weekly_refresh.yml" and nx.get("target") == "_blank" and "noopener" in (nx.get("rel") or ""), g2, f"R4 영수증 다음 자동 갱신 안내 + 워크플로 링크 — {nx}")
+            sp = js(pg, SPACE_JS, ".acard__t")
+            ok(sp is not None and sp >= 4.0, g2, f"Y3 증거 카드 H3 어절 공백 {sp}px ≥ 4.0px")
+            hr = js(pg, HIT_JS, [".sprog__src", ".bench__src", ".moment"])
+            for sel, arr in hr.items():
+                ok(len(arr) >= 1 and all(x["effH"] >= 40 and x["mid"] for x in arr), g2, f"터치 판정면 ≥40px {sel} — {[(x['h'], x['effH'], x['has'], x['mid']) for x in arr][:3]}")
+            if w <= 390:
+                hr2 = js(pg, HIT_JS, [".rcpt__deep", ".rcpt__srclink", ".acard__link"])
+                for sel, arr in hr2.items():
+                    ok(len(arr) >= 1 and all(x["effH"] >= 40 and x["mid"] for x in arr), g2, f"R3 40px 히트영역 {sel} — {[(x['txt'], x['h'], x['effH'], x['mid']) for x in arr][:4]}")
+                tiny = js(pg, TINY_JS)
+                ok(len(tiny) == 0, g2, f"R3 영수증 초소형 글자 <10.5px 0건 — {tiny}")
+                ok(r["sw"] <= w, g2, f"R3 가로 넘침 0 — {r['sw']} ≤ {w}")
+            if w == 320:
+                sh = js(pg, r"""() => { const h = document.querySelector('#schedule h2.sched__h'); if (!h) return null; const ico = h.querySelector('.ico'); const ir = ico.getBoundingClientRect(); const lines = []; const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let tn; while ((tn = tw.nextNode())) { if (!tn.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(tn); for (const r of rg.getClientRects()) lines.push({t: tn.textContent.trim().slice(0, 8), top: Math.round(r.top), bottom: Math.round(r.bottom)}); } const d = getComputedStyle(h).display; const first = lines[0]; const overlap = first ? Math.max(0, Math.min(ir.bottom, first.bottom) - Math.max(ir.top, first.top)) : 0; return {d: d, icoTop: Math.round(ir.top), icoBottom: Math.round(ir.bottom), icoH: Math.round(ir.height), lines: lines, overlap: overlap}; }""")
+                ok(sh is not None and sh["d"] == "block" and sh["overlap"] >= sh["icoH"] * 0.6 and sh["lines"][0]["top"] <= sh["icoTop"] + 2 and sh["lines"][0]["bottom"] >= sh["icoBottom"] - 2, g2, f"Y2 320 3막 제목 아이콘 인라인(첫 줄 안에 붙음) — {sh}")
+            if w <= 500:
+                fr = r["fresh"] or {}
+                ok(fr.get("state") == "ok" and fr.get("w", 999) <= 290 and fr.get("left", 0) >= 40 and fr.get("right", 999) <= w, g2, f"Y5 모바일 .freshbar 축약 배지 — {fr}")
+                pg.wait_for_timeout(4000)
+                fg2 = js(pg, "() => { const e = document.querySelector('[data-freshbar]'); if (!e) return null; const cs = getComputedStyle(e); return {gone: e.classList.contains('is-gone'), opacity: parseFloat(cs.opacity), pe: cs.pointerEvents}; }")
+                ok(fg2 is not None and fg2["gone"] and fg2["opacity"] < 0.05 and fg2["pe"] == "none", g2, f"Y5 모바일 .freshbar 3.5초 후 페이드아웃 — {fg2}")
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(450)
+            pg.click('[data-appx-tab="source"]')
+            pg.wait_for_timeout(300)
+            src = js(pg, r"""() => { const p = document.querySelector('#appxPanel-source'); if (!p) return null; const nx = p.querySelector('[data-next-refresh]'); const a = nx ? nx.querySelector('a') : null; const r = nx ? nx.getBoundingClientRect() : null; return {hidden: p.hidden, txt: nx ? nx.innerText.replace(/\s+/g, ' ').trim() : null, href: a ? a.getAttribute('href') : null, target: a ? a.getAttribute('target') : null, vis: r ? (r.width > 0 && r.height > 0) : false}; }""")
+            ok(src is not None and src["hidden"] is False and src["vis"] and want_next in (src["txt"] or "") and src["href"] == "https://github.com/layr8x/genrank-ott/blob/main/.github/workflows/weekly_refresh.yml", g2, f"R4 출처 탭 다음 자동 갱신 한 줄 + 워크플로 링크 — {src}")
+            ok(len(errs) == 0, g2, f"JS 오류 0 — {errs[:2]}")
             ctx.close()
 
         br.close()

@@ -107,7 +107,7 @@ export function computeFindings(ds, pricing) {
   const sPoints = [
     `표본 ${mm.window || ''} · ChatGPT ${c.chatgpt}회 · 구글 AI 개요 ${c.google_aio}회 · Gemini ${c.gemini}회 · Claude ${c.claude}회`,
     `격차 최대 「${spread.row.name}」 — ${panel[order[spread.hi]].service} ${spread.row.counts[spread.hi]}회 vs ${panel[order[spread.lo]].service} ${spread.row.counts[spread.lo]}회`,
-    `6곳 합산 Gemini ${totals.gemini}회 · ChatGPT ${totals.chatgpt}회 · ${panel.naver_tab.service} ${totals.naver_tab}회 (${rows.length}편×${order.length}곳=${cells}칸)`,
+    `6곳 중 Gemini ${totals.gemini}회(최다) · ChatGPT ${totals.chatgpt}회 · … · ${panel.naver_tab.service} ${totals.naver_tab}회(최소) — 곳별 합산 (${rows.length}편×${order.length}곳=${cells}칸)`,
   ];
   const fSplit = {
     key: 'split',

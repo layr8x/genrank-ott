@@ -4388,3 +4388,134 @@ body.page--home .hx__in { padding-block: 26px 26px; }
 }
 
 /* v17-court-end */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v17.1 — R1~R4 · Y1~Y6 전수 수리 (2027-01-02)
+   R2 증거 배지 1줄 고정 · R3 모바일 초소형 글자 ≥10.5px + 40px 히트영역
+   R4 다음 자동 갱신 안내 · Y1 부록 탭 번호 대비 AA · Y2 320 3막 아이콘 인라인
+   Y3 증거 카드 H3 어절 간격 ≥4px · Y5 모바일 freshbar 축약 · Y6 문구
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── R2 — 「제2~5호 증거」 배지 1줄 고정 (1440·390·320 전 해상도) ── */
+.audit__eyebrow .audit__no { flex: none; white-space: nowrap; }
+
+/* ── Y1 — 부록 펼침 비활성 탭 번호 대비 4.42:1 → 5.7:1 (AA ≥ 4.5) ── */
+#appendix.is-open .appx__tab b { color: #52565E; }
+
+/* ── Y3 — 증거 카드 H3 어절 간격: 실측 2.6px → ≥4.0px ── */
+.acard__t { letter-spacing: -0.01em; word-spacing: 0.1em; }
+
+/* ── Y1 감사 사각지대 봉합 — rgba 합성 대비 실측에서 드러난 데스크톱 「자동 갱신」 라벨 4.05:1 → 5.3:1 ── */
+.hx .rcpt__wowref { color: #5B5E64; }
+
+/* ── R4 — 다음 자동 갱신 안내 (영수증 · 출처 탭) ── */
+.rcpt__srck { font-weight: 700; color: #4A4D52; }
+.rcpt__next { margin-top: 4px; font-size: 9.5px; font-weight: 600; line-height: 1.4; color: #5B5E64; letter-spacing: 0.01em; word-break: keep-all; }
+.rcpt__next b { font-weight: 800; color: #2E3034; white-space: nowrap; }
+.rcpt__nextlink { color: #2A2C30; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; white-space: nowrap; }
+.rcpt__nextlink:hover { color: #B3261E; }
+.rcpt__nextlink:focus-visible { outline: 2px solid #141416; outline-offset: 2px; border-radius: 2px; }
+.refresh-next { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 8px 0 4px; padding: 8px 12px; border: 1.5px solid rgba(20, 20, 22, 0.3); border-radius: 4px; background: rgba(20, 20, 22, 0.045); font-size: 12px; font-weight: 700; line-height: 1.5; color: #2E3034; word-break: keep-all; }
+.refresh-next b { font-weight: 800; color: #141416; white-space: nowrap; }
+.refresh-next__link { color: #141416; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+.refresh-next__link:hover { color: #B3261E; }
+.refresh-next__link:focus-visible { outline: 2px solid #141416; outline-offset: 2px; border-radius: 2px; }
+.refresh-next__m { font-size: 11px; font-weight: 600; color: #4B4E54; }
+@media (max-width: 767px) {
+  .hx .rcpt__next { font-size: 10.5px; line-height: 1.45; }
+}
+
+/* ── Y2 — 320에서 3막 제목 TV 아이콘이 줄 옆에 홀로 붙지 않게 인라인 유지 ── */
+@media (max-width: 360px) {
+  .sched__h { display: block; }
+  .sched__h .ico { width: 20px; height: 20px; vertical-align: -0.1em; margin-right: 4px; }
+}
+
+/* ── Y5 — ≤500px .freshbar: 화면 폭 전체(374px) 상시 점유 → 우하단 축약 배지 ── */
+@media (max-width: 500px) {
+  .freshbar { left: auto; right: 8px; bottom: 8px; max-width: calc(100vw - 16px); padding: 6px 10px 6px 10px; gap: 6px; font-size: 11px; justify-content: flex-start; }
+  .freshbar__skel { width: 30px; }
+  .freshbar__btn { min-height: 30px; padding: 0 8px; font-size: 11px; }
+}
+
+/* ── R3 — ≤767 터치: 영수증 출처·증거 카드 원문 링크를 40px 히트 행으로 ──
+   줄바꿈되는 링크 문단은 실제 행 높이 40px + ::after(−1px) 로 겹침 없이 ≥40px 판정면. */
+@media (max-width: 767px) {
+  .hx .rcpt__src .rcpt__sep, .acard__sep { display: none; }
+  .hx .rcpt__srci { display: inline-block; height: 40px; line-height: 40px; white-space: nowrap; vertical-align: top; margin-right: 10px; }
+  .hx .rcpt__srci .rcpt__deep,
+  .hx .rcpt__srci .rcpt__srclink { position: relative; height: 40px; line-height: 40px; vertical-align: top; }
+  .hx .rcpt__srci .rcpt__deep > span, .hx .rcpt__srci .rcpt__srcarr { line-height: 1.2; }
+  .hx .rcpt__srci .rcpt__deep::after,
+  .hx .rcpt__srci .rcpt__srclink::after { content: ""; position: absolute; inset: 0 -4px; }
+  .acard__src .acard__srck { display: inline-block; height: 40px; line-height: 40px; vertical-align: top; margin-right: 5px; }
+  .acard__src .acard__srci { display: inline-block; height: 40px; line-height: 40px; white-space: nowrap; vertical-align: top; margin-right: 10px; }
+  .acard__src .acard__link { position: relative; display: inline-block; height: 40px; line-height: 40px; vertical-align: top; }
+  .acard__src .acard__link > span { line-height: 1.2; }
+  .acard__src .acard__link::after { content: ""; position: absolute; inset: 0 -4px; }
+}
+
+/* 안전한 단독 링크(줄바꿈 문단 아님) — 전 해상도 ::after 40px */
+.sprog__src, .bench__src { position: relative; }
+.sprog__src::after { content: ""; position: absolute; inset: -11px -6px; }
+.bench__src::after { content: ""; position: absolute; inset: -13px -5px; }
+
+/* 순간 칩(.moment) — 시각 20~24px + ::after → ≥40px 판정면 */
+.hx .moment::after { inset: -10px -3px; }
+
+/* ── R3 — ≤390px 영수증 초소형 텍스트 ≥10.5px (가능한 곳 11px) ── */
+@media (max-width: 390px) {
+  body.page--home .hx .rcpt__kicker { font-size: 11px; letter-spacing: 0.1em; }
+  body.page--home .hx .rcpt__meta { font-size: 10.5px; line-height: 1.4; letter-spacing: 0.005em; word-spacing: 0; }
+  body.page--home .hx .rcpt__saved { font-size: 10.5px; line-height: 1.3; word-spacing: 0.02em; letter-spacing: 0.01em; }
+  body.page--home .hx .rcpt__saved--demo b { font-size: 10.5px; padding: 1px 3px; margin-right: 2px; line-height: 1.15; }
+  body.page--home .hx .rcpt__wow { font-size: 10.5px; line-height: 1.42; }
+  body.page--home .hx .rcpt__wowref { font-size: 10.5px; }
+  body.page--home .hx .rcpt__dday { font-size: 10.5px; }
+  body.page--home .hx .rcpt__hsub { font-size: 10.5px; line-height: 1.4; }
+  body.page--home .hx .rcpt__cl { font-size: 11px; letter-spacing: 0.02em; }
+  body.page--home .hx .rcpt__cs { font-size: 10.5px; }
+  body.page--home .hx .rcpt__plan { font-size: 11px; }
+  body.page--home .hx .rcpt__cnt { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cnt b { font-size: 10.5px; }
+  body.page--home .hx .rcpt__fee small,
+  body.page--home .hx .rcpt__totm small { font-size: 10.5px; }
+  body.page--home .hx .rcpt__totk,
+  body.page--home .hx .rcpt__toty { font-size: 10.5px; }
+  body.page--home .hx .rcpt__stamp { height: 20px; padding: 0 5px; font-size: 10.5px; letter-spacing: 0.03em; }
+  body.page--home .hx .rcpt__overlap { font-size: 10.5px; line-height: 1.4; }
+  body.page--home .rcpt__ovtag { height: 20px; padding: 0 5px; font-size: 10.5px; }
+  body.page--home .hx .rcpt__rx { font-size: 11px; line-height: 1.45; }
+  body.page--home .hx .rcpt__rxk { font-size: 10.5px; }
+  body.page--home .hx .rcpt__swaptxt { font-size: 10.5px; line-height: 1.4; }
+  body.page--home .hx .rcpt__swaptag { height: 19px; padding: 0 5px; font-size: 10.5px; }
+  body.page--home .hx .rcpt__swapbtn { font-size: 10.5px; }
+  body.page--home .hx .rcpt__src { font-size: 10.5px; line-height: 1.4; }
+  body.page--home .hx .rcpt__srcarr { font-size: 10.5px; }
+  body.page--home .hx .rcpt__deep { font-size: 11px; }
+  body.page--home .hx .rcpt__srclink { font-size: 11px; }
+  body.page--home .hx .rcpt__fine { font-size: 10.5px; line-height: 1.45; }
+  body.page--home .hx .rcpt__simbtn { font-size: 10.5px; }
+  body.page--home .hx .rcpt__pareto-sum { font-size: 10.5px; }
+  body.page--home .hx .rcpt__pareto-k { font-size: 10.5px; }
+  body.page--home .hx .rcpt__pareto-v { font-size: 10.5px; }
+  body.page--home .hx .rcpt__pareto-chain { font-size: 10.5px; }
+  body.page--home .hx .rcpt__pcmeta { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmphead { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmpcol { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmpcol b { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmpl { font-size: 11px; }
+  body.page--home .hx .rcpt__cmpv { font-size: 11px; }
+  body.page--home .hx .rcpt__cmpd { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmparr { font-size: 10.5px; }
+  body.page--home .hx .rcpt__cmprow { grid-template-columns: 54px minmax(0, 1fr) 10px minmax(0, 1fr) 68px; gap: 2px; }
+  body.page--home .hx .rcpt__next { font-size: 10.5px; }
+  body.page--home .court__hooe { font-size: 10.5px; }
+  body.page--home .acard__srck { font-size: 10.5px; }
+  body.page--home .foot__fine, body.page--home .foot__tmdb { font-size: 10.5px; }
+}
+
+/* 320 좁은 폭 — 10.5px 를 지키면서 「AI 1위 n/9 · 전체 n/44」가 버튼 영역을 넘지 않게 줄바꿈 허용 */
+@media (max-width: 360px) {
+  body.page--home .hx .rcpt__cnt { white-space: normal; text-align: right; line-height: 1.25; }
+}

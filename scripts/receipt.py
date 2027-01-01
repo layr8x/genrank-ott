@@ -71,6 +71,27 @@ SWAP_APPLY_LABEL = "이 조합 적용하기"
 GENRANK_SOURCE_URL = "https://www.genrank.com/ko-kr"  # 2027-01-01 브라우저 확인 HTTP 200 (GenRank.com 한국어 지수 홈)
 SAVE_FIRST_LABEL = "해지 절약 우선"
 REFRESH_LABEL = "매주 월요일 06:00 자동 갱신"
+# v17.1 R4 — 다음 자동 갱신(weekly_refresh.yml cron "0 21 * * 0" UTC = 월요일 06:00 KST) 라벨 · 워크플로 링크
+REFRESH_WORKFLOW_URL = "https://github.com/layr8x/genrank-ott/blob/main/.github/workflows/weekly_refresh.yml"
+
+
+def next_refresh_label(now=None) -> str:
+    """v17.1 R4 — 다음 자동 갱신 라벨. web/src/receipt.js nextRefreshLabel 과 같은 규칙. 예: 「1월 4일(월) 06:00 KST」"""
+    u = _as_utc(now)
+    add = (6 - u.weekday()) % 7  # 다음 일요일(UTC)
+    target = (u + timedelta(days=add)).replace(hour=21, minute=0, second=0, microsecond=0)
+    if target <= u:
+        target += timedelta(days=7)
+    kst = target + timedelta(hours=9)  # KST = UTC+9 → 월요일 06:00
+    wd = _WEEK_KO[kst.weekday()]
+    return f"{kst.month}월 {kst.day}일({wd}) {kst.hour:02d}:00 KST"
+
+
+def next_refresh_html(now=None) -> str:
+    return (
+        f'<p class="rcpt__next" data-next-refresh>다음 자동 갱신: <b>{_e(next_refresh_label(now))}</b> · '
+        f'<a class="rcpt__nextlink" href="{REFRESH_WORKFLOW_URL}" target="_blank" rel="noopener noreferrer">weekly_refresh.yml</a></p>'
+    )
 
 # v13.2 — viral.PLATFORM_TITLES 와 같은 집합. GenRank 원본이 OTT 서비스 이름을 작품 엔티티로 잡은 경우를 WoW 에서 제외한다.
 PLATFORM_TITLES = ("넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브")
@@ -809,13 +830,15 @@ def deeplinks_html(deep: dict | None) -> str:
         return (f'<a class="rcpt__deep" href="{_e(url)}" target="_blank" rel="noopener noreferrer" data-genrank-link="{kind}">'
                 f'{_e(label)} <span aria-hidden="true">↗</span></a>')
 
+    sep = '<span class="rcpt__sep" aria-hidden="true"> · </span>'
+    item = lambda inner: f'<span class="rcpt__srci">{inner}</span>'
     parts = [
-        "원문 " + a("work", deep["work"]["url"], f'「{deep["work"]["title"]}」'),
-        a("category", deep["category"]["url"], f'{deep["category"]["label"]} 분야'),
+        item('<span class="rcpt__srck">원문 </span>' + a("work", deep["work"]["url"], f'「{deep["work"]["title"]}」')),
+        item(a("category", deep["category"]["url"], f'{deep["category"]["label"]} 분야')),
     ]
     if deep.get("question"):
-        parts.append(a("question", deep["question"]["url"], f'질문 «{deep["question"]["text"]}»'))
-    return " · " + " · ".join(parts)
+        parts.append(item(a("question", deep["question"]["url"], f'질문 «{deep["question"]["text"]}»')))
+    return sep + sep.join(parts)
 
 
 def status_html(m: dict, demo: bool = False, cmp: dict | None = None, dday: dict | None = None, dday_saved: bool = False) -> str:
@@ -844,7 +867,7 @@ def status_html(m: dict, demo: bool = False, cmp: dict | None = None, dday: dict
         dday = dday_info(default_check_date())
     return (
         f'<div class="rcpt__status" data-rcpt-status data-save="{_e(kind)}">'
-        + saved + wow_html(w, dday, dday_saved) + '</div>'
+        + saved + wow_html(w, dday, dday_saved) + next_refresh_html() + '</div>'
     )
 
 
@@ -864,7 +887,7 @@ def dday_badge_html(dday: dict | None, saved: bool = False) -> str:
         else f"다음 점검일 {dday['long']} — 해지 실행 도구에서 점검일을 정하면 그 날짜로 바뀝니다"
     )
     return (
-        '<span class="rcpt__ddw"><span class="rcpt__ddsep" aria-hidden="true">·</span> '
+        '<span class="rcpt__ddw"><span class="rcpt__ddsep" aria-hidden="true"> ·</span> '
         f'<b class="rcpt__dday tabular" data-rcpt-dday data-days="{dday["days"]}" data-saved="{1 if saved else 0}" '
         f'title="{_e(tip)}" aria-label="점검 {_e(dday["label"])} · {_e(dday["long"])}">점검 {_e(dday["label"])}</b></span>'
     )
@@ -954,7 +977,7 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
     foot = (
         '<footer class="rcpt__foot">'
         + bars
-        + f'<p class="rcpt__src">출처: <a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a>{deeplinks_html(deep if deep is not None else _deep_for(m))} · 요금 확인 <span class="nw">{_e(checked)}</span></p>'
+        + f'<p class="rcpt__src"><span class="rcpt__srci"><span class="rcpt__srck">출처: </span><a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a></span>{deeplinks_html(deep if deep is not None else _deep_for(m))}<span class="rcpt__sep" aria-hidden="true"> · </span><span class="rcpt__srci"><span class="rcpt__srck">요금 확인 </span><span class="nw">{_e(checked)}</span></span></p>'
         + acts_block
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'

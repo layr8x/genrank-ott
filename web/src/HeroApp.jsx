@@ -5,7 +5,7 @@ import {OTT_KEY_STORE, makeIndex} from './logic.js';
 import {OttMark} from './Logos.jsx';
 import {
   computeReceipt, computeCancelSim, compareSnapshot, snapshotOf, deepLinks,
-  won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER,
+  won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER, nextRefreshLabel, REFRESH_WORKFLOW_URL,
   cancelTargets, receiptText, defaultCheckDate, normalizeCheckDate, icsContent, icsFilename,
   CANCEL_CHECKLIST, CANCEL_LINKS, CHECK_KEY_STORE, CANCEL_STATE_KEY,
   migrateCancelState, ottCancelState, cancelDone, setCancelCheck, setCancelDate,
@@ -45,7 +45,7 @@ function WoWRow({w, dday, ddaySaved}) {
   const lead = w && w.lead;
   const dd = dday ? (
     <span className="rcpt__ddw">
-      <span className="rcpt__ddsep" aria-hidden="true">·</span>{' '}
+      <span className="rcpt__ddsep" aria-hidden="true">{' ·'}</span>{' '}
       <b
         className="rcpt__dday tabular"
         data-rcpt-dday
@@ -115,13 +115,19 @@ function StatusBand({demo, cmp, wow, dday, ddaySaved}) {
         </p>
       )}
       <WoWRow w={wow} dday={dday} ddaySaved={ddaySaved} />
+      <p className="rcpt__next" data-next-refresh>
+        다음 자동 갱신: <b>{nextRefreshLabel()}</b> ·{' '}
+        <a className="rcpt__nextlink" href={REFRESH_WORKFLOW_URL} target="_blank" rel="noopener noreferrer">
+          weekly_refresh.yml
+        </a>
+      </p>
     </div>
   );
 }
 
 /* v13 — 첫 화면 = 「내 OTT 해지 영수증」 하나. 상황 스위치 문장(scripts/build_site.py MOMENTS 와 같은 문장) */
 const MOMENTS = [
-  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에'},
+  {key: 'cancel', label: '구독 해지 전', text: '구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에 확인하세요.'},
   {key: 'pay', label: '결제 직전 30초', text: 'OTT 한 곳만 결제하기 직전 30초 — AI 6곳 1위 9편이 그 OTT에 있는지 먼저 확인하세요.'},
   {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
 ];
@@ -616,19 +622,27 @@ function CompareStrip({swap}) {
 function DeepLinks({deep}) {
   return (
     <>
-      {' '}· 원문{' '}
-      <a className="rcpt__deep" href={deep.work.url} target="_blank" rel="noopener noreferrer" data-genrank-link="work">
-        「{deep.work.title}」 <span aria-hidden="true">↗</span>
-      </a>{' '}·{' '}
-      <a className="rcpt__deep" href={deep.category.url} target="_blank" rel="noopener noreferrer" data-genrank-link="category">
-        {deep.category.label} 분야 <span aria-hidden="true">↗</span>
-      </a>
+      <span className="rcpt__sep" aria-hidden="true"> · </span>
+      <span className="rcpt__srci">
+        <span className="rcpt__srck">원문{' '}</span>
+        <a className="rcpt__deep" href={deep.work.url} target="_blank" rel="noopener noreferrer" data-genrank-link="work">
+          「{deep.work.title}」 <span aria-hidden="true">↗</span>
+        </a>
+      </span>
+      <span className="rcpt__sep" aria-hidden="true"> · </span>
+      <span className="rcpt__srci">
+        <a className="rcpt__deep" href={deep.category.url} target="_blank" rel="noopener noreferrer" data-genrank-link="category">
+          {deep.category.label} 분야 <span aria-hidden="true">↗</span>
+        </a>
+      </span>
       {deep.question ? (
         <>
-          {' '}·{' '}
-          <a className="rcpt__deep" href={deep.question.url} target="_blank" rel="noopener noreferrer" data-genrank-link="question">
-            질문 «{deep.question.text}» <span aria-hidden="true">↗</span>
-          </a>
+          <span className="rcpt__sep" aria-hidden="true"> · </span>
+          <span className="rcpt__srci">
+            <a className="rcpt__deep" href={deep.question.url} target="_blank" rel="noopener noreferrer" data-genrank-link="question">
+              질문 «{deep.question.text}» <span aria-hidden="true">↗</span>
+            </a>
+          </span>
         </>
       ) : null}
     </>
@@ -660,8 +674,9 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
       <p className="rcpt__src">
-        출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a>
-        {deep ? <DeepLinks deep={deep} /> : null} · 요금 확인 <span className="nw">{checked}</span>
+        <span className="rcpt__srci"><span className="rcpt__srck">출처:{' '}</span><a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a></span>
+        {deep ? <DeepLinks deep={deep} /> : null}
+        <span className="rcpt__sep" aria-hidden="true"> · </span><span className="rcpt__srci"><span className="rcpt__srck">요금 확인{' '}</span><span className="nw">{checked}</span></span>
       </p>
       {m.mode !== 'empty' || tools ? (
         <div className={'rcpt__acts' + (tools ? ' rcpt__acts--pair' : '')}>

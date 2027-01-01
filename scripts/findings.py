@@ -133,7 +133,7 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     s_points = [
         f"표본 {mm.get('window', '')} · ChatGPT {c['chatgpt']}회 · 구글 AI 개요 {c['google_aio']}회 · Gemini {c['gemini']}회 · Claude {c['claude']}회",
         f"격차 최대 「{srow['name']}」 — {panel[order[s_hi_i]]['service']} {srow['counts'][s_hi_i]}회 vs {panel[order[s_lo_i]]['service']} {srow['counts'][s_lo_i]}회",
-        f"6곳 합산 Gemini {tot['gemini']}회 · ChatGPT {tot['chatgpt']}회 · {panel['naver_tab']['service']} {tot['naver_tab']}회 ({len(rows)}편×{len(order)}곳={cells}칸)",
+        f"6곳 중 Gemini {tot['gemini']}회(최다) · ChatGPT {tot['chatgpt']}회 · … · {panel['naver_tab']['service']} {tot['naver_tab']}회(최소) — 곳별 합산 ({len(rows)}편×{len(order)}곳={cells}칸)",
     ]
     f_split = {
         "key": "split",
@@ -301,8 +301,9 @@ def findings_html(fd: dict) -> str:
     cards = []
     for f in fd["list"]:
         facts = "".join(f'<li><b>{_e(x["v"])}</b><span>{_e(x["k"])}</span></li>' for x in f["facts"])
-        links = " · ".join(
-            f'<a class="acard__link" href="{_e(l["url"])}" target="_blank" rel="noopener noreferrer" data-genrank-link="{_e(l["kind"])}">{_e(l["label"])} <span aria-hidden="true">↗</span></a>'
+        sep = '<span class="acard__sep" aria-hidden="true"> · </span>'
+        links = sep.join(
+            f'<span class="acard__srci"><a class="acard__link" href="{_e(l["url"])}" target="_blank" rel="noopener noreferrer" data-genrank-link="{_e(l["kind"])}">{_e(l["label"])} <span aria-hidden="true">↗</span></a></span>'
             for l in f["links"]
         )
         points = "".join(f'<span class="acard__pt">{emph(pt)}</span>' for pt in f["points"])
@@ -320,7 +321,7 @@ def findings_html(fd: dict) -> str:
         '<section class="audit" id="audit" aria-labelledby="auditTitle" data-audit>'
         '<div class="wrap audit__in">'
         '<div class="audit__head">'
-        '<p class="audit__eyebrow"><span class="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · 요금÷편수 너머</p>'
+        '<p class="audit__eyebrow"><span class="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · <span class="nw">요금 계산 너머</span></p>'
         '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나</h2>'
         '<p class="audit__lede">내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
         '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.</p>'

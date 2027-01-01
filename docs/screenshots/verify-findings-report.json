@@ -64,9 +64,9 @@
     "points": [
      "표본 2026-12-06 ~ 2026-12-27 · ChatGPT 8회 · 구글 AI 개요 7회 · Gemini 5회 · Claude 4회",
      "격차 최대 「비밀의 숲」 — Gemini 10회 vs 네이버 AI탭 0회",
-     "6곳 합산 Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회 (10편×6곳=60칸)"
+     "6곳 중 Gemini 65회(최다) · ChatGPT 37회 · … · 네이버 AI탭 24회(최소) — 곳별 합산 (10편×6곳=60칸)"
     ],
-    "detail": "표본 2026-12-06 ~ 2026-12-27 · ChatGPT 8회 · 구글 AI 개요 7회 · Gemini 5회 · Claude 4회\n격차 최대 「비밀의 숲」 — Gemini 10회 vs 네이버 AI탭 0회\n6곳 합산 Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회 (10편×6곳=60칸)",
+    "detail": "표본 2026-12-06 ~ 2026-12-27 · ChatGPT 8회 · 구글 AI 개요 7회 · Gemini 5회 · Claude 4회\n격차 최대 「비밀의 숲」 — Gemini 10회 vs 네이버 AI탭 0회\n6곳 중 Gemini 65회(최다) · ChatGPT 37회 · … · 네이버 AI탭 24회(최소) — 곳별 합산 (10편×6곳=60칸)",
     "facts": [
      {
       "v": "0회",

@@ -1,4 +1,8 @@
-# 《내 OTT 해지 영수증 — AI 추천 감사(Audit) 영수증 · OTT 구독 해지·교체 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v16.0 · 2027-01-01)
+# 《내 OTT 해지 영수증 — AI 추천 감사(Audit) 영수증 · OTT 구독 해지·교체 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v16.1 · 2027-01-02)
+
+> **v16.1 (2027-01-02 · v16.0 캡처 전수 재검수 흠 6건 수리)** — 커밋 `ac684f9` · Actions `Deploy GitHub Pages` run `53166652514` `success` · 라이브 https://layr8x.github.io/genrank-ott/ HTTP/2 200 · `last-modified Fri, 01 Jan 2027 16:33:58 GMT`.
+> ① 출처 딥링크 `K-드라마 분야 ↗` 하이픈 절단 0(nowrap·inline-block · 1440·390·320 1줄) ② `이 브라우저에 저장됨` 체크 인라인 SVG 1.5px(글리프 0) ③ 감사 카드 제목 balance·외톨이 0 · 본문 2~3줄 핵심 포인트+숫자 강조 · 부제 `·` 간격 · 카드 높이 358→334·410→404·434→426·337→331px ④ 검색 0건 중복 목록 숨김 · 검색창 우측 여백 40px ⑤ 편향 진단 보조문 12px·WCAG AA 10.8:1·2줄 ⑥ 320×720 영수증 여유 2→21.8px · 1024×768 알약 여유 2→15.1px.
+> 검증: `audit_v16.py` **251/251**(6건 자동 assertion) · `verify_findings.py` **139/0** · `verify_receipt.py` 195,829/0 · `verify_play.py` 37,416/0 · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` 699/699 · `audit_v15.py` 233/233 · `data/*.json`·`.github/workflows/weekly_refresh.yml`·`og/*.png` MD5 불변 · 캡처 `docs/screenshots/v161-*.png` 10장.
 
 > **붙여넣을 곳** https://www.genrank.com/ko-kr/contest → 개발 트랙 → 작품 제출
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — GenRank API v2 스냅샷(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + TMDB/JustWatch 국내(KR) OTT 제공 정보(2026-12-31 확인) + OTT 공식 최저 유료 요금(2027-01-01 확인)
@@ -9,7 +13,7 @@
 - **커밋**: `94c135e6a2b9e7867121b36021bbef0ef3dcdec8` (short `94c135e`) — https://github.com/layr8x/genrank-ott/commit/94c135e6a2b9e7867121b36021bbef0ef3dcdec8 · 직전 제출 커밋 `a6600b7a5b50da701781458420882777d5c9f094`(v15 · 60.3/80)
 - **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP/2 200** · `last-modified Fri, 01 Jan 2027 14:45:16 GMT` · GitHub Actions `Deploy GitHub Pages` run **53153741897** `success` · 라이브 콘솔 오류 0 · 1440·390·320 가로 넘침 0)
 - **불변**: `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경** (`data/dataset.json` md5 `c8ae28da…` · `weekly_refresh.yml` md5 `139ccf11…`) · `og/*.png` MD5 불변 · `og:image`/`twitter:image` `?v=14` 그대로 · 영상 촬영·YouTube 업로드·contest 제출·`공모전_마스터_대장.md` 수정 없음(지시대로 보류).
-- **검증**: `verify_findings.py` **127 · 0** (발견 4가지 — snapshot·availability 원문 독립 재계산 · Python↔Node↔SSR · 딥링크 HTTP 200 목록 대조) · `verify_receipt.py` **195,829 · 0** · `verify_play.py` **37,416 · 0** · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **699/699** · `audit_v15.py` **233/233** · `audit_v16.py` **171/171** · GenRank 링크 86/86 HTTP 200.
+- **검증**: `verify_findings.py` **139 · 0** (발견 4가지 — snapshot·availability 원문 독립 재계산 · Python↔Node↔SSR · 딥링크 HTTP 200 목록 대조) · `verify_receipt.py` **195,829 · 0** · `verify_play.py` **37,416 · 0** · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **699/699** · `audit_v15.py` **233/233** · `audit_v16.py` **251/251** · GenRank 링크 86/86 HTTP 200.
 - **캡처(라이브 빌드, 전수 육안 검수)**: `docs/screenshots/v16-first-1440.png` · `v16-first-390.png` · `v16-first-320.png` · `v16-receipt-src-2x.png` · `v16-audit-1440.png` · `v16-audit-390.png` · `v16-play-tabs-1440.png` · `v16-play-tabs-390.png` · `v16-battle-result-1440.png` · `v16-battle-result-390.png` · `v16-fresh-ok-1440.png` · `v16-fresh-loading-1440.png` · `v16-fresh-slow-1440.png` · `v16-fresh-error-1440.png` · `v16-fresh-offline-390.png` · `v16-empty-receipt-1440.png` · `v16-empty-search-1440.png` · `v16-empty-play-390.png` (18장).
 - **제출 폼 문안**: `docs/demo/_form_desc.txt` 1,996/2,000자 · `docs/demo/_form_tools.txt` 496/500자 (v16 갱신 — 도구·데이터 사실 기재 원칙 유지).
 

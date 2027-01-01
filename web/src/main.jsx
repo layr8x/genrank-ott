@@ -13,6 +13,8 @@ import DataApp from './DataApp.jsx';
 import InsightsApp from './InsightsApp.jsx';
 import StatusApp from './StatusApp.jsx';
 import PlayApp from './PlayApp.jsx';
+import CourtApp from './CourtApp.jsx';
+import ScheduleApp from './ScheduleApp.jsx';
 import FreshApp from './FreshApp.jsx';
 
 /* v9 — React ErrorBoundary: 렌더 중 오류가 나도 흰 화면 대신 「문제가 생겼어요 · 새로고침」을 보여 준다. */
@@ -88,7 +90,13 @@ if (dsNode && heroApp) {
           )}
         </ErrorBoundary>
       );
+    /* v17 — 제1막 AI 추천 청문회(호외 마스트 + 피고석 + 타임머신 + 감사 4장) */
+    const courtEl = document.getElementById('courtApp');
+    if (courtEl) render(courtEl, <CourtApp ds={ds} />, false);
     render(heroApp, <HeroApp ds={ds} />);
+    /* v17 — 제3막 내 OTT 7일 TV 편성표 */
+    const schedEl = document.getElementById('scheduleApp');
+    if (schedEl) render(schedEl, <ScheduleApp ds={ds} />, false);
     const proofEl = document.getElementById('proofApp');
     if (proofEl) render(proofEl, <ProofApp ds={ds} />);
     const weeklyEl = document.getElementById('weeklyApp');

@@ -12,9 +12,9 @@ import {
   ddayInfo, cancelSummary,
 } from './receipt.js';
 import PRICING from './ott_pricing.json';
-import {IconCheck} from './icons.jsx';
-import AuditApp from './AuditApp.jsx';
-import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
+import {IconCheck, IconStamp} from './icons.jsx';
+import {useStore, effective, initState, select, toggleSim, resetSim, applySim, setVerdict} from './store.js';
+import {VERDICTS, parseShare, shareUrl, verdictLine} from './court.js';
 
 /* v13.2 — 직전 저장 판정 스냅샷(localStorage gr-ott:last_receipt). 월 요금·연 낭비액·커버 수·요약만 남긴다. */
 export const SNAP_KEY_STORE = 'gr-ott:last_receipt';
@@ -126,17 +126,32 @@ const MOMENTS = [
   {key: 'friday', label: '금요일 밤', text: '금요일 밤 9시 — AI 6곳 1위 9편 가운데 내 OTT에서 지금 볼 수 있는 것만 골라 드려요.'},
 ];
 
-/* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=disneyplus · ?ott=none) → 상태. 쿼리가 있으면 저장값보다 우선. */
+/* v17 — 판결 저장(gr-ott:verdict_v1): {v:'guilty'|'innocent', otts, none, at}. 프라이빗 모드(localStorage 차단)면 조용히 null. */
+export const VERDICT_KEY_STORE = 'gr-ott:verdict_v1';
+function loadVerdictStore() {
+  try {
+    const raw = localStorage.getItem(VERDICT_KEY_STORE);
+    if (raw == null) return null;
+    const o = JSON.parse(raw);
+    if (o && (o.v === 'guilty' || o.v === 'innocent')) return o.v;
+  } catch (e) {
+    /* ignore */
+  }
+  return null;
+}
+function saveVerdictStore(v, otts, none) {
+  try {
+    localStorage.setItem(VERDICT_KEY_STORE, JSON.stringify({v: v, otts: otts, none: !!none, at: new Date().toISOString()}));
+  } catch (e) {
+    /* ignore — 메모리 상태(store)로 계속 동작 */
+  }
+}
+
+/* v7.2 — URL 쿼리(?ott=netflix,tving · ?ott=none · &v=guilty|innocent) → 상태. 쿼리가 있으면 저장값보다 우선. */
 function queryState(OTT) {
   try {
-    const sp = new URLSearchParams(window.location.search);
-    const raw = sp.get('ott');
-    if (raw == null) return null;
-    const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!parts.length) return null;
-    if (parts.length === 1 && parts[0] === 'none') return {otts: [], none: true};
-    const valid = parts.filter((k) => OTT.indexOf(k) >= 0).filter((k, i, a) => a.indexOf(k) === i);
-    if (valid.length) return {otts: valid, none: false};
+    const share = parseShare(window.location.search, OTT);
+    if (share.hasOtt) return {otts: share.otts, none: share.none};
   } catch (e) {
     /* ignore */
   }
@@ -167,22 +182,29 @@ function syncUrl(st) {
 /* v13 — 첫 방문(쿼리도 저장값도 없음)은 「예시 미리보기」(티빙 + 디즈니+)로 시작한다.
    예시는 localStorage 에 저장하지 않고, 아무 칩이나 누르거나 「이 조합으로 확정」을 누르면 그때부터 실제 선택이다. */
 export function loadInitialState(OTT) {
+  let shareVerdict = null;
+  try {
+    shareVerdict = parseShare(window.location.search, OTT).verdict;
+  } catch (e) {
+    /* ignore */
+  }
+  const verdict = shareVerdict || loadVerdictStore() || null;
   const fromQuery = queryState(OTT);
-  if (fromQuery) return {otts: fromQuery.otts, none: fromQuery.none, demo: false, sim: []};
+  if (fromQuery) return {otts: fromQuery.otts, none: fromQuery.none, demo: false, sim: [], verdict};
   try {
     const raw = localStorage.getItem(OTT_KEY_STORE);
     if (raw != null) {
       const saved = JSON.parse(raw);
       if (Array.isArray(saved)) {
-        if (saved.indexOf('none') >= 0) return {otts: [], none: true, demo: false, sim: []};
+        if (saved.indexOf('none') >= 0) return {otts: [], none: true, demo: false, sim: [], verdict};
         const valid = saved.filter((k) => OTT.indexOf(k) >= 0);
-        return {otts: valid, none: false, demo: false, sim: []};
+        return {otts: valid, none: false, demo: false, sim: [], verdict};
       }
     }
   } catch (e) {
     /* ignore */
   }
-  return {otts: [], none: false, demo: true, sim: []};
+  return {otts: [], none: false, demo: true, sim: [], verdict};
 }
 
 function copyPlain(text, done) {
@@ -844,6 +866,81 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
   );
 }
 
+/* ── v17 제2막 — 직접 판결: [유죄]/[무죄] 1탭 → 인주 스탬프 + 사건번호 + 판결문 공유 링크 복사 ──
+   scripts/court.py verdict_ssr 와 같은 DOM·같은 문장. 저장은 localStorage gr-ott:verdict_v1 (차단 시 메모리 store 로 계속). */
+function VerdictBlock({ds, st, eff}) {
+  const verdict = st.verdict;
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const choose = useCallback(
+    (k) => {
+      const next = verdict === k ? null : k;
+      setVerdict(next);
+      saveVerdictStore(next || '', eff.otts, eff.none);
+      if (!next) {
+        try {
+          localStorage.removeItem(VERDICT_KEY_STORE);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+    },
+    [verdict, eff]
+  );
+  const onCopy = useCallback(() => {
+    const url = shareUrl(window.location.origin, window.location.pathname, eff.otts, eff.none, verdict);
+    copyPlain(url, () => {
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1500);
+    });
+  }, [eff, verdict]);
+  return (
+    <div className="act2" data-verdict-box>
+      <div className="act2__head">
+        <p className="act2__kicker">
+          <span className="act2__no">제2막</span>직접 판결
+        </p>
+        <h2 className="act2__h" id="verdictTitle">
+          유죄인가요, 무죄인가요?
+        </h2>
+        <p className="act2__sub">증거를 하나만 봐도 좋아요. 지금 마음대로 판결하면 돼요.</p>
+      </div>
+      <div className="verdict" data-verdict={verdict || 'none'}>
+        <div className="verdict__btns" role="group" aria-label="판결 고르기">
+          {['guilty', 'innocent'].map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={'verdict__btn verdict__btn--' + k + (verdict === k ? ' is-on' : '')}
+              data-verdict-btn={k}
+              aria-pressed={verdict === k}
+              onClick={() => choose(k)}
+            >
+              <IconStamp size={15} />
+              {VERDICTS[k].btn}
+            </button>
+          ))}
+        </div>
+        <div className="verdict__out" data-verdict-out hidden={!verdict} role="status" aria-live="polite">
+          <span className="verdict__stamp" data-verdict-stamp>
+            {verdict ? VERDICTS[verdict].stamp : ''}
+          </span>
+          <div className="verdict__txt">
+            <p className="verdict__line" data-verdict-line>
+              {verdict ? verdictLine(ds, verdict, eff.otts, eff.none) : ''}
+            </p>
+            <button type="button" className="verdict__copy" data-verdict-copy onClick={onCopy}>
+              {copied ? '복사했어요' : '판결문 공유 링크 복사'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HeroApp({ds}) {
   const ix = useMemo(() => makeIndex(ds), [ds]);
   const store = useStore();
@@ -989,8 +1086,9 @@ export default function HeroApp({ds}) {
   }, []);
 
   return (
-    <section className="hx" id="top" aria-labelledby="h1">
+    <section className="hx hx--act2" id="top" aria-labelledby="claimTitle">
       <div className="wrap hx__in">
+        <VerdictBlock ds={ds} st={store} eff={effective(store)} />
         <div className="hx__mast">
           <p className="hx__eyebrow">
             <span>
@@ -1011,9 +1109,9 @@ export default function HeroApp({ds}) {
               ))}
             </span>
           </p>
-          <h1 className="hx__h1" id="h1">
-            내 OTT 해지 영수증
-          </h1>
+          <h2 className="hx__h1" id="claimTitle">
+            피해자 손해배상 청구서
+          </h2>
           <p className="hx__sub" id="heroMoment">
             {(MOMENTS.find((m) => m.key === moment) || MOMENTS[0]).text}
           </p>
@@ -1062,7 +1160,6 @@ export default function HeroApp({ds}) {
           <ParetoStrip m={rcpt} onApply={onParetoApply} />
           {!sim && rcpt.mode === 'selected' && rcpt.swap ? <CompareStrip swap={rcpt.swap} /> : null}
         </div>
-        <AuditApp ds={ds} />
 
       </div>
     </section>

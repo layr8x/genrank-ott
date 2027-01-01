@@ -174,7 +174,7 @@ def main() -> int:
             ok(m["chips"] == 8, g, f"OTT 칩 8개(7곳 + 구독 없음) — {m['chips']}")
             ok(m["rcptW"] > 250 and m["rcptH"] > 300, g, f"영수증 렌더 {m['rcptW']}×{m['rcptH']}")
             ok(m["score"] == 0, g, f".dash__score 0건 ({m['score']})")
-            ok(m["h1"] == "내 OTT 해지 영수증", g, f"h1 「내 OTT 해지 영수증」 — {m['h1']!r}")
+            ok(m["h1"] == "AI 추천 청문회", g, f"v17 h1 「AI 추천 청문회」 — {m['h1']!r}")
             ctx.close()
 
         # ── B. 첫 화면 = 영수증 하나 (1440×900 · 390×844) ──
@@ -222,15 +222,15 @@ def main() -> int:
                 title: document.title, metaDesc: (() => { const m = q('meta[name="description"]'); return m ? m.getAttribute('content') : null; })(),
                 swap: (() => { const w = q('[data-rcpt-swap]'); if (!w) return null; const t = (s) => { const e = w.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; return {to: w.dataset.to, route: t('[data-swap-route]'), save: t('[data-swap-save]'), add: t('[data-swap-add]'), top1: t('[data-swap-top1]'), btn: t('[data-swap-apply]'), box: (() => { const r = w.getBoundingClientRect(); return {top: Math.round(r.top), bottom: Math.round(r.bottom), width: Math.round(r.width)}; })(), btnH: Math.round(w.querySelector('[data-swap-apply]').getBoundingClientRect().height)}; })(),
                 paretoOk: q('[data-rcpt-pareto-ok]') ? q('[data-rcpt-pareto-ok]').innerText.replace(/\\s+/g, ' ').trim() : null,
-                paretoBox: r('[data-rcpt-pareto]'),
+                paretoBox: r('[data-rcpt-pareto]'), tm: r('.tm'), court: r('#court'),
                 paretoOpen: q('[data-rcpt-pareto]') ? q('[data-rcpt-pareto]').open : null,
                 paretoSum: q('.rcpt__pareto-sum') ? q('.rcpt__pareto-sum').innerText.replace(/\\s+/g, ' ').trim() : null,
                 vh: window.innerHeight,
               };
             }""")
-            ok(d["h1"] == "내 OTT 해지 영수증", g, f"첫 화면 헤드라인 「내 OTT 해지 영수증」")
-            ok(d["rcpt"] is not None and d["rcpt"]["bottom"] <= h, g, f"영수증 전체가 첫 화면 폴드 안 (bottom {d['rcpt']['bottom']} ≤ {h})")
-            ok(d["paretoBox"] is not None and d["paretoBox"]["bottom"] <= h and d["paretoOpen"] is False, g, f"파레토 최적 조합 알약(접힘)도 폴드 안 (bottom {d['paretoBox']['bottom'] if d['paretoBox'] else None} ≤ {h})")
+            ok(d["h1"] == "AI 추천 청문회", g, f"v17 첫 화면 헤드라인 「AI 추천 청문회」")
+            ok(d["tm"] is not None and d["tm"]["bottom"] <= h, g, f"v17 첫 화면 폴드 — 제1막 타임머신 전체가 폴드 안 (bottom {d['tm']['bottom'] if d['tm'] else None} ≤ {h})")
+            ok(d["paretoBox"] is not None and d["paretoOpen"] is False, g, f"파레토 최적 조합 알약은 접힘 상태 (제2막 청구서 아래) — {d['paretoBox']}")
             ok(d["rcpt"]["top"] >= 0, g, f"영수증 top {d['rcpt']['top']}")
             ok(480 <= d["rcpt"]["width"] <= 540 if w >= 1024 else d["rcpt"]["width"] >= 340, g, f"영수증 폭 {d['rcpt']['width']}px (데스크톱 480~540)")
             ok(d["hlKind"] == "partial_waste" and d["hlTone"] == "danger", g, f"헤드라인 kind/tone — {d['hlKind']}/{d['hlTone']}")
@@ -248,7 +248,7 @@ def main() -> int:
                 rb = ww["refBox"] if ww else None
                 ok(rb is not None and rb["below"] is True and rb["inside"] is True and rb["fits"] is True and rb["h"] <= 14 and rb["w"] > 60, g, f"v13.3 모바일 자동 갱신 — 변동 문장 아래 자기 줄 · 영수증 폭 안 · 넘침 0 — {rb}")
             ok(d["kicker"] == "OTT 구독 해지·교체 영수증 시뮬레이터", g, f"v13.2 영수증 머리 정체성 — {d['kicker']!r}")
-            ok("AI 추천 감사 · OTT 해지 영수증" in (d["title"] or "") and "AI 6곳" in (d["title"] or "") and "교체 시뮬레이터" in (d["title"] or ""), g, f"v13.2 title 정체성 (v16.2 AI 추천 감사 · OTT 해지 영수증) — {d['title']!r}")
+            ok("AI 추천 청문회" in (d["title"] or "") and "AI 6곳" in (d["title"] or "") and "교체 시뮬레이터" in (d["title"] or ""), g, f"v17 title 정체성 (AI 추천 청문회 · OTT 해지 청구서) — {d['title']!r}")
             ok(d["sub"] is not None and "AI 6곳" in d["sub"] and len(d["sub"]) <= 60, g, f"h1 아래 부제에 「AI 6곳」 — {d['sub']!r}")
             ok("AI 6곳" in (d["title"] or "") and "AI 6곳" in (d["metaDesc"] or ""), g, f"title·meta description 에 「AI 6곳」 — {d['title']!r}")
             sw = d["swap"]
@@ -843,24 +843,25 @@ def main() -> int:
               rc.querySelectorAll('*').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return; if (r.top < vh - 0.5 && r.bottom > vh + 0.5) straddle.push(String(e.className).slice(0, 40) + ' ' + Math.round(r.top) + '~' + Math.round(r.bottom)); });
               const strip = q('.rcpt__strip'); let stripB = null; if (strip) { const kids = Array.from(strip.children).map(k => k.getBoundingClientRect().bottom); stripB = Math.round(Math.max(...kids)); }
               return {vh, sw: document.documentElement.scrollWidth, iw: window.innerWidth,
+                tm: b('.tm'), bench: b('.bench'), court: b('#court'),
                 rcpt: b('#receipt'), pareto: b('[data-rcpt-pareto]'), head: b('[data-rcpt-headline]'), hero: b('.rcpt__hero'), stripB,
                 items: b('.rcpt__items'), totals: b('.rcpt__totals'), rx: b('[data-rcpt-rx]'), swap: b('[data-rcpt-swap]'), paretoOk: b('[data-rcpt-pareto-ok]'), savefirst: b('[data-rcpt-savefirst]'),
                 copy: b('[data-receipt-copy]'), fine: b('.rcpt__fine'), hval: q('.rcpt__hval') ? q('.rcpt__hval').textContent.trim() : null,
                 straddle: straddle.slice(0, 6), straddleN: straddle.length,
                 title: q('#h1') ? q('#h1').textContent.trim() : null };
             }""")
-            ok(d["title"] == "내 OTT 해지 영수증", g, "첫 화면 h1 「내 OTT 해지 영수증」")
+            ok(d["title"] == "AI 추천 청문회", g, "v17 첫 화면 h1 「AI 추천 청문회」")
             ok(d["sw"] <= d["iw"], g, f"가로 넘침 0px (scrollWidth {d['sw']} ≤ {d['iw']})")
-            ok(d["rcpt"] is not None and d["rcpt"]["b"] <= h, g, f"영수증 전체가 첫 화면 폴드 안 (bottom {d['rcpt']['b'] if d['rcpt'] else None} ≤ {h})")
+            # v17 — 첫 화면은 제1막(호외 마스트헤드·피고석·타임머신). 영수증 청구서(연 ₩84,000 낭비)는 제2막으로 내려갔다.
+            ok(d["court"] is not None and d["court"]["t"] < h and d["bench"]["b"] <= h, g, f"제1막 호외 마스트헤드·피고석이 폴드 안 (bench bottom {d['bench']['b'] if d['bench'] else None} ≤ {h})")
+            ok(d["tm"] is not None and d["tm"]["t"] < h, g, f"제1막 타임머신이 폴드 안에서 시작 (top {d['tm']['t'] if d['tm'] else None} < {h})")
+            if (w, h) == (1280, 800):
+                ok(d["tm"]["b"] <= h, g, f"1280×800 타임머신 전체 폴드 안 (bottom {d['tm']['b'] if d['tm'] else None} ≤ {h})")
             ok(d["straddleN"] == 0, g, f"폴드 선이 영수증 안 요소를 어중간하게 자르지 않는다 (straddle {d['straddleN']} {d['straddle'][:2]})")
             ok(d["pareto"] is not None and (d["pareto"]["b"] <= h or d["pareto"]["t"] >= h), g, f"파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {d['pareto']} (vh {h})")
-            ok(d["head"] is not None and d["head"]["b"] <= h and d["hval"] == "₩84,000", g, f"총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom {d['head']['b'] if d['head'] else None})")
-            ok(d["stripB"] is not None and d["stripB"] <= h, g, f"3칸 스트립 폴드 안 (bottom {d['stripB']})")
-            ok(d["rx"] is not None and d["rx"]["b"] <= h, g, f"1줄 처방 폴드 안 (bottom {d['rx']['b'] if d['rx'] else None})")
-            cta = d["swap"] or d["paretoOk"] or d["savefirst"]
-            ok(cta is not None and cta["b"] <= h, g, f"주요 CTA/처방(교체 처방 줄) 폴드 안 — {cta}")
-            ok(d["copy"] is not None and d["copy"]["b"] <= h, g, f"「이 판정 링크 복사」 버튼까지 폴드 안 (bottom {d['copy']['b'] if d['copy'] else None})")
-            ok(d["fine"] is not None and d["fine"]["b"] <= h, g, f"각주 마지막 줄까지 폴드 안 (bottom {d['fine']['b'] if d['fine'] else None})")
+            ok(d["hval"] == "₩84,000", g, f"제2막 청구서 총액 헤드라인 값 = {d['hval']}")
+            ok(d["head"] is not None and d["stripB"] is not None and d["rx"] is not None and (d["swap"] is not None or d["paretoOk"] is not None or d["savefirst"] is not None) and d["copy"] is not None and d["fine"] is not None, g, "제2막 청구서 구성 — 헤드라인·3칸 스트립·처방·CTA·복사·각주 모두 존재")
+            ok(d["head"]["b"] < d["stripB"] < d["rx"]["b"] < (d["swap"] or d["paretoOk"] or d["savefirst"])["b"] < d["copy"]["b"] < d["fine"]["b"], g, "청구서 세로 순서 — 헤드라인 < 스트립 < 처방 < CTA < 복사 < 각주")
             ok(len(errs) == 0, g, f"JS 오류 0건 (발견 {errs[:2]})")
             ctx.close()
 
@@ -1074,8 +1075,8 @@ def main() -> int:
                 toolDisp: q('#rcptTools') ? getComputedStyle(q('#rcptTools')).display : null,
                 sumTxt: q('.rcpt__toolbtn') ? q('.rcpt__toolbtn').innerText.replace(/\\s+/g, ' ').trim() : null,
                 sumTag: q('.rcpt__toolbtn') ? q('.rcpt__toolbtn').tagName : null,
-                rcpt: r('#receipt'), pareto: r('.rcpt__pareto'), vh: window.innerHeight,
-                slack: q('.rcpt__pareto') ? Math.round(window.innerHeight - q('.rcpt__pareto').getBoundingClientRect().bottom) : null,
+                rcpt: r('#receipt'), pareto: r('.rcpt__pareto'), tm: r('.tm'), vh: window.innerHeight,
+                slack: q('.tm') ? Math.round(window.innerHeight - q('.tm').getBoundingClientRect().bottom) : null,
                 demo: q('[data-rcpt-demo]') ? q('[data-rcpt-demo]').innerText.replace(/\\s+/g, ' ').trim() : null,
                 demoTitle: q('[data-rcpt-demo]') ? q('[data-rcpt-demo]').getAttribute('title') : null,
                 demoH: q('[data-rcpt-demo]') ? Math.round(q('[data-rcpt-demo]').getBoundingClientRect().height) : null,
@@ -1085,9 +1086,9 @@ def main() -> int:
             ok(d["sumTag"] == "SUMMARY" and d["sum"] is not None and d["copy"] is not None and d["sum"]["top"] == d["copy"]["top"] and abs(d["sum"]["h"] - d["copy"]["h"]) <= 1 and abs(d["sum"]["bottom"] - d["copy"]["bottom"]) <= 1, g, f"요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {d['copy']} · sum {d['sum']}")
             ok(d["sumTxt"] == ("해지 실행 도구 체크리스트 · 텍스트 · .ics" if w >= 768 else "해지 실행 도구"), g, f"요약 버튼 문구 — {d['sumTxt']!r}")
             ok(d["acts"]["h"] == d["copy"]["h"] and d["acts"]["bottom"] <= d["rcpt"]["bottom"], g, f"액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {d['acts']} · copy {d['copy']}")
-            ok(d["pareto"] is not None and d["pareto"]["bottom"] <= h, g, f"파레토 알약이 폴드 안 — bottom {d['pareto']['bottom']} ≤ {h}")
+            ok(d["tm"] is not None and d["tm"]["bottom"] <= h, g, f"v17 첫 화면 — 제1막 타임머신이 폴드 안 — bottom {d['tm']['bottom']} ≤ {h}")
             if w == 390:
-                ok(d["slack"] is not None and d["slack"] >= 16, g, f"390×844 하단 여유 ≥ 16px — slack {d['slack']}px (pareto bottom {d['pareto']['bottom']}, vh {d['vh']})")
+                ok(d["slack"] is not None and d["slack"] >= 16, g, f"390×844 폴드 하단 여유 ≥ 16px — slack {d['slack']}px (타임머신 bottom {d['tm']['bottom']}, vh {d['vh']})")
             ok(d["demo"] == "예시 조합 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" and "저장 안 함" not in (d["demo"] or "") and "예시 미리보기" not in (d["demo"] or ""), g, f"첫 화면 예시 문구 — 부정적 「저장 안 함」 대신 「예시 조합 · 내 OTT를 고르면 자동 저장」 — {d['demo']!r}")
             ok(d["demoTitle"] == "예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다", g, f"예시 문구 title — 실제 동작(예시는 저장 안 함 → OTT를 고르면 이 브라우저에 자동 저장) — {d['demoTitle']!r}")
             ok(d["demoH"] is not None and d["demoH"] <= (20 if w == 390 else 26), g, f"v13.4 예시 문구 1줄 유지 (모바일 390 줄바꿈 0) — 높이 {d['demoH']}px")
@@ -1366,7 +1367,7 @@ def main() -> int:
             pg = open_page(ctx, base, errs, bad)
             g2 = f"{g}{w}"
             d0 = js(pg, """() => { const c = document.querySelector('[data-rcpt-cmp]'); const p = document.querySelector('[data-rcpt-pareto]'); if (!c) return null; const cr = c.getBoundingClientRect(); const pr = p.getBoundingClientRect(); const s = c.querySelector('summary'); return {open: c.open, to: c.dataset.to, sum: s.innerText.replace(/\\s+/g, ' ').trim(), vis: s.getBoundingClientRect().width > 0, cw: Math.round(cr.width), ch: Math.round(cr.height), top: Math.round(cr.top), bottom: Math.round(cr.bottom), sameRow: Math.abs(Math.round(cr.top) - Math.round(pr.top)) <= 1, gap: Math.round(cr.left - pr.right), paperBottom: Math.round(document.querySelector('.rcpt__paper').getBoundingClientRect().bottom)}; }""")
-            ok(d0 is not None and d0["open"] is False and d0["to"] == "netflix" and d0["sameRow"] and d0["gap"] >= 4 and d0["bottom"] <= h and d0["ch"] <= 40, g2, f"교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 · 폴드 안 — {d0}")
+            ok(d0 is not None and d0["open"] is False and d0["to"] == "netflix" and d0["sameRow"] and d0["gap"] >= 4 and d0["ch"] <= 40, g2, f"교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 (v17 제2막 청구서 아래) — {d0}")
             ok(d0 is not None and (("교체 비교" in d0["sum"] and "현재 vs 넷플릭스" in d0["sum"]) if w >= 768 else ("교체 비교" in d0["sum"] and "vs 넷플릭스" in d0["sum"])), g2, f"교체 비교 요약 문구 — {d0['sum'] if d0 else None!r}")
             pg.click("[data-rcpt-cmp] summary")
             pg.wait_for_timeout(450)
@@ -1549,7 +1550,7 @@ def main() -> int:
         pg.goto(base, wait_until="domcontentloaded")
         pg.wait_for_timeout(800)
         s = js(pg, """() => ({h1: document.querySelector('#h1') ? document.querySelector('#h1').textContent.trim() : null, hval: document.querySelector('.rcpt__hval') ? document.querySelector('.rcpt__hval').textContent.trim() : null, chips: document.querySelectorAll('#ottChips button').length, appx: !!document.querySelector('#appendix'), boundary: !!document.querySelector('[data-error-boundary]'), copy: !!document.querySelector('[data-receipt-copy]')})""")
-        ok(s["h1"] == "내 OTT 해지 영수증" and s["hval"] == "₩84,000" and s["chips"] >= 8 and s["appx"] is True and s["boundary"] is False and s["copy"] is True and len(errs2) == 0, g, f"JS 번들 차단(오프라인 첫 로드) → SSR 첫 화면 그대로 — {s} errs {errs2[:2]}")
+        ok(s["h1"] == "AI 추천 청문회" and s["hval"] == "₩84,000" and s["chips"] >= 8 and s["appx"] is True and s["boundary"] is False and s["copy"] is True and len(errs2) == 0, g, f"JS 번들 차단(오프라인 첫 로드) → SSR 첫 화면 그대로 — {s} errs {errs2[:2]}")
         ctx.close()
         for tag, today, expect in (("정상", "2027-01-01", False), ("경과", "2027-01-20", True)):
             ctx = b.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
@@ -1634,19 +1635,23 @@ def main() -> int:
             ctx = b.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
             errs, bad = [], []
             pg = open_page(ctx, base, errs, bad)
-            d = js(pg, """() => { const q = (s) => document.querySelector(s); const b = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), l: Math.round(r.left), r: Math.round(r.right)}; }; const fold = window.innerHeight; const straddle = []; document.querySelectorAll('#top *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return; if (!(r.top < fold && r.bottom > fold)) return; const dd = e.closest('details'); if (dd && !dd.open && !e.closest('summary')) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.contentVisibility === 'hidden') return; const own = Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()); const ctrl = /^(BUTTON|SUMMARY|A|INPUT|LABEL|IMG|SVG)$/.test(e.tagName); if (!own && !ctrl) return; straddle.push(String(e.className).slice(0, 30)); }); const ov = q('[data-rcpt-overlap]'); return {fold, rcpt: b('#receipt'), pills: b('.hx__more'), pareto: b('[data-rcpt-pareto]'), cmp: b('[data-rcpt-cmp]'), ov: ov ? {t: Math.round(ov.getBoundingClientRect().top), b: Math.round(ov.getBoundingClientRect().bottom), h: Math.round(ov.getBoundingClientRect().height)} : null, ovOver: ov ? ov.scrollWidth - ov.clientWidth : null, wow: b('.rcpt__wow'), dday: b('[data-rcpt-dday]'), ddayVis: q('[data-rcpt-dday]') ? q('[data-rcpt-dday]').getBoundingClientRect().width > 0 : false, sw: document.documentElement.scrollWidth, iw: window.innerWidth, straddle: straddle.slice(0, 4), straddleN: straddle.length}; }""")
-            ok(d["rcpt"]["b"] <= h, g + str(w), f"영수증 전체가 폴드 안 — bottom {d['rcpt']['b']} ≤ {h}")
+            d = js(pg, """() => { const q = (s) => document.querySelector(s); const b = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), l: Math.round(r.left), r: Math.round(r.right)}; }; const fold = window.innerHeight; const straddle = []; document.querySelectorAll('#top *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return; if (!(r.top < fold && r.bottom > fold)) return; const dd = e.closest('details'); if (dd && !dd.open && !e.closest('summary')) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.contentVisibility === 'hidden') return; const own = Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()); const ctrl = /^(BUTTON|SUMMARY|A|INPUT|LABEL|IMG|SVG)$/.test(e.tagName); if (!own && !ctrl) return; straddle.push(String(e.className).slice(0, 30)); }); const ov = q('[data-rcpt-overlap]'); return {fold, tm: b('.tm'), bench: b('.bench'), court: b('#court'), rcpt: b('#receipt'), pills: b('.hx__more'), pareto: b('[data-rcpt-pareto]'), cmp: b('[data-rcpt-cmp]'), ov: ov ? {t: Math.round(ov.getBoundingClientRect().top), b: Math.round(ov.getBoundingClientRect().bottom), h: Math.round(ov.getBoundingClientRect().height)} : null, ovOver: ov ? ov.scrollWidth - ov.clientWidth : null, wow: b('.rcpt__wow'), dday: b('[data-rcpt-dday]'), ddayVis: q('[data-rcpt-dday]') ? q('[data-rcpt-dday]').getBoundingClientRect().width > 0 : false, sw: document.documentElement.scrollWidth, iw: window.innerWidth, straddle: straddle.slice(0, 4), straddleN: straddle.length}; }""")
+            # v17 — 첫 화면 폴드 주인공은 제1막 타임머신. 1440×900 · 390×844 는 타임머신 전체가 폴드 안.
+            if w in (1440, 390):
+                ok(d["tm"]["b"] <= h, g + str(w), f"v17 첫 화면 폴드 — 제1막 타임머신 전체가 폴드 안 — bottom {d['tm']['b']} ≤ {h}")
+            else:
+                ok(d["court"]["t"] < h and d["bench"]["b"] <= h, g + str(w), f"제1막 호외 마스트헤드·피고석 폴드 안 — bench bottom {d['bench']['b']} ≤ {h}")
             ok(d["straddleN"] == 0, g + str(w), f"폴드 선이 요소를 자르지 않는다 — straddle {d['straddleN']} {d['straddle']}")
             ok(d["pills"] is not None and (d["pills"]["b"] <= h or d["pills"]["t"] >= h), g + str(w), f"파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {d['pills']} (vh {h})")
             ok(d["pareto"]["h"] <= 40 and d["cmp"]["h"] <= 40 and abs(d["pareto"]["h"] - d["cmp"]["h"]) <= 1, g + str(w), f"두 알약 같은 높이 한 줄 — 파레토 {d['pareto']['h']}px · 교체 비교 {d['cmp']['h']}px")
             ok(d["ov"] is not None and d["ov"]["h"] <= 24 and d["ovOver"] <= 1, g + str(w), f"겹침 줄 높이 {d['ov']['h'] if d['ov'] else None}px ≤ 24 · 가로 넘침 {d['ovOver']}")
-            ok(d["ddayVis"] and d["dday"]["b"] <= h and d["wow"]["b"] <= h, g + str(w), f"점검 D-day 배지가 첫 화면 안 — wow bottom {d['wow']['b']} · dday bottom {d['dday']['b']} (vh {h})")
+            ok(d["ddayVis"] and d["dday"]["w"] > 0 and d["wow"]["w"] > 0, g + str(w), f"점검 D-day 배지·내 OTT 변동 띠 존재(제2막 청구서 안) — dday bottom {d['dday']['b']} · wow bottom {d['wow']['b']}")
             ok(d["sw"] <= d["iw"], g + str(w), f"가로 넘침 0 — {d['sw']} ≤ {d['iw']}")
             ok(len(errs) == 0, g + str(w), f"JS 오류 0건 (발견 {errs[:2]})")
             if w == 390:
-                ok(h - d["pills"]["b"] >= 16, g + str(w), f"390×844 하단 여유 ≥ 16px — {h - d['pills']['b']}px")
+                ok(h - d["tm"]["b"] >= 16, g + str(w), f"390×844 폴드 하단 여유 ≥ 16px — {h - d['tm']['b']}px (타임머신 bottom {d['tm']['b']})")
             if w == 320:
-                ok(d["rcpt"]["b"] <= h - 1, g + str(w), f"320×720 영수증이 폴드 안 (하단 {h - d['rcpt']['b']}px 여유)")
+                ok(d["bench"]["b"] <= h - 1, g + str(w), f"320×720 제1막 피고석까지 폴드 안 (하단 {h - d['bench']['b']}px 여유)")
             ctx.close()
 
         # I10. GenRank.com 링크 전수(실제 DOM) · SEO/JSON-LD/robots/sitemap
@@ -1666,8 +1671,8 @@ def main() -> int:
         ok(parsed_ok and "ItemList" in types, g, f"JSON-LD 유효 파싱 · @context schema.org · ItemList(9편) — {types}")
         _ldj = json.loads(lds[0]) if lds else {}
         _desc_m = re.search(r'<meta name="description" content="([^"]+)"', idx)
-        ok((_ldj.get("name") or "").startswith("AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천") and (_ldj.get("description") or "").startswith("AI 추천 감사 · OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳") and _desc_m is not None and _ldj.get("description") == _desc_m.group(1) and (_ldj.get("image") or "").endswith("/og/home.png?v=14"), g, f"v14.1 JSON-LD name·description·image — 내 OTT 해지 영수증 기준 통일 · image {_ldj.get('image')}")
-        for needle in ('<title>AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>', 'property="og:title" content="AI 추천 감사 · OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"', 'property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="twitter:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="description" content="AI 추천 감사 · OTT 해지 영수증', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card" content="summary_large_image"', 'rel="canonical"', 'lang="ko"', '<meta name="viewport"', 'charset="utf-8"'):
+        ok((_ldj.get("name") or "").startswith("AI 추천 청문회 — AI 6곳 추천") and (_ldj.get("description") or "").startswith("AI 추천 청문회 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳") and _desc_m is not None and _ldj.get("description") == _desc_m.group(1) and (_ldj.get("image") or "").endswith("/og/home.png?v=14"), g, f"v14.1 JSON-LD name·description·image — 내 OTT 해지 영수증 기준 통일 · image {_ldj.get('image')}")
+        for needle in ('<title>AI 추천 청문회 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터 · OTT 해지 청구서</title>', 'property="og:title" content="AI 추천 청문회 — AI 6곳 추천은 2013년에 멈췄다 · OTT 해지 청구서·7일 편성표"', 'property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="twitter:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="description" content="AI 추천 청문회', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card" content="summary_large_image"', 'rel="canonical"', 'lang="ko"', '<meta name="viewport"', 'charset="utf-8"'):
             ok(needle in idx, g, f"SEO 메타 — {needle[:60]}")
         ok(idx.count("<h1") == 1 and '<header class="nav"' in idx and "<main>" in idx and '<section class="appx"' in idx and '<footer class="foot"' in idx, g, "시맨틱 — h1 1개 · header/main/section/footer")
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8") if (ROOT / "robots.txt").exists() else ""
@@ -1691,7 +1696,7 @@ def main() -> int:
         # ── E. 정적 검사 ──
         g = "E·정적"
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
-        ok('id="h1"' in idx and "<h1 class=\"hx__h1\" id=\"h1\">내 OTT 해지 영수증</h1>" in idx, g, "SSR h1 「내 OTT 해지 영수증」")
+        ok('id="h1"' in idx and "<h1 class=\"court__h1\" id=\"h1\">AI 추천 청문회</h1>" in idx, g, "SSR h1 「AI 추천 청문회」")
         ok('data-receipt data-mode="selected" data-demo="1"' in idx and 'data-kind="partial_waste" data-tone="danger"' in idx, g, "SSR 첫 화면 — 예시(티빙+디즈니+) · 부분 낭비(danger)")
         ok("₩84,000" in idx and "낭비" in idx and "AI 추천 0편 OTT 1곳 해지 가능" in idx, g, "SSR 영수증 — 연 ₩84,000 낭비")
         ok("data-rcpt-demo" in idx and "<b>예시 조합</b> 티빙+디즈니+ · 내 OTT를 고르면 자동 저장" in idx and "저장 안 함" not in idx and 'data-rcpt-status data-save="demo"' in idx and 'title="예시 조합은 저장하지 않고, 내 OTT를 한 곳이라도 고르거나 바꾸면 이 브라우저에 자동 저장됩니다"' in idx, g, "SSR v13.4 저장 상태 띠 — 예시 조합 · 내 OTT를 고르면 자동 저장 (+ 실제 동작 title)")
@@ -1711,11 +1716,11 @@ def main() -> int:
         ok('class="appx" id="appendix"' in idx and idx.count('data-appx-tab="') == 4 and idx.count('data-appx-panel="') == 4 and 'id="appxBody" hidden' in idx, g, "SSR 접이식 부록(닫힘) · 탭 4 · 패널 4")
         ok('id="proofApp"' in idx and 'id="weeklyApp"' in idx and 'id="insightsApp"' in idx and 'id="tasteApp"' in idx and 'id="dataApp"' in idx, g, "SSR 부록 안 React 마운트 지점 5개")
         ok('id="quiz"' in idx and 'id="wow"' in idx and 'id="weekSummary"' in idx, g, "SSR 퀴즈·WoW·한눈에")
-        ok('class="hx"' in idx and 'id="heroMoment"' in idx and 'id="ottChips"' in idx, g, "SSR 히어로 v13 · 상황 문구 · 7개 OTT 칩")
+        ok('class="hx hx--act2"' in idx and 'id="heroMoment"' in idx and 'id="ottChips"' in idx, g, "SSR 제2막 히어로 · 상황 문구 · 7개 OTT 칩")
         # v13.1 — 공짜 점수 2개 복원(출처 클릭 링크 · AI 6곳 키워드) · 교체 처방 · 파레토 6단계
-        ok('<title>AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>' in idx, g, "SSR <title> — AI 추천 감사 · OTT 해지 영수증 + AI 6곳 추천 × 내 OTT 7곳 + 낭비·교체 시뮬레이터")
-        ok('name="description" content="AI 추천 감사 · OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳.' in idx and "해지 시뮬레이터·중복 구독(겹침)·교체 비교" in idx, g, "SSR meta description — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳 + 해지 시뮬레이터·중복 구독(겹침)·교체 비교")
-        ok('brand__strong">OTT 해지 영수증</b>' in idx and 'og:site_name" content="내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터"' in idx, g, "SSR 헤더 워드마크·og:site_name — 해지 영수증 정체성")
+        ok('<title>AI 추천 청문회 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터 · OTT 해지 청구서</title>' in idx, g, "SSR <title> — v17 AI 추천 청문회 · OTT 해지 청구서")
+        ok('name="description" content="AI 추천 청문회 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳.' in idx and "해지 시뮬레이터·중복 구독(겹침)·교체 비교" in idx, g, "SSR meta description — v17 청문회 + GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳 + 해지 시뮬레이터·중복 구독(겹침)·교체 비교")
+        ok('brand__strong">AI 추천 청문회</b>' in idx and 'og:site_name" content="AI 추천 청문회 — AI 추천 감사 · OTT 해지 청구서"' in idx, g, "SSR 헤더 워드마크·og:site_name — v17 청문회 정체성")
         ok('<b>01</b> 판정 근거 44편<span class="appx__tabe"> (영수증 커버 원천)</span></button>' in idx and '<b>02</b> AI 6곳 산출 내역</button>' in idx and '<b>03</b> 주간 변동 데이터<span class="appx__tabe"> (WoW)</span></button>' in idx and '<b>04</b> 데이터 출처 · API</button>' in idx, g, "SSR v13.2 부록 탭 라벨 4개 (Y1 괄호 설명은 .appx__tabe)")
         ok('id="appxTitle">판정 근거 데이터 (심사·검증용 원본)</h2>' in idx and '영수증 숫자의 감사 근거' in idx and '원본 검증용' in idx, g, "SSR v13.2 부록 제목·요약 — 심사·검증용 원본")
         ok('id="heroMoment">구독 해지 전 — 이 OTT로 AI 6곳 1위 9편, 몇 편 보는지 30초 만에</p>' in idx, g, "SSR h1 아래 부제에 「AI 6곳」")

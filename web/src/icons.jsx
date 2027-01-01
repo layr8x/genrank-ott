@@ -79,3 +79,42 @@ export function IconRetry({size = 14}) {
     </svg>
   );
 }
+
+/* v17 — 저울 (피고석 · AI 추천 6곳을 견디는 무게) */
+export function IconScale({size = 15}) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M8 2.2v11.4M3.4 13.6h9.2M2.6 4.2h10.8" />
+      <path d="M2.8 4.4L1.4 7.8h2.8L2.8 4.4zM13.2 4.4l-1.4 3.4h2.8l-1.4-3.4z" />
+    </svg>
+  );
+}
+
+/* v17 — 시계 (제1호 증거 타임머신) */
+export function IconClock({size = 15}) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <circle cx="8" cy="8.8" r="5.2" />
+      <path d="M8 5.9v3.1l2 1.3M6.3 1.9h3.4M8 1.9v1.6" />
+    </svg>
+  );
+}
+
+/* v17 — 도장 (제2막 판결 인주 스탬프) */
+export function IconStamp({size = 15}) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M4.5 10.5h7v2.4h-7zM6.2 10.5V6.2h3.6v4.3M5.3 6.2h5.4V3.4H5.3z" />
+    </svg>
+  );
+}
+
+/* v17 — TV (제3막 7일 편성표) */
+export function IconTv({size = 15}) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <rect x="2" y="4.4" width="12" height="8" rx="1.2" />
+      <path d="M5.8 2.2L8 4.4l2.2-2.2M6.3 14.3h3.4" />
+    </svg>
+  );
+}

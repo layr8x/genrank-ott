@@ -4,6 +4,8 @@ import {computeFindings} from './findings.js';
 
 /* v16.1 — 핵심 줄의 숫자 토큰을 굵게(scripts/findings.py emph 와 같은 정규식). 텍스트는 그대로 innerText 에 남는다. */
 const NUM_RE = /(\d[\d,]*(?:\.\d+)?%?)/g;
+/* v17 — 제1막 「AI 추천 청문회」 기소 증거 번호: 제1호는 타임머신, 이 4장은 제2~5호 증거 (scripts/findings.py EVIDENCE_NO 와 같은 값). */
+const EVIDENCE_NO = {time: '증거 2호', split: '증거 3호', access: '증거 4호', fossil: '증거 5호'};
 function emph(text) {
   return String(text).split(NUM_RE).map((part, i) => (i % 2 === 1 ? <b key={i} className="acard__num">{part}</b> : part));
 }
@@ -17,7 +19,7 @@ export default function AuditApp({ds}) {
     <section className="audit" id="audit" aria-labelledby="auditTitle" data-audit>
       <div className="wrap audit__in">
         <div className="audit__head">
-          <p className="audit__eyebrow"><span className="audit__no">AI 추천 감사</span>데이터가 드러낸 4가지 · 요금÷편수 너머</p>
+          <p className="audit__eyebrow"><span className="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · 요금÷편수 너머</p>
           <h2 className="audit__title" id="auditTitle">AI가 “1위”라고 추천한 {fd.top1N}편 — 몇{' '}년{' '}전 작품이고, AI끼리 얼마나 갈리나</h2>
           <p className="audit__lede">
             내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문({fd.week} · AI 6곳)과 대조해 감사했어요. 영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.
@@ -26,7 +28,7 @@ export default function AuditApp({ds}) {
         <div className="audit__grid" data-audit-grid>
           {fd.list.map((f) => (
             <article key={f.key} className="acard" data-finding={f.key}>
-              <p className="acard__top"><span className="acard__no">{f.no}</span><span className="acard__k">{f.kicker}</span></p>
+              <p className="acard__top"><span className="acard__no">{EVIDENCE_NO[f.key] || f.no}</span><span className="acard__k">{f.kicker}</span></p>
               <p className="acard__big"><b>{f.big}</b><span>{f.bigk}</span></p>
               <h3 className="acard__t">{f.title}</h3>
               <p className="acard__d">

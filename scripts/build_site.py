@@ -50,12 +50,12 @@ CAT_TAG = {
 
 SITE = DATA["site"]
 # v8 — 서비스명 전면 교체 (data/ 는 건드리지 않고 사이트 문구만 새 이름으로)
-SITE_NAME = "내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터"
-SITE_SHORT = "내 OTT 해지 영수증"
+SITE_NAME = "AI 추천 청문회 — AI 추천 감사 · OTT 해지 청구서"
+SITE_SHORT = "AI 추천 청문회"
 # v14.1 — 링크 미리보기(OG/Twitter)·검색 제목·설명을 v14.0 감열지 영수증 콘셉트로 통일.
 # og:image URL 에 버전 쿼리를 붙여 카카오톡·디스코드·X 의 옛 미리보기 캐시를 무효화한다.
 OG_VERSION = "14"
-TITLE_HOME_OG = "AI 추천 감사 · OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"
+TITLE_HOME_OG = "AI 추천 청문회 — AI 6곳 추천은 2013년에 멈췄다 · OTT 해지 청구서·7일 편성표"
 META = DATA["meta"]
 OTTS = DATA["otts"]
 PROVIDERS = DATA["providers"]
@@ -93,6 +93,7 @@ from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as ren
 from play import play_ssr
 from findings import compute_findings, findings_html
 from viral import compute_viral
+import court as COURT
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
 QUIZ = VIRAL["quiz"]
@@ -145,7 +146,7 @@ SVG_MARK = (
     f'<circle class="brand__dot" cx="{BRAND_DOT[0]}" cy="{BRAND_DOT[1]}" r="{BRAND_DOT[2]}" fill="currentColor"/>'
     "</svg>"
 )
-BRAND_WORD = '<b class="brand__strong">OTT 해지 영수증</b>'
+BRAND_WORD = '<b class="brand__strong">AI 추천 청문회</b>'
 BRAND_WORD_FULL = f'<b class="brand__strong">{SITE_NAME}</b>'
 
 # OTT 미니 마크 — v4: 배경 없는 단일 컬러 벡터 심볼(인라인 SVG, currentColor).
@@ -358,7 +359,7 @@ def default_counts():
 # 공통 조각
 # ─────────────────────────────────────────────────────────────
 
-def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict | None = None, extra_head: str = "", og_title: str | None = None) -> str:
+def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict | None = None, extra_head: str = "", og_title: str | None = None, theme_color: str = "#06070A", color_scheme: str = "dark") -> str:
     canonical = f"{PUBLIC_ORIGIN}/{path}"
     og_url = f"{PUBLIC_ORIGIN}/og/{og}.png?v={OG_VERSION}"
     og_t = og_title or page_title
@@ -373,8 +374,8 @@ def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict 
         f"<title>{esc(page_title)}</title>\n"
         f'<meta name="description" content="{esc(desc)}">\n'
         f'<link rel="canonical" href="{esc(canonical)}">\n'
-        '<meta name="theme-color" content="#06070A">\n'
-        '<meta name="color-scheme" content="dark">\n'
+        f'<meta name="theme-color" content="{theme_color}">\n'
+        f'<meta name="color-scheme" content="{color_scheme}">\n'
         '<meta property="og:type" content="website">\n'
         f'<meta property="og:site_name" content="{esc(SITE_NAME)}">\n'
         f'<meta property="og:title" content="{esc(og_t)}">\n'
@@ -412,11 +413,11 @@ def topbar(rel: str) -> str:
         f'<a class="brand" href="{rel}index.html" aria-label="{esc(SITE_NAME)} 홈">'
         f'{SVG_MARK}<span class="brand__word">{BRAND_WORD}</span></a>'
         '<nav class="nav__links" aria-label="주요">'
-        f'<a href="{rel}index.html#list">1위 {len(TOP1)}편</a>'
-        f'<a href="{rel}index.html#allworks">전체 {len(WORKS)}편</a>'
-        f'<a href="{rel}index.html#audit">AI 감사</a>'
-        f'<a href="{rel}index.html#insights">사각지대</a>'
-        f'<a href="{rel}index.html#taste">AI 비교</a>'
+        f'<a href="{rel}index.html#court">청문회</a>'
+        f'<a href="{rel}index.html#audit">증거</a>'
+        f'<a href="{rel}index.html#receipt">청구서</a>'
+        f'<a href="{rel}index.html#schedule">편성표</a>'
+        f'<a href="{rel}index.html#play">놀이</a>'
         f'<a href="{rel}index.html#data">출처</a>'
         "</nav>"
         '<a class="nav__gn" href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener noreferrer">GenRank.com <span aria-hidden="true">↗</span></a>'
@@ -1525,14 +1526,15 @@ def build_home():
     watch, free, miss = default_counts()
     hh = hero_hook()
     yt_n = len(STATS.get("top1_yt_free") or [])
-    title = f"AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT {len(OTTS)}곳 낭비·교체 시뮬레이터"
+    title = f"AI 추천 청문회 — AI 6곳 추천 × 내 OTT {len(OTTS)}곳 낭비·교체 시뮬레이터 · OTT 해지 청구서"
     desc = (
-        f"AI 추천 감사 · OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT {len(OTTS)}곳. "
-        "내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 낭비액·편당 가격이 바로 찍히고, "
+        f"AI 추천 청문회 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT {len(OTTS)}곳. "
+        "제1호 증거 타임머신으로 AI 1위 9편의 제작연도를 맞혀 보면 AI 추천 시계가 12.4년 전에 멈춘 걸 알 수 있어요. "
+        "피고석 AI 6곳에 유죄·무죄 1탭 판결을 내리면 감열지 청구서에 월 요금·연 낭비액·편당 가격이 찍히고, "
         "해지 시뮬레이터·중복 구독(겹침)·교체 비교로 연 얼마를 아끼고 AI 6곳 1위 "
         f"{len(TOP1)}편 중 몇 편을 잃는지 그 자리에서 계산해 줘요. "
-        "AI 1위 9편의 제작연도·모델별 언급·OTT 접근성 격차를 원문과 대조한 AI 추천 감사 4장 · "
-        "교체 처방·파레토 최적 조합·해지 실행 도구까지 한 화면에. "
+        "AI 1위 9편의 제작연도·모델별 언급·OTT 접근성 격차를 원문과 대조한 기소 증거 4장 · "
+        "내 OTT 7일 TV 편성표(방송·결방) · 교체 처방·파레토 최적 조합·해지 실행 도구까지 한 화면에. "
         f"GenRank.com 한국어 지수 {WEEK} 기준이에요."
     )
     ld = {
@@ -1570,12 +1572,14 @@ def build_home():
         f'<button class="seg" type="button" data-group="{esc(g["key"])}" aria-pressed="false">{esc(g["label"])}</button>' for g in GROUPS
     )
 
-    # v13 — 첫 화면 = 「내 OTT 해지 영수증」 하나. 상단 한 줄 헤드라인 → 7개 OTT 1탭 칩 → 정중앙 감열지 영수증
+    # v17 — 제1막(청문회) → 제2막(직접 판결 + 피해자 손해배상 청구서) → 제3막(내 OTT 7일 TV 편성표).
+    # 제2막: 판결 버튼(유죄/무죄) → 「피해자 손해배상 청구서」 헤드라인 → 7개 OTT 1탭 칩 → 정중앙 감열지 청구서
     hero = (
-        '<section class="hx" id="top" aria-labelledby="h1"><div class="wrap hx__in">'
-        '<div class="hx__mast">'
+        '<section class="hx hx--act2" id="top" aria-labelledby="claimTitle"><div class="wrap hx__in">'
+        + COURT.verdict_ssr(DATA)
+        + '<div class="hx__mast">'
         f'<p class="hx__eyebrow"><span><b>{esc(week_compact())}</b></span>{moments_ssr()}</p>'
-        '<h1 class="hx__h1" id="h1">내 OTT 해지 영수증</h1>'
+        '<h2 class="hx__h1" id="claimTitle">피해자 손해배상 청구서</h2>'
         f'<p class="hx__sub" id="heroMoment">{esc(MOMENTS[0]["text"])}</p>'
         '</div>'
         '<div class="hero__ott" role="group" aria-label="내 OTT 선택 — 누르면 영수증이 바로 계산돼요">'
@@ -1584,8 +1588,19 @@ def build_home():
         '</div>'
         + rcpt_ssr
         + pareto_ssr
-        + findings_html(compute_findings(DATA, OTT_PRICING))
         + '</div></section>\n'
+    )
+    # 제1막 — 호외 마스트헤드 + 피고석 AI 6곳 + 제1호 증거 타임머신 + 제2~5호 증거 감사 4장
+    court_block = (
+        '<div id="courtApp" class="app courtApp">'
+        + COURT.court_html(DATA, extra=findings_html(compute_findings(DATA, OTT_PRICING)))
+        + '</div>\n'
+    )
+    # 제3막 — 내 OTT 7일 TV 편성표 (기본 예시 조합 티빙+디즈니+)
+    schedule_block = (
+        '<div id="scheduleApp" class="schedHost">'
+        + COURT.schedule_html(DATA, DEMO_ST["otts"], DEMO_ST["none"])
+        + '</div>\n'
     )
 
     # v7.2.1 — SSR 기본 상태는 React 와 같은 「접힌 모바일 필터」: 48px 1줄 바 + 접히는 패널(ott·빠른 필터)
@@ -1662,12 +1677,14 @@ def build_home():
               + quiz_ssr() + week_summary_ssr() + '</div>' + wow_ssr() + '</div>')
     source = data_section()
     body = (
-        '<a class="skip" href="#receipt">내 OTT 해지 영수증으로 건너뛰기</a>\n'
+        '<a class="skip" href="#court">AI 추천 청문회로 건너뛰기</a>\n'
         + topbar("")
         + "<main>\n"
+        + court_block
         + '<div id="heroApp" class="app">'
         + hero
         + "</div>\n"
+        + schedule_block
         + '<div id="playApp" class="todayplayHost">' + play_ssr(DATA, OTT_PRICING) + '</div>\n'
         + appendix_ssr(proof, bias, weekly, source)
         + '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>' + "\n"
@@ -1678,7 +1695,7 @@ def build_home():
         "OTT별 페이지(" + " · ".join(f'<a href="ott/{esc(o["key"])}/index.html">{esc(o["name"])}</a>' for o in OTTS) + ")는 스크립트 없이도 열려요.</p></div></noscript>\n"
         + script_tags("", dataset=DATA, app=True)
     )
-    doc = head(title, desc, "", "index.html", "home", jsonld=ld, extra_head='<link rel="stylesheet" href="assets/bundle/genrank.css">\n', og_title=TITLE_HOME_OG) + '<body class="page page--home" data-page="home">\n' + body + "</body>\n</html>\n"
+    doc = head(title, desc, "", "index.html", "home", jsonld=ld, extra_head='<link rel="stylesheet" href="assets/bundle/genrank.css">\n', og_title=TITLE_HOME_OG, theme_color="#EDE6D6", color_scheme="light") + '<body class="page page--home" data-page="home">\n' + body + "</body>\n</html>\n"
     write(ROOT / "index.html", doc)
 
 def _backdrop_of(w):

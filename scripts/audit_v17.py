@@ -1,0 +1,464 @@
+#!/usr/bin/env python3
+"""v17 — 「AI 추천 청문회」 3막 완전체 자동 감사 (실제 빌드 · 실제 클릭 · 실제 슬라이더 드래그).
+
+  A. 5해상도(1440×900 · 1280×800 · 1024×768 · 390×844 · 320×720)
+     가로 넘침 0 · 콘솔/JS 오류 0 · 실패 요청 0 · h1 1개 「AI 추천 청문회」 · Hahmlet 로드 · DOM 이모지 0
+     1440×900 · 390×844: 첫 화면 폴드 안에 호외 마스트헤드 + 피고석 6곳 + 제1호 증거 타임머신
+     (포스터·제목·슬라이더·[연도 판정 확인]·GenRank 원문 딥링크) 이 온전히 들어온다.
+  A2. 빌드 HTML 71쪽 전수 이모지 0 (+ 체크 글리프 0) · 번들 체크 글리프 0
+  B. 타임머신 — 슬라이더를 1994 로 밀고 [연도 판정 확인] → 「당신 예상: 1994년 → 실제: 1994년 (32년 전!) — 정확해요!」
+     2021 로 되돌리고 확인 → 「당신 예상: 2021년 → 실제: 1994년 (32년 전!)」 · 평균 2013.6년작 · 12.4년 전
+     [다른 증거 작품] 9번 순환 = AI 1위 9편 전부 · 링크 = 그 작품 GenRank 원문 (Python court.py 와 같은 문장)
+  C. 피고석 AI 6곳 — 6개 버튼 클릭 → 기소 사실·모델·가중치·원문 링크 == Python defendants()
+  D. 제2막 판결 — [유죄] → 인주 스탬프 「유죄」 + 사건번호 2026-W53 + 요약 1줄 + localStorage gr-ott:verdict_v1
+     [판결문 공유 링크 복사] → 클립보드 ?v=guilty&ott=tving,disneyplus · [무죄] 전환 · ?ott=watcha&v=guilty 복원 ·
+     localStorage 차단(프라이빗 모드) 메모리 폴백
+  E. 제3막 편성표 — 데모 3편 방송 · 6편 결방 요약 · 7일 칸 + 주말 2부 2장 = 9편 · 빨간 결방 도장 6개 ·
+     [넷플릭스 추가해 결방 채우기] 1탭 → 8편 방송 · 1편 결방 + 청구서 실시간 연동 · 구독 없음 0·9 → 채우기 7·2
+  F. WCAG AA 대비(홈 전체·상태 후·390) 0건 미달 · ₩ 금액 자간 ≥ 0(음수 0) · tabular-nums · keep-all
+  G. R1 무회귀 — 파레토 + 교체 비교 동시 펼침 겹침 0px² · 세로 스택
+결과: docs/screenshots/audit-v17-report.json · 실패 시 exit 1.
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import os
+import pathlib
+import re
+import socketserver
+import sys
+import threading
+import time
+
+os.environ.setdefault("LD_LIBRARY_PATH", "/workspace/.local/chromium-deps/usr/lib/x86_64-linux-gnu:/workspace/work/ct_audit/libs/usr/lib/x86_64-linux-gnu")
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import court as C  # noqa: E402
+import schedule as S  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+DS = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+TM = C.time_machine(DS)
+DEFS = C.defendants(DS)
+DEFL = {d["key"]: d for d in DEFS["list"]}
+KEYS = [o["key"] for o in DS["otts"]]
+NAMES = {o["key"]: o["name"] for o in DS["otts"]}
+BY_ID = {w["id"]: w for w in DS["works"]}
+TOP1 = [BY_ID[i] for i in DS["top1_ids"]]
+DEMO = ["tving", "disneyplus"]
+DEMO_S = S.build_schedule(DS, DEMO, False)
+
+EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\u2B00-\u2BFF\u231A-\u23FF\u3030\u303D\u3297\u3299\u203C\u2049\u2139\u24C2]")
+EMOJI_JS = "() => { const re = /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}\\u{FE0F}\\u{200D}\\u{2B00}-\\u{2BFF}\\u{231A}-\\u{23FF}\\u{2705}\\u{2713}\\u{2714}\\u{2716}\\u{2717}]/u; const out = []; const push = (k, v) => { if (v && re.test(v)) out.push([k, v.slice(0, 40)]); }; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const t = n.textContent; if (re.test(t)) out.push(['text', t.trim().slice(0, 40)]); } document.querySelectorAll('[aria-label],[title],[placeholder],[alt]').forEach((e) => { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) push(a, e.getAttribute(a)); }); return out; }"
+
+CONTRAST_JS = """() => {
+  const lum = (c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(',').map((x) => parseFloat(x)); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return {L: 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]), a: p.length > 3 ? p[3] : 1}; };
+  const bgOf = (e) => { let n = e; while (n && n !== document.documentElement) { const cs = getComputedStyle(n); if (n.classList && (n.classList.contains('rcpt__paper') || n.classList.contains('todayplay__paper'))) return 'rgb(243,239,230)'; const m = cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); if (m) { const p = m[1].split(',').map((x) => parseFloat(x)); const a = p.length > 3 ? p[3] : 1; if (a > 0.5) return cs.backgroundColor; } n = n.parentElement; } return 'rgb(237,230,214)'; };
+  const out = [];
+  document.querySelectorAll('body.page--home main *, body.page--home .freshbar, body.page--home .freshbar *').forEach((e) => {
+    if (e.closest('[hidden]') || e.closest('.sr-only') || e.closest('[aria-hidden="true"]')) return;
+    if (e.closest('details:not([open])') && !e.closest('summary')) return;
+    const own = Array.from(e.childNodes).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()).join(' ');
+    if (!own) return;
+    const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return;
+    const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return;
+    let op = 1, n = e; while (n && n !== document.body) { op *= parseFloat(getComputedStyle(n).opacity || '1'); n = n.parentElement; }
+    if (op < 0.5) return;
+    const fg = lum(cs.color), bg = lum(bgOf(e)); if (!fg || !bg) return;
+    const L1 = Math.max(fg.L, bg.L), L2 = Math.min(fg.L, bg.L); const cr = (L1 + 0.05) / (L2 + 0.05);
+    const fs = parseFloat(cs.fontSize), fw = parseInt(cs.fontWeight) || 400; const large = fs >= 24 || (fs >= 18.66 && fw >= 700); const need = large ? 3.0 : 4.5;
+    if (cr < need) out.push([String(e.className).slice(0, 36), own.slice(0, 22), cs.color, bgOf(e), Math.round(cr * 100) / 100, fs]);
+  });
+  return out.slice(0, 12);
+}"""
+
+SET_RANGE_JS = """(v) => { const r = document.querySelector('[data-tm-range]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, String(v)); r.dispatchEvent(new Event('input', {bubbles: true})); }"""
+
+results: list[dict] = []
+
+
+def ok(cond: bool, group: str, msg: str):
+    results.append({"group": group, "ok": bool(cond), "msg": msg})
+    return bool(cond)
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def serve():
+    handler = functools.partial(Quiet, directory=str(ROOT))
+    socketserver.TCPServer.allow_reuse_address = True
+
+    class T(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        daemon_threads = True
+
+    httpd = T(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, port
+
+
+def js(pg, src, arg=None):
+    return pg.evaluate(src, arg)
+
+
+def main() -> int:
+    httpd, port = serve()
+    base = f"http://127.0.0.1:{port}/index.html"
+
+    with sync_playwright() as br_p:
+        br = br_p.chromium.launch()
+
+        # ══ A·5해상도 ══
+        for w, h in ((1440, 900), (1280, 800), (1024, 768), (390, 844), (320, 720)):
+            g = f"A·{w}×{h}"
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", locale="ko-KR")
+            errs, badreq = [], []
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.on("requestfailed", lambda r: badreq.append(f"{r.method} {r.url}"))
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+            pg.wait_for_timeout(700)
+            emoji = js(pg, EMOJI_JS)
+            ok(len(emoji) == 0, g, f"DOM 이모지 0 — {emoji[:3]}")
+            d = js(pg, """() => { const q = (s) => document.querySelector(s); const bx = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height)}; };
+              const ord = (id) => { const e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top + window.scrollY) : null; };
+              const h1 = q('#h1'); const cs = h1 ? getComputedStyle(h1) : null;
+              return {sw: document.documentElement.scrollWidth, iw: innerWidth, h1n: document.querySelectorAll('h1').length, h1: h1 ? h1.innerText.trim() : null, h1ff: cs ? cs.fontFamily : null, h1fs: cs ? parseFloat(cs.fontSize) : null,
+                hahmlet: document.fonts.check('800 40px Hahmlet'), fonts: [...document.fonts].map((f) => f.family + ':' + f.status),
+                court: bx('#court'), mast: bx('.court__mast'), bench: bx('.bench'), tm: bx('.tm'), tmbody: bx('.tm__body'), range: bx('.tm__range'), go: bx('.tm__go'), next: bx('.tm__next'), srclink: bx('.tm__src a'), poster: bx('.tm__poster img'),
+                revealHidden: q('[data-tm-reveal]') ? q('[data-tm-reveal]').hidden : null,
+                audit: bx('#audit'), hero: bx('#top'), receipt: bx('#receipt'), sched: bx('#schedule'), play: bx('#play'), appx: bx('#appendix'),
+                ord: [ord('court'), ord('audit'), ord('heroApp'), ord('receipt'), ord('schedule'), ord('play'), ord('appendix')],
+                tmOverflow: (() => { const e = q('.tm'); return e ? e.scrollWidth - e.clientWidth : null; })(),
+                courtOverflow: (() => { const e = q('#court'); return e ? e.scrollWidth - e.clientWidth : null; })(),
+                schedOverflow: (() => { const e = q('#schedule'); return e ? e.scrollWidth - e.clientWidth : null; })(),
+                benchBtns: document.querySelectorAll('[data-bench-btn]').length, sdays: document.querySelectorAll('.sday').length, sprogs: document.querySelectorAll('.sprog').length};
+            }""")
+            ok(d["sw"] <= d["iw"], g, f"가로 넘침 0 — {d['sw']} ≤ {d['iw']}")
+            ok(d["tmOverflow"] is not None and d["tmOverflow"] <= 1 and d["courtOverflow"] <= 1 and d["schedOverflow"] <= 1, g, f"제1·3막 내부 넘침 0 — {d['courtOverflow']}/{d['tmOverflow']}/{d['schedOverflow']}")
+            ok(len(errs) == 0 and len(badreq) == 0, g, f"JS 오류 0 · 실패 요청 0 — {errs[:2]} {badreq[:2]}")
+            ok(d["h1n"] == 1 and d["h1"] == "AI 추천 청문회", g, f"h1 1개 「AI 추천 청문회」 — {d['h1']!r} × {d['h1n']}")
+            ok("Hahmlet" in (d["h1ff"] or "") and d["hahmlet"] is True and any(f.startswith("Hahmlet:loaded") for f in d["fonts"]), g, f"호외 서체 Hahmlet 적용·로드 — {d['h1ff']} · {d['fonts']}")
+            ok(d["h1fs"] >= 32, g, f"호외 헤드라인 크기 {d['h1fs']}px ≥ 32")
+            ok(d["benchBtns"] == 6 and d["sdays"] == 7 and d["sprogs"] == 9, g, f"피고석 6 · 편성표 7일 칸 · 9편 — {d['benchBtns']}/{d['sdays']}/{d['sprogs']}")
+            o = d["ord"]
+            ok(o[0] < o[1] < o[2] < o[3] < o[4] < o[5] < o[6], g, f"DOM 순서 제1막 < 증거 < 제2막 < 청구서 < 제3막 < 놀이 < 부록 — {o}")
+            ok(d["revealHidden"] is True, g, "판정 전 반전 패널 hidden")
+            if (w, h) in ((1440, 900), (390, 844)):
+                ok(d["tm"]["b"] <= h, g, f"첫 화면 폴드 — 타임머신 전체 bottom {d['tm']['b']} ≤ {h}")
+                ok(d["mast"]["t"] >= 0 and d["bench"]["t"] < d["tm"]["t"] and d["bench"]["b"] <= d["tm"]["t"] + 1, g, f"폴드 — 마스트헤드 → 피고석 → 타임머신 순서 {d['mast']['t']}/{d['bench']['t']}/{d['tm']['t']}")
+                ok(0 <= d["range"]["t"] and d["go"]["b"] <= h and d["srclink"]["b"] <= h and d["poster"]["b"] <= h, g, f"폴드 — 슬라이더·[연도 판정 확인]·GenRank 원문·포스터 모두 안 ({d['range']['t']}, {d['go']['b']}, {d['srclink']['b']}, {d['poster']['b']} ≤ {h})")
+                ok(d["go"]["h"] >= 44 and d["next"]["h"] >= 44, g, f"[연도 판정 확인]·[다른 증거 작품] 높이 ≥44 — {d['go']['h']}/{d['next']['h']}")
+            ctx.close()
+
+        # ══ A2·정적 HTML 전수 이모지 0 ══
+        g = "A2·정적이모지"
+        files = [ROOT / "index.html", ROOT / "404.html"]
+        for d_ in ("c", "w", "ott", "q"):
+            files += sorted((ROOT / d_).glob("*/index.html"))
+        hits = []
+        for f in files:
+            t = f.read_text(encoding="utf-8")
+            m = EMOJI_RE.findall(t)
+            if m:
+                hits.append((f.relative_to(ROOT).as_posix(), sorted(set(m))[:6], len(m)))
+        ok(len(hits) == 0, g, f"빌드 HTML {len(files)}쪽 이모지 문자 0건 — {hits[:4]}")
+        ok(len(files) >= 70, g, f"검사한 HTML 쪽수 {len(files)}")
+        idx = (ROOT / "index.html").read_text(encoding="utf-8")
+        bundle = (ROOT / "assets/bundle/genrank.js").read_text(encoding="utf-8")
+        ok(all(x not in idx for x in ("✓", "✔", "✅", "⚔", "⏱", "💰", "🔥")), g, "index.html 체크 글리프·금지 이모지 0")
+        ok(all(x not in bundle for x in ("✓", "✔", "✅")), g, "번들 체크 글리프 0")
+        ok('class="court__h1" id="h1">AI 추천 청문회</h1>' in idx and idx.count("<h1") == 1, g, "SSR h1 「AI 추천 청문회」 1개")
+        ok('id="tmYear" type="range" min="1990" max="2026" step="1" value="2021"' in idx, g, "SSR 슬라이더 1990~2026 · 2021")
+        ok('data-verdict-btn="guilty"' in idx and "유죄 — 구독료 낭비 인정" in idx and "무죄 — 그래도 볼 만함" in idx, g, "SSR 판결 버튼 2종")
+        ok('data-sched-summary="현재 조합(티빙+디즈니+)으로 이번 주 9편 중 3편 방송 · 6편 결방!"' in idx and 'data-sched-fill="netflix"' in idx, g, "SSR 편성표 요약·1탭 채우기")
+        ok('<a href="index.html#court">청문회</a>' in idx and '<a href="index.html#audit">증거</a>' in idx and '<a href="index.html#receipt">청구서</a>' in idx and '<a href="index.html#schedule">편성표</a>' in idx and '<a href="index.html#play">놀이</a>' in idx and '<a href="index.html#data">출처</a>' in idx, g, "SSR 내비 6링크 — 청문회·증거·청구서·편성표·놀이·출처")
+        ok('property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"' in idx, g, "og:image ?v=14 불변")
+
+        # ══ B·타임머신 ══
+        g = "B·타임머신"
+        ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", locale="ko-KR")
+        errs = []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("[data-tm-range]", timeout=15000)
+        pg.wait_for_timeout(500)
+        t0 = js(pg, """() => ({title: document.querySelector('.tm__title').innerText.trim(), cat: document.querySelector('.tm__cat').innerText.trim(), count: document.querySelector('[data-tm-count]').innerText.trim(), year: document.querySelector('[data-tm-year]').innerText.trim(), val: document.querySelector('[data-tm-range]').value, hidden: document.querySelector('[data-tm-reveal]').hidden, state: document.querySelector('[data-tm]').dataset.tmState, link: document.querySelector('[data-tm-link]').getAttribute('href'), target: document.querySelector('[data-tm-link]').getAttribute('target'), rel: document.querySelector('[data-tm-link]').getAttribute('rel')})""")
+        fr = TM["items"][TM["oldestIndex"]]
+        ok(t0["title"] == fr["title"] == "프렌즈" and t0["cat"] == "코미디 시리즈 1위" and t0["count"] == "3", g, f"첫 증거 「프렌즈」 코미디 시리즈 1위 · 3/9 — {t0}")
+        ok(t0["year"] == "2021년" and t0["val"] == "2021" and t0["hidden"] is True and t0["state"] == "idle", g, f"첫 상태 예상 2021년 · 판정 전 숨김 — {t0}")
+        ok(t0["link"] == fr["genrankUrl"] and t0["target"] == "_blank" and "noopener" in (t0["rel"] or ""), g, f"타임머신 GenRank 원문 딥링크 — {t0['link']}")
+        ok("32년 전" not in js(pg, "() => document.querySelector('.tm').innerText") and "1994" not in js(pg, "() => document.querySelector('.tm__main').innerText"), g, "판정 전에는 실제 연도(1994)를 숨긴다")
+        js(pg, SET_RANGE_JS, 1994)
+        pg.wait_for_timeout(200)
+        ok(js(pg, "() => document.querySelector('[data-tm-year]').innerText.trim()") == "1994년", g, "슬라이더를 1994로 밀면 예상 연도 「1994년」")
+        pg.click("[data-tm-go]")
+        pg.wait_for_timeout(350)
+        r1 = js(pg, """() => ({hidden: document.querySelector('[data-tm-reveal]').hidden, v: document.querySelector('[data-tm-verdict]').innerText.trim(), stat: document.querySelector('[data-tm-stat]').innerText.trim(), state: document.querySelector('[data-tm]').dataset.tmState})""")
+        ok(r1["hidden"] is False and r1["state"] == "done", g, "판정 후 반전 패널 표시")
+        ok(r1["v"] == "당신 예상: 1994년 → 실제: 1994년 (32년 전!) — 정확해요!", g, f"정확히 맞힌 반전 문장 — {r1['v']}")
+        ok(r1["stat"] == "AI 1위 9편 평균 2013.6년작 — AI 시계는 12.4년 전에 멈춰 있어요.", g, f"평균 문장 — {r1['stat']}")
+        js(pg, SET_RANGE_JS, 2021)
+        pg.wait_for_timeout(200)
+        ok(js(pg, "() => document.querySelector('[data-tm-reveal]').hidden") is True, g, "슬라이더를 다시 밀면 반전 패널이 닫힌다")
+        pg.click("[data-tm-go]")
+        pg.wait_for_timeout(300)
+        v2 = js(pg, "() => document.querySelector('[data-tm-verdict]').innerText.trim()")
+        ok(v2 == "당신 예상: 2021년 → 실제: 1994년 (32년 전!)", g, f"기본 반전 문장 — {v2}")
+        # 9편 순환 — [다른 증거 작품]을 누른 뒤의 상태를 9번 모은다
+        seen = []
+        for _ in range(9):
+            pg.click("[data-tm-next]")
+            pg.wait_for_timeout(150)
+            seen.append(js(pg, "() => ({t: document.querySelector('.tm__title').innerText.trim(), c: document.querySelector('[data-tm-count]').innerText.trim(), h: document.querySelector('[data-tm-reveal]').hidden, y: document.querySelector('[data-tm-year]').innerText.trim(), l: document.querySelector('[data-tm-link]').getAttribute('href'), p: document.querySelector('.tm__poster img') ? document.querySelector('.tm__poster img').getAttribute('src') : null})"))
+        by_title = {it["title"]: it for it in TM["items"]}
+        ok(sorted(s["t"] for s in seen) == sorted(by_title) and len(seen) == 9, g, f"다른 증거 작품 9번 순환 = AI 1위 9편 — {[s['t'] for s in seen]}")
+        ok([s["c"] for s in seen] == ["4", "5", "6", "7", "8", "9", "1", "2", "3"], g, f"순환 카운트 4→9→1→3 — {[s['c'] for s in seen]}")
+        ok(all(s["h"] is True and s["y"] == "2021년" for s in seen), g, "작품이 바뀌면 판정 전 상태 · 예상 2021년으로 초기화")
+        ok(all(s["l"] == by_title[s["t"]]["genrankUrl"] for s in seen), g, "9편 모두 원문 링크가 그 작품의 GenRank URL")
+        ok(all(s["p"] for s in seen), g, "9편 모두 실제 포스터 이미지")
+        ok(js(pg, "() => document.querySelector('.tm__title').innerText.trim()") == "프렌즈", g, "9번 순환 후 제1호 증거(프렌즈)로 복귀")
+        # 키보드로 슬라이더 조절
+        pg.focus("[data-tm-range]")
+        before = js(pg, "() => document.querySelector('[data-tm-range]').value")
+        pg.keyboard.press("ArrowLeft")
+        pg.wait_for_timeout(150)
+        after = js(pg, "() => ({v: document.querySelector('[data-tm-range]').value, y: document.querySelector('[data-tm-year]').innerText.trim()})")
+        ok(int(after["v"]) == int(before) - 1 and after["y"] == f"{after['v']}년", g, f"키보드 ← 슬라이더 1년 감소 — {before}→{after}")
+        # 다른 작품(언내추럴 2018) 반전 확인
+        pg.click("[data-tm-next]")
+        pg.wait_for_timeout(200)
+        pg.click("[data-tm-go]")
+        pg.wait_for_timeout(250)
+        v3 = js(pg, "() => document.querySelector('[data-tm-verdict]').innerText.trim()")
+        ok(v3 == "당신 예상: 2021년 → 실제: 2018년 (8년 전!)", g, f"다음 작품 반전 — {v3}")
+        ok(len(errs) == 0, g, f"JS 오류 0 — {errs[:2]}")
+        ctx.close()
+
+        # ══ C·피고석 ══
+        g = "C·피고석"
+        ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", locale="ko-KR")
+        errs = []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("[data-bench-btn]", timeout=15000)
+        pg.wait_for_timeout(400)
+        labels = js(pg, "() => Array.from(document.querySelectorAll('[data-bench-btn]')).map((e) => e.innerText.trim())")
+        ok(labels == ["Gemini", "ChatGPT", "네이버 AI탭", "Claude", "구글 AI 개요", "네이버 AI 브리핑"], g, f"피고석 6곳 — {labels}")
+        for key in ("gemini", "chatgpt", "naver_tab", "claude", "google_aio", "naver_briefing"):
+            pg.click(f'[data-bench-btn="{key}"]')
+            pg.wait_for_timeout(140)
+            p = js(pg, """() => ({key: document.querySelector('[data-bench-panel]').dataset.benchPanel, fact: document.querySelector('[data-bench-fact]').innerText.trim(), meta: document.querySelector('.bench__meta').innerText.replace(/\\s+/g, ' ').trim(), href: document.querySelector('[data-bench-link]').getAttribute('href'), target: document.querySelector('[data-bench-link]').getAttribute('target'), pressed: Array.from(document.querySelectorAll('[data-bench-btn]')).filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.dataset.benchBtn)})""")
+            exp = DEFL[key]
+            ok(p["key"] == key and p["fact"] == C.defendant_fact(exp), g, f"피고 {exp['service']} — 기소 사실 == Python · {p['fact'][:44]}")
+            ok(f"{exp['model']} · 가중치 {C.f1(exp['weight'])}%" in p["meta"], g, f"피고 {exp['service']} 모델·가중치 == panel 원문 — {p['meta']}")
+            ok(p["href"] == exp["url"] and p["target"] == "_blank" and p["pressed"] == [key], g, f"피고 {exp['service']} 원문 링크 · 활성 1곳 — {p['href']}")
+        ok(len(errs) == 0, g, f"JS 오류 0 — {errs[:2]}")
+        ctx.close()
+
+        # ══ D·판결 ══
+        g = "D·판결"
+        ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", locale="ko-KR", permissions=["clipboard-read", "clipboard-write"])
+        errs = []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("[data-verdict-btn]", timeout=15000)
+        pg.wait_for_timeout(500)
+        v0 = js(pg, """() => ({out: document.querySelector('[data-verdict-out]').hidden, pressed: Array.from(document.querySelectorAll('[data-verdict-btn]')).map((e) => e.getAttribute('aria-pressed')), attr: document.querySelector('.verdict').dataset.verdict, ls: localStorage.getItem('gr-ott:verdict_v1')})""")
+        ok(v0["out"] is True and v0["pressed"] == ["false", "false"] and v0["attr"] == "none" and v0["ls"] is None, g, f"판결 전 상태 — 결과 숨김 · 버튼 미선택 · 저장 없음 — {v0}")
+        pg.click('[data-verdict-btn="guilty"]')
+        pg.wait_for_timeout(400)
+        v1 = js(pg, """() => ({out: document.querySelector('[data-verdict-out]').hidden, stamp: document.querySelector('[data-verdict-stamp]').innerText.trim(), line: document.querySelector('[data-verdict-line]').innerText.trim(), copy: document.querySelector('[data-verdict-copy]').innerText.trim(), pressed: Array.from(document.querySelectorAll('[data-verdict-btn]')).map((e) => e.getAttribute('aria-pressed')), attr: document.querySelector('.verdict').dataset.verdict, ls: localStorage.getItem('gr-ott:verdict_v1'), stampFs: parseFloat(getComputedStyle(document.querySelector('[data-verdict-stamp]')).fontSize), stampColor: getComputedStyle(document.querySelector('[data-verdict-stamp]')).color, stampTf: getComputedStyle(document.querySelector('[data-verdict-stamp]')).transform})""")
+        ok(v1["out"] is False and v1["stamp"] == "유죄" and v1["attr"] == "guilty" and v1["pressed"] == ["true", "false"], g, f"[유죄] 1탭 → 유죄 스탬프 표시 — {v1['stamp']} / {v1['pressed']}")
+        ok(v1["line"] == "사건번호 2026-W53 · 유죄 — 구독료 낭비 인정 · 내 OTT: 티빙 + 디즈니+", g, f"판결 요약 1줄 — {v1['line']}")
+        ok(v1["stampColor"] == "rgb(180, 35, 24)" and v1["stampTf"] not in ("none", "") and v1["stampFs"] >= 28, g, f"붉은 인주 스탬프(#B42318) 회전 연출 — {v1['stampColor']} {v1['stampFs']}px {v1['stampTf'][:30]}")
+        ls1 = json.loads(v1["ls"]) if v1["ls"] else {}
+        ok(ls1.get("v") == "guilty" and ls1.get("otts") == DEMO and ls1.get("none") is False, g, f"localStorage gr-ott:verdict_v1 저장 — {ls1}")
+        pg.click("[data-verdict-copy]")
+        pg.wait_for_timeout(350)
+        clip = js(pg, "() => navigator.clipboard.readText()")
+        cl = js(pg, "() => document.querySelector('[data-verdict-copy]').innerText.trim()")
+        ok(clip.endswith("/index.html?v=guilty&ott=tving,disneyplus"), g, f"판결문 공유 링크 복사 — {clip}")
+        ok("%2C" not in clip and cl == "복사했어요", g, f"복사 피드백 · 사람 읽는 쉼표 — {cl} / {clip}")
+        pg.click('[data-verdict-btn="innocent"]')
+        pg.wait_for_timeout(350)
+        v2 = js(pg, """() => ({stamp: document.querySelector('[data-verdict-stamp]').innerText.trim(), line: document.querySelector('[data-verdict-line]').innerText.trim(), pressed: Array.from(document.querySelectorAll('[data-verdict-btn]')).map((e) => e.getAttribute('aria-pressed')), ls: JSON.parse(localStorage.getItem('gr-ott:verdict_v1') || '{}')})""")
+        ok(v2["stamp"] == "무죄" and v2["line"] == "사건번호 2026-W53 · 무죄 — 그래도 볼 만함 · 내 OTT: 티빙 + 디즈니+" and v2["pressed"] == ["false", "true"] and v2["ls"].get("v") == "innocent", g, f"[무죄] 전환 — {v2['stamp']} · {v2['line']} · {v2['ls']}")
+        pg.click("[data-verdict-copy]")
+        pg.wait_for_timeout(350)
+        clip2 = js(pg, "() => navigator.clipboard.readText()")
+        ok(clip2.endswith("?v=innocent&ott=tving,disneyplus"), g, f"무죄 공유 링크 — {clip2}")
+        ok(len(errs) == 0, g, f"JS 오류 0 — {errs[:2]}")
+
+        # 공유 링크로 다시 열기 — ?ott=watcha&v=guilty
+        pg3 = ctx.new_page()
+        pg3.goto(base + "?ott=watcha&v=guilty", wait_until="networkidle")
+        pg3.wait_for_timeout(700)
+        r = js(pg3, """() => ({attr: document.querySelector('.verdict').dataset.verdict, stamp: document.querySelector('[data-verdict-stamp]').innerText.trim(), line: document.querySelector('[data-verdict-line]').innerText.trim(), out: document.querySelector('[data-verdict-out]').hidden, sum: document.querySelector('[data-sched-sum]').innerText.replace(/\\s+/g, ' ').trim(), items: Array.from(document.querySelectorAll('#receipt [data-rcpt-item]')).map((e) => e.dataset.rcptItem), pressed: Array.from(document.querySelectorAll('#ottChips [data-is-pressed="true"]')).map((e) => e.textContent.trim())})""")
+        ok(r["attr"] == "guilty" and r["stamp"] == "유죄" and r["out"] is False and r["line"] == "사건번호 2026-W53 · 유죄 — 구독료 낭비 인정 · 내 OTT: 왓챠", g, f"공유 링크 ?ott=watcha&v=guilty 복원 — {r['line']}")
+        ok(r["items"] == ["watcha"] and len(r["pressed"]) == 1 and "왓챠" in r["pressed"][0], g, f"공유 링크 OTT 복원 — 영수증 {r['items']} · 칩 {r['pressed']}")
+        ok("현재 조합(왓챠)으로 이번 주 9편 중 4편 방송 · 5편 결방!" in r["sum"], g, f"공유 링크 편성표 복원 — {r['sum']}")
+        ctx.close()
+
+        # 프라이빗 모드 — localStorage 차단 폴백
+        ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", locale="ko-KR")
+        ctx.add_init_script("try { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); } catch (e) {}")
+        errs = []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("[data-verdict-btn]", timeout=15000)
+        pg.wait_for_timeout(500)
+        pg.click('[data-verdict-btn="guilty"]')
+        pg.wait_for_timeout(350)
+        pm = js(pg, """() => ({stamp: document.querySelector('[data-verdict-stamp]').innerText.trim(), out: document.querySelector('[data-verdict-out]').hidden, line: document.querySelector('[data-verdict-line]').innerText.trim()})""")
+        ok(pm["stamp"] == "유죄" and pm["out"] is False and "유죄 — 구독료 낭비 인정" in pm["line"], g, f"localStorage 차단(프라이빗 모드)에도 판결 메모리 폴백 동작 — {pm}")
+        ok(len(errs) == 0, g, f"localStorage 차단 JS 오류 0 — {errs[:2]}")
+        ctx.close()
+
+        # ══ E·편성표 ══
+        g = "E·편성표"
+        ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce", locale="ko-KR")
+        errs = []
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("#schedule .sprog", timeout=15000)
+        pg.wait_for_timeout(600)
+        e0 = js(pg, """() => { const s = document.querySelector('#schedule'); const g = (el, q) => { const x = el.querySelector(q); return x ? x.innerText.replace(/\\s+/g, ' ').trim() : null; };
+          return {sum: g(s, '[data-sched-sum]'), attr: s.dataset.schedSummary, days: Array.from(s.querySelectorAll('.sday')).map((d) => d.dataset.day), progs: Array.from(s.querySelectorAll('.sprog')).map((p) => ({state: p.dataset.state, work: p.dataset.work, part: p.dataset.part, t: g(p, '.sprog__t'), meta: g(p, '.sprog__meta'), ch: g(p, '.sprog__ch'), stamp: g(p, '.sprog__stamp'), src: p.querySelector('.sprog__src') ? p.querySelector('.sprog__src').getAttribute('href') : null, target: p.querySelector('.sprog__src') ? p.querySelector('.sprog__src').getAttribute('target') : null, poster: !!p.querySelector('.sprog__poster img')})),
+            fill: (() => { const b = s.querySelector('[data-sched-fill]'); return b ? {key: b.dataset.schedFill, k: g(b, '.sched__fillk'), n: g(b, '.sched__filln'), after: b.dataset.schedAfter, offAfter: b.dataset.schedOffAfter, h: Math.round(b.getBoundingClientRect().height)} : null; })(),
+            stamps: s.querySelectorAll('.sprog__stamp').length, ons: s.querySelectorAll('.sprog[data-state="on"]').length, offs: s.querySelectorAll('.sprog[data-state="off"]').length, extras: s.querySelectorAll('.sched__extra .sprog').length};
+        }""")
+        ok(e0["sum"] == DEMO_S["summary"] and e0["attr"] == DEMO_S["summary"], g, f"편성표 요약 == Python — {e0['sum']}")
+        ok(e0["days"] == ["월", "화", "수", "목", "금", "토", "일"], g, f"월~일 7일 칸 — {e0['days']}")
+        ok(e0["ons"] == 3 and e0["offs"] == 6 and e0["stamps"] == 6 and e0["extras"] == 2 and len(e0["progs"]) == 9, g, f"3편 방송 · 6편 결방 · 결방 도장 6 · 주말 2부 2편 · 9편 — {e0['ons']}/{e0['offs']}/{e0['stamps']}/{e0['extras']}")
+        exp_order = [it for it in DEMO_S["items"] if it["part"] == "본방송"] + [it for it in DEMO_S["items"] if it["part"] != "본방송"]
+        ok([p["work"] for p in e0["progs"]] == [it["workId"] for it in exp_order], g, "9편 순서 == AI 1위 9편(월~일 7편 + 주말 2부 2편)")
+        ok([p["state"] for p in e0["progs"]] == ["on" if it["on"] else "off" for it in exp_order], g, "방송/결방 상태 == Python build_schedule")
+        for p, it in zip(e0["progs"], exp_order):
+            if it["on"]:
+                ok(p["ch"] == it["channel"] == "티빙" and p["stamp"] is None and p["poster"], g, f"방송 「{it['title']}」 — 채널 티빙 · 도장 없음 · 포스터")
+            else:
+                ok(p["stamp"] == "결방" and p["poster"], g, f"결방 「{it['title']}」 — 빨간 결방 도장")
+                if it["ytFree"]:
+                    ok(p["ch"] == "유튜브에서 무료로 볼 수 있어요", g, f"「{it['title']}」 결방 사유 — 유튜브 무료")
+                else:
+                    ok(p["ch"] == " · ".join(it["has"]) + "에 있음", g, f"「{it['title']}」 결방 사유 — {it['has']}에 있음")
+            ok(p["src"] == it["genrankUrl"] and p["target"] == "_blank", g, f"「{it['title']}」 GenRank 원문 딥링크")
+            ok(f"{it['time']}" in p["meta"] and it["category"] in p["meta"], g, f"「{it['title']}」 시간·분야 — {p['meta']}")
+        ok(e0["fill"] is not None and e0["fill"]["key"] == "netflix" and e0["fill"]["k"] == "넷플릭스 추가해 결방 채우기" and e0["fill"]["n"] == "결방 6편 → 1편" and e0["fill"]["h"] >= 40, g, f"1탭 결방 채우기 버튼 — {e0['fill']}")
+        # 1탭 → 결방 6 → 1
+        pg.click("[data-sched-fill]")
+        pg.wait_for_timeout(600)
+        e1 = js(pg, """() => ({sum: document.querySelector('[data-sched-sum]').innerText.replace(/\\s+/g, ' ').trim(), ons: document.querySelectorAll('.sprog[data-state="on"]').length, offs: document.querySelectorAll('.sprog[data-state="off"]').length, stamps: document.querySelectorAll('.sprog__stamp').length, fill: !!document.querySelector('[data-sched-fill]'), hval: document.querySelector('[data-rcpt-monthly]').innerText.replace(/\\s+/g, ' ').trim(), items: Array.from(document.querySelectorAll('#receipt [data-rcpt-item]')).map((e) => e.dataset.rcptItem), search: location.search, ls: (() => { try { return localStorage.getItem('gr-ott:otts'); } catch (e) { return null; } })(), pressed: Array.from(document.querySelectorAll('#ottChips [data-is-pressed="true"]')).map((e) => e.textContent.trim()), chans: Array.from(document.querySelectorAll('.sprog[data-state="on"] .sprog__ch')).map((e) => e.innerText.trim())})""")
+        ok(e1["sum"] == "현재 조합(티빙+디즈니+ · 넷플릭스)으로 이번 주 9편 중 8편 방송 · 1편 결방!", g, f"1탭 후 요약 — {e1['sum']}")
+        ok(e1["ons"] == 8 and e1["offs"] == 1 and e1["stamps"] == 1 and e1["fill"] is False, g, f"1탭 후 8편 방송 · 1편 결방 · 도장 1 · 채우기 버튼 사라짐 — {e1['ons']}/{e1['offs']}/{e1['stamps']}")
+        ok(e1["items"] == ["netflix", "tving", "disneyplus"] and e1["hval"] == "₩19,500/월", g, f"청구서 실시간 연동 — 품목 {e1['items']} · 월 {e1['hval']}")
+        ok("netflix" in (e1["search"] or "") and "netflix" in (e1["ls"] or ""), g, f"선택 저장·URL 동기화 — {e1['search']} · {e1['ls']}")
+        ok(len(e1["pressed"]) == 3 and "넷플릭스" in e1["pressed"][0] and "티빙" in e1["pressed"][1] and "디즈니+" in e1["pressed"][2], g, f"OTT 칩 연동 — {e1['pressed']}")
+        ok(e1["chans"].count("넷플릭스") >= 5, g, f"방송 채널 갱신 — {e1['chans']}")
+        # 구독 없음 → 0·9, 채우기 9→2
+        pg.click('#ottChips button:has-text("구독 없음")')
+        pg.wait_for_timeout(600)
+        e2 = js(pg, """() => ({sum: document.querySelector('[data-sched-sum]').innerText.replace(/\\s+/g, ' ').trim(), ons: document.querySelectorAll('.sprog[data-state="on"]').length, offs: document.querySelectorAll('.sprog[data-state="off"]').length, fill: (() => { const b = document.querySelector('[data-sched-fill]'); return b ? {k: b.querySelector('.sched__fillk').innerText.trim(), n: b.querySelector('.sched__filln').innerText.trim(), key: b.dataset.schedFill} : null; })()})""")
+        ok("현재 조합(구독 없음)으로 이번 주 9편 중 0편 방송 · 9편 결방!" == e2["sum"] and e2["ons"] == 0 and e2["offs"] == 9, g, f"구독 없음 — 0편 방송 · 9편 결방 — {e2['sum']}")
+        ok(e2["fill"] is not None and e2["fill"]["key"] == "netflix" and e2["fill"]["n"] == "결방 9편 → 2편", g, f"구독 없음 채우기 — {e2['fill']}")
+        pg.click("[data-sched-fill]")
+        pg.wait_for_timeout(600)
+        e3 = js(pg, """() => ({sum: document.querySelector('[data-sched-sum]').innerText.replace(/\\s+/g, ' ').trim(), ons: document.querySelectorAll('.sprog[data-state="on"]').length, pressed: Array.from(document.querySelectorAll('#ottChips [data-is-pressed="true"]')).map((e) => e.textContent.trim())})""")
+        ok(e3["ons"] == 7 and "7편 방송 · 2편 결방!" in e3["sum"] and len(e3["pressed"]) == 1 and "넷플릭스" in e3["pressed"][0], g, f"구독 없음 → 넷플릭스 1탭 → 7편 방송 · 2편 결방 — {e3['sum']} {e3['pressed']}")
+        ok(len(errs) == 0, g, f"JS 오류 0 — {errs[:2]}")
+        ctx.close()
+
+        # ══ F·접근성 대비 · 타이포 ══
+        g = "F·접근성타이포"
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", locale="ko-KR")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#schedule .sprog", timeout=15000)
+            pg.wait_for_timeout(600)
+            low = js(pg, CONTRAST_JS)
+            ok(len(low) == 0, g + str(w), f"홈 전체 WCAG AA 대비 0건 미달(첫 상태) — {low[:3]}")
+            pg.click('[data-verdict-btn="guilty"]')
+            pg.wait_for_timeout(250)
+            pg.click("[data-tm-go]")
+            pg.wait_for_timeout(250)
+            pg.click("[data-sched-fill]")
+            pg.wait_for_timeout(450)
+            low2 = js(pg, CONTRAST_JS)
+            ok(len(low2) == 0, g + str(w), f"홈 전체 WCAG AA 대비 0건 미달(판결·반전·채우기 후) — {low2[:3]}")
+            if w == 1440:
+                ty = js(pg, """() => {
+                  const get = (s) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return {ls: c.letterSpacing === 'normal' ? 0 : parseFloat(c.letterSpacing), fv: c.fontVariantNumeric, wb: c.wordBreak, fs: parseFloat(c.fontSize), ff: c.fontFamily}; };
+                  const bad = []; document.querySelectorAll('#top *, #schedule *, #court *').forEach((e) => { const t = e.textContent || ''; if (!/(₩|D-\\d|D-DAY|D\\+\\d)/.test(t)) return; if (e.children.length && !Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) return; const c = getComputedStyle(e); const ls = c.letterSpacing === 'normal' ? 0 : parseFloat(c.letterSpacing); if (ls < -0.001) bad.push([String(e.className).slice(0, 30), t.trim().slice(0, 16), ls]); });
+                  return {hval: get('.rcpt__hval'), tmYear: get('.tm__year'), sdayT: get('.sday__t'), count: get('.tm__count'), neg: bad.slice(0, 6),
+                    keep: ['.court__sub', '.tm__verdict', '.tm__stat', '.acard__t', '.sched__sum', '.bench__fact', '.verdict__line', '.sched__foot'].map((s) => [s, get(s) ? get(s).wb : null]),
+                    serif: ['.court__h1', '.tm__title', '.act2__h', '.sched__h', '.sday__d', '.verdict__stamp'].map((s) => [s, get(s) ? get(s).ff : null]),
+                    tab: ['.tm__year', '.sday__t', '.tm__count'].map((s) => [s, get(s) ? get(s).fv : null])};
+                }""")
+                ok(ty["neg"] == [] , g, f"금액·연도 표시 요소 음수 자간 0건 — {ty['neg']}")
+                ok(ty["hval"]["ls"] >= 0 and ty["hval"]["fv"] in ("tabular-nums", "lining-nums tabular-nums", "tabular-nums lining-nums"), g, f"₩ 금액 자간 ≥ 0 · tabular-nums — {ty['hval']}")
+                ok(all(x[1] == "keep-all" for x in ty["keep"]), g, f"설명 문장 word-break keep-all — {ty['keep']}")
+                ok(all("Hahmlet" in (x[1] or "") for x in ty["serif"]), g, f"호외 제목 6종 Hahmlet — {ty['serif']}")
+                ok(all(x[1] in ("tabular-nums", "lining-nums tabular-nums", "tabular-nums lining-nums") for x in ty["tab"]), g, f"숫자 tabular-nums — {ty['tab']}")
+            ctx.close()
+
+        # ══ G·R1 무회귀 — 파레토 + 교체 비교 동시 펼침 ══
+        g = "G·R1겹침"
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce", locale="ko-KR")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("[data-rcpt-cmp]", timeout=15000)
+            pg.wait_for_timeout(500)
+            pg.click("[data-rcpt-pareto] > summary")
+            pg.wait_for_timeout(300)
+            pg.click("[data-rcpt-cmp] > summary")
+            pg.wait_for_timeout(350)
+            r = js(pg, """() => {
+              const p = document.querySelector('[data-rcpt-pareto]'); const c = document.querySelector('[data-rcpt-cmp]');
+              const pa = p.querySelector('.rcpt__pareto-list').getBoundingClientRect(); const ch = p.querySelector('.rcpt__pareto-chain').getBoundingClientRect(); const cb = c.querySelector('.rcpt__cmp').getBoundingClientRect();
+              const more = document.querySelector('.hx__more').getBoundingClientRect();
+              const inter = (a, b) => { const ww = Math.min(a.right, b.right) - Math.max(a.left, b.left); const hh = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return (ww > 0 && hh > 0) ? ww * hh : 0; };
+              const A = Array.from(p.querySelectorAll('.rcpt__pccost,.rcpt__pcname,.rcpt__pccount,.rcpt__pcmeta')).map((e) => e.getBoundingClientRect());
+              const B = Array.from(c.querySelectorAll('.rcpt__cmpl,.rcpt__cmpv,.rcpt__cmpd,.rcpt__cmphead,.rcpt__cmpcol')).map((e) => e.getBoundingClientRect());
+              let area1 = inter(pa, cb) + inter(ch, cb); let area2 = 0; A.forEach((a) => B.forEach((b) => { area2 += inter(a, b); }));
+              return {pOpen: p.open, cOpen: c.open, stack: cb.top >= pa.bottom - 0.5, moreW: Math.round(more.width), pW: Math.round(p.getBoundingClientRect().width), cW: Math.round(c.getBoundingClientRect().width), area1: Math.round(area1), area2: Math.round(area2), sw: document.documentElement.scrollWidth, iw: innerWidth, pListH: Math.round(pa.height), cmpH: Math.round(cb.height)};
+            }""")
+            ok(r["pOpen"] and r["cOpen"] and r["pListH"] > 40 and r["cmpH"] > 40, g + str(w), f"두 아코디언 동시 펼침 — {r}")
+            ok(r["area1"] == 0 and r["area2"] == 0, g + str(w), f"R1 두 패널·글자 겹침 0px² — {r['area1']}/{r['area2']}")
+            ok(r["stack"] and abs(r["pW"] - r["moreW"]) <= 1 and abs(r["cW"] - r["moreW"]) <= 1, g + str(w), f"R1 세로 스택 전체 폭 — pW {r['pW']} · cW {r['cW']} · moreW {r['moreW']}")
+            ok(r["sw"] <= r["iw"], g + str(w), f"R1 펼침 가로 넘침 0 — {r['sw']} ≤ {r['iw']}")
+            ctx.close()
+
+        br.close()
+    httpd.shutdown()
+    total = len(results)
+    passed = sum(1 for r in results if r["ok"])
+    out = ROOT / "docs/screenshots/audit-v17-report.json"
+    out.write_text(json.dumps({"total": total, "passed": passed, "at": time.strftime("%Y-%m-%d %H:%M:%S"), "results": results}, ensure_ascii=False), encoding="utf-8")
+    print(f"audit_v17: {passed}/{total} checks")
+    if passed != total:
+        for r in results:
+            if not r["ok"]:
+                print(f"  FAIL {r['group']} · {r['msg']}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

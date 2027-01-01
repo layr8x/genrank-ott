@@ -117,18 +117,22 @@ def main() -> int:
             d = js(pg, """() => { const q = (s) => document.querySelector(s); const bx = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right)}; };
               const fold = innerHeight; const straddle = []; document.querySelectorAll('#top *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width === 0 || r.height === 0) return; if (!(r.top < fold && r.bottom > fold)) return; const dd = e.closest('details'); if (dd && !dd.open && !e.closest('summary')) return; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') return; const own = Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()); const ctrl = /^(BUTTON|SUMMARY|A|INPUT|LABEL|IMG|SVG)$/.test(e.tagName); if (!own && !ctrl) return; straddle.push(String(e.className).slice(0, 30)); });
               const tabs = Array.from(document.querySelectorAll('[data-play-tab]')).map((e) => { const r = e.getBoundingClientRect(); return {k: e.dataset.playTab, txt: e.innerText.trim(), svg: !!e.querySelector('svg.ico'), h: Math.round(r.height), w: Math.round(r.width), t: Math.round(r.top)}; });
-              return {fold, rcpt: bx('#receipt'), more: bx('.hx__more'), eyebrow: bx('.audit__eyebrow'), audit: bx('#audit'), playHead: bx('.todayplay__head'), play: bx('#play'), sw: document.documentElement.scrollWidth, iw: innerWidth, straddle: straddle.slice(0, 4), tabs, h1: document.querySelectorAll('h1').length, fresh: (() => { const e = q('[data-freshbar]'); return e ? e.dataset.freshState : null; })()}; }""")
+              return {fold, rcpt: bx('#receipt'), more: bx('.hx__more'), eyebrow: bx('.audit__eyebrow'), audit: bx('#audit'), playHead: bx('.todayplay__head'), play: bx('#play'), court: bx('#court'), bench: bx('.bench'), tm: bx('.tm'), sw: document.documentElement.scrollWidth, iw: innerWidth, straddle: straddle.slice(0, 4), tabs, h1: document.querySelectorAll('h1').length, fresh: (() => { const e = q('[data-freshbar]'); return e ? e.dataset.freshState : null; })()}; }""")
             ok(d["sw"] <= d["iw"], g, f"가로 넘침 0 — {d['sw']} ≤ {d['iw']}")
-            ok(d["rcpt"]["b"] <= h, g, f"영수증 전체 폴드 안 — bottom {d['rcpt']['b']} ≤ {h}")
+            # v17 — 첫 화면 주인공은 제1막 「AI 추천 청문회」(호외 마스트헤드 + 피고석 + 제1호 증거 타임머신). 영수증은 제2막으로 내려갔다.
+            if (w, h) in ((1440, 900), (390, 844)):
+                ok(d["tm"]["b"] <= h, g, f"v17 첫 화면 폴드 — 제1막 타임머신 전체 bottom {d['tm']['b']} ≤ {h}")
+            else:
+                ok(d["court"]["t"] < h and d["bench"]["b"] <= h, g, f"제1막 호외 마스트헤드·피고석 폴드 안 — court {d['court']['t']} · bench bottom {d['bench']['b']} ≤ {h}")
             ok(d["more"]["b"] <= h or d["more"]["t"] >= h, g, f"파레토·교체 비교 알약 줄 폴드 안 또는 온전히 아래 — {d['more']}")
             if (w, h) == (320, 720):
-                ok(h - d["rcpt"]["b"] >= 12, g, f"⑥ 320×720 영수증 폴드 여유 ≥12px — bottom {d['rcpt']['b']}/{h} · 여유 {h - d['rcpt']['b']}px")
+                ok(d["tm"]["t"] < h and d["bench"]["b"] <= h, g, f"⑥ 320×720 제1막(피고석까지) 폴드 안 — bench bottom {d['bench']['b']} · tm top {d['tm']['t']} < {h}")
             if (w, h) == (1024, 768):
-                ok(h - d["more"]["b"] >= 12, g, f"⑥ 1024×768 알약 폴드 여유 ≥12px — bottom {d['more']['b']}/{h} · 여유 {h - d['more']['b']}px")
-            ok(d["eyebrow"]["t"] >= h, g, f"감사 섹션 머리는 폴드 아래에서 시작 — top {d['eyebrow']['t']} ≥ {h}")
+                ok(d["tm"]["t"] < h, g, f"⑥ 1024×768 제1막 타임머신이 폴드 안에서 시작 — top {d['tm']['t']} < {h}")
+            ok(d["audit"]["t"] >= h - 200, g, f"증거(감사) 섹션은 첫 화면 아래쪽 경계에서 시작 — top {d['audit']['t']} ≥ {h - 200}")
             ok(d["playHead"]["t"] >= h - 1, g, f"놀이 섹션 머리도 폴드 아래 — top {d['playHead']['t']} ≥ {h - 1}")
             ok(d["straddle"] is None or len(d["straddle"]) == 0, g, f"폴드 선이 요소를 자르지 않는다 — {d['straddle']}")
-            ok(d["audit"]["t"] > d["more"]["b"] - 1 and d["audit"]["b"] < d["play"]["t"], g, f"DOM 순서 알약({d['more']['b']}) < 감사({d['audit']['t']}) < 놀이({d['play']['t']})")
+            ok(d["court"]["t"] < d["audit"]["t"] and d["audit"]["b"] < d["more"]["t"] and d["more"]["b"] < d["play"]["t"], g, f"DOM 순서 제1막({d['court']['t']}) < 증거({d['audit']['t']}) < 청구서 알약({d['more']['t']}) < 놀이({d['play']['t']})")
             ok(d["h1"] == 1, g, f"h1 1개 — {d['h1']}")
             ok(len(d["tabs"]) == 3 and all(t["svg"] for t in d["tabs"]) and all(t["h"] >= 44 for t in d["tabs"]), g, f"탭 3개 · 라인 SVG 아이콘 · 높이 ≥44 — {d['tabs']}")
             ok([t["txt"] for t in d["tabs"]] == ["10초 배틀", "본전 타이머", "누적 절약"], g, f"탭 라벨 — {[t['txt'] for t in d['tabs']]}")
@@ -640,8 +644,8 @@ def main() -> int:
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
         ok(len(EMOJI_RE.findall(idx)) == 0, g, f"index.html 이모지 0 — {sorted(set(EMOJI_RE.findall(idx)))[:5]}")
         ok(idx.count('id="audit"') == 1 and idx.count('data-finding="') == 4, g, "SSR 감사 섹션 1개 · 카드 4장")
-        ok(idx.find('class="hx__more"') < idx.find('id="audit"') < idx.find('id="playApp"'), g, "SSR 순서 알약 < 감사 < 놀이")
-        ok('<a href="index.html#audit">AI 감사</a>' in idx, g, "nav 「AI 감사」 링크")
+        ok(idx.find('id="courtApp"') < idx.find('id="audit"') < idx.find('id="heroApp"') < idx.find('class="hx__more"') < idx.find('id="scheduleApp"') < idx.find('id="playApp"'), g, "SSR 순서 제1막 < 증거 < 제2막 < 알약 < 제3막 < 놀이")
+        ok('<a href="index.html#audit">증거</a>' in idx and '<a href="index.html#court">청문회</a>' in idx and '<a href="index.html#schedule">편성표</a>' in idx, g, "nav 「청문회 · 증거 · 편성표」 링크")
         ok('data-genrank-link="work"' in idx and 'data-genrank-link="category"' in idx and 'data-genrank-link="question"' in idx, g, "SSR 영수증 딥링크 3종")
         ok('data-fresh-state' not in idx and 'id="freshHost"' in idx, g, "SSR 최신 확인 칩 호스트 (JS 없으면 숨김)")
         ok('property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"' in idx, g, "og:image ?v=14 불변")
@@ -656,9 +660,9 @@ def main() -> int:
         ok("코미디 시리즈는 평균 27.6년 전 작품" in idx and "코미디 시리즈는 27.6년 전 작품부터" not in idx, g, "SSR Y8 「코미디 시리즈는 평균 27.6년 전 작품」")
         _dc = DISCOVER[0]["big"] if False else None
         g = "S·Y9메타정체성"
-        _id = "AI 추천 감사 · OTT 해지 영수증"
-        ok("<title>AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>" in idx, g, "SSR <title> — AI 추천 감사 · OTT 해지 영수증")
-        ok(f'<meta property="og:title" content="{_id} — 연 낭비액·편당 가격·교체 비교">' in idx, g, "SSR og:title — 정체성 반영")
+        _id = "AI 추천 청문회"
+        ok("<title>AI 추천 청문회 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터 · OTT 해지 청구서</title>" in idx, g, "SSR <title> — v17 AI 추천 청문회")
+        ok(f'<meta property="og:title" content="{_id} — AI 6곳 추천은 2013년에 멈췄다 · OTT 해지 청구서·7일 편성표">' in idx, g, "SSR og:title — 정체성 반영")
         ok(f'<meta property="og:description" content="{_id} — ' in idx and f'<meta name="twitter:description" content="{_id} — ' in idx and f'<meta name="twitter:title" content="{_id} — ' in idx, g, "SSR og:description · twitter:title · twitter:description — 정체성 반영")
         _ldm = re.search(r'<script type="application/ld\+json">(.*?)</script>', idx, re.S)
         _ldj = json.loads(_ldm.group(1)) if _ldm else {}
@@ -672,16 +676,16 @@ def main() -> int:
         if _dp.exists():
             _vfr = json.loads((ROOT / "docs/screenshots/verify-findings-report.json").read_text(encoding="utf-8"))
             _vf = f"{_vfr['checks']}·0"
-            ok(len(_docd.strip()) <= 2000 and f"verify_findings {_vf}" in _docd and "127·0" not in _docd and "171/171" not in _docd and "오프라인 — 내장 데이터(2026-53주)" in _docd and "v16.2" in _docd, g, f"Y10 _form_desc.txt ≤2000자({len(_docd.strip())}) · verify_findings {_vf} · 오프라인 문구 정정 · v16.2")
+            ok(len(_docd.strip()) <= 2000 and f"verify_findings {_vf}" in _docd and "127·0" not in _docd and "171/171" not in _docd and "오프라인 — 내장 데이터(2026-53주)" in _docd and "v17.0" in _docd and "AI 추천 청문회" in _docd, g, f"Y10 _form_desc.txt ≤2000자({len(_docd.strip())}) · verify_findings {_vf} · 오프라인 문구 · v17.0 청문회")
         else:
             ok(True, g, "Y10 _form_desc.txt 없음(로컬 전용) — 건너뜀")
         if _tp.exists():
-            ok(len(_doct.strip()) <= 500 and "127·0" not in _doct and "171" not in _doct and "v16.2" in _doct, g, f"Y10 _form_tools.txt ≤500자({len(_doct.strip())}) · 최신 수치 · v16.2")
+            ok(len(_doct.strip()) <= 500 and "127·0" not in _doct and "171" not in _doct and "v17.0" in _doct and "Claude Code" in _doct, g, f"Y10 _form_tools.txt ≤500자({len(_doct.strip())}) · 최신 수치 · v17.0 · Claude Code 초안 보조")
         else:
             ok(True, g, "Y10 _form_tools.txt 없음(로컬 전용) — 건너뜀")
         _rd = (ROOT / "README.md").read_text(encoding="utf-8")
         _sc = (ROOT / "SUBMISSION_COPY.md").read_text(encoding="utf-8")
-        ok("v16.2" in _rd and "v16.2" in _sc and "R1" in _rd and "Y10" in _rd, g, "Y10 README·SUBMISSION_COPY v16.2 블록")
+        ok("v17.0" in _rd and "v17.0" in _sc and "AI 추천 청문회" in _rd and "타임머신" in _rd and "편성표" in _rd, g, "Y10 README·SUBMISSION_COPY v17.0 블록 — 청문회 3막")
         br.close()
     httpd.shutdown()
     total = len(results)

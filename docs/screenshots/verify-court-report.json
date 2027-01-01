@@ -1,0 +1,15 @@
+{
+ "checks": 95,
+ "discrepancies": 0,
+ "bad": [],
+ "coverage": {
+  "timeMachineItems": 9,
+  "judgeTexts": 333,
+  "defendants": 6,
+  "shareStates": 129,
+  "shareQueries": 387,
+  "scheduleStates": 129,
+  "avgYear": "2013.6",
+  "avgAge": "12.4"
+ }
+}

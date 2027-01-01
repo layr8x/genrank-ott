@@ -5,14 +5,14 @@
   "broken": 0,
   "control_invalid_slug_status": 200,
   "warmup_status": 200,
-  "generated_at": "2027-01-01 23:44:31"
+  "generated_at": "2027-01-02 05:15:43"
  },
  "results": [
   {
    "url": "https://www.genrank.com/ko-kr/c/content-tv-anime",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-anime",
-   "secs": 0.2,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-anime/index.html",
@@ -27,7 +27,7 @@
    "url": "https://www.genrank.com/ko-kr/c/content-tv-comedy",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-comedy",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "index.html",
@@ -42,7 +42,7 @@
    "url": "https://www.genrank.com/ko-kr/c/content-tv-docseries",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-docseries",
-   "secs": 0.2,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-docseries/index.html",
@@ -72,7 +72,7 @@
    "url": "https://www.genrank.com/ko-kr/c/content-tv-jdramas",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-jdramas",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-jdramas/index.html",
@@ -87,7 +87,7 @@
    "url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-kdramas",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "index.html",
@@ -96,13 +96,13 @@
     "index.html",
     "index.html"
    ],
-   "n_refs": 26
+   "n_refs": 27
   },
   {
    "url": "https://www.genrank.com/ko-kr/c/content-tv-reality",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-reality",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "index.html",
@@ -132,7 +132,7 @@
    "url": "https://www.genrank.com/ko-kr/c/content-tv-variety",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/c/content-tv-variety",
-   "secs": 0.4,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-variety/index.html",
@@ -161,7 +161,7 @@
    "url": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "index.html",
@@ -176,7 +176,7 @@
    "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-kdramas/index.html",
@@ -190,7 +190,7 @@
    "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-2",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-kdramas/index.html",
@@ -218,7 +218,7 @@
    "url": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/q/tv-kdramas-best-general-4",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-kdramas/index.html",
@@ -260,7 +260,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EA%B0%AF%EB%A7%88%EC%9D%84-%EC%B0%A8%EC%B0%A8%EC%B0%A8",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B0%AF%EB%A7%88%EC%9D%84-%EC%B0%A8%EC%B0%A8%EC%B0%A8",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-2/index.html",
     "q/content-tv-kdramas-7/index.html"
@@ -271,7 +271,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EA%B4%B4%EB%AC%BC-2021%EB%85%84-%EB%93%9C%EB%9D%BC%EB%A7%88",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B4%B4%EB%AC%BC-2021%EB%85%84-%EB%93%9C%EB%9D%BC%EB%A7%88",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "q/content-tv-kdramas-6/index.html"
    ],
@@ -281,7 +281,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EA%B5%AC%EB%A5%B4%EB%AF%B8-%EA%B7%B8%EB%A6%B0-%EB%8B%AC%EB%B9%9B-2016-tv-series",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B5%AC%EB%A5%B4%EB%AF%B8-%EA%B7%B8%EB%A6%B0-%EB%8B%AC%EB%B9%9B-2016-tv-series",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "q/content-tv-kdramas-3/index.html"
    ],
@@ -291,7 +291,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EA%B5%BF%ED%8C%8C%ED%8A%B8%EB%84%882",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B5%BF%ED%8C%8C%ED%8A%B8%EB%84%882",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-1/index.html"
    ],
@@ -301,7 +301,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%ED%94%84%ED%8A%B8",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B8%B0%ED%94%84%ED%8A%B8",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "q/content-tv-kdramas-1/index.html"
    ],
@@ -311,7 +311,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EB%82%98%EC%9D%98-%EC%95%84%EC%A0%80%EC%94%A8",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%82%98%EC%9D%98-%EC%95%84%EC%A0%80%EC%94%A8",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-5/index.html",
     "q/content-tv-kdramas-7/index.html"
@@ -322,7 +322,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EB%82%98%EC%9D%98-%ED%95%B4%EB%B0%A9%EC%9D%BC%EC%A7%80",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%82%98%EC%9D%98-%ED%95%B4%EB%B0%A9%EC%9D%BC%EC%A7%80",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-7/index.html"
    ],
@@ -332,7 +332,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EB%8C%80%EC%9E%A5%EA%B8%88",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%8C%80%EC%9E%A5%EA%B8%88",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-4/index.html"
    ],
@@ -383,7 +383,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EC%82%AC%EB%9E%91%EC%9D%98-%EB%B6%88%EC%8B%9C%EC%B0%A9",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%82%AC%EB%9E%91%EC%9D%98-%EB%B6%88%EC%8B%9C%EC%B0%A9",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "q/content-tv-kdramas-8/index.html"
    ],
@@ -423,7 +423,7 @@
    "url": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%A7%95%EC%96%B4-%EA%B2%8C%EC%9E%84",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%98%A4%EC%A7%95%EC%96%B4-%EA%B2%8C%EC%9E%84",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "q/content-tv-kdramas-8/index.html"
    ],
@@ -473,7 +473,7 @@
    "url": "https://www.genrank.com/ko-kr/e/attack-on-titan-anime-series",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/attack-on-titan-anime-series",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-anime/index.html",
@@ -507,12 +507,12 @@
    "where": [
     "index.html",
     "index.html",
+    "index.html",
     "c/content-tv-drama/index.html",
     "w/better-call-saul/index.html",
-    "w/breaking-bad/index.html",
     "w/breaking-bad/index.html"
    ],
-   "n_refs": 17
+   "n_refs": 18
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/kbs-인사이트-아시아-차마고도",
@@ -578,16 +578,16 @@
    "url": "https://www.genrank.com/ko-kr/e/our-planet-2",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/our-planet-2",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
+    "index.html",
     "index.html",
     "c/content-tv-docseries/index.html",
     "w/chama-godo/index.html",
     "w/our-planet/index.html",
-    "w/our-planet/index.html",
     "w/our-planet/index.html"
    ],
-   "n_refs": 16
+   "n_refs": 17
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/seinfeld-2",
@@ -623,7 +623,7 @@
    "url": "https://www.genrank.com/ko-kr/e/the-office-2",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/the-office-2",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-comedy/index.html",
@@ -638,7 +638,7 @@
    "url": "https://www.genrank.com/ko-kr/e/the-wire-2",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/the-wire-2",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-drama/index.html",
@@ -657,12 +657,12 @@
    "where": [
     "index.html",
     "index.html",
+    "index.html",
     "c/content-tv-anime/index.html",
     "w/apothecary-diaries-3/index.html",
-    "w/attack-on-titan/index.html",
-    "w/fma-brotherhood/index.html"
+    "w/attack-on-titan/index.html"
    ],
-   "n_refs": 17
+   "n_refs": 18
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/갯마을-차차차",
@@ -674,16 +674,16 @@
     "index.html",
     "index.html",
     "index.html",
-    "c/content-tv-kdramas/index.html",
-    "w/hometown-cha-cha-cha/index.html"
+    "index.html",
+    "c/content-tv-kdramas/index.html"
    ],
-   "n_refs": 19
+   "n_refs": 20
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/거침없이-하이킥",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EA%B1%B0%EC%B9%A8%EC%97%86%EC%9D%B4-%ED%95%98%EC%9D%B4%ED%82%A5",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-comedy/index.html",
@@ -713,7 +713,7 @@
    "url": "https://www.genrank.com/ko-kr/e/나-혼자-산다",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%82%98-%ED%98%BC%EC%9E%90-%EC%82%B0%EB%8B%A4",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-reality/index.html",
@@ -731,13 +731,13 @@
    "secs": 0.1,
    "where": [
     "index.html",
+    "index.html",
     "c/content-tv-reality/index.html",
     "w/black-white-chef/index.html",
     "w/earth-arcade/index.html",
-    "w/i-am-solo/index.html",
     "w/i-am-solo/index.html"
    ],
-   "n_refs": 16
+   "n_refs": 17
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/나의-아저씨",
@@ -758,7 +758,7 @@
    "url": "https://www.genrank.com/ko-kr/e/넷플릭스",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%84%B7%ED%94%8C%EB%A6%AD%EC%8A%A4",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-docseries/index.html",
@@ -773,7 +773,7 @@
    "url": "https://www.genrank.com/ko-kr/e/더-글로리",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%8D%94-%EA%B8%80%EB%A1%9C%EB%A6%AC",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-kdramas/index.html",
@@ -791,19 +791,19 @@
    "secs": 0.0,
    "where": [
     "index.html",
+    "index.html",
     "c/content-tv-variety/index.html",
     "w/earth-arcade-room/index.html",
     "w/infinite-challenge/index.html",
-    "w/new-journey-to-the-west/index.html",
-    "w/running-man/index.html"
+    "w/new-journey-to-the-west/index.html"
    ],
-   "n_refs": 16
+   "n_refs": 17
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/무릎팍도사",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%AC%B4%EB%A6%8E%ED%8C%8D%EB%8F%84%EC%82%AC",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-talk/index.html",
@@ -848,7 +848,7 @@
    "url": "https://www.genrank.com/ko-kr/e/뿅뿅-지구오락실",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EB%BF%85%EB%BF%85-%EC%A7%80%EA%B5%AC%EC%98%A4%EB%9D%BD%EC%8B%A4",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-variety/index.html",
@@ -878,7 +878,7 @@
    "url": "https://www.genrank.com/ko-kr/e/살롱드립",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%82%B4%EB%A1%B1%EB%93%9C%EB%A6%BD",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "c/content-tv-talk/index.html",
@@ -893,7 +893,7 @@
    "url": "https://www.genrank.com/ko-kr/e/순풍산부인과",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%88%9C%ED%92%8D%EC%82%B0%EB%B6%80%EC%9D%B8%EA%B3%BC",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-comedy/index.html",
@@ -908,7 +908,7 @@
    "url": "https://www.genrank.com/ko-kr/e/슈츠",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%8A%88%EC%B8%A0",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "index.html",
@@ -953,16 +953,16 @@
    "url": "https://www.genrank.com/ko-kr/e/언내추럴",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%96%B8%EB%82%B4%EC%B6%94%EB%9F%B4",
-   "secs": 0.1,
+   "secs": 0.2,
    "where": [
+    "index.html",
     "index.html",
     "c/content-tv-jdramas/index.html",
     "w/kodoku-no-gurume/index.html",
     "w/love-will-continue-anyway/index.html",
-    "w/midnight-diner/index.html",
-    "w/miu404/index.html"
+    "w/midnight-diner/index.html"
    ],
-   "n_refs": 16
+   "n_refs": 17
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/오징어-게임",
@@ -1013,7 +1013,7 @@
    "url": "https://www.genrank.com/ko-kr/e/지구마불-세계여행",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%EC%A7%80%EA%B5%AC%EB%A7%88%EB%B6%88-%EC%84%B8%EA%B3%84%EC%97%AC%ED%96%89",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-reality/index.html",
@@ -1043,16 +1043,16 @@
    "url": "https://www.genrank.com/ko-kr/e/프렌즈",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%ED%94%84%EB%A0%8C%EC%A6%88",
-   "secs": 0.1,
+   "secs": 0.0,
    "where": [
     "index.html",
     "index.html",
+    "index.html",
+    "index.html",
     "c/content-tv-comedy/index.html",
-    "w/friends/index.html",
-    "w/friends/index.html",
     "w/friends/index.html"
    ],
-   "n_refs": 17
+   "n_refs": 19
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/플래닛-어스",
@@ -1073,7 +1073,7 @@
    "url": "https://www.genrank.com/ko-kr/e/플래닛-어스-2",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%ED%94%8C%EB%9E%98%EB%8B%9B-%EC%96%B4%EC%8A%A4-2",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-docseries/index.html",
@@ -1088,22 +1088,22 @@
    "url": "https://www.genrank.com/ko-kr/e/핑계고",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%ED%95%91%EA%B3%84%EA%B3%A0",
-   "secs": 0.2,
+   "secs": 0.1,
    "where": [
     "index.html",
     "index.html",
     "index.html",
+    "index.html",
     "c/content-tv-talk/index.html",
-    "w/jjanhanhyung/index.html",
-    "w/knee-park-doctor/index.html"
+    "w/jjanhanhyung/index.html"
    ],
-   "n_refs": 17
+   "n_refs": 18
   },
   {
    "url": "https://www.genrank.com/ko-kr/e/환승연애",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%ED%99%98%EC%8A%B9%EC%97%B0%EC%95%A0",
-   "secs": 0.2,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-reality/index.html",
@@ -1118,7 +1118,7 @@
    "url": "https://www.genrank.com/ko-kr/e/흑백요리사-요리-계급-전쟁",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/e/%ED%9D%91%EB%B0%B1%EC%9A%94%EB%A6%AC%EC%82%AC-%EC%9A%94%EB%A6%AC-%EA%B3%84%EA%B8%89-%EC%A0%84%EC%9F%81",
-   "secs": 0.0,
+   "secs": 0.1,
    "where": [
     "index.html",
     "c/content-tv-reality/index.html",
@@ -1168,7 +1168,7 @@
    "url": "https://www.genrank.com/ko-kr/data",
    "status": 200,
    "final": "https://www.genrank.com/ko-kr/data",
-   "secs": 0.1,
+   "secs": 0.2,
    "where": [
     "index.html",
     "index.html",

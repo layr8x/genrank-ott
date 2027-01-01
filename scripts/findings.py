@@ -292,8 +292,12 @@ def emph(s) -> str:
     return "".join(out)
 
 
+# v17 — 제1막 「AI 추천 청문회」의 기소 증거 번호: 제1호는 타임머신, 이 4장은 제2~5호 증거.
+EVIDENCE_NO = {"time": "증거 2호", "split": "증거 3호", "access": "증거 4호", "fossil": "증거 5호"}
+
+
 def findings_html(fd: dict) -> str:
-    """v16 — 첫 화면 영수증 바로 아래 「AI 추천 감사」 4장. web/src/AuditApp.jsx 와 같은 DOM·문장."""
+    """v16 — 첫 화면 영수증 바로 아래 「AI 추천 감사」 4장. web/src/AuditApp.jsx 와 같은 DOM·문장. (v17: 제2~5호 증거로 호명)"""
     cards = []
     for f in fd["list"]:
         facts = "".join(f'<li><b>{_e(x["v"])}</b><span>{_e(x["k"])}</span></li>' for x in f["facts"])
@@ -304,7 +308,7 @@ def findings_html(fd: dict) -> str:
         points = "".join(f'<span class="acard__pt">{emph(pt)}</span>' for pt in f["points"])
         cards.append(
             f'<article class="acard" data-finding="{_e(f["key"])}">'
-            f'<p class="acard__top"><span class="acard__no">{_e(f["no"])}</span><span class="acard__k">{_e(f["kicker"])}</span></p>'
+            f'<p class="acard__top"><span class="acard__no">{_e(EVIDENCE_NO.get(f["key"], f["no"]))}</span><span class="acard__k">{_e(f["kicker"])}</span></p>'
             f'<p class="acard__big"><b>{_e(f["big"])}</b><span>{_e(f["bigk"])}</span></p>'
             f'<h3 class="acard__t">{_e(f["title"])}</h3>'
             f'<p class="acard__d">{points}</p>'
@@ -316,7 +320,7 @@ def findings_html(fd: dict) -> str:
         '<section class="audit" id="audit" aria-labelledby="auditTitle" data-audit>'
         '<div class="wrap audit__in">'
         '<div class="audit__head">'
-        '<p class="audit__eyebrow"><span class="audit__no">AI 추천 감사</span>데이터가 드러낸 4가지 · 요금÷편수 너머</p>'
+        '<p class="audit__eyebrow"><span class="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · 요금÷편수 너머</p>'
         '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나</h2>'
         '<p class="audit__lede">내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
         '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.</p>'

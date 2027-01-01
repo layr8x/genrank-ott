@@ -7,7 +7,7 @@ import {useSyncExternalStore} from 'react';
 
 export const DEMO_OTTS = ['tving', 'disneyplus'];
 
-let state = {otts: [], none: false, demo: true, sim: []};
+let state = {otts: [], none: false, demo: true, sim: [], verdict: null};
 const subs = new Set();
 const emit = () => {
   subs.forEach((f) => f());
@@ -72,4 +72,9 @@ export function resetSim() {
 
 export function applySim(kept) {
   patchState({otts: kept.slice(), none: false, demo: false, sim: []});
+}
+
+/* v17 — 제2막 판결(유죄/무죄). OTT 선택을 바꿔도 판결은 그대로 남는다. */
+export function setVerdict(v) {
+  patchState({verdict: v === 'guilty' || v === 'innocent' ? v : null});
 }

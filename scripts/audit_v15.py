@@ -112,7 +112,7 @@ def main() -> int:
             errs, bad = [], []
             pg = open_page(ctx, base, errs, bad)
             d = js(pg, """() => { const q = (s) => document.querySelector(s); const bx = (s) => { const e = q(s); if (!e) return null; const r = e.getBoundingClientRect(); return {t: Math.round(r.top), b: Math.round(r.bottom), h: Math.round(r.height), w: Math.round(r.width), l: Math.round(r.left), r: Math.round(r.right)}; };
-              return {fold: innerHeight, rcpt: bx('#receipt'), more: bx('.hx__more'), play: bx('#play'), head: bx('.todayplay__head'), appx: bx('#appendix'), sw: document.documentElement.scrollWidth, iw: innerWidth,
+              return {fold: innerHeight, rcpt: bx('#receipt'), more: bx('.hx__more'), play: bx('#play'), head: bx('.todayplay__head'), appx: bx('#appendix'), court: bx('#court'), bench: bx('.bench'), tm: bx('.tm'), sw: document.documentElement.scrollWidth, iw: innerWidth,
                 tabs: Array.from(document.querySelectorAll('[data-play-tab]')).map(e => { const r = e.getBoundingClientRect(); return {k: e.dataset.playTab, h: Math.round(r.height), w: Math.round(r.width), t: Math.round(r.top)}; }),
                 cards: Array.from(document.querySelectorAll('[data-play-card]')).map(e => { const r = e.getBoundingClientRect(); const img = e.querySelector('img'); return {side: e.dataset.playCard, work: e.dataset.work, w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), img: !!img, imgOk: img ? img.complete && img.naturalWidth > 0 : false, txt: e.innerText.replace(/\\s+/g, ' ').trim()}; }),
                 dotsText: q('[data-play-dots]') ? q('[data-play-dots]').innerText.replace(/\\s+/g, ' ').trim() : null,
@@ -122,7 +122,11 @@ def main() -> int:
               }; }""")
             ok(d["sw"] <= d["iw"], g, f"가로 넘침 0 — {d['sw']} ≤ {d['iw']}")
             ok(len(errs) == 0 and len(bad) == 0, g, f"JS 오류 0 · 실패 요청 0 — errs {errs[:2]} bad {bad[:2]}")
-            ok(d["rcpt"] is not None and d["rcpt"]["b"] <= h, g, f"첫 화면 폴드 — 영수증 전체 폴드 안 (bottom {d['rcpt']['b'] if d['rcpt'] else None} ≤ {h})")
+            # v17 — 첫 화면은 제1막 「AI 추천 청문회」(타임머신). 영수증은 제2막 청구서로 내려갔다.
+            if (w, h) in ((1440, 900), (390, 844)):
+                ok(d["tm"] is not None and d["tm"]["b"] <= h, g, f"v17 첫 화면 폴드 — 제1막 타임머신 전체 폴드 안 (bottom {d['tm']['b'] if d['tm'] else None} ≤ {h})")
+            else:
+                ok(d["court"] is not None and d["court"]["t"] < h and d["bench"]["b"] <= h, g, f"제1막 마스트헤드·피고석 폴드 안 (bench bottom {d['bench']['b'] if d['bench'] else None} ≤ {h})")
             ok(d["more"] is not None and (d["more"]["b"] <= h or d["more"]["t"] >= h), g, f"파레토·교체 비교 알약 폴드 안 또는 온전히 아래 — {d['more']}")
             ok(d["head"] is not None and d["head"]["t"] >= h - 1, g, f"놀이 섹션 머리(내용)는 첫 화면 아래에서 시작 (head top {d['head']['t'] if d['head'] else None} ≥ {h - 1})")
             ok(d["appx"] is not None and d["appx"]["t"] > d["play"]["b"] - 1, g, f"부록은 놀이 섹션 아래 (appx top {d['appx']['t']} > play bottom {d['play']['b']})")
@@ -139,7 +143,9 @@ def main() -> int:
             ok(all(c["work"] in BY_ID for c in cs) and all("tving" in (BY_ID[c["work"]].get("ott_keys") or []) for c in cs), g, f"내 OTT(티빙) 풀 작품 — {[c['work'] for c in cs]}")
             ok(all(("지수" not in c["txt"]) and not re.search(r"\d+\s*위", c["txt"]) and not re.search(r"\d+\.\d", c["txt"]) for c in cs), g, f"AI 순위·점수 숨김 — {[c['txt'] for c in cs]}")
             ok(all(c["l"] >= 0 and c["r"] <= w for c in cs), g, f"카드 가로 범위 안 — {[(c['l'], c['r']) for c in cs]}")
-            pg.wait_for_timeout(900)
+            # v17 — 놀이 섹션이 제3막 아래로 내려가 lazy 포스터가 화면 밖에서 안 불러와질 수 있으니 실제로 스크롤해 보여 준 뒤 잰다
+            pg.evaluate("() => { const e = document.querySelector('#play'); if (e) e.scrollIntoView({block: 'center'}); }")
+            pg.wait_for_timeout(1400)
             img_ok = js(pg, """() => Array.from(document.querySelectorAll('[data-play-card] img')).map(i => i.complete && i.naturalWidth > 0)""")
             ok(len(img_ok) == 2 and all(img_ok), g, f"포스터 실제 로드 — {img_ok}")
 
@@ -655,7 +661,7 @@ def main() -> int:
         pg.goto(base, wait_until="domcontentloaded")
         pg.wait_for_timeout(900)
         ssr = js(pg, """() => ({h1: document.querySelector('.hx__h1') ? document.querySelector('.hx__h1').innerText.trim() : null, hv: document.querySelector('.rcpt__hval') ? document.querySelector('.rcpt__hval').textContent.trim() : null, tabs: document.querySelectorAll('[data-play-tab]').length, cards: Array.from(document.querySelectorAll('[data-play-card]')).map(e => e.dataset.work), hint: document.querySelector('.todayplay__hint') ? document.querySelector('.todayplay__hint').innerText.trim() : null, boundary: !!document.querySelector('[data-error-boundary]'), playVis: document.querySelector('#play') ? document.querySelector('#play').getBoundingClientRect().height > 100 : false})""")
-        ok(ssr["h1"] == "내 OTT 해지 영수증" and ssr["hv"] == "₩84,000" and ssr["tabs"] == 3 and ssr["cards"] == ["earth-arcade", "fma-brotherhood"] and ssr["hint"] == "AI 점수 가렸어요 · 끌리는 쪽 3번만 탭!" and ssr["playVis"] and ssr["boundary"] is False, g, f"번들 차단 SSR — 놀이 섹션 카드 2·탭 3 그대로 — {ssr}")
+        ok(ssr["h1"] == "피해자 손해배상 청구서" and ssr["hv"] == "₩84,000" and ssr["tabs"] == 3 and ssr["cards"] == ["earth-arcade", "fma-brotherhood"] and ssr["hint"] == "AI 점수 가렸어요 · 끌리는 쪽 3번만 탭!" and ssr["playVis"] and ssr["boundary"] is False, g, f"번들 차단 SSR — 놀이 섹션 카드 2·탭 3 그대로 — {ssr}")
         ok(len(errs) == 0, g, f"번들 차단 오류 0 — {errs[:2]}")
         ctx.close()
 

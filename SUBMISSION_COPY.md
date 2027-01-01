@@ -4,10 +4,10 @@
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — GenRank API v2 스냅샷(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + TMDB/JustWatch 국내(KR) OTT 제공 정보(2026-12-31 확인) + OTT 공식 최저 유료 요금(2027-01-01 확인)
 > **제출 마감** 2027-01-11(월) 23:59 · 결과 발표 2027-01-19(화) · 인기상 집계 2027-01-15(금) 18:00
 
-## v16.0 현황 (2027-01-01 · v15 공식 감점 5축 돌파 · 커밋 `__COMMIT__`)
+## v16.0 현황 (2027-01-01 · v15 공식 감점 5축 돌파 · 커밋 `94c135e6a2b9e7867121b36021bbef0ef3dcdec8`)
 
-- **커밋**: `__COMMIT__` (short `__COMMIT_SHORT__`) — https://github.com/layr8x/genrank-ott/commit/__COMMIT__ · 직전 제출 커밋 `a6600b7a5b50da701781458420882777d5c9f094`(v15 · 60.3/80)
-- **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP/2 200** · `last-modified __LASTMOD__` · GitHub Actions `Deploy GitHub Pages` run **__RUN__** `success` · 라이브 콘솔 오류 0 · 1440·390·320 가로 넘침 0)
+- **커밋**: `94c135e6a2b9e7867121b36021bbef0ef3dcdec8` (short `94c135e`) — https://github.com/layr8x/genrank-ott/commit/94c135e6a2b9e7867121b36021bbef0ef3dcdec8 · 직전 제출 커밋 `a6600b7a5b50da701781458420882777d5c9f094`(v15 · 60.3/80)
+- **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP/2 200** · `last-modified Fri, 01 Jan 2027 14:45:16 GMT` · GitHub Actions `Deploy GitHub Pages` run **53153741897** `success` · 라이브 콘솔 오류 0 · 1440·390·320 가로 넘침 0)
 - **불변**: `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경** (`data/dataset.json` md5 `c8ae28da…` · `weekly_refresh.yml` md5 `139ccf11…`) · `og/*.png` MD5 불변 · `og:image`/`twitter:image` `?v=14` 그대로 · 영상 촬영·YouTube 업로드·contest 제출·`공모전_마스터_대장.md` 수정 없음(지시대로 보류).
 - **검증**: `verify_findings.py` **127 · 0** (발견 4가지 — snapshot·availability 원문 독립 재계산 · Python↔Node↔SSR · 딥링크 HTTP 200 목록 대조) · `verify_receipt.py` **195,829 · 0** · `verify_play.py` **37,416 · 0** · `verify_insights.py` 57/0 · `verify_viral.py` 61/0 · `audit_v13.py` **699/699** · `audit_v15.py` **233/233** · `audit_v16.py` **171/171** · GenRank 링크 86/86 HTTP 200.
 - **캡처(라이브 빌드, 전수 육안 검수)**: `docs/screenshots/v16-first-1440.png` · `v16-first-390.png` · `v16-first-320.png` · `v16-receipt-src-2x.png` · `v16-audit-1440.png` · `v16-audit-390.png` · `v16-play-tabs-1440.png` · `v16-play-tabs-390.png` · `v16-battle-result-1440.png` · `v16-battle-result-390.png` · `v16-fresh-ok-1440.png` · `v16-fresh-loading-1440.png` · `v16-fresh-slow-1440.png` · `v16-fresh-error-1440.png` · `v16-fresh-offline-390.png` · `v16-empty-receipt-1440.png` · `v16-empty-search-1440.png` · `v16-empty-play-390.png` (18장).

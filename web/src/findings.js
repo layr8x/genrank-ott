@@ -57,7 +57,7 @@ export function computeFindings(ds, pricing) {
   const tPoints = [
     `1위 ${top1N}편 평균 ${f1(avgYear)}년작 → ${refYear}년 기준 ${f1(avgAge)}년 전`,
     `최신 ${newestW.year}년 「${newestW.title}」 · 최고령 ${oldestW.year}년 「${oldestW.title}」(${refYear - oldestW.year}년 전)`,
-    `${allN}편 중 ${RECENT_YEAR}년 이후 ${recentAll}편(${pct(recentAllPct)}% · 연도 확인 ${wy.length}편) · 1위 ${top1N}편 중 ${NEW_YEAR}년 이후 ${recentTop1New}편`,
+    `연도 확인 ${wy.length}편 중 ${recentAll}편(${pct(recentAllPct)}%)이 ${RECENT_YEAR}년 이후 · 1위 ${top1N}편 중 ${NEW_YEAR}년 이후 ${recentTop1New}편`,
   ];
   const fTime = {
     key: 'time',
@@ -140,14 +140,18 @@ export function computeFindings(ds, pricing) {
   const withoutTxt = withoutNf
     .map((w) => (w.yt_free && !(w.ott_keys || []).length ? `유튜브 무료 「${w.title}」` : `「${w.title}」`))
     .join(' · ');
-  const noAny = works.filter((w) => !(w.ott_keys || []).length && !w.yt_free && PLATFORM_TITLES.indexOf(w.title) < 0);
+  /* v16.2 R2 — 「어디에도 없음」은 확인된 작품만 센다. availability_checked === false 인 작품은 「확인 중」으로 따로 적는다 */
+  const unavail = works.filter((w) => !(w.ott_keys || []).length && !w.yt_free && PLATFORM_TITLES.indexOf(w.title) < 0);
+  const noAny = unavail.filter((w) => w.availability_checked !== false);
+  const pending = unavail.filter((w) => w.availability_checked === false);
   const noAnyPct = pct1(noAny.length, allN);
+  const pendingTxt = pending.map((w) => `「${w.title}」`).join(' · ');
   const pd = parseInt(pricing.otts.disneyplus.price, 10);
   const pl = parseInt(pricing.otts.laftel.price, 10);
   const aPoints = [
-    `국내 OTT ${allN}편 대조(TMDB · ${verified} 확인) — 넷플릭스 ${per.netflix}편(${pct(perPct.netflix)}%) · 티빙 ${per.tving}편(${pct(perPct.tving)}%) · 왓챠 ${per.watcha}편(${pct(perPct.watcha)}%) · 웨이브 ${per.wavve}편(${pct(perPct.wavve)}%) · 쿠팡플레이 ${per.coupangplay}편(${pct(perPct.coupangplay)}%) · 디즈니+ ${per.disneyplus}편 · 라프텔 ${per.laftel}편`.replaceAll(') · ', ')·').replaceAll('편 · ', '편·'),
-    `넷플릭스 없이 볼 수 있는 1위는 ${top1N}편 중 ${withoutNf.length}편(${withoutTxt})뿐`,
-    `국내 OTT·유튜브 어디에도 없는 작품이 ${noAny.length}편(${pct(noAnyPct)}%)`,
+    `TMDB ${verified} 확인 ${allN}편 — 넷플릭스 ${per.netflix}편(${pct(perPct.netflix)}%) · 티빙 ${per.tving}편(${pct(perPct.tving)}%) · 왓챠 ${per.watcha}편(${pct(perPct.watcha)}%) · 웨이브 ${per.wavve}편(${pct(perPct.wavve)}%) · 쿠팡플레이 ${per.coupangplay}편(${pct(perPct.coupangplay)}%) · 디즈니+ ${per.disneyplus}편 · 라프텔 ${per.laftel}편`.replaceAll(') · ', ')·').replaceAll('편 · ', '편·'),
+    `넷플릭스 없이 볼 수 있는 1위는 ${top1N}편 중 ${withoutNf.length}편(${withoutTxt})뿐이에요`,
+    `확인된 국내 OTT·유튜브 미제공 ${noAny.length}편(${pct(noAnyPct)}%) · 확인 중 ${pending.length}편(${pendingTxt})`,
   ];
   const fAccess = {
     key: 'access',
@@ -201,9 +205,9 @@ export function computeFindings(ds, pricing) {
   const cc = changedCats.length ? changedCats[0] : cats[0];
   const ccNew = byId[cc.top[0].work];
   const ccOld = byId[cc.top[1].work];
-  const freshTxt = freshCats.length ? ' ' + freshCats.map((c) => c.label).join('·') + '는 이번 주 첫 측정이다.' : '';
+  const freshTxt = freshCats.length ? ' ' + freshCats.map((c) => c.label).join('·') + '는 이번 주 첫 측정이에요.' : '';
   const foPoints = [
-    `비교되는 ${top1Comparable.length}곳 중 ${top1Kept}곳(${pct(pct1(top1Kept, top1Comparable.length))}%) 1위 유지 — 자리가 바뀐 곳은 ${cc.label} 한 곳뿐이다(「${ccNew.title}」 ▲1 ↔ 「${ccOld.title}」 ▼1)`,
+    `비교되는 ${top1Comparable.length}개 분야 중 ${top1Kept}개 분야(${pct(pct1(top1Kept, top1Comparable.length))}%) 1위 유지 — 자리가 바뀐 곳은 ${cc.label} 한 개 분야뿐이에요(「${ccNew.title}」 ▲1 ↔ 「${ccOld.title}」 ▼1)`,
     `${freshTxt.trim() || '첫 측정 분야 없음'}`,
     `비교 가능한 ${comparableWorks}편 중 ${unchanged}편(${pct(pct1(unchanged, comparableWorks))}%) 순위 그대로 · 바뀐 ${allChanged}편 중 ${pm1}편(${pct(pct1(pm1, allChanged))}%)은 위아래 1칸 맞바꾸기`,
   ];
@@ -213,7 +217,7 @@ export function computeFindings(ds, pricing) {
     kicker: '순위 고착',
     big: `${top1Kept}/${top1Comparable.length}`,
     bigk: '지난주에도 1위였던 분야 중 이번 주에도 1위',
-    title: `지난주에도 1위였던 ${top1Comparable.length}곳 중 ${top1Kept}곳이 이번 주 그대로 1위`,
+    title: `지난주에도 1위였던 ${top1Comparable.length}개 분야 중 ${top1Kept}개 분야가 이번 주 그대로 1위`,
     points: foPoints,
     detail: foPoints.join('\n'),
     facts: [
@@ -237,6 +241,6 @@ export function computeFindings(ds, pricing) {
     list: [fTime, fSplit, fAccess, fFossil],
     method:
       `모든 수치는 data/snapshots/2026-12-27.json · data/availability.json · data/dataset.json 원문에서 ` +
-      `scripts/verify_findings.py 로 독립 재계산해 검증한다(불일치 0). 기준 주 GenRank.com ${week} · AI 6곳 · OTT 정보 ${verified} 확인.`,
+      `scripts/verify_findings.py 로 독립 재계산해 검증해요(불일치 0). 기준 주 GenRank.com ${week} · AI 6곳 · OTT 정보 ${verified} 확인.`,
   };
 }

@@ -213,11 +213,12 @@ def main() -> int:
         g = "C1·느린응답"
         ctx = br.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
 
-        def delayed(route):
-            time.sleep(1.6)
-            route.continue_()
+        held = []
 
-        ctx.route("**/assets/freshness.json", delayed)
+        def hold(route):
+            held.append(route)
+
+        ctx.route("**/assets/freshness.json", hold)
         errs, bad = [], []
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -227,7 +228,10 @@ def main() -> int:
         c_load = chip_state(pg)
         ok(c_load is not None and c_load["state"] == "loading" and c_load["txt"] == "최신 주차 확인 중…" and c_load["skel"] and c_load["vis"], g, f"300ms 넘으면 스켈레톤 + 「최신 주차 확인 중…」 — {c_load}")
         ok(c_load["bottom"] <= 900 and c_load["right"] <= 1440 and c_load["left"] >= 0, g, f"로딩 칩 뷰포트 안 — {c_load}")
-        pg.wait_for_timeout(1900)
+        pg.wait_for_timeout(900)  # 응답 보류 누적 ≈1.5초 (v16.2 — time.sleep 핸들러의 타이밍 플레이크 제거, 같은 1.6초 지연 의미)
+        for rt in held:
+            rt.continue_()
+        pg.wait_for_timeout(700)
         c_ok = chip_state(pg)
         ok(c_ok is not None and c_ok["state"] == "ok" and c_ok["txt"] == "최신 주차 확인됨 · 2026-53주", g, f"응답 도착 → 「최신 주차 확인됨 · 2026-53주」 — {c_ok}")
         ok(js(pg, "() => document.querySelector('.rcpt__hval') ? document.querySelector('.rcpt__hval').textContent.trim() : null") == "₩84,000" and len(errs) == 0, g, f"로딩 동안에도 영수증 그대로 · JS 오류 0 — {errs[:2]}")
@@ -377,7 +381,7 @@ def main() -> int:
             for l in c["links"]:
                 ok(l["href"] in verified200, g, f"카드 {c['key']} 링크 HTTP 200 목록 — {l['href']}")
             ok(round(c["w"]) > 400 and c["h"] >= 180, g, f"카드 {c['key']} 크기 {c['w']}×{c['h']}")
-        ok(au["h2"] == "AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나" and au["h1n"] == 1, g, f"감사 섹션 h2 · h1 1개 — {au['h2']!r}")
+        ok(" ".join((au["h2"] or "").split()) == "AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나" and au["h1n"] == 1, g, f"감사 섹션 h2(NBSP 정규화) · h1 1개 — {au['h2']!r}")
         ok("AI 추천 감사" in (au["eyebrow"] or "") and "데이터가 드러낸 4가지" in (au["eyebrow"] or ""), g, f"감사 eyebrow — {au['eyebrow']!r}")
         ok("verify_findings.py" in (au["method"] or "") and "불일치 0" in (au["method"] or ""), g, "감사 방법 각주 — verify_findings 독립 재계산")
         ok(au["sw"] <= au["iw"], g, f"감사 섹션 가로 넘침 0 — {au['sw']} ≤ {au['iw']}")
@@ -445,10 +449,190 @@ def main() -> int:
                 ok(len(c["titleLines"]) >= 1 and min(c["titleLines"]) >= 4, g + str(w), f"③ 카드 {k} 제목 외톨이(1~2글자) 줄 0 — 줄별 글자수 {c['titleLines']}")
                 ok(2 <= len(c["pts"]) <= 3 and all(p["disp"] == "block" for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 핵심 줄 2~3개 — {len(c['pts'])}개")
                 if w == 390:
-                    ok(all(len(p["lines"]) <= 3 for p in c["pts"]) and c["bodyLines"] <= 6, g + str(w), f"③ 카드 {k} 본문 줄바꿈 — 포인트별 {[len(p['lines']) for p in c['pts']]} · 합 {c['bodyLines']}줄")
+                    # v16.2 R2 — access 카드의 정직 문장(확인된 미제공 3편 · 확인 중 1편)은 3·2·2=7줄(≤7). 나머지 카드는 v16.1 기준 ≤6줄 유지.
+                    _max_390 = 7 if k == "access" else 6
+                    ok(all(len(p["lines"]) <= 3 for p in c["pts"]) and c["bodyLines"] <= _max_390, g + str(w), f"③ 카드 {k} 본문 줄바꿈 — 포인트별 {[len(p['lines']) for p in c['pts']]} · 합 {c['bodyLines']}줄 (≤{_max_390})")
                 else:
                     ok(all(len(p["lines"]) <= 5 for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 포인트별 최대 3줄 이내(320) — {[len(p['lines']) for p in c['pts']]}")
                 ok(c["nums"] >= 1, g + str(w), f"③ 카드 {k} 숫자 강조 {c['nums']}개")
+            ctx.close()
+
+        # ══ I. v16.2 R1 — 파레토 + 교체 비교 동시 펼침: 겹침 0px² · 전체폭 세로 스택 ══
+        g = "I·R1겹침"
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("[data-rcpt-cmp]", timeout=15000)
+            pg.wait_for_timeout(500)
+            closed = js(pg, """() => { const a = document.querySelector('[data-rcpt-pareto]'); const b = document.querySelector('[data-rcpt-cmp]'); const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return {sameRow: Math.abs(ra.top - rb.top) <= 1, aw: Math.round(ra.width), bw: Math.round(rb.width), moreW: Math.round(document.querySelector('.hx__more').getBoundingClientRect().width)}; }""")
+            ok(closed["sameRow"] and abs(closed["aw"] - closed["bw"]) <= 2 and abs(closed["aw"] + closed["bw"] - closed["moreW"]) <= 8, g + str(w), f"R1 닫힘 상태 두 알약 한 줄 반반(회귀 0) — {closed}")
+            pg.click("[data-rcpt-pareto] > summary")
+            pg.wait_for_timeout(350)
+            pg.click("[data-rcpt-cmp] > summary")
+            pg.wait_for_timeout(350)
+            r = js(pg, """() => {
+              const p = document.querySelector('[data-rcpt-pareto]'); const c = document.querySelector('[data-rcpt-cmp]');
+              const pa = p.querySelector('.rcpt__pareto-list').getBoundingClientRect();
+              const ch = p.querySelector('.rcpt__pareto-chain').getBoundingClientRect();
+              const cb = c.querySelector('.rcpt__cmp').getBoundingClientRect();
+              const more = document.querySelector('.hx__more').getBoundingClientRect();
+              const inter = (a, b) => { const ww = Math.min(a.right, b.right) - Math.max(a.left, b.left); const hh = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return (ww > 0 && hh > 0) ? ww * hh : 0; };
+              const A = Array.from(p.querySelectorAll('.rcpt__pccost,.rcpt__pcname,.rcpt__pccount,.rcpt__pcmeta')).map((e) => e.getBoundingClientRect());
+              const B = Array.from(c.querySelectorAll('.rcpt__cmpl,.rcpt__cmpv,.rcpt__cmpd,.rcpt__cmphead,.rcpt__cmpcol')).map((e) => e.getBoundingClientRect());
+              let area1 = inter(pa, cb) + inter(ch, cb); let area2 = 0;
+              A.forEach((a) => B.forEach((b) => { area2 += inter(a, b); }));
+              return {pOpen: p.open, cOpen: c.open, stack: cb.top >= pa.bottom - 0.5, stackGap: Math.round((cb.top - pa.bottom) * 10) / 10, moreW: Math.round(more.width), pW: Math.round(p.getBoundingClientRect().width), cW: Math.round(c.getBoundingClientRect().width), area1: Math.round(area1), area2: Math.round(area2), pListH: Math.round(pa.height), cmpH: Math.round(cb.height), sw: document.documentElement.scrollWidth, iw: innerWidth};
+            }""")
+            ok(r["pOpen"] and r["cOpen"] and r["pListH"] > 40 and r["cmpH"] > 40, g + str(w), f"두 아코디언 동시 펼침 상태 — {r}")
+            ok(r["area1"] == 0 and r["area2"] == 0, g + str(w), f"R1 두 패널·글자 겹침 0px² (패널 {r['area1']} · 글자 {r['area2']})")
+            ok(r["stack"] and abs(r["pW"] - r["moreW"]) <= 1 and abs(r["cW"] - r["moreW"]) <= 1, g + str(w), f"R1 펼치면 알약 줄 전체 폭 세로 스택 — pW {r['pW']} · cW {r['cW']} · moreW {r['moreW']} · gap {r['stackGap']}")
+            ok(r["sw"] <= r["iw"], g + str(w), f"R1 동시 펼침 가로 넘침 0 — {r['sw']} ≤ {r['iw']}")
+            ctx.close()
+
+        # ══ J. v16.2 R2 — 감사 카드 03 ↔ 부록 02 자기모순 해소 ══
+        g = "J·R2모순해소"
+        _av = json.loads((ROOT / "data/availability.json").read_text(encoding="utf-8"))["works"]
+        _ds_by = {w["id"]: w for w in DS["works"]}
+        _pt = {"넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브"}
+        _conf = sorted(_ds_by[k]["title"] for k in _av if not _av[k]["offers"] and not _ds_by[k].get("yt_free") and _ds_by[k].get("availability_checked") is not False and _ds_by[k]["title"] not in _pt)
+        _pend = sorted(w["title"] for w in DS["works"] if not w.get("ott_keys") and not w.get("yt_free") and w["title"] not in _pt and w.get("availability_checked") is False)
+        ok(_conf == sorted(["The Wire", "플래닛 어스 2", "KBS 〈인사이트 아시아 - 차마고도〉"]) and _pend == ["유 퀴즈 온 더 블록"], g, f"원문(availability.json·dataset) 확인된 미제공 3편·확인 중 1편 — {_conf} / {_pend}")
+        _acc = next(f for f in FINDINGS["list"] if f["key"] == "access")
+        ok("확인된 국내 OTT·유튜브 미제공 3편(6.8%) · 확인 중 1편(「유 퀴즈 온 더 블록」)" in _acc["detail"] and "4편(9.1%)" not in _acc["detail"] and "어디에도 없는 작품이" not in _acc["detail"], g, f"감사 카드 03 R2 문장 — {_acc['points'][-1]}")
+        ctx = br.new_context(viewport={"width": 1440, "height": 1100}, reduced_motion="reduce")
+        pg = ctx.new_page()
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+        pg.wait_for_timeout(500)
+        jj = js(pg, """() => { const a = document.querySelector('#audit [data-finding="access"] .acard__d'); const s = document.querySelector('[data-ins-panel="bias"]'); return {card: a ? a.innerText.replace(/\\s+/g, ' ').trim() : null, sup: s ? Array.from(s.querySelectorAll('.ins-fact')).map((e) => e.innerText.replace(/\\s+/g, ' ').trim()).join(' ') : null}; }""")
+        ok("확인된 국내 OTT·유튜브 미제공 3편(6.8%)" in (jj["card"] or "") and "확인 중 1편(「유 퀴즈 온 더 블록」)" in (jj["card"] or "") and "4편(9.1%)" not in (jj["card"] or ""), g, f"DOM 감사 카드 03 R2 — {jj['card']}")
+        ok("국내 OTT도 유튜브도 없는 작품은 3편" in (jj["sup"] or "") and "The Wire" in (jj["sup"] or "") and "차마고도" in (jj["sup"] or "") and "유 퀴즈" not in (jj["sup"] or ""), g, f"DOM 부록 02 공급 문장 3편 == 카드 03 — {jj['sup']}")
+        ctx.close()
+
+        # ══ K. v16.2 Y1 — 모바일 부록 탭 2×2 그리드 (390·320) ══
+        g = "K·Y1부록탭2x2"
+        for w, h in ((390, 844), (320, 720)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+            pg.wait_for_timeout(400)
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(500)
+            tt = js(pg, """() => { const el = document.querySelector('.appx__tabs'); const cs = getComputedStyle(el); const tabs = Array.from(document.querySelectorAll('.appx__tab')).map((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return {txt: e.innerText.replace(/\\s+/g, ' ').trim(), l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height), sw: e.scrollWidth, cw: e.clientWidth, fsz: parseFloat(s.fontSize)}; }); return {tabs, disp: cs.display, sw: document.documentElement.scrollWidth, iw: innerWidth, tabsSW: el.scrollWidth, tabsCW: el.clientWidth}; }""")
+            tabs = tt["tabs"]
+            ok(len(tabs) == 4 and [t["txt"] for t in tabs] == ["01 판정 근거 44편", "02 AI 6곳 산출 내역", "03 주간 변동 데이터", "04 데이터 출처 · API"], g + str(w), f"Y1 모바일 탭 4개 짧은 라벨 — {[t['txt'] for t in tabs]}")
+            ok(all(t["l"] >= 0 and t["r"] <= w for t in tabs) and tt["sw"] <= tt["iw"] and tt["tabsSW"] <= tt["tabsCW"] + 1, g + str(w), f"Y1 4탭 모두 화면 안(잘림 0·가로스크롤 0) — {[(t['l'], t['r']) for t in tabs]} · iw {tt['iw']}")
+            ok(tt["disp"] == "grid" and len(set(t["t"] for t in tabs)) == 2 and len(set(t["l"] for t in tabs)) == 2, g + str(w), f"Y1 2×2 그리드 — display {tt['disp']} · tops {[t['t'] for t in tabs]} · lefts {[t['l'] for t in tabs]}")
+            ok(tabs[0]["t"] == tabs[1]["t"] and tabs[2]["t"] == tabs[3]["t"] and tabs[0]["l"] == tabs[2]["l"] and tabs[1]["l"] == tabs[3]["l"] and tabs[2]["t"] > tabs[0]["b"], g + str(w), f"Y1 행·열 정렬(1·2번째 첫 줄, 3·4번째 둘째 줄) — {[(t['t'], t['l']) for t in tabs]}")
+            ok(all(t["h"] >= 44 for t in tabs) and all(t["sw"] <= t["cw"] + 1 for t in tabs), g + str(w), f"Y1 탭 높이 ≥44 · 글자 잘림 0 — {[t['h'] for t in tabs]}")
+            ctx.close()
+
+        # ══ L. v16.2 Y2 — 터치 타깃: 실제 히트 영역(시각 + 투명 ::after) ≥40~44 · 최소 ≥24, elementFromPoint 실측 ══
+        g = "L·Y2터치타깃"
+        EFF_JS = """(sels) => {
+          const ins = (el) => { const cs = getComputedStyle(el, '::after'); if (!cs || cs.content === 'none' || cs.position !== 'absolute') return {t: 0, b: 0, l: 0, r: 0, has: false}; const px = (v) => (v && v.endsWith('px')) ? parseFloat(v) : 0; return {t: -px(cs.top), b: -px(cs.bottom), l: -px(cs.left), r: -px(cs.right), has: true}; };
+          const out = {};
+          sels.forEach((sel) => {
+            const els = Array.from(document.querySelectorAll(sel)).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+            out[sel] = els.map((e) => {
+              e.scrollIntoView({block: 'center', inline: 'nearest'});
+              const r = e.getBoundingClientRect(); const a = ins(e);
+              const effH = r.height + Math.max(0, a.t) + Math.max(0, a.b);
+              const effW = r.width + Math.max(0, a.l) + Math.max(0, a.r);
+              const cx = Math.round(r.left + r.width / 2);
+              const hitAt = (x, y) => { if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return false; const h = document.elementFromPoint(x, y); return !!(h && (h === e || e.contains(h))); };
+              let above = 0; let below = 0;
+              for (let k = 1; k <= Math.ceil(Math.max(0, a.t)); k++) { if (!hitAt(cx, Math.round(r.top - k))) break; above++; }
+              for (let k = 1; k <= Math.ceil(Math.max(0, a.b)); k++) { if (!hitAt(cx, Math.round(r.bottom + k - 1))) break; below++; }
+              const midY = Math.round(r.top + r.height / 2);
+              const mid = hitAt(cx, midY);
+              return {h: Math.round(r.height * 10) / 10, w: Math.round(r.width * 10) / 10, effH: Math.round(effH * 10) / 10, effW: Math.round(effW * 10) / 10, above, below, reach: Math.round((r.height + above + below) * 10) / 10, hitOK: a.has ? (above > 0 || below > 0) : true, mid, txt: (e.innerText || e.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim().slice(0, 18)};
+            });
+          });
+          return out;
+        }"""
+        core_sels = ["#ottChips .astryx-toggle-button, #ottChips .chip", ".hx .rcpt__simbtn", ".hx .rcpt__swapbtn", ".hx .rcpt__copy", ".hx .rcpt__toolbtn", ".rcpt__pareto-sum"]
+        min_sels = [".hx .moment"]
+        for w, h in ((1440, 900), (1024, 768), (390, 844), (320, 720)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("[data-rcpt-cmp]", timeout=15000)
+            pg.wait_for_timeout(500)
+            res = js(pg, EFF_JS, core_sels + min_sels)
+            ok(len(res[core_sels[0]]) >= 8, g + str(w), f"OTT 칩 {len(res[core_sels[0]])}개 측정")
+            for sel in core_sels:
+                arr = res[sel]
+                ok(len(arr) >= 1 and all(x["effH"] >= 40 and x["mid"] and x["hitOK"] and x["reach"] >= 34 for x in arr), g + str(w), f"핵심 {sel} 터치 판정면 ≥40(시각+::after) · elementFromPoint 연속 히트 ≥34 — {[(x['h'], x['effH'], x['reach'], x['above'], x['below']) for x in arr][:3]}")
+            for sel in min_sels:
+                arr = res[sel]
+                ok(len(arr) >= 1 and all(x["effH"] >= 24 and x["mid"] and x["hitOK"] and x["reach"] >= 24 for x in arr), g + str(w), f"최소 {sel} 터치 판정면 ≥24 · 연속 히트 ≥24 — {[(x['h'], x['effH'], x['reach'], x['above'], x['below']) for x in arr][:3]}")
+            # 도구 안 — 펼쳐서 체크박스·공식 안내 링크 실측
+            pg.click("[data-rctool-toggle]")
+            pg.wait_for_timeout(400)
+            tl = js(pg, EFF_JS, [".rctool__cb", ".rctool__a", ".rctool__btn"])
+            ok(len(tl[".rctool__cb"]) == 4 and all(x["h"] >= 24 and x["w"] >= 24 for x in tl[".rctool__cb"]), g + str(w), f"체크박스 실제 24×24 이상 — {[(x['w'], x['h']) for x in tl['.rctool__cb']]}")
+            ok(len(tl[".rctool__a"]) >= 1 and all(x["h"] >= 24 for x in tl[".rctool__a"]), g + str(w), f"공식 안내 링크 실제 높이 ≥24 — {[(x['h'], x['w']) for x in tl['.rctool__a']]}")
+            ok(len(tl[".rctool__btn"]) >= 2 and all(x["h"] >= 40 for x in tl[".rctool__btn"]), g + str(w), f"도구 버튼 실제 높이 ≥40 — {[(x['h']) for x in tl['.rctool__btn']]}")
+            # 부록 탭 — 펼쳐서 실측(실제 44)
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(500)
+            ab = js(pg, EFF_JS, [".appx__tab"])
+            ok(len(ab[".appx__tab"]) == 4 and all(x["h"] >= 44 and x["mid"] for x in ab[".appx__tab"]), g + str(w), f"부록 탭 실제 높이 ≥44 — {[x['h'] for x in ab['.appx__tab']]}")
+            ctx.close()
+
+        # ══ M·O·P. v16.2 Y3 말투(해요체) · Y5 단위(개 분야) · Y6 분모 — 감사 섹션 DOM ══
+        g = "M·Y3Y5Y6감사문구"
+        ctx = br.new_context(viewport={"width": 1440, "height": 1100}, reduced_motion="reduce")
+        pg = ctx.new_page()
+        pg.goto(base, wait_until="networkidle")
+        pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+        pg.wait_for_timeout(500)
+        tx = js(pg, """() => { const a = document.querySelector('#audit'); const t = (s) => { const e = a.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }; const cards = {}; a.querySelectorAll('[data-finding]').forEach((c) => { cards[c.dataset.finding] = c.innerText.replace(/\\s+/g, ' ').trim(); }); return {all: a.innerText.replace(/\\s+/g, ' ').trim(), lede: t('.audit__lede'), method: t('.audit__method'), cards}; }""")
+        ok("붙였어요" in (tx["lede"] or "") and all(x not in tx["all"] for x in ("붙였습니다", "뿐이다", "첫 측정이다", "검증한다")), g, f"Y3 감사 섹션 해요체 통일 — 평서형 0 · lede {tx['lede'][-24:]!r}")
+        ok("검증해요(불일치 0)" in (tx["method"] or "") and "첫 측정이에요." in (tx["cards"].get("fossil") or "") and "한 개 분야뿐이에요" in (tx["cards"].get("fossil") or "") and "뿐이에요" in (tx["cards"].get("access") or ""), g, "Y3 카드·각주 해요체 — 뿐이에요·첫 측정이에요·검증해요")
+        ok("8개 분야 중 7개 분야" in (tx["cards"].get("fossil") or "") and "한 개 분야뿐이에요" in (tx["cards"].get("fossil") or "") and "8곳" not in (tx["cards"].get("fossil") or "") and "한 곳" not in (tx["cards"].get("fossil") or ""), g, f"Y5 카드 04 「개 분야」 단위 통일 — 8곳/한 곳 0")
+        ok("연도 확인 42편 중 16편(38.1%)" in (tx["cards"].get("time") or "") and "44편 중 16편" not in (tx["cards"].get("time") or ""), g, f"Y6 카드 01 분모 「연도 확인 42편 중 16편(38.1%)」 — {tx['cards'].get('time', '')[:90]}")
+        ctx.close()
+
+        # ══ N. v16.2 Y4 — h2 「몇 년 전」 NBSP: 몇·년·전 같은 줄 (1440·390) ══
+        g = "N·Y4h2줄바꿈"
+        for w, h in ((1440, 900), (390, 844)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit .audit__title", timeout=15000)
+            pg.wait_for_timeout(400)
+            hh = js(pg, """() => { const el = document.querySelector('#audit .audit__title'); const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const chars = []; let n; while ((n = walk.nextNode())) { const t = n.textContent; for (let i = 0; i < t.length; i++) { if (/\\s/.test(t[i])) continue; const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const b = rg.getBoundingClientRect(); if (b.width > 0) chars.push({ch: t[i], top: Math.round(b.top)}); } } const k = chars.findIndex((c) => c.ch === '몇'); const grp = k >= 0 ? chars.slice(k, k + 3) : []; const lines = {}; chars.forEach((c) => { lines[c.top] = (lines[c.top] || '') + c.ch; }); return {txt: el.textContent, nbsp: el.textContent.includes('몇\\u00a0년\\u00a0전'), wb: getComputedStyle(el).wordBreak, grp, lines: Object.values(lines)}; }""")
+            ok(hh["nbsp"] and hh["wb"] == "keep-all", g + str(w), f"Y4 h2 NBSP 몇 년 전 · word-break keep-all — {hh['wb']}")
+            ok(len(hh["grp"]) == 3 and hh["grp"][0]["ch"] == "몇" and hh["grp"][1]["ch"] == "년" and hh["grp"][2]["ch"] == "전" and len(set(x["top"] for x in hh["grp"])) == 1, g + str(w), f"Y4 「몇 년 전」 같은 줄 — {hh['grp']} · 줄 {hh['lines']}")
+            ok(all(not l.startswith("전") for l in hh["lines"]), g + str(w), f"Y4 줄이 「전」으로 시작하지 않음 — {hh['lines']}")
+            ctx.close()
+
+        # ══ Q. v16.2 Y7 — 320·390 카드·행·WoW 제목 말줄임 제거 ══
+        g = "Q·Y7말줄임"
+        for w, h in ((320, 720), (390, 844)):
+            ctx = br.new_context(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="networkidle")
+            pg.wait_for_selector("#audit [data-finding]", timeout=15000)
+            pg.wait_for_timeout(400)
+            pg.click("[data-appx-toggle]")
+            pg.wait_for_timeout(400)
+            pg.click("#allToggle")
+            pg.wait_for_timeout(400)
+            q = js(pg, """() => { const scan = (s) => Array.from(document.querySelectorAll(s)).filter((e) => e.getClientRects().length).map((e) => ({sw: e.scrollWidth, cw: e.clientWidth, txt: (e.textContent || '').trim().slice(0, 26)})); return {where: scan('.pcard__where'), title: scan('.row__title')}; }""")
+            ok(len(q["where"]) >= 5 and all(x["sw"] <= x["cw"] + 1 for x in q["where"]), g + str(w), f"Y7 pcard__where 말줄임 0 — {[(x['sw'], x['cw']) for x in q['where'] if x['sw'] > x['cw'] + 1]}")
+            ok(len(q["title"]) >= 40 and all(x["sw"] <= x["cw"] + 1 for x in q["title"]), g + str(w), f"Y7 row__title 말줄임 0 — {[(x['sw'], x['cw'], x['txt']) for x in q['title'] if x['sw'] > x['cw'] + 1][:3]}")
+            pg.click('[data-appx-tab="weekly"]')
+            pg.wait_for_timeout(400)
+            if js(pg, "() => !!document.querySelector('[data-wow-all]')"):
+                pg.click("[data-wow-all]")
+                pg.wait_for_timeout(350)
+            ww = js(pg, """() => Array.from(document.querySelectorAll('.wow__allname')).filter((e) => e.getClientRects().length && e.getBoundingClientRect().height > 0).map((e) => ({sw: e.scrollWidth, cw: e.clientWidth, txt: (e.textContent || '').trim().slice(0, 26)}))""")
+            ok(len(ww) >= 1 and all(x["sw"] <= x["cw"] + 1 for x in ww), g + str(w), f"Y7 wow__allname 말줄임 0 — {[(x['sw'], x['cw'], x['txt']) for x in ww if x['sw'] > x['cw'] + 1]}")
             ctx.close()
 
         # ══ G. 정적 SSR ══
@@ -467,6 +651,37 @@ def main() -> int:
         ok(all(x not in bundle for x in ("✓", "✔", "✅")), g, "번들 genrank.js 체크 글리프 0")
         ok('class="acard__pt"' in idx and 'class="acard__num"' in idx and 'acard__num' in bundle, g, "SSR·번들 감사 카드 핵심 줄·숫자 강조 마크업")
 
+        # ══ R·S·T. v16.2 Y8 제목 정확 · Y9 메타 정체성 · Y10 제출문안 최신화 ══
+        g = "R·Y8반전퀴즈제목"
+        ok("코미디 시리즈는 평균 27.6년 전 작품" in idx and "코미디 시리즈는 27.6년 전 작품부터" not in idx, g, "SSR Y8 「코미디 시리즈는 평균 27.6년 전 작품」")
+        _dc = DISCOVER[0]["big"] if False else None
+        g = "S·Y9메타정체성"
+        _id = "AI 추천 감사 · OTT 해지 영수증"
+        ok("<title>AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>" in idx, g, "SSR <title> — AI 추천 감사 · OTT 해지 영수증")
+        ok(f'<meta property="og:title" content="{_id} — 연 낭비액·편당 가격·교체 비교">' in idx, g, "SSR og:title — 정체성 반영")
+        ok(f'<meta property="og:description" content="{_id} — ' in idx and f'<meta name="twitter:description" content="{_id} — ' in idx and f'<meta name="twitter:title" content="{_id} — ' in idx, g, "SSR og:description · twitter:title · twitter:description — 정체성 반영")
+        _ldm = re.search(r'<script type="application/ld\+json">(.*?)</script>', idx, re.S)
+        _ldj = json.loads(_ldm.group(1)) if _ldm else {}
+        ok((_ldj.get("name") or "").startswith(_id) and (_ldj.get("description") or "").startswith(_id), g, f"SSR JSON-LD name·description — 정체성 반영 {(_ldj.get('name') or '')[:34]}")
+        ok('property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"' in idx, g, "og:image ?v=14 불변 (og/*.png 무변경)")
+        g = "T·Y10문안최신화"
+        _dp = ROOT / "docs/demo/_form_desc.txt"
+        _tp = ROOT / "docs/demo/_form_tools.txt"
+        _docd = _dp.read_text(encoding="utf-8") if _dp.exists() else ""
+        _doct = _tp.read_text(encoding="utf-8") if _tp.exists() else ""
+        if _dp.exists():
+            _vfr = json.loads((ROOT / "docs/screenshots/verify-findings-report.json").read_text(encoding="utf-8"))
+            _vf = f"{_vfr['checks']}·0"
+            ok(len(_docd.strip()) <= 2000 and f"verify_findings {_vf}" in _docd and "127·0" not in _docd and "171/171" not in _docd and "오프라인 — 내장 데이터(2026-53주)" in _docd and "v16.2" in _docd, g, f"Y10 _form_desc.txt ≤2000자({len(_docd.strip())}) · verify_findings {_vf} · 오프라인 문구 정정 · v16.2")
+        else:
+            ok(True, g, "Y10 _form_desc.txt 없음(로컬 전용) — 건너뜀")
+        if _tp.exists():
+            ok(len(_doct.strip()) <= 500 and "127·0" not in _doct and "171" not in _doct and "v16.2" in _doct, g, f"Y10 _form_tools.txt ≤500자({len(_doct.strip())}) · 최신 수치 · v16.2")
+        else:
+            ok(True, g, "Y10 _form_tools.txt 없음(로컬 전용) — 건너뜀")
+        _rd = (ROOT / "README.md").read_text(encoding="utf-8")
+        _sc = (ROOT / "SUBMISSION_COPY.md").read_text(encoding="utf-8")
+        ok("v16.2" in _rd and "v16.2" in _sc and "R1" in _rd and "Y10" in _rd, g, "Y10 README·SUBMISSION_COPY v16.2 블록")
         br.close()
     httpd.shutdown()
     total = len(results)

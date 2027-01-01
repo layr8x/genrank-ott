@@ -1,6 +1,6 @@
 {
  "version": "v14.0",
- "generated_at": "2027-01-02T01:30:51+0900",
+ "generated_at": "2027-01-02T02:59:12+0900",
  "passed": 699,
  "total": 699,
  "failed": [],
@@ -253,17 +253,17 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 857 ≤ 900)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 859 ≤ 900)"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 891 ≤ 900)"
+   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 893 ≤ 900)"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "영수증 top 225"
+   "msg": "영수증 top 227"
   },
   {
    "group": "B·1440×900",
@@ -308,7 +308,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': True, 'refBox': {'w': 112, 'h': 10, 'top': 309, 'bottom': 319, 'right': 877, 'left': 765, 'wowLeft': 483, 'wowRight': 957, 'wowBottom': 326, 'inside': True, 'below': False, 'fits': True, 'ws': 'nowrap', 'disp': 'inline'}, 'h': 24}"
+   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': True, 'refBox': {'w': 112, 'h': 10, 'top': 311, 'bottom': 321, 'right': 877, 'left': 765, 'wowLeft': 483, 'wowRight': 957, 'wowBottom': 328, 'inside': True, 'below': False, 'fits': True, 'ws': 'nowrap', 'disp': 'inline'}, 'h': 24}"
   },
   {
    "group": "B·1440×900",
@@ -328,7 +328,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
+   "msg": "v13.2 title 정체성 (v16.2 AI 추천 감사 · OTT 해지 영수증) — 'AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·1440×900",
@@ -338,12 +338,12 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
+   "msg": "title·meta description 에 「AI 6곳」 — 'AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 687, 'bottom': 729, 'width': 476}, 'btnH': 30}"
+   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 689, 'bottom': 731, 'width': 476}, 'btnH': 30}"
   },
   {
    "group": "B·1440×900",
@@ -373,7 +373,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 2602 ≥ 900)"
+   "msg": "부록이 폴드 아래 (top 2604 ≥ 900)"
   },
   {
    "group": "B·1440×900",
@@ -428,17 +428,17 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 773 ≤ 844)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 775 ≤ 844)"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 806 ≤ 844)"
+   "msg": "파레토 최적 조합 알약(접힘)도 폴드 안 (bottom 808 ≤ 844)"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "영수증 top 225"
+   "msg": "영수증 top 227"
   },
   {
    "group": "B·390×844",
@@ -483,7 +483,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': True, 'refBox': {'w': 109, 'h': 10, 'top': 304, 'bottom': 314, 'right': 148, 'left': 39, 'wowLeft': 32, 'wowRight': 358, 'wowBottom': 317, 'inside': True, 'below': True, 'fits': True, 'ws': 'nowrap', 'disp': 'flex'}, 'h': 32}"
+   "msg": "v13.2 내 OTT 변동 띠 — {'tag': 'BUTTON', 'count': '4', 'work': 'earth-arcade', 'dir': 'up', 'delta': '2', 'jump': 'weekly', 'k': '이번 주 내 OTT 변동:', 'c': '4편 순위 이동', 'm': '▲ 지구마불 세계여행 +2', 'ref': '↻ 매주 월요일 06:00 자동 갱신', 'refVis': True, 'refBox': {'w': 109, 'h': 10, 'top': 306, 'bottom': 316, 'right': 148, 'left': 39, 'wowLeft': 32, 'wowRight': 358, 'wowBottom': 319, 'inside': True, 'below': True, 'fits': True, 'ws': 'nowrap', 'disp': 'flex'}, 'h': 32}"
   },
   {
    "group": "B·390×844",
@@ -498,7 +498,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "v13.3 모바일 자동 갱신 — 변동 문장 아래 자기 줄 · 영수증 폭 안 · 넘침 0 — {'w': 109, 'h': 10, 'top': 304, 'bottom': 314, 'right': 148, 'left': 39, 'wowLeft': 32, 'wowRight': 358, 'wowBottom': 317, 'inside': True, 'below': True, 'fits': True, 'ws': 'nowrap', 'disp': 'flex'}"
+   "msg": "v13.3 모바일 자동 갱신 — 변동 문장 아래 자기 줄 · 영수증 폭 안 · 넘침 0 — {'w': 109, 'h': 10, 'top': 306, 'bottom': 316, 'right': 148, 'left': 39, 'wowLeft': 32, 'wowRight': 358, 'wowBottom': 319, 'inside': True, 'below': True, 'fits': True, 'ws': 'nowrap', 'disp': 'flex'}"
   },
   {
    "group": "B·390×844",
@@ -508,7 +508,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
+   "msg": "v13.2 title 정체성 (v16.2 AI 추천 감사 · OTT 해지 영수증) — 'AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·390×844",
@@ -518,12 +518,12 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
+   "msg": "title·meta description 에 「AI 6곳」 — 'AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 624, 'bottom': 664, 'width': 328}, 'btnH': 32}"
+   "msg": "교체 처방 강조 줄 — {'to': 'netflix', 'route': '티빙+디즈니+ → 넷플릭스', 'save': '연 ₩66,000 절약', 'add': '+8편', 'top1': 'AI 1위 +4편', 'btn': '이 조합 적용하기', 'box': {'top': 626, 'bottom': 666, 'width': 328}, 'btnH': 32}"
   },
   {
    "group": "B·390×844",
@@ -553,7 +553,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 3242 ≥ 844)"
+   "msg": "부록이 폴드 아래 (top 3300 ≥ 844)"
   },
   {
    "group": "B·390×844",
@@ -1258,7 +1258,7 @@
   {
    "group": "D·데이터출처",
    "ok": true,
-   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 2718})"
+   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 2722})"
   },
   {
    "group": "D·데이터출처",
@@ -1278,12 +1278,12 @@
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -55, 'y': 3066, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 464, 'b': 507}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
+   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -55, 'y': 3070, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 464, 'b': 507}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
   },
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→3066 · wowTop -55)"
+   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→3070 · wowTop -55)"
   },
   {
    "group": "F·저장·WoW",
@@ -1378,7 +1378,7 @@
   {
    "group": "F·저장비교",
    "ok": true,
-   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 2670}"
+   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 2674}"
   },
   {
    "group": "F·저장비교",
@@ -1553,7 +1553,7 @@
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 741 ≤ 800)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 743 ≤ 800)"
   },
   {
    "group": "G2·폴드1280×800",
@@ -1563,37 +1563,37 @@
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 743, 'b': 771} (vh 800)"
+   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 745, 'b': 773} (vh 800)"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 351)"
+   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 353)"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "3칸 스트립 폴드 안 (bottom 410)"
+   "msg": "3칸 스트립 폴드 안 (bottom 412)"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "1줄 처방 폴드 안 (bottom 592)"
+   "msg": "1줄 처방 폴드 안 (bottom 594)"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 595, 'b': 629}"
+   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 597, 'b': 631}"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 706)"
+   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 708)"
   },
   {
    "group": "G2·폴드1280×800",
    "ok": true,
-   "msg": "각주 마지막 줄까지 폴드 안 (bottom 733)"
+   "msg": "각주 마지막 줄까지 폴드 안 (bottom 735)"
   },
   {
    "group": "G2·폴드1280×800",
@@ -1613,7 +1613,7 @@
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 723 ≤ 768)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 725 ≤ 768)"
   },
   {
    "group": "G2·폴드1024×768",
@@ -1623,37 +1623,37 @@
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 725, 'b': 753} (vh 768)"
+   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 727, 'b': 755} (vh 768)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 333)"
+   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 335)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "3칸 스트립 폴드 안 (bottom 392)"
+   "msg": "3칸 스트립 폴드 안 (bottom 394)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "1줄 처방 폴드 안 (bottom 574)"
+   "msg": "1줄 처방 폴드 안 (bottom 576)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 577, 'b': 611}"
+   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 579, 'b': 613}"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 688)"
+   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 690)"
   },
   {
    "group": "G2·폴드1024×768",
    "ok": true,
-   "msg": "각주 마지막 줄까지 폴드 안 (bottom 715)"
+   "msg": "각주 마지막 줄까지 폴드 안 (bottom 717)"
   },
   {
    "group": "G2·폴드1024×768",
@@ -1673,7 +1673,7 @@
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 698 ≤ 720)"
+   "msg": "영수증 전체가 첫 화면 폴드 안 (bottom 702 ≤ 720)"
   },
   {
    "group": "G2·폴드320×720",
@@ -1683,37 +1683,37 @@
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 726, 'b': 757} (vh 720)"
+   "msg": "파레토 알약은 폴드 안에 온전히 있거나 폴드 아래에 온전히 있다 — {'t': 730, 'b': 761} (vh 720)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 331)"
+   "msg": "총액 헤드라인 「연 ₩84,000 낭비」 폴드 안 (bottom 335)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "3칸 스트립 폴드 안 (bottom 378)"
+   "msg": "3칸 스트립 폴드 안 (bottom 382)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "1줄 처방 폴드 안 (bottom 557)"
+   "msg": "1줄 처방 폴드 안 (bottom 561)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 560, 'b': 596}"
+   "msg": "주요 CTA/처방(교체 처방 줄) 폴드 안 — {'t': 564, 'b': 600}"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 662)"
+   "msg": "「이 판정 링크 복사」 버튼까지 폴드 안 (bottom 666)"
   },
   {
    "group": "G2·폴드320×720",
    "ok": true,
-   "msg": "각주 마지막 줄까지 폴드 안 (bottom 694)"
+   "msg": "각주 마지막 줄까지 폴드 안 (bottom 698)"
   },
   {
    "group": "G2·폴드320×720",
@@ -2153,7 +2153,7 @@
   {
    "group": "H1·닫힘1440",
    "ok": true,
-   "msg": "요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {'top': 782, 'bottom': 818, 'h': 36, 'w': 235} · sum {'top': 782, 'bottom': 818, 'h': 36, 'w': 235}"
+   "msg": "요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {'top': 784, 'bottom': 820, 'h': 36, 'w': 235} · sum {'top': 784, 'bottom': 820, 'h': 36, 'w': 235}"
   },
   {
    "group": "H1·닫힘1440",
@@ -2163,12 +2163,12 @@
   {
    "group": "H1·닫힘1440",
    "ok": true,
-   "msg": "액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {'top': 782, 'bottom': 818, 'h': 36, 'w': 476} · copy {'top': 782, 'bottom': 818, 'h': 36, 'w': 235}"
+   "msg": "액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {'top': 784, 'bottom': 820, 'h': 36, 'w': 476} · copy {'top': 784, 'bottom': 820, 'h': 36, 'w': 235}"
   },
   {
    "group": "H1·닫힘1440",
    "ok": true,
-   "msg": "파레토 알약이 폴드 안 — bottom 891 ≤ 900"
+   "msg": "파레토 알약이 폴드 안 — bottom 893 ≤ 900"
   },
   {
    "group": "H1·닫힘1440",
@@ -2203,7 +2203,7 @@
   {
    "group": "H1·닫힘390",
    "ok": true,
-   "msg": "요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {'top': 704, 'bottom': 740, 'h': 36, 'w': 161} · sum {'top': 704, 'bottom': 740, 'h': 36, 'w': 161}"
+   "msg": "요약 버튼이 [이 판정 링크 복사] 와 같은 줄·같은 높이 — copy {'top': 706, 'bottom': 742, 'h': 36, 'w': 161} · sum {'top': 706, 'bottom': 742, 'h': 36, 'w': 161}"
   },
   {
    "group": "H1·닫힘390",
@@ -2213,17 +2213,17 @@
   {
    "group": "H1·닫힘390",
    "ok": true,
-   "msg": "액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {'top': 704, 'bottom': 740, 'h': 36, 'w': 328} · copy {'top': 704, 'bottom': 740, 'h': 36, 'w': 161}"
+   "msg": "액션 줄 높이 = 버튼 높이 (첫 화면 높이 변화 0) — acts {'top': 706, 'bottom': 742, 'h': 36, 'w': 328} · copy {'top': 706, 'bottom': 742, 'h': 36, 'w': 161}"
   },
   {
    "group": "H1·닫힘390",
    "ok": true,
-   "msg": "파레토 알약이 폴드 안 — bottom 806 ≤ 844"
+   "msg": "파레토 알약이 폴드 안 — bottom 808 ≤ 844"
   },
   {
    "group": "H1·닫힘390",
    "ok": true,
-   "msg": "390×844 하단 여유 ≥ 16px — slack 38px (pareto bottom 806, vh 844)"
+   "msg": "390×844 하단 여유 ≥ 16px — slack 36px (pareto bottom 808, vh 844)"
   },
   {
    "group": "H1·닫힘390",
@@ -2253,7 +2253,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": "요약 클릭 → 도구 펼침 · 감열지 안 · 높이 350px · 폭 476px"
+   "msg": "요약 클릭 → 도구 펼침 · 감열지 안 · 높이 358px · 폭 476px"
   },
   {
    "group": "H2·도구펼침",
@@ -2263,7 +2263,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": "체크리스트 4항목 체크박스(미체크) — [{'id': 'watch', 'ch': False, 'h': 15, 'vis': True}, {'id': 'billing', 'ch': False, 'h': 15, 'vis': True}, {'id': 'profile', 'ch': False, 'h': 15, 'vis': True}, {'id': 'contract', 'ch': False, 'h': 15, 'vis': True}]"
+   "msg": "체크리스트 4항목 체크박스(미체크) — [{'id': 'watch', 'ch': False, 'h': 24, 'vis': True}, {'id': 'billing', 'ch': False, 'h': 24, 'vis': True}, {'id': 'profile', 'ch': False, 'h': 24, 'vis': True}, {'id': 'contract', 'ch': False, 'h': 24, 'vis': True}]"
   },
   {
    "group": "H2·도구펼침",
@@ -2388,7 +2388,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": ".ics DTSTAMP UTC 형식 — 20270101T162942Z"
+   "msg": ".ics DTSTAMP UTC 형식 — 20270101T175803Z"
   },
   {
    "group": "H2·도구펼침",
@@ -2448,12 +2448,12 @@
   {
    "group": "H3·시뮬자동열림",
    "ok": true,
-   "msg": "[해지해 보기] → 시뮬 띠 + 해지 실행 도구 자동 펼침 — {'sim': True, 'open': True, 'vis': True, 'target': '디즈니+', 'link': 'https://help.disneyplus.com/ko/article/disneyplus-cancel', 'toolH': 350}"
+   "msg": "[해지해 보기] → 시뮬 띠 + 해지 실행 도구 자동 펼침 — {'sim': True, 'open': True, 'vis': True, 'target': '디즈니+', 'link': 'https://help.disneyplus.com/ko/article/disneyplus-cancel', 'toolH': 358}"
   },
   {
    "group": "H3·시뮬자동열림",
    "ok": true,
-   "msg": "시뮬 대상 = 해지 시뮬 OTT 디즈니+ · 공식 링크 유지 — {'sim': True, 'open': True, 'vis': True, 'target': '디즈니+', 'link': 'https://help.disneyplus.com/ko/article/disneyplus-cancel', 'toolH': 350}"
+   "msg": "시뮬 대상 = 해지 시뮬 OTT 디즈니+ · 공식 링크 유지 — {'sim': True, 'open': True, 'vis': True, 'target': '디즈니+', 'link': 'https://help.disneyplus.com/ko/article/disneyplus-cancel', 'toolH': 358}"
   },
   {
    "group": "H3·시뮬자동열림",
@@ -2523,7 +2523,7 @@
   {
    "group": "H6·주간한줄1440",
    "ok": true,
-   "msg": "「7곳 최저 유료」가 값 아래 자기 줄에 온전히 (top 760 ≥ 값 bottom 759) — 값 옆에서 쪼개지지 않는다"
+   "msg": "「7곳 최저 유료」가 값 아래 자기 줄에 온전히 (top 762 ≥ 값 bottom 761) — 값 옆에서 쪼개지지 않는다"
   },
   {
    "group": "H6·주간한줄1440",
@@ -2553,12 +2553,12 @@
   {
    "group": "I1·겹침",
    "ok": true,
-   "msg": "예시(티빙+디즈니+) 겹침 줄 — {'dup': '0', 'net': '0', 'top1dup': '0', 'text': '겹침 0편 — 실질 순증 0편', 'tag': '2곳 합계', 'tagBg': 'rgb(20, 20, 22)', 'title': '티빙+디즈니+ 합집합 17편 = 개별 17편 − 중복 슬롯 0편 · 가장 넓은 단일 OTT 17편보다 새로 보는 0편', 'top': 625, 'bottom': 644, 'h': 19, 'rxTop': 649, 'totBottom': 623, 'fs': 9.5}"
+   "msg": "예시(티빙+디즈니+) 겹침 줄 — {'dup': '0', 'net': '0', 'top1dup': '0', 'text': '겹침 0편 — 실질 순증 0편', 'tag': '2곳 합계', 'tagBg': 'rgb(20, 20, 22)', 'title': '티빙+디즈니+ 합집합 17편 = 개별 17편 − 중복 슬롯 0편 · 가장 넓은 단일 OTT 17편보다 새로 보는 0편', 'top': 627, 'bottom': 646, 'h': 19, 'rxTop': 651, 'totBottom': 625, 'fs': 9.5}"
   },
   {
    "group": "I1·겹침",
    "ok": true,
-   "msg": "겹침 줄 위치 — 합계 아래 · 처방 위 (623 ≤ 625 … 644 ≤ 649)"
+   "msg": "겹침 줄 위치 — 합계 아래 · 처방 위 (625 ≤ 627 … 646 ≤ 651)"
   },
   {
    "group": "I1·겹침",
@@ -2568,17 +2568,17 @@
   {
    "group": "I1·겹침",
    "ok": true,
-   "msg": "넷플릭스+티빙 겹침 — Python 실측 9/2/8 == 화면 {'dup': '9', 'net': '8', 'top1dup': '2', 'text': '겹침 9편(AI 1위 2편) — 실질 순증 8편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙 합집합 33편 = 개별 42편 − 중복 슬롯 9편 · 가장 넓은 단일 OTT 25편보다 새로 보는 8편', 'top': 607, 'bottom': 626, 'h': 19, 'rxTop': 631, 'totBottom': 605, 'fs': 9.5}"
+   "msg": "넷플릭스+티빙 겹침 — Python 실측 9/2/8 == 화면 {'dup': '9', 'net': '8', 'top1dup': '2', 'text': '겹침 9편(AI 1위 2편) — 실질 순증 8편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙 합집합 33편 = 개별 42편 − 중복 슬롯 9편 · 가장 넓은 단일 OTT 25편보다 새로 보는 8편', 'top': 609, 'bottom': 628, 'h': 19, 'rxTop': 633, 'totBottom': 607, 'fs': 9.5}"
   },
   {
    "group": "I1·겹침",
    "ok": true,
-   "msg": "중복 구독 경고 배지(빨간 잉크) + 문장 — {'dup': '9', 'net': '8', 'top1dup': '2', 'text': '겹침 9편(AI 1위 2편) — 실질 순증 8편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙 합집합 33편 = 개별 42편 − 중복 슬롯 9편 · 가장 넓은 단일 OTT 25편보다 새로 보는 8편', 'top': 607, 'bottom': 626, 'h': 19, 'rxTop': 631, 'totBottom': 605, 'fs': 9.5}"
+   "msg": "중복 구독 경고 배지(빨간 잉크) + 문장 — {'dup': '9', 'net': '8', 'top1dup': '2', 'text': '겹침 9편(AI 1위 2편) — 실질 순증 8편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙 합집합 33편 = 개별 42편 − 중복 슬롯 9편 · 가장 넓은 단일 OTT 25편보다 새로 보는 8편', 'top': 609, 'bottom': 628, 'h': 19, 'rxTop': 633, 'totBottom': 607, 'fs': 9.5}"
   },
   {
    "group": "I1·겹침",
    "ok": true,
-   "msg": "3곳(넷플릭스+티빙+웨이브) 겹침 12편(중복 슬롯 16) — {'dup': '12', 'net': '10', 'top1dup': '3', 'text': '겹침 12편(AI 1위 3편) — 실질 순증 10편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙+웨이브 합집합 35편 = 개별 51편 − 중복 슬롯 16편 · 가장 넓은 단일 OTT 25편보다 새로 보는 10편', 'top': 646, 'bottom': 665, 'h': 19, 'rxTop': 670, 'totBottom': 644, 'fs': 9.5}"
+   "msg": "3곳(넷플릭스+티빙+웨이브) 겹침 12편(중복 슬롯 16) — {'dup': '12', 'net': '10', 'top1dup': '3', 'text': '겹침 12편(AI 1위 3편) — 실질 순증 10편', 'tag': '중복 구독', 'tagBg': 'rgb(179, 38, 30)', 'title': '넷플릭스+티빙+웨이브 합집합 35편 = 개별 51편 − 중복 슬롯 16편 · 가장 넓은 단일 OTT 25편보다 새로 보는 10편', 'top': 648, 'bottom': 667, 'h': 19, 'rxTop': 672, 'totBottom': 646, 'fs': 9.5}"
   },
   {
    "group": "I1·겹침",
@@ -2603,7 +2603,7 @@
   {
    "group": "I2·교체비교1440",
    "ok": true,
-   "msg": "교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 · 폴드 안 — {'open': False, 'to': 'netflix', 'sum': '교체 비교 현재 vs 넷플릭스', 'vis': True, 'cw': 257, 'ch': 32, 'top': 859, 'bottom': 891, 'sameRow': True, 'gap': 6, 'paperBottom': 857}"
+   "msg": "교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 · 폴드 안 — {'open': False, 'to': 'netflix', 'sum': '교체 비교 현재 vs 넷플릭스', 'vis': True, 'cw': 257, 'ch': 32, 'top': 861, 'bottom': 893, 'sameRow': True, 'gap': 6, 'paperBottom': 859}"
   },
   {
    "group": "I2·교체비교1440",
@@ -2648,7 +2648,7 @@
   {
    "group": "I2·교체비교390",
    "ok": true,
-   "msg": "교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 · 폴드 안 — {'open': False, 'to': 'netflix', 'sum': '교체 비교 vs 넷플릭스', 'vis': True, 'cw': 175, 'ch': 31, 'top': 775, 'bottom': 806, 'sameRow': True, 'gap': 5, 'paperBottom': 773}"
+   "msg": "교체 비교 알약 — 파레토 알약 옆 같은 줄 · 접힘 한 줄 · 폴드 안 — {'open': False, 'to': 'netflix', 'sum': '교체 비교 vs 넷플릭스', 'vis': True, 'cw': 175, 'ch': 31, 'top': 777, 'bottom': 808, 'sameRow': True, 'gap': 5, 'paperBottom': 775}"
   },
   {
    "group": "I2·교체비교390",
@@ -2788,12 +2788,12 @@
   {
    "group": "I5·외톨이제거1440",
    "ok": true,
-   "msg": "외톨이 줄 없음 — 1줄 · 마지막 줄 폭 433px ≥ 145px (박스 454px) · [{'w': 433, 't': 1153}]"
+   "msg": "외톨이 줄 없음 — 1줄 · 마지막 줄 폭 433px ≥ 145px (박스 454px) · [{'w': 433, 't': 1163}]"
   },
   {
    "group": "I5·외톨이제거1440",
    "ok": true,
-   "msg": "데스크톱 1줄 — [{'w': 433, 't': 1153}]"
+   "msg": "데스크톱 1줄 — [{'w': 433, 't': 1163}]"
   },
   {
    "group": "I5·외톨이제거1440",
@@ -2808,7 +2808,7 @@
   {
    "group": "I5·외톨이제거390",
    "ok": true,
-   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 151px ≥ 98px (박스 306px) · [{'w': 279, 't': 1075}, {'w': 151, 't': 1088}]"
+   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 151px ≥ 98px (박스 306px) · [{'w': 279, 't': 1085}, {'w': 151, 't': 1098}]"
   },
   {
    "group": "I5·외톨이제거390",
@@ -2823,7 +2823,7 @@
   {
    "group": "I5·외톨이제거320",
    "ok": true,
-   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 191px ≥ 77px (박스 240px) · [{'w': 240, 't': 1039}, {'w': 191, 't': 1051}]"
+   "msg": "외톨이 줄 없음 — 2줄 · 마지막 줄 폭 191px ≥ 77px (박스 240px) · [{'w': 240, 't': 1051}, {'w': 191, 't': 1063}]"
   },
   {
    "group": "I5·외톨이제거320",
@@ -2968,7 +2968,7 @@
   {
    "group": "I9·5해상도폴드1440",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 857 ≤ 900"
+   "msg": "영수증 전체가 폴드 안 — bottom 859 ≤ 900"
   },
   {
    "group": "I9·5해상도폴드1440",
@@ -2978,7 +2978,7 @@
   {
    "group": "I9·5해상도폴드1440",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 859, 'b': 891, 'h': 32, 'w': 520, 'l': 460, 'r': 980} (vh 900)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 861, 'b': 893, 'h': 32, 'w': 520, 'l': 460, 'r': 980} (vh 900)"
   },
   {
    "group": "I9·5해상도폴드1440",
@@ -2993,7 +2993,7 @@
   {
    "group": "I9·5해상도폴드1440",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 326 · dday bottom 319 (vh 900)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 328 · dday bottom 321 (vh 900)"
   },
   {
    "group": "I9·5해상도폴드1440",
@@ -3008,7 +3008,7 @@
   {
    "group": "I9·5해상도폴드1280",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 741 ≤ 800"
+   "msg": "영수증 전체가 폴드 안 — bottom 743 ≤ 800"
   },
   {
    "group": "I9·5해상도폴드1280",
@@ -3018,7 +3018,7 @@
   {
    "group": "I9·5해상도폴드1280",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 743, 'b': 771, 'h': 28, 'w': 520, 'l': 380, 'r': 900} (vh 800)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 745, 'b': 773, 'h': 28, 'w': 520, 'l': 380, 'r': 900} (vh 800)"
   },
   {
    "group": "I9·5해상도폴드1280",
@@ -3033,7 +3033,7 @@
   {
    "group": "I9·5해상도폴드1280",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 280 · dday bottom 275 (vh 800)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 282 · dday bottom 277 (vh 800)"
   },
   {
    "group": "I9·5해상도폴드1280",
@@ -3048,7 +3048,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 723 ≤ 768"
+   "msg": "영수증 전체가 폴드 안 — bottom 725 ≤ 768"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3058,7 +3058,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 725, 'b': 753, 'h': 28, 'w': 520, 'l': 252, 'r': 772} (vh 768)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 727, 'b': 755, 'h': 28, 'w': 520, 'l': 252, 'r': 772} (vh 768)"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3073,7 +3073,7 @@
   {
    "group": "I9·5해상도폴드1024",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 262 · dday bottom 257 (vh 768)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 264 · dday bottom 259 (vh 768)"
   },
   {
    "group": "I9·5해상도폴드1024",
@@ -3088,7 +3088,7 @@
   {
    "group": "I9·5해상도폴드390",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 773 ≤ 844"
+   "msg": "영수증 전체가 폴드 안 — bottom 775 ≤ 844"
   },
   {
    "group": "I9·5해상도폴드390",
@@ -3098,7 +3098,7 @@
   {
    "group": "I9·5해상도폴드390",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 775, 'b': 806, 'h': 31, 'w': 354, 'l': 18, 'r': 372} (vh 844)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 777, 'b': 808, 'h': 31, 'w': 354, 'l': 18, 'r': 372} (vh 844)"
   },
   {
    "group": "I9·5해상도폴드390",
@@ -3113,7 +3113,7 @@
   {
    "group": "I9·5해상도폴드390",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 317 · dday bottom 314 (vh 844)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 319 · dday bottom 316 (vh 844)"
   },
   {
    "group": "I9·5해상도폴드390",
@@ -3128,12 +3128,12 @@
   {
    "group": "I9·5해상도폴드390",
    "ok": true,
-   "msg": "390×844 하단 여유 ≥ 16px — 38px"
+   "msg": "390×844 하단 여유 ≥ 16px — 36px"
   },
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "영수증 전체가 폴드 안 — bottom 698 ≤ 720"
+   "msg": "영수증 전체가 폴드 안 — bottom 702 ≤ 720"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3143,7 +3143,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 726, 'b': 757, 'h': 31, 'w': 284, 'l': 18, 'r': 302} (vh 720)"
+   "msg": "파레토·교체 비교 알약 줄 — 폴드 안에 온전히 또는 폴드 아래 온전히 — {'t': 730, 'b': 761, 'h': 31, 'w': 284, 'l': 18, 'r': 302} (vh 720)"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3158,7 +3158,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 282 · dday bottom 279 (vh 720)"
+   "msg": "점검 D-day 배지가 첫 화면 안 — wow bottom 286 · dday bottom 283 (vh 720)"
   },
   {
    "group": "I9·5해상도폴드320",
@@ -3173,7 +3173,7 @@
   {
    "group": "I9·5해상도폴드320",
    "ok": true,
-   "msg": "320×720 영수증이 폴드 안 (하단 22px 여유)"
+   "msg": "320×720 영수증이 폴드 안 (하단 18px 여유)"
   },
   {
    "group": "I10·GenRank링크SEO",
@@ -3188,12 +3188,12 @@
   {
    "group": "I10·GenRank링크SEO",
    "ok": true,
-   "msg": "SEO 메타 — <title>내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title"
+   "msg": "SEO 메타 — <title>AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레"
   },
   {
    "group": "I10·GenRank링크SEO",
    "ok": true,
-   "msg": "SEO 메타 — property=\"og:title\" content=\"내 OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비"
+   "msg": "SEO 메타 — property=\"og:title\" content=\"AI 추천 감사 · OTT 해지 영수증 — 연 낭비액·편"
   },
   {
    "group": "I10·GenRank링크SEO",
@@ -3208,7 +3208,7 @@
   {
    "group": "I10·GenRank링크SEO",
    "ok": true,
-   "msg": "SEO 메타 — name=\"description\" content=\"내 OTT 해지 영수증"
+   "msg": "SEO 메타 — name=\"description\" content=\"AI 추천 감사 · OTT 해지 영수증"
   },
   {
    "group": "I10·GenRank링크SEO",
@@ -3398,7 +3398,7 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR <title> — 내 OTT 해지 영수증 + AI 6곳 추천 × 내 OTT 7곳 + 낭비·교체 시뮬레이터"
+   "msg": "SSR <title> — AI 추천 감사 · OTT 해지 영수증 + AI 6곳 추천 × 내 OTT 7곳 + 낭비·교체 시뮬레이터"
   },
   {
    "group": "E·정적",
@@ -3413,7 +3413,7 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR v13.2 부록 탭 라벨 4개"
+   "msg": "SSR v13.2 부록 탭 라벨 4개 (Y1 괄호 설명은 .appx__tabe)"
   },
   {
    "group": "E·정적",

@@ -96,7 +96,10 @@ no_offer = [k for k, v in AVAIL_W.items() if not v["offers"]]
 yt_free_ids = {w["id"] for w in DS["works"] if w.get("yt_free")}
 platform_titles = {"넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브"}
 dataset_only = [w["id"] for w in DS["works"] if w["id"] not in AVAIL_W and w["title"] not in platform_titles and w["id"] not in yt_free_ids]
-no_any_naive = [k for k in no_offer if k not in yt_free_ids] + dataset_only
+# v16.2 R2 — 「확인된 미제공」과 「확인 중(availability_checked False)」을 갈라 센다.
+_unavail_naive = [k for k in no_offer if k not in yt_free_ids] + dataset_only
+pending_naive = [k for k in _unavail_naive if W_BY_ID[k].get("availability_checked") is False]
+no_any_naive = [k for k in _unavail_naive if W_BY_ID[k].get("availability_checked") is not False]
 
 # model_mentions — snapshot kdramas 원문
 kd_snap = next(c for c in cats_snap if c["key"] == "content-tv-kdramas")
@@ -153,6 +156,9 @@ eq(oldest_i, 2, "naive 최고령 1위 index 2 (프렌즈)")
 eq(recent20, 16, "naive 2020년 이후 16편")
 eq(len(all_years_naive), 42, "naive 연도 확인 42편")
 ok(f"{recent20}편({f1(pct1(recent20, len(all_years_naive)))}%" in ctext(t) and "38.1%" in ctext(t), "F1 2020년 이후 비율 38.1%")
+# v16.2 Y6 — 분모를 「연도 확인 42편」으로 명확히.
+ok("연도 확인 42편 중 16편(38.1%)" in ctext(t), "F1 Y6 분모 명확 — 연도 확인 42편 중 16편(38.1%)")
+ok("44편 중 16편" not in ctext(t), "F1 Y6 옛 분모 「44편 중 16편」 없음")
 eq(new23_top1, 0, "naive 2023년 이후 1위 0편")
 ok("2023년 이후 0편" in t["title"], "F1 title 2023년 이후 0편")
 
@@ -174,8 +180,12 @@ for o, n in (("netflix", 25), ("tving", 17), ("watcha", 17), ("wavve", 9), ("cou
 _norm3 = lambda x: x.replace("\u00a0", " ")
 ok("디즈니+ 0편 · 라프텔 0편" in _norm3(ctext(a)) and "디즈니+ 0편 · 라프텔 0편" in _norm3(a["title"]), "F3 title·detail 디즈니+·라프텔 0편")
 eq((nf_top1_naive, len(without_nf_naive)), (7, 2), "naive 넷플릭스 1위 7/9 · 넷플릭스 없이 2편")
-eq((len(no_any_naive), f1(pct1(len(no_any_naive), 44))), (4, "9.1"), "naive 어디에도 없는 4편 9.1%")
-ok("넷플릭스 없이 볼 수 있는 1위는 9편 중 2편" in ctext(a) and "4편(9.1%)" in ctext(a), "F3 detail 넷플릭스 없이 2편 · 4편(9.1%)")
+eq((len(no_any_naive), f1(pct1(len(no_any_naive), 44))), (3, "6.8"), "naive 확인된 미제공 3편 6.8%")
+eq(len(pending_naive), 1, "naive 확인 중 1편")
+ok(sorted(W_BY_ID[k]["title"] for k in no_any_naive) == sorted(["The Wire", "플래닛 어스 2", "KBS 〈인사이트 아시아 - 차마고도〉"]) and [W_BY_ID[k]["title"] for k in pending_naive] == ["유 퀴즈 온 더 블록"], "naive 확인된 미제공 3편 = The Wire·플래닛 어스 2·차마고도 · 확인 중 = 유 퀴즈 온 더 블록")
+ok("확인된 국내 OTT·유튜브 미제공 3편(6.8%) · 확인 중 1편(「유 퀴즈 온 더 블록」)" in ctext(a), "F3 R2 detail 확인된 3편(6.8%) · 확인 중 1편(유 퀴즈)")
+ok("어디에도 없는 작품이 4편" not in ctext(a) and "9.1%" not in ctext(a), "F3 R2 옛 「4편(9.1%)」 없음")
+ok("넷플릭스 없이 볼 수 있는 1위는 9편 중 2편" in ctext(a) and "뿐이에요" in ctext(a), "F3 detail 넷플릭스 없이 2편 · 해요체")
 ok("유튜브 무료 「핑계고」" in ctext(a) and "「강철의 연금술사: BROTHERHOOD」" in ctext(a), "F3 detail 근거 작품명")
 eq((str(PRICING["otts"]["disneyplus"]["price"]), str(PRICING["otts"]["laftel"]["price"])), ("7000", "9900"), "요금 원문 7,000·9,900")
 ok("₩7,000" in a["bigk"] and "₩9,900" in a["bigk"], "F3 bigk 월 요금")
@@ -187,11 +197,17 @@ eq(len(comp_works), 39, "naive 비교 가능 작품 39편")
 eq(unchanged_naive, 22, "naive 순위 그대로 22편")
 eq(len(changed_works), 17, "naive 순위 변동 17편")
 eq(len(pm1_works), 12, "naive ±1칸 12편")
-ok("지난주에도 1위였던 8곳 중 7곳" in fo["title"], "F4 title 7/8")
-ok("K-드라마 한 곳뿐이다(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1)" in ctext(fo), "F4 detail K-드라마 맞바꾸기")
-ok("일본 드라마는 이번 주 첫 측정이다" in ctext(fo), "F4 detail 일본 드라마 첫 측정")
+ok("지난주에도 1위였던 8개 분야 중 7개 분야" in fo["title"] and "8곳" not in fo["title"] and "7곳" not in fo["title"], "F4 title 7/8 · Y5 개 분야")
+ok("비교되는 8개 분야 중 7개 분야(87.5%)" in ctext(fo), "F4 detail Y5 개 분야 8/7")
+ok("K-드라마 한 개 분야뿐이에요(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1)" in ctext(fo), "F4 detail K-드라마 맞바꾸기 · 해요체")
+ok("일본 드라마는 이번 주 첫 측정이에요." in ctext(fo), "F4 detail 일본 드라마 첫 측정 · 해요체")
+ok("한 곳뿐이다" not in ctext(fo) and " 첫 측정이다" not in ctext(fo), "F4 평서형 「…뿐이다/…이다」 없음")
 ok("비교 가능한 39편 중 22편(56.4%)" in ctext(fo) and "바뀐 17편 중 12편(70.6%)" in ctext(fo), "F4 detail 39편 22편 56.4% · 17편 12편 70.6%")
 ok("87.5%" in ctext(fo), "F4 detail 7/8 = 87.5%")
+# v16.2 Y3 — 해요체 통일(감사 섹션 전체 평서형 0)
+_all_audit = "\n".join([ctext(f) for f in PY["list"]] + [PY["method"]])
+ok(all(x not in _all_audit for x in ("붙였습니다", "뿐이다", "첫 측정이다", "검증한다")), "Y3 평서형 종결(붙였습니다/뿐이다/첫 측정이다/검증한다) 0")
+ok("독립 재계산해 검증해요(불일치 0)" in PY["method"], "Y3 method 해요체 — 검증해요")
 
 # 모든 사실·링크
 for f in PY["list"]:
@@ -271,9 +287,19 @@ for f in PY["list"]:
     pts_html = "".join(f'<span class="acard__pt">{F.emph(pt)}</span>' for pt in f["points"])
     ok(f'<p class="acard__d">{pts_html}</p>' in IDX, f"SSR {f['key']} detail 핵심 줄 원문(숫자 강조 포함)")
     ok(f'<p class="acard__d">{F._e(f["detail"])}</p>' not in IDX, f"SSR {f['key']} 옛 줄글 문단 없음")
-    ok(any(f'<b class="acard__num">' in F.emph(pt) for pt in f["points"]) and all("<b class=\"acard__num\">" not in F.emph(t) for t in ("설명만", "일본 드라마는 이번 주 첫 측정이다.")), f"{f['key']} 핵심 줄 숫자 강조")
-for needle in ("AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 4가지", "scripts/verify_findings.py"):
-    ok(needle in IDX, f"SSR 문구 — {needle}")
+    ok(any(f'<b class="acard__num">' in F.emph(pt) for pt in f["points"]) and all("<b class=\"acard__num\">" not in F.emph(t) for t in ("설명만", "일본 드라마는 이번 주 첫 측정이에요.")), f"{f['key']} 핵심 줄 숫자 강조")
+for needle in ("AI가 “1위”라고 추천한 9편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 4가지", "scripts/verify_findings.py"):
+    ok(needle in IDX, f"SSR 문구 — {needle[:40]}")
+# v16.2 — SSR 감사 섹션 해요체 · R2 문장 · Y4 NBSP
+ok("붙였어요.</p>" in IDX and "붙였습니다" not in IDX and "어디에도 없는 작품이 4편" not in IDX and "9.1%" not in IDX, "SSR 감사 lede 해요체 · 옛 4편(9.1%) 없음")
+_IDX_PLAIN = IDX.replace('<b class="acard__num">', "").replace("</b>", "")
+ok("확인된 국내 OTT·유튜브 미제공 3편(6.8%)" in _IDX_PLAIN and "확인 중 1편(「유 퀴즈 온 더 블록」)" in _IDX_PLAIN, "SSR R2 확인된 3편(6.8%) · 확인 중 1편")
+ok("몇\u00a0년\u00a0전 작품이고" in IDX, "SSR Y4 h2 NBSP 몇 년 전")
+# 부록 02 (insights supply) 와 감사 카드 03 이 같은 수를 말하는지 — R2 모순 해소 교차 확인
+import insights as INS  # noqa: E402
+_ins = INS.compute_insights(DS)
+eq((_ins["supply"]["noOttNoYt"], sorted(_ins["supply"]["noOttNoYtNames"])), (3, sorted(W_BY_ID[k]["title"] for k in no_any_naive)), "부록 02 noOttNoYt == 감사 카드 03 확인된 미제공 (3편·같은 작품)")
+ok(f"국내 OTT도 유튜브도 없는 작품은 {_ins['supply']['noOttNoYt']}편" in IDX, "SSR 부록 02 「국내 OTT도 유튜브도 없는 작품은 3편」")
 # 첫 화면 영수증 안 딥링크 3종
 rcpt_part = IDX[IDX.find('id="receipt"'):IDX.find('class="hx__more"')]
 for kind, url in (("work", deep_demo["work"]["url"]), ("category", deep_demo["category"]["url"]), ("question", deep_demo["question"]["url"])):

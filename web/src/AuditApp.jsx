@@ -18,9 +18,9 @@ export default function AuditApp({ds}) {
       <div className="wrap audit__in">
         <div className="audit__head">
           <p className="audit__eyebrow"><span className="audit__no">AI 추천 감사</span>데이터가 드러낸 4가지 · 요금÷편수 너머</p>
-          <h2 className="audit__title" id="auditTitle">AI가 “1위”라고 추천한 {fd.top1N}편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나</h2>
+          <h2 className="audit__title" id="auditTitle">AI가 “1위”라고 추천한 {fd.top1N}편 — 몇{' '}년{' '}전 작품이고, AI끼리 얼마나 갈리나</h2>
           <p className="audit__lede">
-            내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문({fd.week} · AI 6곳)과 대조해 감사했어요. 영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였습니다.
+            내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문({fd.week} · AI 6곳)과 대조해 감사했어요. 영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.
           </p>
         </div>
         <div className="audit__grid" data-audit-grid>

@@ -261,7 +261,7 @@ def discover_cards(ins: dict) -> list[dict]:
         {
             "key": "time",
             "kicker": "AI 시간 왜곡",
-            "big": f"{t['oldest']['label']}는 {t['oldest']['avgAge']:.1f}년 전 작품부터",
+            "big": f"{t['oldest']['label']}는 평균 {t['oldest']['avgAge']:.1f}년 전 작품",
             "desc": f"{t['oldest']['label']} 1~5위 평균 {t['oldest']['avgYear']:.1f}년작 · {t['newest']['label']}는 {t['newest']['avgAge']:.1f}년({t['newest']['avgYear']:.1f}년작)",
             "srcLabel": f"근거 원문 · GenRank {t['oldest']['label']} ↗",
             "url": t["oldest"]["url"],

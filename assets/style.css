@@ -3886,3 +3886,54 @@ span.todayplay__topposter { font-size: 10px; }
   .hx .rcpt { margin-top: 1px; }
   .hx .rcpt__paper { padding: 10px 20px 8px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v16.2 — R1 겹침 수리 · Y1 모바일 부록 2×2 탭 · Y2 터치 타깃 · Y7 320 말줄임 제거
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── R1: 파레토 최적 조합 + 교체 비교 — 둘 다 펼치면 서로 덮던 것(1440 35,209px² · 390 23,558px²)을
+   전체폭 세로 스택으로. 닫힘 상태(반반 한 줄)는 그대로 — :has([open]) 일 때만 펼침 패널이 흐름에 쌓인다. ── */
+.hx .hx__more:has(> .rcpt__pareto[open]) { flex-wrap: wrap; }
+.hx .hx__more:has(> .rcpt__pareto[open]) > .rcpt__pareto { flex: 1 1 100%; }
+.hx .hx__more:has(> .rcpt__pareto[open]) > .rcpt__pareto[open] > :not(summary) { width: 100%; margin-left: 0; }
+
+/* ── Y1: 모바일(≤767) 부록 탭 4개를 2×2 그리드로 — 03·04가 화면 밖으로 잘리던 것 제거 ── */
+.appx__tab { height: 44px; }
+@media (max-width: 767px) {
+  .appx__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 4px 0 10px; }
+  .appx__tab { width: 100%; min-width: 0; height: 44px; padding: 0 6px; font-size: 12px; gap: 5px; justify-content: center; }
+  .appx__tabe { display: none; }
+}
+@media (max-width: 340px) {
+  .appx__tab { font-size: 11.5px; padding: 0 3px; gap: 4px; }
+}
+
+/* ── Y2: 터치 타깃 — 첫 화면 폴드(320×720 영수증 · 1024×768 알약) 안에서는 시각 높이를 키우면 폴드가 깨지므로,
+   폴드 안 컨트롤은 시각 크기는 그대로 두고 투명 ::after 로 실제 터치 판정면을 40~44px 이상으로 넓힌다. ── */
+#ottChips .astryx-toggle-button, #ottChips .chip,
+.hx .moment, .hx .rcpt__simbtn, .hx .rcpt__swapbtn, .hx .rcpt__copy, .hx .rcpt__toolbtn, .hx .rcpt__pareto-sum { position: relative; }
+#ottChips .astryx-toggle-button::after, #ottChips .chip::after { content: ""; position: absolute; inset: -5px -1px; border-radius: 999px; }
+.hx .moment::after { content: ""; position: absolute; inset: -3px -2px; border-radius: 999px; }
+.hx .rcpt__simbtn::after { content: ""; position: absolute; inset: -6px -3px; border-radius: 5px; }
+.hx .rcpt__swapbtn::after { content: ""; position: absolute; inset: -7px -4px; border-radius: 5px; }
+.hx .rcpt__copy::after { content: ""; position: absolute; inset: -5px -2px; border-radius: 6px; }
+.hx .rcpt__toolbtn::after { content: ""; position: absolute; inset: -5px -1px; border-radius: 6px; }
+.hx .rcpt__pareto-sum::after { content: ""; position: absolute; inset: -4px -1px -8px; border-radius: 999px; }
+/* 펼친 아코디언·도구의 summary ::after 가 아래 본문 첫 줄을 덮어(탭하면 닫힘) 버리지 않게 — 열리면 아래로는 넓히지 않는다 */
+.hx .rcpt__pareto[open] > .rcpt__pareto-sum::after { bottom: 0; }
+.hx .rcpt__tools[open] > .rcpt__toolbtn::after { bottom: 0; }
+
+/* Y2 — 폴드와 무관한 컨트롤(부록 탭·도구 안)은 실제 크기도 키운다 */
+.hx .moment { height: 24px; }
+.rctool__cb { width: 24px; height: 24px; margin-top: 0; border-radius: 5px; }
+.rctool__cb:checked::after { left: 6.5px; top: 3px; width: 7px; height: 11px; border-width: 0 2.5px 2.5px 0; }
+.rctool__a { display: inline-block; padding: 5px 2px; margin: -5px -2px; }
+.rctool__btn { min-height: 40px; }
+.rctool__ott { height: 32px; }
+
+/* ── Y7: 320·390 좁은 화면에서 카드·행·WoW 제목 말줄임 제거 — 줄바꿈 허용 ── */
+@media (max-width: 767px) {
+  .pcard__where { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; word-break: keep-all; }
+  .row__title { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.3; }
+  .wow__allname { white-space: normal; overflow: visible; text-overflow: clip; word-break: keep-all; line-height: 1.25; }
+}

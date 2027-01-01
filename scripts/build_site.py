@@ -55,7 +55,7 @@ SITE_SHORT = "내 OTT 해지 영수증"
 # v14.1 — 링크 미리보기(OG/Twitter)·검색 제목·설명을 v14.0 감열지 영수증 콘셉트로 통일.
 # og:image URL 에 버전 쿼리를 붙여 카카오톡·디스코드·X 의 옛 미리보기 캐시를 무효화한다.
 OG_VERSION = "14"
-TITLE_HOME_OG = "내 OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"
+TITLE_HOME_OG = "AI 추천 감사 · OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"
 META = DATA["meta"]
 OTTS = DATA["otts"]
 PROVIDERS = DATA["providers"]
@@ -1476,17 +1476,20 @@ def appendix_ssr(proof: str, bias: str, weekly: str, source: str) -> str:
     """v13 — 영수증 아래 접이식 부록. 기본은 요약 1줄 + 펼치기 버튼, 펼치면 4개 탭.
     DOM 은 전부 정적으로 들어 있고(탭 패널은 hidden) enhance.js 가 토글·탭 전환·해시 이동을 맡는다."""
     tabs = [
-        ("proof", "01", "판정 근거 44편 (영수증 커버 원천)"),
-        ("bias", "02", "AI 6곳 산출 내역"),
-        ("weekly", "03", "주간 변동 데이터 (WoW)"),
-        ("source", "04", "데이터 출처 · API"),
+        ("proof", "01", "판정 근거 44편", " (영수증 커버 원천)"),
+        ("bias", "02", "AI 6곳 산출 내역", ""),
+        ("weekly", "03", "주간 변동 데이터", " (WoW)"),
+        ("source", "04", "데이터 출처 · API", ""),
     ]
-    tab_html = "".join(
-        f'<button type="button" role="tab" class="appx__tab{" is-on" if i == 0 else ""}" id="appxTab-{k}" '
-        f'aria-controls="appxPanel-{k}" aria-selected="{"true" if i == 0 else "false"}" data-appx-tab="{k}">'
-        f'<b>{n}</b> {esc(label)}</button>'
-        for i, (k, n, label) in enumerate(tabs)
-    )
+    tab_html = ""
+    for i, (k, n, label, extra) in enumerate(tabs):
+        # v16.2 Y1 — 괄호 설명(.appx__tabe)은 모바일 2×2 그리드에서 숨겨 4탭이 한눈에 들어오게 한다 (데스크톱 라벨 원문 유지).
+        extra_html = f'<span class="appx__tabe">{esc(extra)}</span>' if extra else ""
+        tab_html += (
+            f'<button type="button" role="tab" class="appx__tab{" is-on" if i == 0 else ""}" id="appxTab-{k}" '
+            f'aria-controls="appxPanel-{k}" aria-selected="{"true" if i == 0 else "false"}" data-appx-tab="{k}">'
+            f'<b>{n}</b> {esc(label)}{extra_html}</button>'
+        )
     # v13.1 — 패널 DOM 순서: proof → bias → source → weekly.
     # (WoW 보드 뒤 12,000자 안에 「넷플릭스」 같은 플랫폼명 문자열이 오지 않게, 출처 패널을 WoW 앞에 둔다. 탭 순서는 탭 목록이 정한다.)
     panels = (
@@ -1522,12 +1525,13 @@ def build_home():
     watch, free, miss = default_counts()
     hh = hero_hook()
     yt_n = len(STATS.get("top1_yt_free") or [])
-    title = f"내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT {len(OTTS)}곳 낭비·교체 시뮬레이터"
+    title = f"AI 추천 감사 · OTT 해지 영수증 — AI 6곳 추천 × 내 OTT {len(OTTS)}곳 낭비·교체 시뮬레이터"
     desc = (
-        f"내 OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT {len(OTTS)}곳. "
+        f"AI 추천 감사 · OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT {len(OTTS)}곳. "
         "내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 낭비액·편당 가격이 바로 찍히고, "
         "해지 시뮬레이터·중복 구독(겹침)·교체 비교로 연 얼마를 아끼고 AI 6곳 1위 "
         f"{len(TOP1)}편 중 몇 편을 잃는지 그 자리에서 계산해 줘요. "
+        "AI 1위 9편의 제작연도·모델별 언급·OTT 접근성 격차를 원문과 대조한 AI 추천 감사 4장 · "
         "교체 처방·파레토 최적 조합·해지 실행 도구까지 한 화면에. "
         f"GenRank.com 한국어 지수 {WEEK} 기준이에요."
     )

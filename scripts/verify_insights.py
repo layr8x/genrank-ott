@@ -144,7 +144,7 @@ sg = max(surges)
 check(sg == (202, "슈츠", 204, 2) and "「슈츠」 지난주 204위 → 이번 주 2위 (+202계단)" in TEXT, "surge 슈츠 204→2 (+202)", sg, None)
 
 # ── 5. 발견 카드 3장 문구 == 계산값 ──
-check(f"{old[1]}는 {old[0]:.1f}년 전 작품부터" in TEXT, "discover card time big", None, None)
+check(f"{old[1]}는 평균 {old[0]:.1f}년 전 작품" in TEXT, "discover card time big", None, None)
 check(f"{old[1]} 1~5위 평균 {old[2]:.1f}년작 · {new[1]}는 {new[0]:.1f}년({new[2]:.1f}년작)" in TEXT, "discover card time desc", None, None)
 tv = [(pct1(sum(r["counts"][i] for r in mapped if "tving" in by_title[r["name"]]["ott_keys"]), sum(r["counts"][i] for r in mapped)), k) for i, k in enumerate(order)]
 hi = max(tv, key=lambda x: (x[0], -order.index(x[1])))

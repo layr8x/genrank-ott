@@ -2659,7 +2659,7 @@ def main():
         _hi9 = max(_tv9, key=lambda x: (x[0], -_mm9["order"].index(x[1])))
         _lo9 = min(_tv9, key=lambda x: (x[0], _mm9["order"].index(x[1])))
         exp_cards9 = {
-            "time": (f"{_oldest9[1]}는 {_oldest9[0]:.1f}년 전 작품부터", f"{_oldest9[1]} 1~5위 평균 {_oldest9[2]:.1f}년작 · {_newest9[1]}는 {_newest9[0]:.1f}년({_newest9[2]:.1f}년작)", _oldest9[3]),
+            "time": (f"{_oldest9[1]}는 평균 {_oldest9[0]:.1f}년 전 작품", f"{_oldest9[1]} 1~5위 평균 {_oldest9[2]:.1f}년작 · {_newest9[1]}는 {_newest9[0]:.1f}년({_newest9[2]:.1f}년작)", _oldest9[3]),
             "bias": (f"티빙 언급 비중 {_fmt9(_hi9[0])}% vs {_fmt9(_lo9[0])}%", f"{_panel9[_hi9[1]]['service']} {_fmt9(_hi9[0])}% · {_panel9[_lo9[1]]['service']} {_fmt9(_lo9[0])}% — K-드라마 상위 10편 중 OTT 확인 {len(_mapped9)}편 기준", _kd9["genrank_url"]),
         }
         _sg9 = None

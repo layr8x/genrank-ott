@@ -87,7 +87,7 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     t_points = [
         f"1위 {top1_n}편 평균 {_f1(avg_year)}년작 → {ref_year}년 기준 {_f1(avg_age)}년 전",
         f"최신 {newest_year}년 「{newest_w['title']}」 · 최고령 {oldest_year}년 「{oldest_w['title']}」({ref_year - oldest_year}년 전)",
-        f"{w_all}편 중 {RECENT_YEAR}년 이후 {recent_all}편({_pct(recent_all_pct)}% · 연도 확인 {len(wy)}편) · 1위 {top1_n}편 중 {NEW_YEAR}년 이후 {recent_top1_new}편",
+        f"연도 확인 {len(wy)}편 중 {recent_all}편({_pct(recent_all_pct)}%)이 {RECENT_YEAR}년 이후 · 1위 {top1_n}편 중 {NEW_YEAR}년 이후 {recent_top1_new}편",
     ]
     f_time = {
         "key": "time",
@@ -162,14 +162,19 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     nf_top1 = sum(1 for w in top1 if "netflix" in (w.get("ott_keys") or []))
     without_nf = [w for w in top1 if "netflix" not in (w.get("ott_keys") or [])]
     without_txt = " · ".join((f"유튜브 무료 「{w['title']}」" if (w.get("yt_free") and not w.get("ott_keys")) else f"「{w['title']}」") for w in without_nf)
-    no_any = [w for w in works if not w.get("ott_keys") and not w.get("yt_free") and w["title"] not in PLATFORM_TITLES]
+    # v16.2 R2 — 「어디에도 없음」은 확인된 작품만 센다. availability_checked 가 False 인 작품은 「확인 중」으로 따로 적는다.
+    # (data/availability.json · dataset.availability_checked: 확인된 미제공 3편 = The Wire · 플래닛 어스 2 · 차마고도, 확인 중 1편 = 유 퀴즈 온 더 블록)
+    _unavail = [w for w in works if not w.get("ott_keys") and not w.get("yt_free") and w["title"] not in PLATFORM_TITLES]
+    no_any = [w for w in _unavail if w.get("availability_checked") is not False]
+    pending = [w for w in _unavail if w.get("availability_checked") is False]
     no_any_pct = _pct1(len(no_any), w_all)
+    pending_txt = " · ".join(f"「{w['title']}」" for w in pending)
     pd = int(pricing["otts"]["disneyplus"]["price"])
     pl = int(pricing["otts"]["laftel"]["price"])
     a_points = [
-        f"국내 OTT {w_all}편 대조(TMDB · {verified} 확인) — 넷플릭스 {per['netflix']}편({_pct(per_pct['netflix'])}%) · 티빙 {per['tving']}편({_pct(per_pct['tving'])}%) · 왓챠 {per['watcha']}편({_pct(per_pct['watcha'])}%) · 웨이브 {per['wavve']}편({_pct(per_pct['wavve'])}%) · 쿠팡플레이 {per['coupangplay']}편({_pct(per_pct['coupangplay'])}%) · 디즈니+ {per['disneyplus']}편 · 라프텔 {per['laftel']}편".replace("편(", "편(").replace(") · ", ")·").replace("편 · ", "편·"),
-        f"넷플릭스 없이 볼 수 있는 1위는 {top1_n}편 중 {len(without_nf)}편({without_txt})뿐",
-        f"국내 OTT·유튜브 어디에도 없는 작품이 {len(no_any)}편({_pct(no_any_pct)}%)",
+        f"TMDB {verified} 확인 {w_all}편 — 넷플릭스 {per['netflix']}편({_pct(per_pct['netflix'])}%) · 티빙 {per['tving']}편({_pct(per_pct['tving'])}%) · 왓챠 {per['watcha']}편({_pct(per_pct['watcha'])}%) · 웨이브 {per['wavve']}편({_pct(per_pct['wavve'])}%) · 쿠팡플레이 {per['coupangplay']}편({_pct(per_pct['coupangplay'])}%) · 디즈니+ {per['disneyplus']}편 · 라프텔 {per['laftel']}편".replace("편(", "편(").replace(") · ", ")·").replace("편 · ", "편·"),
+        f"넷플릭스 없이 볼 수 있는 1위는 {top1_n}편 중 {len(without_nf)}편({without_txt})뿐이에요",
+        f"확인된 국내 OTT·유튜브 미제공 {len(no_any)}편({_pct(no_any_pct)}%) · 확인 중 {len(pending)}편({pending_txt})",
     ]
     f_access = {
         "key": "access",
@@ -225,9 +230,9 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
     cc = changed_cats[0] if changed_cats else cats[0]
     cc_new = by_id[cc["top"][0]["work"]]
     cc_old = by_id[cc["top"][1]["work"]]
-    fresh_txt = (" " + "·".join(c["label"] for c in fresh_cats) + "는 이번 주 첫 측정이다.") if fresh_cats else ""
+    fresh_txt = (" " + "·".join(c["label"] for c in fresh_cats) + "는 이번 주 첫 측정이에요.") if fresh_cats else ""
     fo_points = [
-        f"비교되는 {len(top1_comparable)}곳 중 {top1_kept}곳({_pct(_pct1(top1_kept, len(top1_comparable)))}%) 1위 유지 — 자리가 바뀐 곳은 {cc['label']} 한 곳뿐이다(「{cc_new['title']}」 ▲1 ↔ 「{cc_old['title']}」 ▼1)",
+        f"비교되는 {len(top1_comparable)}개 분야 중 {top1_kept}개 분야({_pct(_pct1(top1_kept, len(top1_comparable)))}%) 1위 유지 — 자리가 바뀐 곳은 {cc['label']} 한 개 분야뿐이에요(「{cc_new['title']}」 ▲1 ↔ 「{cc_old['title']}」 ▼1)",
         f"{fresh_txt.strip() or '첫 측정 분야 없음'}",
         f"비교 가능한 {comparable_works}편 중 {unchanged}편({_pct(_pct1(unchanged, comparable_works))}%) 순위 그대로 · 바뀐 {all_changed}편 중 {pm1}편({_pct(_pct1(pm1, all_changed))}%)은 위아래 1칸 맞바꾸기",
     ]
@@ -237,7 +242,7 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         "kicker": "순위 고착",
         "big": f"{top1_kept}/{len(top1_comparable)}",
         "bigk": "지난주에도 1위였던 분야 중 이번 주에도 1위",
-        "title": f"지난주에도 1위였던 {len(top1_comparable)}곳 중 {top1_kept}곳이 이번 주 그대로 1위",
+        "title": f"지난주에도 1위였던 {len(top1_comparable)}개 분야 중 {top1_kept}개 분야가 이번 주 그대로 1위",
         "points": fo_points,
         "detail": "\n".join(fo_points),
         "facts": [
@@ -261,7 +266,7 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         "list": [f_time, f_split, f_access, f_fossil],
         "method": (
             f"모든 수치는 data/snapshots/2026-12-27.json · data/availability.json · data/dataset.json 원문에서 "
-            f"scripts/verify_findings.py 로 독립 재계산해 검증한다(불일치 0). 기준 주 GenRank.com {week} · AI 6곳 · OTT 정보 {verified} 확인."
+            f"scripts/verify_findings.py 로 독립 재계산해 검증해요(불일치 0). 기준 주 GenRank.com {week} · AI 6곳 · OTT 정보 {verified} 확인."
         ),
     }
 
@@ -312,9 +317,9 @@ def findings_html(fd: dict) -> str:
         '<div class="wrap audit__in">'
         '<div class="audit__head">'
         '<p class="audit__eyebrow"><span class="audit__no">AI 추천 감사</span>데이터가 드러낸 4가지 · 요금÷편수 너머</p>'
-        '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나</h2>'
+        '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나</h2>'
         '<p class="audit__lede">내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
-        '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였습니다.</p>'
+        '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.</p>'
         '</div>'
         f'<div class="audit__grid" data-audit-grid>{"".join(cards)}</div>'
         f'<p class="audit__method">{_e(fd["method"])}</p>'

@@ -584,7 +584,7 @@ export function computeInsights(ds) {
 export function discoverCards(ins) {
   const t = ins.time, b = ins.bias, s = ins.gap.surge;
   return [
-    {key: 'time', kicker: 'AI 시간 왜곡', big: `${t.oldest.label}는 ${t.oldest.avgAge.toFixed(1)}년 전 작품부터`,
+    {key: 'time', kicker: 'AI 시간 왜곡', big: `${t.oldest.label}는 평균 ${t.oldest.avgAge.toFixed(1)}년 전 작품`,
       desc: `${t.oldest.label} 1~5위 평균 ${t.oldest.avgYear.toFixed(1)}년작 · ${t.newest.label}는 ${t.newest.avgAge.toFixed(1)}년(${t.newest.avgYear.toFixed(1)}년작)`,
       srcLabel: `근거 원문 · GenRank ${t.oldest.label} ↗`, url: t.oldest.url},
     {key: 'bias', kicker: 'AI 6곳 편향', big: `티빙 언급 비중 ${fmtPct(b.tvingHi.pct)}% vs ${fmtPct(b.tvingLo.pct)}%`,

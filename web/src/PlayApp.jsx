@@ -3,24 +3,27 @@ import PRICING from './ott_pricing.json';
 import {won, computeReceipt, computeCancelSim, cancelTargets} from './receipt.js';
 import {makeIndex, primaryApp} from './logic.js';
 import {useStore, effective} from './store.js';
+import {IconBattle, IconTimer, IconCoins, IconFlame, IconCheck} from './icons.jsx';
 import {
   BATTLE_KEY, WATCHLOG_KEY, SAVINGS_KEY, LEGACY_WISH_KEY, LEGACY_WATCHED_KEY, PLAY_EVENT, GOAL_OPTIONS,
   kstStamp, readRaw, readJson,
   loadBattle, saveBattle, initialSeed, battlePlan, judgeBattle, updateBattle, toggleFavorite,
   loadWatchlog, saveWatchlog, toggleWatched, setGoal, breakevenModel, watchList,
   loadSavings, saveSavings, toggleCanceled, cancelYearly, syncWeeklyPicks, unionIds, weeklyReport, streakView,
+  battleDiagnosis,
 } from './play.js';
 
 /* v15 — 「오늘의 놀이 · 내 기록」 React 아일랜드.
    영수증·파레토/교체 비교 줄 바로 아래, 부록 바로 위. 세 탭 전부 1탭 놀이:
-   ① ⚔️ 10초 배틀(3번 탭 → AI 일치율·오늘의 1편) ② ⏱ 본전 타이머([봤어요] 1탭 → 편당 단가 하락)
-   ③ 💰 누적 절약(해지했어요 1탭 → 연 절약 합산) · 주간 내 기록 리포트.
+   ① 10초 배틀(3번 탭 → AI 일치율·오늘의 1편) ② 본전 타이머([봤어요] 1탭 → 편당 단가 하락)
+   ③ 누적 절약(해지했어요 1탭 → 연 절약 합산) · 주간 내 기록 리포트.
+   v16 — 이모지 아이콘 0: 탭·버튼·배지는 단색 1.5px 라인 SVG(icons.jsx)만 쓴다.
    scripts/play.py 의 play_ssr() 와 같은 DOM·문장. */
 
 const TABS = [
-  {key: 'battle', label: '⚔️ 10초 배틀'},
-  {key: 'timer', label: '⏱ 본전 타이머'},
-  {key: 'savings', label: '💰 누적 절약'},
+  {key: 'battle', label: '10초 배틀', Icon: IconBattle},
+  {key: 'timer', label: '본전 타이머', Icon: IconTimer},
+  {key: 'savings', label: '누적 절약', Icon: IconCoins},
 ];
 const WEEK_REFRESH = '매주 월요일 06:00 자동 비교';
 
@@ -96,6 +99,7 @@ export default function PlayApp({ds}) {
   const rounds = useMemo(() => battlePlan(ds, selList, seed), [ds, selKey, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const finished = picks.length >= 3;
   const result = useMemo(() => (finished ? judgeBattle(ds, rounds, picks) : null), [ds, rounds, picks, finished]);
+  const diag = useMemo(() => (finished ? battleDiagnosis(ds, picks) : null), [ds, picks, finished]);
   const timer = useMemo(() => breakevenModel(ds, PRICING, selList, watchlog), [ds, selList, watchlog]);
   const list = useMemo(() => watchList(ds, selList, watchlog, battle.favorites), [ds, selList, watchlog, battle.favorites]);
 
@@ -219,7 +223,8 @@ export default function PlayApp({ds}) {
       data-play-tab={t.key}
       onClick={() => setTab(t.key)}
     >
-      {t.label}
+      <t.Icon size={15} />
+      <span className="todayplay__tabl">{t.label}</span>
     </button>
   );
 
@@ -331,10 +336,10 @@ export default function PlayApp({ds}) {
         </div>
         <div className="todayplay__acts">
           <button type="button" className={'todayplay__btn todayplay__btn--ink' + (seen ? ' is-on' : '')} data-play-seen aria-pressed={seen} onClick={onSeen}>
-            {seen ? '✓ 봤어요' : '이거 봤어요'}
+            {seen ? <><IconCheck size={14} /> 봤어요</> : '이거 봤어요'}
           </button>
           <button type="button" className={'todayplay__btn' + (fav ? ' is-on' : '')} data-play-fav aria-pressed={fav} onClick={onFav}>
-            {fav ? '찜 ✓' : '찜'}
+            {fav ? <><IconCheck size={14} /> 찜</> : '찜'}
           </button>
           <button type="button" className="todayplay__btn todayplay__btn--ghost" data-play-again onClick={onAgain}>
             한 판 더
@@ -352,6 +357,13 @@ export default function PlayApp({ds}) {
           <p className="todayplay__cum" data-play-cum>
             누적 {battle.rounds}판 · 평균 AI 일치율 {battle.avg === null ? '—' : `${battle.avg}%`}
           </p>
+        ) : null}
+        {diag ? (
+          <div className="todayplay__diag" data-play-diag data-play-diff={diag.diff}>
+            <p className="todayplay__diagk">내 선택 vs AI 편향 진단</p>
+            <p className="todayplay__diagt" data-play-diagt>{diag.text}</p>
+            <p className="todayplay__diagd" data-play-diagd>{diag.detail}</p>
+          </div>
         ) : null}
       </div>
     );
@@ -421,6 +433,9 @@ export default function PlayApp({ds}) {
       <p className="todayplay__subk">
         내 OTT 작품 <b className="todayplay__subc">{list.length}편</b>
       </p>
+      {list.length === 0 ? (
+        <p className="todayplay__note" data-play-empty="watch">고른 OTT가 없어요 — 위 OTT 칩에서 내 OTT를 고르면 여기에 떠요. <a className="todayplay__linkbtn" href="#top" data-play-goto-ott>내 OTT 고르기 ↑</a></p>
+      ) : null}
       <ul className="todayplay__wlist">
         {list.map((w) => {
           const p = primaryApp(w);
@@ -447,7 +462,7 @@ export default function PlayApp({ds}) {
                 aria-label={`${w.title} ${on ? '봤어요 취소' : '봤어요 표시'}`}
                 onClick={() => onToggleWatch(w.id)}
               >
-                {on ? '✓ 봤어요' : '봤어요'}
+                {on ? <><IconCheck size={13} /> 봤어요</> : '봤어요'}
               </button>
             </li>
           );
@@ -538,12 +553,12 @@ export default function PlayApp({ds}) {
         <div className="todayplay__streak" data-play-streak={streak.count}>
           {streak.doneThisWeek ? (
             <p className="todayplay__streakb" data-play-streak-done>
-              <b>🔥 {streak.count}주 연속</b>
-              <span>이번 주 퀴즈 완료 ✓</span>
+              <b><IconFlame size={14} /> {streak.count}주 연속</b>
+              <span>이번 주 퀴즈 완료</span>
             </p>
           ) : (
             <a className="todayplay__quizgo" href="#quiz" data-play-quizgo>
-              {streak.alive && streak.count > 0 ? `🔥 ${streak.count}주 연속 · ` : ''}이번 주 퀴즈 풀러 가기 →
+              {streak.alive && streak.count > 0 ? <><IconFlame size={14} /> {streak.count}주 연속 · </> : null}이번 주 퀴즈 풀러 가기 →
             </a>
           )}
         </div>

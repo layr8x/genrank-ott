@@ -13,6 +13,7 @@ import DataApp from './DataApp.jsx';
 import InsightsApp from './InsightsApp.jsx';
 import StatusApp from './StatusApp.jsx';
 import PlayApp from './PlayApp.jsx';
+import FreshApp from './FreshApp.jsx';
 
 /* v9 — React ErrorBoundary: 렌더 중 오류가 나도 흰 화면 대신 「문제가 생겼어요 · 새로고침」을 보여 준다. */
 class ErrorBoundary extends React.Component {
@@ -99,5 +100,8 @@ if (dsNode && heroApp) {
     /* v15 — 영수증 바로 아래 「오늘의 놀이 · 내 기록」 아일랜드 */
     const playEl = document.getElementById('playApp');
     if (playEl) render(playEl, <PlayApp ds={ds} />);
+    /* v16 — 최신 주차 확인 상태 칩 (느린 응답 · 실패 · 오프라인 안내 + 다시 시도) */
+    const freshEl = document.getElementById('freshHost');
+    if (freshEl) render(freshEl, <FreshApp ds={ds} />, false);
   }
 }

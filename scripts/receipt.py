@@ -173,7 +173,7 @@ def compare_snapshot(prev, m: dict) -> dict:
     ok_prev = isinstance(prev, dict) and all(k in prev for k in ("monthly", "waste_yearly", "covered", "core"))
     if not ok_prev:
         detail = "조합을 바꾸면 지난 판정과 비교해 드려요"
-        return {"kind": "first", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
+        return {"kind": "first", "detail": detail, "text": f"이 브라우저에 저장됨 · {detail}"}
     same = (
         int(prev["monthly"]) == cur["monthly"] and int(prev["waste_yearly"]) == cur["waste_yearly"]
         and int(prev["covered"]) == cur["covered"] and str(prev["core"]) == cur["core"]
@@ -181,12 +181,12 @@ def compare_snapshot(prev, m: dict) -> dict:
     if same:
         extra = f" · {cur['covered']}편" if m["mode"] == "selected" else ""
         detail = f"지난번과 같은 판정 — {cur['core']}{extra}"
-        return {"kind": "same", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
+        return {"kind": "same", "detail": detail, "text": f"이 브라우저에 저장됨 · {detail}"}
     if str(prev["core"]) == cur["core"]:
         detail = f"지난번 {prev['core']} (커버 {int(prev['covered'])}편) → 지금 {cur['covered']}편"
     else:
         detail = f"지난번 {prev['core']} → 지금 {cur['core']}"
-    return {"kind": "diff", "detail": detail, "text": f"✓ 이 브라우저에 저장됨 · {detail}"}
+    return {"kind": "diff", "detail": detail, "text": f"이 브라우저에 저장됨 · {detail}"}
 
 
 # v13.1 — 127조합(2^7-1) 실측 표. dataset·pricing 은 읽기만 하며, 같은 객체면 한 번만 계산한다.
@@ -592,7 +592,7 @@ def compute_receipt(dataset: dict, pricing: dict, st: dict) -> dict:
     swap, pareto_optimal, pareto, save_first = compute_swap(result, combo_table(dataset, pricing), names, keys, top1_free_all, len(top1), len(works))
     result["swap"] = swap
     result["pareto_optimal"] = pareto_optimal
-    result["pareto_text"] = "동일 예산 최강 조합 ✓" if pareto_optimal else ""
+    result["pareto_text"] = "동일 예산 최강 조합" if pareto_optimal else ""
     result["pareto"] = pareto
     result["swap_apply_label"] = SWAP_APPLY_LABEL
     result["save_first"] = save_first
@@ -754,11 +754,74 @@ def sim_html(sim: dict) -> str:
 
 RECEIPT_KICKER = "OTT 구독 해지·교체 영수증 시뮬레이터"
 
+# v16 — 이모지 0: 저장 표시 체크는 단색 라인 SVG (web/src/icons.jsx IconCheck 와 같은 path)
+SAVED_CHECK_ICO = (
+    '<svg class="ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.9 8.4l3.4 3.3L13.1 4.4"/></svg>'
+)
+
+# v16 — 영수증 근거 GenRank.com 원문 딥링크 3종 (작품 · 분야 · 질문). web/src/receipt.js deepLinks 와 같은 규칙.
+ALLTIME_QUESTION = {
+    "slug": "korean-dramas-all-time-ko",
+    "text": "역대 최고의 한국 드라마는?",
+    "url": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko",
+}
+
+
+def deep_links(ds: dict, m: dict) -> dict | None:
+    """v16 — 첫 화면 영수증 옆 실제 GenRank.com 딥링크.
+    내 OTT로 볼 수 있는 AI 1위가 있으면 그 대표작(첫 번째)의 작품·분야 페이지, 없으면 종합 1위.
+    K-드라마면 실제 질문 페이지(«역대 최고의 한국 드라마는?»)까지 잇는다. 모든 URL 은 verify_genrank_links 로 HTTP 200 확인."""
+    by_id = {w["id"]: w for w in ds.get("works") or []}
+    top1 = [by_id[i] for i in (ds.get("top1_ids") or []) if i in by_id]
+    if not top1:
+        return None
+    sel = list((m or {}).get("otts") or [])
+    covered = [w for w in top1 if any(k in (w.get("ott_keys") or []) for k in sel)] if (m or {}).get("mode") == "selected" else []
+    w = covered[0] if covered else top1[0]
+    p = w.get("primary") or (w.get("appearances") or [{}])[0]
+    cat = {"key": p.get("category", ""), "label": p.get("category_label", ""), "url": p.get("genrank_url", "")}
+    q = ALLTIME_QUESTION if cat["key"] == "content-tv-kdramas" else None
+    return {
+        "work": {"id": w["id"], "title": w["title"], "url": w.get("genrank_url") or p.get("genrank_url", "")},
+        "category": cat,
+        "question": q,
+        "on_selection": len(covered) > 0,
+    }
+
+
+_DEEP_DS = None
+
+
+def _deep_for(m: dict) -> dict | None:
+    global _DEEP_DS
+    if _DEEP_DS is None:
+        _DEEP_DS = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+    return deep_links(_DEEP_DS, m)
+
+
+def deeplinks_html(deep: dict | None) -> str:
+    """v16 — 영수증 출처 줄에 붙는 원문 딥링크 (작품 · 분야 · 질문)."""
+    if not deep:
+        return ""
+
+    def a(kind: str, url: str, label: str) -> str:
+        return (f'<a class="rcpt__deep" href="{_e(url)}" target="_blank" rel="noopener noreferrer" data-genrank-link="{kind}">'
+                f'{_e(label)} <span aria-hidden="true">↗</span></a>')
+
+    parts = [
+        "원문 " + a("work", deep["work"]["url"], f'「{deep["work"]["title"]}」'),
+        a("category", deep["category"]["url"], f'{deep["category"]["label"]} 분야'),
+    ]
+    if deep.get("question"):
+        parts.append(a("question", deep["question"]["url"], f'질문 «{deep["question"]["text"]}»'))
+    return " · " + " · ".join(parts)
+
 
 def status_html(m: dict, demo: bool = False, cmp: dict | None = None, dday: dict | None = None, dday_saved: bool = False) -> str:
     """v13.2 — 영수증 맨 위 「저장 상태 & 지난주 대비 변동」 띠 (web/src/HeroApp.jsx StatusBand 와 같은 DOM·문장).
     · 예시 미리보기(demo)면 「예시 미리보기 — 저장 안 함」 (localStorage 에 쓰지 않는다)
-    · 실제 선택이면 「✓ 이 브라우저에 저장됨 · 지난번 … → 지금 …」 (gr-ott:last_receipt 비교)
+    · 실제 선택이면 「이 브라우저에 저장됨 · 지난번 … → 지금 …」 (gr-ott:last_receipt 비교)
     · 두 번째 줄 = 이번 주 내 OTT 변동(WoW) — 누르면 부록 주간 탭 #wow 로 이동 + v14 점검 D-day 배지"""
     if demo:
         # v13.4 — 「저장 안 함」 대신 실제 동작을 긍정적으로: 예시 조합은 저장하지 않고, 내 OTT를 고르면 이 브라우저에 자동 저장.
@@ -772,7 +835,7 @@ def status_html(m: dict, demo: bool = False, cmp: dict | None = None, dday: dict
         c = cmp if cmp is not None else compare_snapshot(None, m)
         saved = (
             f'<p class="rcpt__saved" data-rcpt-saved data-cmp="{_e(c["kind"])}">'
-            '<b class="rcpt__savedk">✓ 이 브라우저에 저장됨</b> '
+            '<b class="rcpt__savedk">' + SAVED_CHECK_ICO + '이 브라우저에 저장됨</b> '
             f'<span data-saved-cmp>{_e(c["detail"])}</span></p>'
         )
         kind = c["kind"]
@@ -859,9 +922,9 @@ def overlap_html(m: dict) -> str:
     )
 
 
-def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: dict | None = None, cmp: dict | None = None) -> str:
+def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: dict | None = None, cmp: dict | None = None, deep: dict | None = None) -> str:
     """v13 — 영수증 카드 SSR. demo=True 면 「예시 미리보기」 띠가 붙고, sim 이 있으면 상단이 해지 시뮬 결과 띠로 바뀐다.
-    v13.2 — 헤더 아래 「저장 상태 & 지난주 대비 변동」 띠(status_html) · sim 중에는 교체 처방·파레토 ✓ 를 숨긴다."""
+    v13.2 — 헤더 아래 「저장 상태 & 지난주 대비 변동」 띠(status_html) · sim 중에는 교체 처방·파레토 최적을 숨긴다."""
     pricing = pricing or PRICING
     checked = pricing.get("checked_at", m.get("checked_at", ""))
     basis = pricing.get("basis", m.get("basis", ""))
@@ -891,7 +954,7 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
     foot = (
         '<footer class="rcpt__foot">'
         + bars
-        + f'<p class="rcpt__src">출처: <a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span class="nw">{_e(checked)}</span> · {_e(basis)}</p>'
+        + f'<p class="rcpt__src">출처: <a class="rcpt__srclink" href="{GENRANK_SOURCE_URL}" target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {_e(m["week_label"])} <span class="rcpt__srcarr" aria-hidden="true">↗</span></a>{deeplinks_html(deep if deep is not None else _deep_for(m))} · 요금 확인 <span class="nw">{_e(checked)}</span></p>'
         + acts_block
         + '<p class="rcpt__fine">' + _e(footnote) + '</p>'
         + '</footer>'

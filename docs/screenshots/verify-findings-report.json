@@ -1,0 +1,175 @@
+{
+ "checks": 127,
+ "discrepancies": 0,
+ "bad": [],
+ "findings": {
+  "week": "2026-53주",
+  "refYear": 2026,
+  "verified": "2026-12-31",
+  "top1N": 9,
+  "allN": 44,
+  "list": [
+   {
+    "key": "time",
+    "no": "01",
+    "kicker": "시간 왜곡",
+    "big": "12.4년",
+    "bigk": "AI 1위 9편 평균 나이",
+    "title": "AI가 1위로 뽑은 9편, 평균 2013.6년작 — 2023년 이후 0편",
+    "detail": "9개 분야 1위 9편(제작연도 확인 9/9)의 평균 제작연도는 2013.6년 — 기준연도 2026년까지 12.4년 전이다. 가장 최신 1위는 2022년 「핑계고」, 가장 오래된 1위는 1994년 「프렌즈」(32년 전). 같은 44편 가운데 2020년 이후가 16편(38.1% · 연도 확인 42편 기준)인데도 1위 9편 중 2023년 이후는 0편이다.",
+    "facts": [
+     {
+      "v": "2013.6년",
+      "k": "1위 9편 평균 제작연도"
+     },
+     {
+      "v": "0편",
+      "k": "2023년 이후 1위"
+     },
+     {
+      "v": "32년 전",
+      "k": "최고령 1위 「프렌즈」(1994)"
+     }
+    ],
+    "links": [
+     {
+      "kind": "work",
+      "label": "「핑계고」",
+      "url": "https://www.genrank.com/ko-kr/e/핑계고"
+     },
+     {
+      "kind": "work",
+      "label": "「프렌즈」",
+      "url": "https://www.genrank.com/ko-kr/e/프렌즈"
+     },
+     {
+      "kind": "category",
+      "label": "K-드라마 분야",
+      "url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
+     }
+    ]
+   },
+   {
+    "key": "split",
+    "no": "02",
+    "kicker": "표심 격차",
+    "big": "0회",
+    "bigk": "「갯마을 차차차」 × 네이버 AI탭 (답변 32개)",
+    "title": "K-드라마 1위 「갯마을 차차차」 — 네이버 AI탭은 답변 32개에서 0회 언급",
+    "detail": "같은 표본(2026-12-06 ~ 2026-12-27)에서 네이버 AI 브리핑 9회 · ChatGPT 8회 · 구글 AI 개요 7회 · Gemini 5회 · Claude 4회 · 네이버 AI탭 0회. 10편 중 모델 간 격차 최대는 「비밀의 숲」(Gemini 10회 vs 네이버 AI탭 0회). 6곳 합산 언급은 Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회(10편×6곳=60칸).",
+    "facts": [
+     {
+      "v": "0회",
+      "k": "네이버 AI탭 × 「갯마을 차차차」"
+     },
+     {
+      "v": "9회",
+      "k": "네이버 AI 브리핑 × 「갯마을 차차차」"
+     },
+     {
+      "v": "10 vs 0",
+      "k": "「비밀의 숲」 Gemini vs 네이버 AI탭"
+     }
+    ],
+    "links": [
+     {
+      "kind": "category",
+      "label": "K-드라마 분야",
+      "url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
+     },
+     {
+      "kind": "work",
+      "label": "「갯마을 차차차」",
+      "url": "https://www.genrank.com/ko-kr/e/갯마을-차차차"
+     },
+     {
+      "kind": "question",
+      "label": "질문 «역대 최고의 한국 드라마는?»",
+      "url": "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko"
+     }
+    ]
+   },
+   {
+    "key": "access",
+    "no": "03",
+    "kicker": "접근성 격차",
+    "big": "0편",
+    "bigk": "디즈니+(월 ₩7,000) · 라프텔(월 ₩9,900)에서 볼 수 있는 AI 1~5위 44편",
+    "title": "AI 1~5위 44편 중 디즈니+ 0편 · 라프텔 0편 — 넷플릭스는 25편",
+    "detail": "국내 OTT 제공 정보(TMDB · 2026-12-31 확인)로 44편을 대조하면 넷플릭스 25편(56.8%) · 티빙 17편(38.6%) · 왓챠 17편(38.6%) · 웨이브 9편(20.5%) · 쿠팡플레이 1편(2.3%) · 디즈니+ 0편 · 라프텔 0편. 넷플릭스 없이 볼 수 있는 1위는 9편 중 2편(「강철의 연금술사: BROTHERHOOD」 · 유튜브 무료 「핑계고」)뿐이고, 국내 OTT·유튜브 어디에도 없는 작품이 4편(9.1%)이다.",
+    "facts": [
+     {
+      "v": "0편",
+      "k": "디즈니+ (월 ₩7,000)"
+     },
+     {
+      "v": "0편",
+      "k": "라프텔 (월 ₩9,900)"
+     },
+     {
+      "v": "7/9",
+      "k": "넷플릭스가 커버하는 1위"
+     }
+    ],
+    "links": [
+     {
+      "kind": "work",
+      "label": "「Breaking Bad」",
+      "url": "https://www.genrank.com/ko-kr/e/breaking-bad-2"
+     },
+     {
+      "kind": "work",
+      "label": "「강철의 연금술사: BROTHERHOOD」",
+      "url": "https://www.genrank.com/ko-kr/e/강철의-연금술사-brotherhood"
+     },
+     {
+      "kind": "work",
+      "label": "「핑계고」",
+      "url": "https://www.genrank.com/ko-kr/e/핑계고"
+     }
+    ]
+   },
+   {
+    "key": "fossil",
+    "no": "04",
+    "kicker": "순위 고착",
+    "big": "7/8",
+    "bigk": "지난주에도 1위였던 분야 중 이번 주에도 1위",
+    "title": "지난주에도 1위였던 8곳 중 7곳이 이번 주 그대로 1위",
+    "detail": "9개 분야 가운데 지난주 순위와 비교되는 8곳 중 7곳(87.5%)이 1위를 지켰고, 자리가 바뀐 곳은 K-드라마 한 곳뿐이다(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1). 일본 드라마는 이번 주 첫 측정이다. 지난주와 비교 가능한 39편 중 22편(56.4%)이 순위 그대로이고, 바뀐 17편 중 12편(70.6%)은 위아래 1칸 맞바꾸기다.",
+    "facts": [
+     {
+      "v": "7/8",
+      "k": "지난주 1위 유지"
+     },
+     {
+      "v": "22/39편",
+      "k": "순위 그대로"
+     },
+     {
+      "v": "12/17편",
+      "k": "±1칸 맞바꾸기"
+     }
+    ],
+    "links": [
+     {
+      "kind": "category",
+      "label": "K-드라마 분야",
+      "url": "https://www.genrank.com/ko-kr/c/content-tv-kdramas"
+     },
+     {
+      "kind": "work",
+      "label": "「갯마을 차차차」",
+      "url": "https://www.genrank.com/ko-kr/e/갯마을-차차차"
+     },
+     {
+      "kind": "work",
+      "label": "「오징어 게임」",
+      "url": "https://www.genrank.com/ko-kr/e/오징어-게임"
+     }
+    ]
+   }
+  ],
+  "method": "모든 수치는 data/snapshots/2026-12-27.json · data/availability.json · data/dataset.json 원문에서 scripts/verify_findings.py 로 독립 재계산해 검증한다(불일치 0). 기준 주 GenRank.com 2026-53주 · AI 6곳 · OTT 정보 2026-12-31 확인."
+ }
+}

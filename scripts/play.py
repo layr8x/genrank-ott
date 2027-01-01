@@ -2,9 +2,10 @@
 """v15 — 「오늘의 놀이 · 내 기록」 순수 계산 (Python 정본 · SSR 렌더 포함)
 
 web/src/play.js 와 같은 규칙·같은 반올림. scripts/verify_play.py 가 둘을 교차 검산한다.
-  ① ⚔️ 10초 블라인드 배틀 — 내 OTT 풀에서 3판 짝(중복 없음) · AI 6곳 우위(GenRank 지수) · 일치율(동률 판 제외) · 오늘의 1편
-  ② ⏱ 내 본전 타이머 — 월 구독료 합 ÷ 이번 달 봤어요 편수 · 목표 게이지 · OTT별 본전 · 달 경계 히스토리
-  ③ 💰 누적 절약 · 주간 리포트 — 해지 확정 합산/취소 · WoW 내 찜·시청작 · 퀴즈 연속 주차
+  ① 10초 블라인드 배틀 — 내 OTT 풀에서 3판 짝(중복 없음) · AI 6곳 우위(GenRank 지수) · 일치율(동률 판 제외) · 오늘의 1편
+  ② 본전 타이머 — 월 구독료 합 ÷ 이번 달 봤어요 편수 · 목표 게이지 · OTT별 본전 · 달 경계 히스토리
+  ③ 누적 절약 · 주간 리포트 — 해지 확정 합산/취소 · WoW 내 찜·시청작 · 퀴즈 연속 주차
+  v16 — UI 이모지 0: 탭 아이콘은 단색 라인 SVG(ICONS · web/src/icons.jsx 와 같은 path).
 """
 from __future__ import annotations
 
@@ -177,6 +178,48 @@ def judge_battle(ds: dict, rounds, picks) -> dict:
             best = cnt[p]
             top = p
     return {"picks": list(picks), "rounds": [list(r) for r in rounds], "matched": matched, "comparable": comparable, "ties": ties, "rate": rate, "top": top}
+
+
+def _fmt1(v: float) -> str:
+    return str(int(v)) if float(v) == int(v) else f"{v:.1f}"
+
+
+def battle_diagnosis(ds: dict, picks) -> dict | None:
+    """v16 — 배틀 결과 → AI 편향 진단 (내 선택 3편 vs AI 1위 9편의 제작연도).
+    web/src/play.js battleDiagnosis 와 같은 규칙·같은 문장."""
+    if not picks:
+        return None
+    by_id = {w["id"]: w for w in ds.get("works") or []}
+    meta = ds.get("meta") or {}
+    ref_year = int(str(meta.get("week_start") or meta.get("edition_date") or "2026")[:4])
+    ys = [by_id[i]["year"] for i in picks if i in by_id and isinstance(by_id[i].get("year"), int)]
+    if not ys:
+        return None
+    top1 = [by_id[i] for i in (ds.get("top1_ids") or []) if i in by_id and isinstance(by_id[i].get("year"), int)]
+    if not top1:
+        return None
+    pick_avg_raw = sum(ys) / len(ys)
+    top_avg_raw = sum(w["year"] for w in top1) / len(top1)
+    pick_avg_year = round_half(pick_avg_raw * 10) / 10.0
+    top_avg_year = round_half(top_avg_raw * 10) / 10.0
+    pick_avg_age = round_half((ref_year - pick_avg_raw) * 10) / 10.0
+    top_avg_age = round_half((ref_year - top_avg_raw) * 10) / 10.0
+    diff = round_half((pick_avg_raw - top_avg_raw) * 10) / 10.0
+    recent = sum(1 for y in ys if y >= 2020)
+    recent_top1 = sum(1 for w in top1 if w["year"] >= 2020)
+    n = len(picks)
+    mine = f"내가 고른 {n}편 평균 {_fmt1(pick_avg_year)}년작({_fmt1(pick_avg_age)}년 전 · 2020년 이후 {recent}/{n}편)"
+    ai = f"AI 1위 {len(top1)}편 평균 {_fmt1(top_avg_year)}년작({_fmt1(top_avg_age)}년 전 · 2020년 이후 {recent_top1}/{len(top1)}편)"
+    if diff > 0:
+        text = f"{mine} — {ai}보다 {_fmt1(diff)}년 최신이에요."
+    elif diff < 0:
+        text = f"{mine} — {ai}보다 {_fmt1(-diff)}년 더 오래된 작품이에요."
+    else:
+        text = f"{mine} — {ai}와 같은 나이예요."
+    detail = f"AI 일치율은 내가 AI와 같은 쪽을 고른 비율, 이 진단은 내가 고른 편들이 AI의 구작 편향(1위 9편 평균 {_fmt1(top_avg_age)}년 전)에서 얼마나 벗어났는지를 보여 줘요."
+    return {"n": n, "nYear": len(ys), "pickAvgYear": pick_avg_year, "pickAvgAge": pick_avg_age, "topAvgYear": top_avg_year,
+            "topAvgAge": top_avg_age, "diff": diff, "recent": recent, "recentTop1": recent_top1, "topN": len(top1),
+            "refYear": ref_year, "text": text, "detail": detail}
 
 
 def update_battle(battle, judged: dict, now_iso: str = "") -> dict:
@@ -443,6 +486,7 @@ if __name__ == "__main__":
     print("pool(demo):", len(battle_pool_ids(d, st["otts"])), "seed:", initial_seed(d, st["otts"]))
     print("rounds:", battle_plan(d, st["otts"], initial_seed(d, st["otts"])))
     print("breakeven:", breakeven_model(d, p, st["otts"], default_watchlog("2027-01")))
+    print("diag:", battle_diagnosis(d, [r[0] for r in battle_plan(d, st["otts"], initial_seed(d, st["otts"]))])["text"])
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -458,6 +502,23 @@ def _fmt_score(x) -> str:
 
 def _dots(n: int) -> str:
     return " ".join("●" if i < n else "○" for i in range(3))
+
+
+# v16 — web/src/icons.jsx 와 같은 라인 아이콘 path (16×16 · stroke 1.5 · currentColor)
+ICONS = {
+    "battle": '<rect x="1.8" y="3.2" width="5.2" height="9.6" rx="1.1"/><rect x="9" y="3.2" width="5.2" height="9.6" rx="1.1"/><path d="M8 2.2v11.6" stroke-dasharray="1.4 1.7"/>',
+    "timer": '<circle cx="8" cy="9.1" r="5.1"/><path d="M8 9.1V6.3M8 2.1v1.9M6.1 2.1h3.8M12.4 5.2l1.1-1.1"/>',
+    "coins": '<ellipse cx="8" cy="4.1" rx="4.7" ry="2.2"/><path d="M3.3 4.1v3.7c0 1.2 2.1 2.2 4.7 2.2s4.7-1 4.7-2.2V4.1"/><path d="M3.3 7.8v3.7c0 1.2 2.1 2.2 4.7 2.2s4.7-1 4.7-2.2V7.8"/>',
+    "flame": '<path d="M8 14.2c2.7 0 4.5-1.9 4.5-4.4 0-2.6-2.2-4.1-3.3-6-.5 1.2-1 1.9-2 2.5-.3-1.3-.9-2.6-.9-4-1.4 1.7-2.8 3.7-2.8 7 0 2.9 1.8 4.9 4.5 4.9z"/><path d="M8 14.2c1.4 0 2.3-1 2.3-2.3 0-1.3-1.1-2.1-1.6-3.1-.3.8-.7 1.1-1.2 1.4-.4-.3-.7-.8-.8-1.3-.6.9-1 1.9-1 3 0 1.3.9 2.3 2.3 2.3z"/>',
+    "check": '<path d="M2.9 8.4l3.4 3.3L13.1 4.4"/>',
+    "retry": '<path d="M13.2 8a5.2 5.2 0 1 1-1.6-3.8"/><path d="M13.4 2.6v2.9h-2.9"/>',
+}
+
+
+def ico(name: str, size: int = 15) -> str:
+    sw = ' stroke-width="1.8"' if name == "check" else ""
+    return (f'<svg class="ico" viewBox="0 0 16 16" width="{size}" height="{size}" fill="none" stroke="currentColor" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"{sw} aria-hidden="true" focusable="false">{ICONS[name]}</svg>')
 
 
 def play_ssr(ds: dict, pricing: dict, st: dict | None = None) -> str:
@@ -550,6 +611,7 @@ def play_ssr(ds: dict, pricing: dict, st: dict | None = None) -> str:
         + f'<p class="todayplay__goaltext" data-play-goaltext>{_esc(tm["goalText"])}</p>'
         + ott_rows
         + f'<hr class="todayplay__rule"/><p class="todayplay__subk">내 OTT 작품 <b class="todayplay__subc">{len(wl)}편</b></p>'
+        + ('' if wl else '<p class="todayplay__note" data-play-empty="watch">고른 OTT가 없어요 — 위 OTT 칩에서 내 OTT를 고르면 여기에 떠요. <a class="todayplay__linkbtn" href="#top" data-play-goto-ott>내 OTT 고르기 ↑</a></p>')
         + f'<ul class="todayplay__wlist">{"".join(wrows)}</ul>'
     )
 
@@ -577,8 +639,8 @@ def play_ssr(ds: dict, pricing: dict, st: dict | None = None) -> str:
     )
 
     tabs = "".join(
-        f'<button type="button" role="tab" id="playTab-{k}" class="todayplay__tab{" is-on" if i == 0 else ""}" aria-selected="{"true" if i == 0 else "false"}" aria-controls="playPanel-{k}" tabindex="{"0" if i == 0 else "-1"}" data-play-tab="{k}">{lb}</button>'
-        for i, (k, lb) in enumerate((("battle", "⚔️ 10초 배틀"), ("timer", "⏱ 본전 타이머"), ("savings", "💰 누적 절약")))
+        f'<button type="button" role="tab" id="playTab-{k}" class="todayplay__tab{" is-on" if i == 0 else ""}" aria-selected="{"true" if i == 0 else "false"}" aria-controls="playPanel-{k}" tabindex="{"0" if i == 0 else "-1"}" data-play-tab="{k}">{ico(icon)}<span class="todayplay__tabl">{lb}</span></button>'
+        for i, (k, lb, icon) in enumerate((("battle", "10초 배틀", "battle"), ("timer", "본전 타이머", "timer"), ("savings", "누적 절약", "coins")))
     )
     panels = (
         f'<div class="todayplay__panel" role="tabpanel" id="playPanel-battle" aria-labelledby="playTab-battle" data-play-panel="battle"><div class="todayplay__paper todayplay__paper--battle">{battle_body}</div></div>'

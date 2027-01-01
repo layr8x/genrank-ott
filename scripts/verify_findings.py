@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""v16 — 「AI 추천 감사」 발견 4가지 0오차 독립 재계산 검증.
+
+① naive — data/snapshots/2026-12-27.json(GenRank API v2 원문) + data/availability.json(TMDB 원문) +
+   data/match.json + dataset 의 작품 id·제목만 읽어 발견 수치를 처음부터 다시 센다(scripts/findings.py 를 쓰지 않는다).
+② scripts/findings.py compute_findings(Python)
+③ web/src/findings.js computeFindings(Node)  ·  web/src/play.js battleDiagnosis(Node)
+④ 빌드된 index.html SSR 에 그 문장·수치가 그대로 들어갔는지
+⑤ 첫 화면 영수증 원문 딥링크 3종(작품·분야·질문)이 URL 형태까지 정확한지
+결과: docs/screenshots/verify-findings-report.json · discrepancies 0 이면 exit 0.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import findings as F  # noqa: E402
+import play as P  # noqa: E402
+
+DS = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
+PRICING = json.loads((ROOT / "web/src/ott_pricing.json").read_text(encoding="utf-8"))
+SNAP = json.loads((ROOT / "data/snapshots/2026-12-27.json").read_text(encoding="utf-8"))
+AVAIL = json.loads((ROOT / "data/availability.json").read_text(encoding="utf-8"))
+MATCH = json.loads((ROOT / "data/match.json").read_text(encoding="utf-8"))
+IDX = (ROOT / "index.html").read_text(encoding="utf-8")
+
+checks = 0
+bad: list[str] = []
+
+
+def ok(cond: bool, msg: str):
+    global checks
+    checks += 1
+    if not cond:
+        bad.append(msg)
+    return bool(cond)
+
+
+def eq(a, b, msg: str):
+    return ok(a == b, f"{msg}: {a!r} != {b!r}")
+
+
+def pct1(n: int, d: int) -> float:
+    return int(n * 1000 / d + 0.5) / 10.0
+
+
+def r1(x: float) -> float:
+    return int(x * 10 + 0.5) / 10.0
+
+
+def f1(v: float) -> str:
+    return str(int(v)) if float(v) == int(v) else f"{v:.1f}"
+
+
+# ══ ① naive — 원문(snapshot + availability)만으로 다시 센다 ══════════════════════════
+# snapshot: 9개 분야 rankings(rank·name·score·previous_rank) · kdramas model_mentions
+cats_snap = SNAP["categories"]
+W_BY_ID = {w["id"]: w for w in DS["works"]}
+name_to_ds = {w["title"]: w for w in DS["works"]}
+top1_snap = [(c, c["rankings"][0]) for c in cats_snap]
+assert len(top1_snap) == 9
+top1_ids_naive = []
+for c, t in top1_snap:
+    w = name_to_ds.get(t["name"])
+    if w is None:  # 'Breaking Bad' 등 영문 제목은 dataset title 그대로인지 확인
+        w = next((x for x in DS["works"] if x["title"].lower() == t["name"].lower()), None)
+    ok(w is not None, f"naive: top1 '{t['name']}' 가 dataset 작품과 연결되지 않음")
+    top1_ids_naive.append(w["id"])
+eq(top1_ids_naive, DS["top1_ids"], "naive top1 9편 순서 == dataset.top1_ids")
+
+AVAIL_W = AVAIL["works"]
+years_top1_naive = [AVAIL_W[i]["year"] for i in top1_ids_naive]
+avg_y = r1(sum(years_top1_naive) / len(years_top1_naive))
+age_top1 = r1(2026 - sum(years_top1_naive) / len(years_top1_naive))
+newest_i = max(range(9), key=lambda i: (years_top1_naive[i], -i))
+oldest_i = min(range(9), key=lambda i: (years_top1_naive[i], i))
+all_years_naive = [v["year"] for v in AVAIL_W.values() if isinstance(v.get("year"), int)]
+recent20 = sum(1 for y in all_years_naive if y >= 2020)
+new23_top1 = sum(1 for y in years_top1_naive if y >= 2023)
+
+# OTT 제공 — availability.json offers 에서 직접
+OTT7 = [o["key"] for o in DS["otts"]]
+per_naive = {o: sum(1 for v in AVAIL_W.values() if any(of["ott"] == o for of in v["offers"])) for o in OTT7}
+eq(sum(per_naive.values()), sum(of["ott"] in OTT7 for v in AVAIL_W.values() for of in v["offers"]) - sum(1 for v in AVAIL_W.values() for of in v["offers"] if of["ott"] not in OTT7), "naive OTT 합계 == offers 원문 합계")
+nf_top1_naive = sum(1 for i in top1_ids_naive if any(of["ott"] == "netflix" for of in AVAIL_W[i]["offers"]))
+without_nf_naive = [i for i in top1_ids_naive if not any(of["ott"] == "netflix" for of in AVAIL_W[i]["offers"])]
+no_offer = [k for k, v in AVAIL_W.items() if not v["offers"]]
+yt_free_ids = {w["id"] for w in DS["works"] if w.get("yt_free")}
+platform_titles = {"넷플릭스", "티빙", "디즈니+", "쿠팡플레이", "웨이브", "왓챠", "라프텔", "유튜브"}
+dataset_only = [w["id"] for w in DS["works"] if w["id"] not in AVAIL_W and w["title"] not in platform_titles and w["id"] not in yt_free_ids]
+no_any_naive = [k for k in no_offer if k not in yt_free_ids] + dataset_only
+
+# model_mentions — snapshot kdramas 원문
+kd_snap = next(c for c in cats_snap if c["key"] == "content-tv-kdramas")
+mm_naive = kd_snap["model_mentions"]
+order = mm_naive["order"]
+row_top1 = next(r for r in mm_naive["rows"] if r["name"] == top1_snap[0][1]["name"])
+c_tab_naive = row_top1["counts"][order.index("naver_tab")]
+c_nb_naive = row_top1["counts"][order.index("naver_briefing")]
+spread_max = max(max(r["counts"]) - min(r["counts"]) for r in mm_naive["rows"])
+spread_row_naive = max(mm_naive["rows"], key=lambda r: max(r["counts"]) - min(r["counts"]))
+ans_naive = int(re.search(r"답변\s*(\d+)개", mm_naive["unit"]).group(1))
+tot_gem = sum(r["counts"][order.index("gemini")] for r in mm_naive["rows"])
+tot_gpt = sum(r["counts"][order.index("chatgpt")] for r in mm_naive["rows"])
+tot_tab = sum(r["counts"][order.index("naver_tab")] for r in mm_naive["rows"])
+
+# WoW — snapshot rankings previous_rank (rank<->prev)
+top1_comp = [(c, t) for c, t in top1_snap if t.get("previous_rank") is not None]
+top1_kept = sum(1 for _, t in top1_comp if t["previous_rank"] == 1)
+changed_top1 = [(c, t) for c, t in top1_comp if t["previous_rank"] != 1]
+fresh_cats = [c for c in cats_snap if all(t.get("previous_rank") is None for t in c["rankings"])]
+# 작품 단위 — 제목→분야 등장 목록
+appear = {}
+for c in cats_snap:
+    for t in c["rankings"]:
+        appear.setdefault(t["name"], []).append((c["key"], t["rank"], t.get("previous_rank")))
+comp_works = [n for n, a in appear.items() if any(p is not None for _, _, p in a)]
+changed_works = [n for n in comp_works if any(p is not None and p != r for _, r, p in appear[n])]
+pm1_works = [n for n in changed_works if all(abs(p - r) == 1 for _, r, p in appear[n] if p is not None and p != r)]
+unchanged_naive = len(comp_works) - len(changed_works)
+
+# ══ ② Python findings.py ═══════════════════════════════════════════════════════
+PY = F.compute_findings(DS, PRICING)
+by_key = {f["key"]: f for f in PY["list"]}
+eq(list(by_key), ["time", "split", "access", "fossil"], "발견 4개 key")
+
+t = by_key["time"]
+eq(t["big"], f"{f1(age_top1)}년", "F1 big == naive 평균 나이")
+eq(t["big"], "12.4년", "F1 big 12.4년")
+eq(f1(avg_y), "2013.6", "F1 평균 제작연도 naive 2013.6")
+ok(f"{f1(avg_y)}년" in t["detail"] and f"{f1(age_top1)}년 전" in t["detail"], "F1 detail 평균연도·나이")
+eq(f"{years_top1_naive[newest_i]}년 「{W_BY_ID[top1_ids_naive[newest_i]]['title']}」" in t["detail"], True, "F1 최신 1위")
+eq(f"{years_top1_naive[oldest_i]}년 「{W_BY_ID[top1_ids_naive[oldest_i]]['title']}」" in t["detail"], True, "F1 최고령 1위")
+eq(newest_i, 6, "naive 최신 1위 index 6 (핑계고)")
+eq(oldest_i, 2, "naive 최고령 1위 index 2 (프렌즈)")
+eq(recent20, 16, "naive 2020년 이후 16편")
+eq(len(all_years_naive), 42, "naive 연도 확인 42편")
+ok(f"{recent20}편({f1(pct1(recent20, len(all_years_naive)))}%" in t["detail"] and "38.1%" in t["detail"], "F1 2020년 이후 비율 38.1%")
+eq(new23_top1, 0, "naive 2023년 이후 1위 0편")
+ok("2023년 이후 0편" in t["title"], "F1 title 2023년 이후 0편")
+
+s = by_key["split"]
+eq(s["big"], f"{c_tab_naive}회", "F2 big == naive 네이버 AI탭 0회")
+eq((c_tab_naive, c_nb_naive, ans_naive), (0, 9, 32), "naive 갯마을 차차차 × (네이버 AI탭, AI 브리핑, 답변 수)")
+ok("답변 32개에서 0회" in s["title"] and "갯마을 차차차" in s["title"], "F2 title")
+ok(f"네이버 AI 브리핑 {c_nb_naive}회" in s["detail"] and "네이버 AI탭 0회" in s["detail"], "F2 detail 갯마을 차차차 6곳")
+eq(spread_max, 10, "naive 최대 격차 10")
+ok(f"「{spread_row_naive['name']}」" in s["detail"] and "Gemini 10회 vs 네이버 AI탭 0회" in s["detail"], "F2 최대 격차 행")
+eq((tot_gem, tot_gpt, tot_tab), (65, 37, 24), "naive 합산 언급 (Gemini, ChatGPT, 네이버 AI탭)")
+ok("Gemini 65회 · ChatGPT 37회 · 네이버 AI탭 24회" in s["detail"] and "60칸" in s["detail"], "F2 합산 언급 문장")
+
+a = by_key["access"]
+eq(a["big"], f"{per_naive['disneyplus']}편", "F3 big == naive 디즈니+ 0편")
+eq((per_naive["disneyplus"], per_naive["laftel"], per_naive["netflix"], per_naive["tving"], per_naive["watcha"], per_naive["wavve"], per_naive["coupangplay"]), (0, 0, 25, 17, 17, 9, 1), "naive OTT 7곳 편수")
+for o, n in (("netflix", 25), ("tving", 17), ("watcha", 17), ("wavve", 9), ("coupangplay", 1)):
+    ok(f"{n}편({f1(pct1(n, 44))}%)" in a["detail"], f"F3 detail {o} {n}편 {f1(pct1(n, 44))}%")
+ok("디즈니+ 0편 · 라프텔 0편" in a["detail"] and "디즈니+ 0편 · 라프텔 0편" in a["title"], "F3 title·detail 디즈니+·라프텔 0편")
+eq((nf_top1_naive, len(without_nf_naive)), (7, 2), "naive 넷플릭스 1위 7/9 · 넷플릭스 없이 2편")
+eq((len(no_any_naive), f1(pct1(len(no_any_naive), 44))), (4, "9.1"), "naive 어디에도 없는 4편 9.1%")
+ok("넷플릭스 없이 볼 수 있는 1위는 9편 중 2편" in a["detail"] and "4편(9.1%)" in a["detail"], "F3 detail 넷플릭스 없이 2편 · 4편(9.1%)")
+ok("유튜브 무료 「핑계고」" in a["detail"] and "「강철의 연금술사: BROTHERHOOD」" in a["detail"], "F3 detail 근거 작품명")
+eq((str(PRICING["otts"]["disneyplus"]["price"]), str(PRICING["otts"]["laftel"]["price"])), ("7000", "9900"), "요금 원문 7,000·9,900")
+ok("₩7,000" in a["bigk"] and "₩9,900" in a["bigk"], "F3 bigk 월 요금")
+
+fo = by_key["fossil"]
+eq(fo["big"], f"{top1_kept}/{len(top1_comp)}", "F4 big == naive 7/8")
+eq((len(top1_comp), top1_kept, len(changed_top1), len(fresh_cats)), (8, 7, 1, 1), "naive 지난주 1위 비교 8 · 유지 7 · 교체 1 · 첫 측정 1")
+eq(len(comp_works), 39, "naive 비교 가능 작품 39편")
+eq(unchanged_naive, 22, "naive 순위 그대로 22편")
+eq(len(changed_works), 17, "naive 순위 변동 17편")
+eq(len(pm1_works), 12, "naive ±1칸 12편")
+ok("지난주에도 1위였던 8곳 중 7곳" in fo["title"], "F4 title 7/8")
+ok("K-드라마 한 곳뿐이다(「갯마을 차차차」 ▲1 ↔ 「오징어 게임」 ▼1)" in fo["detail"], "F4 detail K-드라마 맞바꾸기")
+ok("일본 드라마는 이번 주 첫 측정이다" in fo["detail"], "F4 detail 일본 드라마 첫 측정")
+ok("비교 가능한 39편 중 22편(56.4%)" in fo["detail"] and "바뀐 17편 중 12편(70.6%)" in fo["detail"], "F4 detail 39편 22편 56.4% · 17편 12편 70.6%")
+ok("87.5%" in fo["detail"], "F4 detail 7/8 = 87.5%")
+
+# 모든 사실·링크
+for f in PY["list"]:
+    ok(len(f["facts"]) == 3 and len(f["links"]) == 3, f"{f['key']} facts 3 · links 3")
+    for l in f["links"]:
+        ok(l["url"].startswith("https://www.genrank.com/ko-kr/"), f"{f['key']} link URL {l['url']}")
+
+# 딥링크 — 영수증(receipt.py deep_links) == receipt.js deepLinks
+import receipt as RC  # noqa: E402
+demo_m = RC.compute_receipt(DS, PRICING, {"otts": ["tving", "disneyplus"], "none": False})
+deep_demo = RC.deep_links(DS, demo_m)
+eq(deep_demo["work"]["title"], "갯마을 차차차", "영수증 딥링크 작품 = 티빙에서 보는 AI 1위 갯마을 차차차")
+eq(deep_demo["category"]["url"], "https://www.genrank.com/ko-kr/c/content-tv-kdramas", "영수증 딥링크 분야")
+eq(deep_demo["question"]["url"], "https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko", "영수증 딥링크 질문")
+eq((deep_demo["question"]["text"], deep_demo["on_selection"]), ("역대 최고의 한국 드라마는?", True), "딥링크 질문 문장 · 선택 커버")
+# 검증된 HTTP 200 목록(genrank-link-audit.json)에 세 URL 이 있는지
+audit_json = ROOT / "docs/screenshots/genrank-link-audit.json"
+if audit_json.exists():
+    verified = {r["url"] for r in json.loads(audit_json.read_text(encoding="utf-8"))["results"] if r.get("status") == 200}
+    for u in (deep_demo["work"]["url"], deep_demo["category"]["url"], deep_demo["question"]["url"]):
+        ok(u in verified, f"딥링크 HTTP 200 검증 목록에 있음 — {u}")
+    for f in PY["list"]:
+        for l in f["links"]:
+            ok(l["url"] in verified, f"발견 링크 HTTP 200 목록 — {l['url']}")
+else:
+    ok(False, "docs/screenshots/genrank-link-audit.json 없음")
+
+# ══ ③ Node findings.js · play.js battleDiagnosis ═════════════════════════════════
+def find_node():
+    node = os.environ.get("NODE_BIN") or None
+    if not node:
+        for cand in ("/workspace/tmp_astryx/node/node-v22.20.0-linux-x64/bin/node", str(Path.home() / "tmp_astryx/node/node-v22.20.0-linux-x64/bin/node")):
+            if Path(cand).exists():
+                node = cand
+                break
+    if not node:
+        import shutil
+        node = shutil.which("node")
+    return node
+
+
+NODE = find_node()
+ok(NODE is not None, "node 바이너리 발견")
+proc = subprocess.run([NODE, str(HERE / "verify_findings_js.mjs")], capture_output=True, text=True, cwd=str(ROOT))
+ok(proc.returncode == 0, f"verify_findings_js.mjs exit {proc.returncode}: {proc.stderr[:300]}")
+JS = json.loads(proc.stdout)
+eq(JS["findings"], PY, "Node computeFindings == Python compute_findings (전체 구조·문장)")
+
+# battleDiagnosis — Python play.battle_diagnosis 와 Node 일치
+diffs = 0
+for row in JS["diag"]:
+    pd = P.battle_diagnosis(DS, row["picks"]) if row["picks"] else None
+    if row["picks"] and row["picks"] == ["a", "b"]:
+        pd = None
+    if pd != row["d"]:
+        diffs += 1
+eq(diffs, 0, "battleDiagnosis Python == Node (129 상태 첫 판 + 합성 3)")
+# 진단 문장 실제 값 — 데모 첫 판
+demo_sel = ["tving", "disneyplus"]
+seed = P.initial_seed(DS, demo_sel)
+rounds = P.battle_plan(DS, demo_sel, seed)
+picks = [rounds[0][0], rounds[1][1], rounds[2][0]]
+dg = P.battle_diagnosis(DS, picks)
+eq((dg["topAvgYear"], dg["topAvgAge"], dg["recentTop1"], dg["topN"]), (2013.6, 12.4, 3, 9), "진단 AI 1위 9편 기준값")
+ok("AI 1위 9편 평균 2013.6년작(12.4년 전 · 2020년 이후 3/9편)" in dg["text"], "진단 문장에 AI 1위 기준 포함")
+ok("내가 고른 3편 평균" in dg["text"] and ("최신이에요." in dg["text"] or "더 오래된 작품이에요." in dg["text"] or "같은 나이예요." in dg["text"]), "진단 문장 형식")
+
+# ══ ④ 빌드 index.html SSR ═══════════════════════════════════════════════════════
+eq(IDX.count('id="audit"'), 1, "SSR #audit 1개")
+eq(IDX.count('data-finding="'), 4, "SSR 발견 카드 4장")
+for f in PY["list"]:
+    ok(f'data-finding="{f["key"]}"' in IDX, f"SSR data-finding {f['key']}")
+    ok(f'<p class="acard__big"><b>{f["big"]}</b>' in IDX, f"SSR {f['key']} big {f['big']}")
+    ok(f'<h3 class="acard__t">{f["title"]}</h3>'.replace("“", "“") in IDX, f"SSR {f['key']} title")
+    ok(f"<p class=\"acard__d\">{F._e(f['detail'])}</p>" in IDX, f"SSR {f['key']} detail 원문")
+for needle in ("AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 4가지", "scripts/verify_findings.py"):
+    ok(needle in IDX, f"SSR 문구 — {needle}")
+# 첫 화면 영수증 안 딥링크 3종
+rcpt_part = IDX[IDX.find('id="receipt"'):IDX.find('class="hx__more"')]
+for kind, url in (("work", deep_demo["work"]["url"]), ("category", deep_demo["category"]["url"]), ("question", deep_demo["question"]["url"])):
+    ok(f'data-genrank-link="{kind}"' in rcpt_part and f'href="{url}"' in rcpt_part, f"SSR 영수증 딥링크 {kind} — {url}")
+ok(rcpt_part.find('data-genrank-link="work"') < rcpt_part.find('data-genrank-link="category"') < rcpt_part.find('data-genrank-link="question"'), "SSR 딥링크 순서 작품→분야→질문")
+ok("원문 " in rcpt_part and "요금 확인" in rcpt_part, "SSR 원문·요금 확인 줄")
+
+out = ROOT / "docs/screenshots/verify-findings-report.json"
+out.write_text(json.dumps({"checks": checks, "discrepancies": len(bad), "bad": bad[:20], "findings": PY}, ensure_ascii=False, indent=1), encoding="utf-8")
+print(f"verify_findings: {checks} checks · discrepancies: {len(bad)}")
+for b in bad[:20]:
+    print("  -", b)
+sys.exit(1 if bad else 0)

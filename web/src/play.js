@@ -1,5 +1,5 @@
 /* v15 — 「오늘의 놀이 · 내 기록」 순수 계산 (React·Node 공용, 의존성 0)
-   ① ⚔️ 10초 블라인드 배틀 · ② ⏱ 내 본전 타이머 · ③ 💰 누적 절약 · 주간 리포트
+   ① 10초 블라인드 배틀 · ② 내 본전 타이머 · ③ 누적 절약 · 주간 리포트
    scripts/play.py 와 같은 규칙·같은 반올림. scripts/verify_play.py 가 둘을 교차 검산한다.
    저장은 이 기기의 localStorage 에만(로그인 0) — 차단(프라이빗 모드)이면 메모리 폴백. 서버 0. 가짜 데이터 0. */
 
@@ -191,6 +191,42 @@ export function judgeBattle(ds, rounds, picks) {
     }
   }
   return {picks: picks.slice(), rounds: rounds.map((r) => r.slice()), matched, comparable, ties, rate, top};
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v16 — 배틀 결과 → AI 편향 진단 (내 선택 3편 vs AI 1위 9편의 제작연도)
+   scripts/play.py battle_diagnosis 와 같은 규칙·같은 문장. verify_findings.py 가 교차 검산한다.
+   ══════════════════════════════════════════════════════════════════════════ */
+const fmt1 = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
+export function battleDiagnosis(ds, picks) {
+  if (!Array.isArray(picks) || picks.length === 0) return null;
+  const byId = {};
+  (ds.works || []).forEach((w) => (byId[w.id] = w));
+  const refYear = parseInt(String((ds.meta && (ds.meta.week_start || ds.meta.edition_date)) || '2026').slice(0, 4), 10);
+  const ys = picks.map((id) => (byId[id] ? byId[id].year : null)).filter((y) => typeof y === 'number');
+  if (ys.length === 0) return null;
+  const top1 = (ds.top1_ids || []).map((i) => byId[i]).filter((w) => w && typeof w.year === 'number');
+  if (top1.length === 0) return null;
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const pickAvgRaw = sum(ys) / ys.length;
+  const topAvgRaw = sum(top1.map((w) => w.year)) / top1.length;
+  const pickAvgYear = Math.floor(pickAvgRaw * 10 + 0.5) / 10;
+  const topAvgYear = Math.floor(topAvgRaw * 10 + 0.5) / 10;
+  const pickAvgAge = Math.floor((refYear - pickAvgRaw) * 10 + 0.5) / 10;
+  const topAvgAge = Math.floor((refYear - topAvgRaw) * 10 + 0.5) / 10;
+  const diff = Math.floor((pickAvgRaw - topAvgRaw) * 10 + 0.5) / 10;
+  const recent = ys.filter((y) => y >= 2020).length;
+  const recentTop1 = top1.filter((w) => w.year >= 2020).length;
+  const n = picks.length;
+  const mine = `내가 고른 ${n}편 평균 ${fmt1(pickAvgYear)}년작(${fmt1(pickAvgAge)}년 전 · 2020년 이후 ${recent}/${n}편)`;
+  const ai = `AI 1위 ${top1.length}편 평균 ${fmt1(topAvgYear)}년작(${fmt1(topAvgAge)}년 전 · 2020년 이후 ${recentTop1}/${top1.length}편)`;
+  let text;
+  if (diff > 0) text = `${mine} — ${ai}보다 ${fmt1(diff)}년 최신이에요.`;
+  else if (diff < 0) text = `${mine} — ${ai}보다 ${fmt1(-diff)}년 더 오래된 작품이에요.`;
+  else text = `${mine} — ${ai}와 같은 나이예요.`;
+  const detail = `AI 일치율은 내가 AI와 같은 쪽을 고른 비율, 이 진단은 내가 고른 편들이 AI의 구작 편향(1위 9편 평균 ${fmt1(topAvgAge)}년 전)에서 얼마나 벗어났는지를 보여 줘요.`;
+  return {n, nYear: ys.length, pickAvgYear, pickAvgAge, topAvgYear, topAvgAge, diff, recent, recentTop1, topN: top1.length, refYear, text, detail};
 }
 
 export function updateBattle(battle, judged, nowIso) {

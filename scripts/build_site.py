@@ -91,6 +91,7 @@ _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
 from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr, won
 from play import play_ssr
+from findings import compute_findings, findings_html
 from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
@@ -413,6 +414,7 @@ def topbar(rel: str) -> str:
         '<nav class="nav__links" aria-label="주요">'
         f'<a href="{rel}index.html#list">1위 {len(TOP1)}편</a>'
         f'<a href="{rel}index.html#allworks">전체 {len(WORKS)}편</a>'
+        f'<a href="{rel}index.html#audit">AI 감사</a>'
         f'<a href="{rel}index.html#insights">사각지대</a>'
         f'<a href="{rel}index.html#taste">AI 비교</a>'
         f'<a href="{rel}index.html#data">출처</a>'
@@ -1578,6 +1580,7 @@ def build_home():
         '</div>'
         + rcpt_ssr
         + pareto_ssr
+        + findings_html(compute_findings(DATA, OTT_PRICING))
         + '</div></section>\n'
     )
 
@@ -1665,6 +1668,7 @@ def build_home():
         + appendix_ssr(proof, bias, weekly, source)
         + '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>' + "\n"
         + "</main>\n"
+        + '<div id="freshHost"></div>' + "\n"
         + footer("")
         + '<noscript><div class="wrap"><p class="note">OTT 고르기와 필터는 JavaScript가 켜져 있을 때 동작해요. '
         "OTT별 페이지(" + " · ".join(f'<a href="ott/{esc(o["key"])}/index.html">{esc(o["name"])}</a>' for o in OTTS) + ")는 스크립트 없이도 열려요.</p></div></noscript>\n"

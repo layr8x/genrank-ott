@@ -133,7 +133,7 @@ export function compareSnapshot(prev, m) {
     prev && typeof prev === 'object' && ['monthly', 'waste_yearly', 'covered', 'core'].every((k) => prev[k] !== undefined && prev[k] !== null);
   if (!okPrev) {
     const detail = '조합을 바꾸면 지난 판정과 비교해 드려요';
-    return {kind: 'first', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+    return {kind: 'first', detail, text: `이 브라우저에 저장됨 · ${detail}`};
   }
   const same =
     Number(prev.monthly) === cur.monthly && Number(prev.waste_yearly) === cur.waste_yearly &&
@@ -141,12 +141,38 @@ export function compareSnapshot(prev, m) {
   if (same) {
     const extra = m.mode === 'selected' ? ` · ${cur.covered}편` : '';
     const detail = `지난번과 같은 판정 — ${cur.core}${extra}`;
-    return {kind: 'same', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+    return {kind: 'same', detail, text: `이 브라우저에 저장됨 · ${detail}`};
   }
   const detail = String(prev.core) === cur.core
     ? `지난번 ${prev.core} (커버 ${Number(prev.covered)}편) → 지금 ${cur.covered}편`
     : `지난번 ${prev.core} → 지금 ${cur.core}`;
-  return {kind: 'diff', detail, text: `✓ 이 브라우저에 저장됨 · ${detail}`};
+  return {kind: 'diff', detail, text: `이 브라우저에 저장됨 · ${detail}`};
+}
+
+/* v16 — 영수증 근거 GenRank.com 원문 딥링크 3종 (작품 · 분야 · 질문). scripts/receipt.py deep_links 와 같은 규칙. */
+export const ALLTIME_QUESTION = {
+  slug: 'korean-dramas-all-time-ko',
+  text: '역대 최고의 한국 드라마는?',
+  url: 'https://www.genrank.com/ko-kr/q/korean-dramas-all-time-ko',
+};
+
+export function deepLinks(ds, m) {
+  const byId = {};
+  (ds.works || []).forEach((w) => (byId[w.id] = w));
+  const top1 = (ds.top1_ids || []).map((i) => byId[i]).filter(Boolean);
+  if (!top1.length) return null;
+  const sel = ((m && m.otts) || []).slice();
+  const covered = m && m.mode === 'selected' ? top1.filter((w) => (w.ott_keys || []).some((k) => sel.indexOf(k) >= 0)) : [];
+  const w = covered.length ? covered[0] : top1[0];
+  const p = w.primary || (w.appearances && w.appearances[0]) || {};
+  const cat = {key: p.category || '', label: p.category_label || '', url: p.genrank_url || ''};
+  const q = cat.key === 'content-tv-kdramas' ? ALLTIME_QUESTION : null;
+  return {
+    work: {id: w.id, title: w.title, url: w.genrank_url || p.genrank_url || ''},
+    category: cat,
+    question: q,
+    on_selection: covered.length > 0,
+  };
 }
 
 export function isFree(w) {
@@ -305,7 +331,7 @@ export function computeReceipt(ds, pricing, st) {
   const sw = computeSwap(result, comboTable(ds, pricing), names, keys, top1FreeAll, top1.length, works.length);
   result.swap = sw.swap;
   result.pareto_optimal = sw.pareto_optimal;
-  result.pareto_text = sw.pareto_optimal ? '동일 예산 최강 조합 ✓' : '';
+  result.pareto_text = sw.pareto_optimal ? '동일 예산 최강 조합' : '';
   result.pareto = sw.pareto;
   result.swap_apply_label = SWAP_APPLY_LABEL;
   result.save_first = sw.save_first;

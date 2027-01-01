@@ -4,7 +4,7 @@ import {ToggleButton, ToggleButtonGroup} from '@astryxdesign/core/ToggleButton';
 import {OTT_KEY_STORE, makeIndex} from './logic.js';
 import {OttMark} from './Logos.jsx';
 import {
-  computeReceipt, computeCancelSim, compareSnapshot, snapshotOf,
+  computeReceipt, computeCancelSim, compareSnapshot, snapshotOf, deepLinks,
   won, SWAP_APPLY_LABEL, GENRANK_SOURCE_URL, REFRESH_LABEL, RECEIPT_KICKER,
   cancelTargets, receiptText, defaultCheckDate, normalizeCheckDate, icsContent, icsFilename,
   CANCEL_CHECKLIST, CANCEL_LINKS, CHECK_KEY_STORE, CANCEL_STATE_KEY,
@@ -12,6 +12,8 @@ import {
   ddayInfo, cancelSummary,
 } from './receipt.js';
 import PRICING from './ott_pricing.json';
+import {IconCheck} from './icons.jsx';
+import AuditApp from './AuditApp.jsx';
 import {useStore, effective, initState, select, toggleSim, resetSim, applySim} from './store.js';
 
 /* v13.2 — 직전 저장 판정 스냅샷(localStorage gr-ott:last_receipt). 월 요금·연 낭비액·커버 수·요약만 남긴다. */
@@ -109,7 +111,7 @@ function StatusBand({demo, cmp, wow, dday, ddaySaved}) {
         </p>
       ) : (
         <p className="rcpt__saved" data-rcpt-saved data-cmp={c.kind}>
-          <b className="rcpt__savedk">✓ 이 브라우저에 저장됨</b> <span data-saved-cmp>{c.detail}</span>
+          <b className="rcpt__savedk"><IconCheck size={13} /> 이 브라우저에 저장됨</b> <span data-saved-cmp>{c.detail}</span>
         </p>
       )}
       <WoWRow w={wow} dday={dday} ddaySaved={ddaySaved} />
@@ -588,8 +590,31 @@ function CompareStrip({swap}) {
   );
 }
 
+/* ── v16 GenRank.com 원문 딥링크 3종 — 작품 · 분야 · 질문 (scripts/receipt.py deeplinks_html 과 같은 DOM) ── */
+function DeepLinks({deep}) {
+  return (
+    <>
+      {' '}· 원문{' '}
+      <a className="rcpt__deep" href={deep.work.url} target="_blank" rel="noopener noreferrer" data-genrank-link="work">
+        「{deep.work.title}」 <span aria-hidden="true">↗</span>
+      </a>{' '}·{' '}
+      <a className="rcpt__deep" href={deep.category.url} target="_blank" rel="noopener noreferrer" data-genrank-link="category">
+        {deep.category.label} 분야 <span aria-hidden="true">↗</span>
+      </a>
+      {deep.question ? (
+        <>
+          {' '}·{' '}
+          <a className="rcpt__deep" href={deep.question.url} target="_blank" rel="noopener noreferrer" data-genrank-link="question">
+            질문 «{deep.question.text}» <span aria-hidden="true">↗</span>
+          </a>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /* ── v13 시그니처 — 내 OTT 해지 영수증 (scripts/receipt.py receipt_html 과 같은 DOM·클래스) ── */
-function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply, tools, dday, ddaySaved}) {
+function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimToggle, onSimReset, onSimApply, onSwapApply, tools, dday, ddaySaved, deep}) {
   const checked = pricing.checked_at || m.checked_at || '';
   const basis = pricing.basis || m.basis || '';
   const footnote = pricing.footnote || m.footnote || '';
@@ -613,7 +638,8 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
     <footer className="rcpt__foot">
       <div className="rcpt__bars" aria-hidden="true" />
       <p className="rcpt__src">
-        출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a> · 요금 확인 <span className="nw">{checked}</span> · {basis}
+        출처: <a className="rcpt__srclink" href={GENRANK_SOURCE_URL} target="_blank" rel="noopener noreferrer" data-genrank-link="rankings">GenRank.com {m.week_label} <span className="rcpt__srcarr" aria-hidden="true">↗</span></a>
+        {deep ? <DeepLinks deep={deep} /> : null} · 요금 확인 <span className="nw">{checked}</span>
       </p>
       {m.mode !== 'empty' || tools ? (
         <div className={'rcpt__acts' + (tools ? ' rcpt__acts--pair' : '')}>
@@ -837,6 +863,7 @@ export default function HeroApp({ds}) {
 
   const rcpt = useMemo(() => computeReceipt(ds, PRICING, st), [ds, st]);
   const sim = useMemo(() => computeCancelSim(ds, PRICING, st, store.sim), [ds, st, store.sim]);
+  const deep = useMemo(() => deepLinks(ds, rcpt), [ds, rcpt]);
 
   /* 실제 선택(demo=false)일 때만 localStorage·?ott= 에 저장한다. 예시 미리보기는 저장하지 않는다. */
   useEffect(() => {
@@ -1029,11 +1056,14 @@ export default function HeroApp({ds}) {
           tools={toolsNode}
           dday={cancelSum.dday}
           ddaySaved={cancelSum.saved_date}
+          deep={deep}
         />
         <div className="hx__more">
           <ParetoStrip m={rcpt} onApply={onParetoApply} />
           {!sim && rcpt.mode === 'selected' && rcpt.swap ? <CompareStrip swap={rcpt.swap} /> : null}
         </div>
+        <AuditApp ds={ds} />
+
       </div>
     </section>
   );

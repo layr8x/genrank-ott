@@ -282,7 +282,7 @@ def naive_swap(st, m, combos):
     }]
     for s in _naive_frontier(combos):
         steps.append(dict(s, current=set(s["keys"]) == cur))
-    return swap, pareto_optimal, ("동일 예산 최강 조합 ✓" if pareto_optimal else ""), steps, save_first
+    return swap, pareto_optimal, ("동일 예산 최강 조합" if pareto_optimal else ""), steps, save_first
 
 
 def _naive_frontier(combos):
@@ -434,16 +434,16 @@ def naive_cmp(prev, m):
     cur = naive_snapshot(m)
     if not isinstance(prev, dict) or any(k not in prev for k in ("monthly", "waste_yearly", "covered", "core")):
         d = "조합을 바꾸면 지난 판정과 비교해 드려요"
-        return {"kind": "first", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
+        return {"kind": "first", "detail": d, "text": f"이 브라우저에 저장됨 · {d}"}
     if int(prev["monthly"]) == cur["monthly"] and int(prev["waste_yearly"]) == cur["waste_yearly"] and int(prev["covered"]) == cur["covered"] and str(prev["core"]) == cur["core"]:
         extra = f" · {cur['covered']}편" if m["mode"] == "selected" else ""
         d = f"지난번과 같은 판정 — {cur['core']}{extra}"
-        return {"kind": "same", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
+        return {"kind": "same", "detail": d, "text": f"이 브라우저에 저장됨 · {d}"}
     if str(prev["core"]) == cur["core"]:
         d = f"지난번 {prev['core']} (커버 {int(prev['covered'])}편) → 지금 {cur['covered']}편"
     else:
         d = f"지난번 {prev['core']} → 지금 {cur['core']}"
-    return {"kind": "diff", "detail": d, "text": f"✓ 이 브라우저에 저장됨 · {d}"}
+    return {"kind": "diff", "detail": d, "text": f"이 브라우저에 저장됨 · {d}"}
 
 
 def main() -> int:
@@ -543,7 +543,7 @@ def main() -> int:
             ok(m["pareto_optimal"] is False and m["pareto_text"] == "", f"{tag} · swap 있으면 pareto_optimal False")
         if m["pareto_optimal"]:
             pareto_count += 1
-            ok(m["swap"] is None and m["pareto_text"] == "동일 예산 최강 조합 ✓", f"{tag} · 파레토 최적 표시")
+            ok(m["swap"] is None and m["pareto_text"] == "동일 예산 최강 조합", f"{tag} · 파레토 최적 표시")
             ok(m["mode"] == "selected", f"{tag} · 파레토 최적은 선택 상태에서만")
         if m["mode"] == "selected":
             ok(isinstance(m["pareto"], list) and len(m["pareto"]) >= 2, f"{tag} · 파레토 단계 누락")
@@ -611,7 +611,7 @@ def main() -> int:
             cmp_pairs += 1
             cmp_kinds[got["kind"]] = cmp_kinds.get(got["kind"], 0) + 1
             ok(got == exp, f"cmp[{i}→{j}] {got!r} != {exp!r}")
-            ok(got["text"].startswith("✓ 이 브라우저에 저장됨 · ") and "  " not in got["text"], f"cmp[{i}→{j}] 문장 — {got['text']}")
+            ok(got["text"].startswith("이 브라우저에 저장됨 · ") and "  " not in got["text"], f"cmp[{i}→{j}] 문장 — {got['text']}")
     ok(cmp_pairs == 129 * 129, f"v13.2 비교 쌍 수 {cmp_pairs} != 16641")
     ok(rc.compare_snapshot(None, py_models[0])["kind"] == "first" and "지난 판정과 비교" in rc.compare_snapshot(None, py_models[0])["text"], "prev 없음 = 첫 저장 안내")
     ok(rc.compare_snapshot({"broken": 1}, py_models[0])["kind"] == "first", "깨진 스냅샷 = 첫 저장 안내")
@@ -627,7 +627,7 @@ def main() -> int:
     ok(fx_td["swap"] is not None and fx_td["swap"]["to_keys"] == ["netflix"] and fx_td["swap"]["save_yearly"] == 66000 and fx_td["swap"]["add_covered"] == 8 and fx_td["swap"]["add_top1"] == 4, f"fixture 티빙+디즈니+ → 넷플릭스 연 ₩66,000 · +8편 — {fx_td['swap']}")
     ok(fx_td["swap"]["text"] == "티빙+디즈니+ → 넷플릭스 · 연 ₩66,000 절약 · +8편 · AI 1위 +4편", f"fixture 티빙+디즈니+ 문장 — {fx_td['swap']['text']}")
     fx_n = _m(["netflix"])
-    ok(fx_n["swap"] is None and fx_n["pareto_optimal"] is True and fx_n["pareto_text"] == "동일 예산 최강 조합 ✓", "fixture 넷플릭스 단독 = 파레토 최적")
+    ok(fx_n["swap"] is None and fx_n["pareto_optimal"] is True and fx_n["pareto_text"] == "동일 예산 최강 조합", "fixture 넷플릭스 단독 = 파레토 최적")
     ok(_m(["tving"])["pareto_optimal"] is True and _m(["netflix", "tving"])["pareto_optimal"] is True, "fixture 티빙·넷플릭스+티빙 = 파레토 최적")
     fx_w = _m(["wavve"])
     ok(fx_w["swap"]["to_keys"] == ["tving"] and fx_w["swap"]["save_yearly"] == 0 and fx_w["swap"]["save_text"] == "요금 그대로" and fx_w["swap"]["add_text"] == "+8편", f"fixture 웨이브 → 티빙 요금 그대로 +8편 — {fx_w['swap']}")
@@ -1231,7 +1231,7 @@ def main() -> int:
     ok(">이번 주 내 OTT 변동:</span> <b class=\"rcpt__wowc tabular\">4편 순위 이동</b>" in status_demo and "<b class=\"rcpt__wowv rcpt__wowv--up\" aria-hidden=\"true\">▲</b> 지구마불 세계여행 <b class=\"rcpt__wowd tabular\">+2</b>" in status_demo, "v13.2 SSR 띠 — 「이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2」")
     ok('data-rcpt-refresh' in status_demo and "↻ 매주 월요일 06:00 자동 갱신" in status_demo, "v13.2 SSR 띠 — 자동 갱신 문구")
     st_first = rc.status_html(m_td, demo=False)
-    ok('data-save="first"' in st_first and 'data-rcpt-saved data-cmp="first"' in st_first and "✓ 이 브라우저에 저장됨" in st_first and "조합을 바꾸면 지난 판정과 비교해 드려요" in st_first, "v13.2 SSR 저장 상태 — 첫 저장 안내")
+    ok('data-save="first"' in st_first and 'data-rcpt-saved data-cmp="first"' in st_first and "이 브라우저에 저장됨" in st_first and "조합을 바꾸면 지난 판정과 비교해 드려요" in st_first, "v13.2 SSR 저장 상태 — 첫 저장 안내")
     st_diff = rc.status_html(fx_td, demo=False, cmp=rc.compare_snapshot(m_td["snapshot"], fx_n))
     ok('data-save="diff"' in st_diff and 'data-saved-cmp>지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적<' in st_diff, f"v13.2 SSR 저장 비교 — 지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적")
     st_same = rc.status_html(fx_td, demo=False, cmp=rc.compare_snapshot(m_td["snapshot"], m_td))
@@ -1260,7 +1260,7 @@ def main() -> int:
     ok("data-swap-apply>이 조합 적용하기<" in h_swap, "SSR [이 조합 적용하기] 버튼")
     ok("data-rcpt-pareto-ok" not in h_swap, "SSR 교체 처방 있으면 파레토 최적 ✓ 없음")
     h_ok = rc.receipt_html(fx_n)
-    ok("data-rcpt-pareto-ok" in h_ok and "동일 예산 최강 조합 ✓" in h_ok and "data-rcpt-swap" not in h_ok, "SSR 파레토 최적 「동일 예산 최강 조합 ✓」")
+    ok("data-rcpt-pareto-ok" in h_ok and "동일 예산 최강 조합" in h_ok and "data-rcpt-swap" not in h_ok, "SSR 파레토 최적 「동일 예산 최강 조합」")
     h_dp = rc.receipt_html(fx_d)
     ok("data-swap-save>연 ₩18,000 절약<" in h_dp and "data-swap-add>+17편<" in h_dp and "data-swap-route>디즈니+ → 티빙<" in h_dp, "SSR 디즈니+ → 티빙 연 ₩18,000 절약 · +17편")
     p_td = rc.pareto_html(fx_td)

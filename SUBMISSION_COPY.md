@@ -1,19 +1,28 @@
-# 《내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v13.2 · 2027-01-01)
+# 《내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터》 — GenRank.com 개발·영상 공모전 2027 제출 문안 (v13.3 · 2027-01-01)
 
 > **붙여넣을 곳** https://www.genrank.com/ko-kr/contest → 개발 트랙 → 작품 제출
 > **기준 데이터** GenRank.com 한국어 지수 **2026-53주** (에디션 2026-12-27, 방법론 v7.3) — GenRank API v2 스냅샷(2026-12-31 확인, `meta.confirmed_at 2026-12-31T00:19:06+09:00`) + TMDB/JustWatch 국내(KR) OTT 제공 정보(2026-12-31 확인) + OTT 공식 최저 유료 요금(2027-01-01 확인)
 > **제출 마감** 2027-01-11(월) 23:59 · 결과 발표 2027-01-19(화) · 인기상 집계 2027-01-15(금) 18:00
 
-## v13.2 현황 (2027-01-01 · 커밋 `5b2fffb`)
+## v13.3 현황 (2027-01-01 · 커밋 `5273b00`)
 
-- **커밋**: `5b2fffb1d11e036c5d84bbdf8d92b13df054dbf7` (short `5b2fffb`, 이전 `9b1edb8` = v13.1 문서) — https://github.com/layr8x/genrank-ott/commit/5b2fffb1d11e036c5d84bbdf8d92b13df054dbf7
-- **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP 200** — 배포 후 `curl -sI` 확인)
-- **불변**: `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경** (`data/`·`.github/` 61개 파일 md5 동일) · 사진 저장/공유 PNG 버튼 **0건**
-- **검증**: `verify_receipt.py` **192,792 checks · discrepancies 0** (129개 상태 + 해지 시뮬 2,059조합 + 교체 처방·파레토 127조합 + **내 OTT 변동 129상태 + 저장 스냅샷 비교 16,641쌍** Python·독립 naive·Node(receipt.js) 삼중 검산) · `verify_insights.py` **57/0** · `verify_viral.py` **46/0** · `audit_v13.py` **330/330**(6해상도 넘침 0 · JS 오류 0 · 저장/비교·내 OTT 변동 클릭·해지 절약 우선·파레토 라벨·시뮬 중복 숨김·첫 화면 폴드) · `verify_genrank_links.py` **86/86 HTTP 200** · `web/ npm run build` + `python3 scripts/build_site.py` 성공(HTML 70쪽 · sitemap 70)
-- **시연 영상**: v13.2 60초 영상은 **아직 촬영·업로드하지 않음**(사용자 지시 — 배포·검증·캡처 보고 후 승인 대기). 이전 공개 영상은 v8 데모 https://youtu.be/U5lJH3uP2yw (v8 UI 기준, oEmbed HTTP 200). 새 v13.2 영상 링크가 나오면 이 자리에 반영한다.
-- **제출**: `genrank.com/ko-kr/contest` 는 **아직 제출하지 않음**(v13.2 배포·검증·캡처 보고 후 사용자 승인 대기).
+- **커밋**: `5273b00323b3c6c2212a87d009e34ba074600b45` (short `5273b00`, 이전 `eef35e5` = v13.2 저장 비교 띠 띄어쓰기) — https://github.com/layr8x/genrank-ott/commit/5273b00323b3c6c2212a87d009e34ba074600b45
+- **라이브**: https://layr8x.github.io/genrank-ott/ (**HTTP/2 200** · `last-modified 2027-01-01 07:07:04 GMT` · GitHub Actions `Deploy GitHub Pages` run **53104677891** `success` · 라이브 콘솔 오류 0 · 실패 요청 0)
+- **불변**: `data/*.json` · `.github/workflows/weekly_refresh.yml` **0줄 변경** (`git status --porcelain data .github` 빈 출력 · `data/dataset.json` md5 `c8ae28da…` · `weekly_refresh.yml` md5 `139ccf11…` 동일) · 사진 저장/공유 PNG 버튼 **0건**
+- **검증**: `verify_receipt.py` **192,800 checks · discrepancies 0** (129개 상태 + 해지 시뮬 2,059조합 + 교체 처방·파레토 127조합 + 내 OTT 변동 129상태 + 저장 스냅샷 비교 16,641쌍 + v13.3 WoW 전체 변동 16편·대표 이동 3작품 — Python·독립 naive·Node(receipt.js) 삼중 검산) · `verify_insights.py` **57/0** · `verify_viral.py` **61/0** (전체 변동 목록 16편 naive 100% 일치 · Python↔Node 전체 JSON 동일 · SSR) · `audit_v13.py` **464/464** (6해상도 넘침 0 · JS 오류 0 · 지구마불 행 자동 펼침·강조·화면 안 · 1280×800/1024×768/320×720 첫 화면 폴드 · 모바일 자동 갱신 · 부록 아이보리 톤·WCAG AA 미달 0 · 금액 자간 전수) · `web/ npm run build` + `python3 scripts/build_site.py` 성공(HTML 70쪽 · sitemap 70)
+- **시연 영상**: v13.3 60초 영상은 **아직 촬영·업로드하지 않음**(사용자 지시 — 제출·영상 보류). 이전 공개 영상은 v8 데모 https://youtu.be/U5lJH3uP2yw (v8 UI 기준).
+- **제출**: `genrank.com/ko-kr/contest` 는 **아직 제출하지 않음**(사용자 지시 — 승인 전 제출 금지).
 
-### v13.2 핵심 변경 (v9 공식 감점 3가지 + v13.1 미세 흠 전부 해결)
+### v13.3 핵심 변경 (남은 흠 4건 + 금액 자간 전수 수리)
+
+1. **① 「지구마불 세계여행」 WoW 행 강조 누락 해결** — 영수증 「이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2」의 대표 이동 작품이 WoW TOP3 밖(전체 상승 4번째)이라 클릭해도 강조할 행이 없었다. 부록 WoW 보드에 **「전체 변동 목록」**(접힘 `<details data-wow-all>` · 상승 9편 · 하락 7편 = **16편** · TOP3 밖 변동작까지 전부)을 추가하고, 띠 클릭 시 **자동 펼침 → 해당 행으로 스크롤 → 지속 강조 `is-jump`(금색 테두리 #8A5A00 · 호박색 배경 #F6E3AE) + 깜빡임 `is-flash`**. 지구마불 세계여행 = 리얼리티 TV · 지난주 7위 → 이번 주 5위 · ▲ 2 (실측 그대로, 수치 꾸밈 0). TOP3(`data-wow` 상승 3 · 하락 3)는 그대로 — 전체 목록 행은 `data-wow-all-row`·`data-dir` 로 분리. `viral.py`·`viral.js` 에 `all_ups`·`all_downs`, SSR `wow_ssr`·React `WowBoard`·`enhance.js initReceiptWow` 동기화.
+2. **② 중간·초소형 해상도 폴드 대응** — **1280×800**(영수증 bottom 718 · 파레토 알약 750 ≤ 800) · **1024×768**(713 · 745 ≤ 768) · **320×720**(709 ≤ 720 · 알약은 폴드 아래 721~751)에서 **영수증 전체(헤드라인·3칸 스트립·품목·합계·처방·교체 처방·바코드·출처·복사 버튼·각주)가 첫 화면 폴드 안**에 들어오고, **폴드 선이 영수증 안 어떤 요소도 가로지르지 않는다**(가로지름 0). 미디어 쿼리: 낮은 데스크톱 `(min-width:768px) and (max-height:860px)` · 초소형·짧은 화면 `(max-width:360px) and (max-height:740px)`. **1440×900 은 v13.2 와 동일한 y(영수증 834 · 알약 871)** · **390×844 는 영수증 797 · 알약 836 ≤ 844** 로 기존 폴드 유지.
+3. **③ 변동 있을 때 모바일 「↻ 매주 월요일 06:00 자동 갱신」 상시 표시** — 변동 4편 상태에서 숨기던 `display:none` 규칙을 없애고, 모바일에서 변동 문장 아래 **자기 줄의 8px 배지**로 항상 보인다(390×844·320×720 — 줄바꿈·넘침·겹침 0, 영수증 폭 안).
+4. **④ 부록 4탭 안쪽 톤을 영수증 톤과 통일** — 부록을 펼치면(`#appendix.is-open`) 배경이 상단 영수증과 같은 **아이보리 감열지 #F3EFE6**(미세 그레인), 글자 **잉크 #141416**, 카드 #FBF8F1 + 잉크 헤어라인, 강조 **금색 #8A5A00** · 경고 #B3261E · 성공 #14603A. Astryx 토큰(`--color-*`·`--surface-*`·`--hairline`·`--heat-*`)까지 `#appendix.is-open [data-astryx-theme]` 에서 재지정해 **순위 그리드(1위 9편·전체 44편·하나만 더)·AI 편향 표·히트맵·질문 보드·반전 퀴즈·WoW·데이터 출처 Q&A** 전부 같은 종이 위에 인쇄된 감각으로 통일(히트맵 램프도 아이보리용 4단 #EFE3C6→#C1913F). **4탭 모든 텍스트 WCAG AA(4.5:1 · 큰 글씨 3:1) 미달 0건**을 audit 이 전수 검사. 부록 외 다른 페이지(서브페이지) 스타일 변경 0 — 모든 규칙이 `#appendix` 스코프.
+5. **⑤ 금액(₩) 자간 전수 수리** — 금액이 찍히는 모든 셀렉터에서 음수 letter-spacing 을 제거하고 **양수 자간(0.01~0.03em) + tabular-nums** 로 통일. 실측(1440×900 computed): 헤드라인 `₩84,000` **−0.060em(−2.78px) → +0.030em(+1.39px)** · `연`/`낭비` −0.020/−0.035em → +0.012em · 3칸 스트립 `₩735` −0.035em → +0.020em · 품목 월 요금 `₩5,500` −0.010em → +0.020em(+ `/월` 2px 간격) · 합계 `₩12,500`/`₩150,000` −0.020em → +0.020em · 처방 문장 letter-spacing 0 → +0.012em · 교체 처방 `연 ₩66,000 절약` −0.010em → +0.012em · 해지 시뮬 `₩84,000` −0.050em → +0.030em · `월 ₩5,500 · 연 ₩66,000` −0.005em → +0.012em · 파레토 단계 `₩5,500~₩25,900` −0.010em → +0.020em · 해지 절약 우선 −0.010em → +0.012em · 저장 비교 줄 0 → +0.015em(word-spacing 0.20em) · 모바일·320 모두 한 줄 유지·넘침 0. 부록 숫자(이번 주 한눈에 12.4년·16편·2027-01-01 −0.030em → +0.020em · 반전 퀴즈 답 27.6년 전 −0.040em → +0.020em · WoW 순위/변동 · 편향 표 % · 히트맵 +0.015em)도 양수화. 실측표 `docs/screenshots/v133-amount-metrics-before.json` / `-after.json`, 200% 확대 크롭 `docs/screenshots/v133-amount-zoom-before-*.png` / `-after-*.png` (21쌍).
+6. **v13.2 유지** — 저장 상태·지난주 대비 변동 띠(예시 미리보기 저장 안 함 · 실제 선택 `gr-ott:last_receipt` 비교) · 원클릭 해지 시뮬레이터 · 127조합 교체 처방 · 파레토 6단계 · 해지 절약 우선 · 부록 4탭 · 정체성 「OTT 구독 해지·교체 영수증 시뮬레이터」 · 정적 HTML 70쪽.
+
+### v13.2 핵심 변경 (v13.3 에서도 유지 — 회귀 없음)
 
 1. **`+3.3` 사용자와 문제 — 「저장 항목·새 주 결과로 다시 올 이유」 정면 해결: 영수증 머리 「저장 상태 & 지난주 대비 변동」 띠** — `scripts/receipt.py status_html` · `web/src/HeroApp.jsx StatusBand`. 영수증 헤더 바로 아래 2줄 띠.
    - **내 구독 저장 상태** — 실제 선택(`demo=false`)이면 **`✓ 이 브라우저에 저장됨`** + 직전 판정 스냅샷 `localStorage gr-ott:last_receipt`(월 요금·연 낭비액·커버 수·요약)과 비교한 1줄. 조합을 바꾸면 **`지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적`**, 재방문하면 **`지난번과 같은 판정 — 연 ₩0 최적 · 17편`**, 같은 요약이지만 커버가 바뀌면 `지난번 연 ₩0 최적 (커버 17편) → 지금 33편`. 첫 실제 선택에는 `조합을 바꾸면 지난 판정과 비교해 드려요`. 첫 방문 예시는 **`예시 미리보기 · 저장 안 함`**(localStorage 0바이트).
@@ -27,7 +36,7 @@
    - **폴드 수납 유지** — 저장·변동 띠(+15px)·교체 처방·해지 절약 우선이 들어와도 **1440×900 · 390×844 첫 화면 폴드 안에 영수증 전체 + 파레토 알약**이 들어온다(영수증 bottom 834 · 알약 871 ≤ 900 / 모바일 bottom 784 · 알약 823 ≤ 844 · 부록 top 904/848 로 폴드 아래). 모바일 fine 각주는 8.5px 유지. 모바일에서는 변동이 있을 때 띠의 `↻ 매주 월요일 06:00 자동 갱신`을 숨겨 1줄 유지(0편일 때는 그 문구가 본문).
    - **`GenRank.com` 근거 링크 재확인** — 영수증 출처 `GenRank.com 2026-53주 ↗` = `https://www.genrank.com/ko-kr`, 2027-01-01 HTTP 200(`verify_genrank_links.py` 86/86 HTTP 200 · `/ko-kr` 195 refs).
 
-### v13.1 유지 기능 (회귀 없음 — audit_v13 330/330)
+### v13.1 유지 기능 (회귀 없음 — audit_v13 464/464)
 
 - **127조합 자동 교체 처방** — `디즈니+ → 티빙`(연 ₩18,000 절약 · +17편 · AI 1위 +3편) · `티빙+디즈니+ → 넷플릭스`(연 ₩66,000 절약 · +8편 · AI 1위 +4편) · `왓챠 → 넷플릭스`(연 ₩10,800 절약 · +8편 · AI 1위 +3편) · `웨이브 → 티빙`(요금 그대로 · +8편 · AI 1위 +1편) + **[이 조합 적용하기]** 1탭. 파레토 최적 5개(넷플릭스·티빙·넷플릭스+티빙·넷플릭스+티빙+웨이브·넷플릭스+티빙+웨이브+왓챠)는 **`동일 예산 최강 조합 ✓`**.
 - **원클릭 해지 시뮬레이터** — [해지해 보기] → **연 ₩84,000 절약 · 잃는 AI 1위 0편 · 17편 → 17편 (변화 없음) · 해지 후 월 ₩5,500 · 연 ₩66,000**(디즈니+) / **잃는 AI 1위 7편 — 갯마을 차차차 · Breaking Bad 외 5편 · 25편 → 0편 (-25편)**(넷플릭스) + [원래대로]·[이 조합으로 확정].
@@ -51,15 +60,15 @@
 **짧은 버전 (30자 안팎)**
 > 내 OTT 해지 영수증 — AI 6곳 1위 9편, 내 OTT에서 몇 편 보나?
 
-## 3. 제출 폼에 입력할 값 (v13.2)
+## 3. 제출 폼에 입력할 값 (v13.3)
 
 | 필드 | 입력 값 |
 |---|---|
 | 작품 이름 | `내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터` |
-| GitHub 커밋 주소 | `https://github.com/layr8x/genrank-ott/commit/5b2fffb1d11e036c5d84bbdf8d92b13df054dbf7` (v13.2 기능 커밋 — 문서 갱신 커밋이 뒤에 붙으면 그 최신 커밋으로 대체 가능) |
+| GitHub 커밋 주소 | `https://github.com/layr8x/genrank-ott/commit/5273b00323b3c6c2212a87d009e34ba074600b45` (v13.3 기능 커밋 — 문서 갱신 커밋이 뒤에 붙으면 그 최신 커밋으로 대체 가능) |
 | 배포 주소 | `https://layr8x.github.io/genrank-ott/` |
-| 시연 영상 | `https://youtu.be/U5lJH3uP2yw` (v8 기존 영상) — **v13.2 새 영상은 미촬영 · 링크 확정 후 교체** |
-| 설명 (≤2,000자) | `docs/demo/_form_desc.txt` — **1,995 / 2,000자** (v13.2 문안) |
+| 시연 영상 | `https://youtu.be/U5lJH3uP2yw` (v8 기존 영상) — **v13.3 새 영상은 미촬영(사용자 지시로 보류) · 링크 확정 후 교체** |
+| 설명 (≤2,000자) | `docs/demo/_form_desc.txt` — **1,996 / 2,000자** (v13.3 문안) |
 | AI 도구·자료 (≤500자) | `docs/demo/_form_tools.txt` — **498 / 500자** |
 
 `_form_desc.txt` 요지: 첫 화면 영수증 · 저장 상태·지난주 대비 변동 띠(「✓ 이 브라우저에 저장됨 · 지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적」 · 「이번 주 내 OTT 변동: 4편 순위 이동 · ▲ 지구마불 세계여행 +2」 · 0편이면 「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」) · [해지해 보기] 원클릭 해지 시뮬 · [교체 처방] 127조합 전수 실측 + 전체 7곳 「해지 절약 우선」 · 파레토 최적 조합 6단계(무료 AI 1위 1편 vs 전체 N/44편) · 부록 「판정 근거 데이터 (심사·검증용 원본)」 4탭 · GenRank.com API 경로 · 실행·검증 수치.
@@ -87,21 +96,24 @@ git clone https://github.com/layr8x/genrank-ott.git && cd genrank-ott
 python3 -m http.server 8000          # http://localhost:8000 — 사이트 자체는 의존성 0
 npm --prefix web run build           # (Node) React+Astryx 번들 → assets/bundle/
 python3 scripts/build_site.py        # dataset.json → HTML 70쪽 + og/*.png + sitemap
-python3 scripts/verify_receipt.py    # 192,792 checks · 0 — 영수증 129상태 + 해지 시뮬 2,059조합 + 교체 처방·파레토 127조합 + 내 OTT 변동 129상태 + 저장 비교 16,641쌍 삼중 검산
+python3 scripts/verify_receipt.py    # 192,800 checks · 0 — 영수증 129상태 + 해지 시뮬 2,059조합 + 교체 처방·파레토 127조합 + 내 OTT 변동 129상태 + 저장 비교 16,641쌍 + WoW 전체 변동 16편 삼중 검산
 python3 scripts/verify_insights.py   # 57 checks · 0
-python3 scripts/verify_viral.py      # 46 checks · 0
-python3 scripts/audit_v13.py         # 330/330 — 6해상도 넘침 0 · 저장/비교·내 OTT 변동 클릭·해지 절약 우선·파레토 라벨·시뮬 중복 숨김·폴드 (playwright)
+python3 scripts/verify_viral.py      # 61 checks · 0 — 반전 퀴즈·WoW 전체 변동 목록 16편 Python↔JS
+python3 scripts/audit_v13.py         # 464/464 — 6해상도 넘침 0 · 지구마불 행 강조 · 1280×800/1024×768/320×720 폴드 · 모바일 자동 갱신 · 부록 아이보리 톤·WCAG AA · 금액 자간 전수 (playwright)
+python3 scripts/measure_amounts.py --tag after  # 금액 자간 실측표+200% 크롭
 curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → HTTP/2 200
 ```
 
-## 6. 캡처 (`docs/screenshots/`, v13.2 재촬영 · `read_file` 육안 검수)
+## 6. 캡처 (`docs/screenshots/`, v13.3 라이브 재촬영 · `read_file` 육안 검수)
 
-- 첫 화면: `home-desktop.png`(1440×900) · `mobile-receipt.png`(390×844 @2x) · `v13-first-mobile-360.png`(360×800 @2x)
+- **v13.3 라이브 캡처**: `v133-first-1440.png`(1440×900) · `v133-first-1280.png`(1280×800) · `v133-first-1024.png`(1024×768) · `v133-first-320.png`(320×720) · `v133-first-390.png`(390×844 · 변동 4편 · 모바일 자동 갱신) · `v133-wow-jump.png`(띠 클릭 → 전체 변동 목록 펼침 · 「지구마불 세계여행」 7→5 +2 행 강조) · `v133-appendix-proof.png`(부록 순위) · `v133-appendix-bias.png`(AI 편향) · `v133-appendix-weekly.png`(WoW) · `v133-appendix-source.png`(출처) · `v133-appendix-weekly-mobile.png`
+- **v13.3 금액 자간 200% 크롭**: `v133-amount-zoom-before-*.png` / `v133-amount-zoom-after-*.png` (hero · status · strip · items · totals-rx · sim · pareto · savefirst · m-hero · m-strip · m-totals · m-swap · s-hero · s-strip · s-totals · s-swap · appx-wow · appx-wsum · appx-quiz · appx-bias · appx-source) + 실측표 `v133-amount-metrics-before.json` · `v133-amount-metrics-after.json`
+- 이전 첫 화면: `home-desktop.png`(1440×900) · `mobile-receipt.png`(390×844 @2x) · `v13-first-mobile-360.png`(360×800 @2x)
 - **저장 상태·지난주 대비 내 OTT 변동 띠**: `v132-saved-compare.png`(티빙+디즈니+ → 디즈니+ 끄기 → 「지난번 연 ₩84,000 낭비 → 지금 연 ₩0 최적」) · `v132-mobile-saved.png`(모바일 같은 상태) · `v132-wow-zero.png`(쿠팡플레이 단독 → 「이번 주 내 OTT 변동 0편 · 매주 월요일 06:00 자동 갱신」) · `v132-wow-jump.png`(띠 클릭 → 부록 주간 #wow · 「슈츠」 강조)
 - **v13.1 미세 흠 청소**: `v132-savefirst-all7.png`(전체 7곳 「해지 절약 우선」) · `v131-pareto-open-desktop.png` / `v131-pareto-open-mobile.png`(파레토 라벨 — 무료 AI 1위 1편 vs 전체 N/44편) · `v132-sim-pareto-hidden.png`(해지 시뮬 중 파레토 ✓·교체 처방 숨김)
 - **부록 「판정 근거 데이터 (심사·검증용 원본)」**: `v132-appendix-head.png` · `v132-appendix-labels.png` · `v13-appendix-proof-desktop.png` · `v13-appendix-bias-desktop.png` · `v13-appendix-weekly-desktop.png` · `v13-appendix-source-desktop.png` · `v13-appendix-proof-mobile.png` · `v13-appendix-weekly-mobile.png` · `v13-drawer-genrank.png`
 - 교체 처방·해지 시뮬·영수증 상태: `v131-swap-applied-netflix.png` · `v13-sim-disney-desktop.png` · `v13-sim-disney-mobile.png` · `v13-sim-netflix-desktop.png` · `v13-applied-tving.png` · `receipt-disney-waste.png` · `receipt-tving-disney.png` · `receipt-all7.png` · `v13-none.png` · `receipt-empty.png` · `mobile-receipt-disney.png` · `mobile-receipt-all7.png`
-- 감사 리포트: `docs/screenshots/audit-v13-report.json` (version `v13.2` · 330/330) · `docs/screenshots/genrank-link-audit.json` (86/86 HTTP 200)
+- 감사 리포트: `docs/screenshots/audit-v13-report.json` (version `v13.3` · 464/464) · `docs/screenshots/genrank-link-audit.json` (86/86 HTTP 200 — v13.2 때 측정)
 
 ## 7. 제출 이력·점수 (실측 기록)
 
@@ -109,5 +121,6 @@ curl -sI https://layr8x.github.io/genrank-ott/ | head -1   # 배포 확인 → H
 - 2026-12-31 17:52 v9 재제출(오타 패치) → 53.6/80 (v9 기준 항목: 독창성 1.5 · 데이터의 새 쓰임 4.7 · 사용자와 문제 6.7 · 핵심 기능 9.7 · 디자인 7.3 · 검색 노출 10.0 · GenRank.com 연결 9.2 · 안정성 4.5)
 - v13(2027-01-01 03:43 · 커밋 `7318a47`) 배포 — 미제출
 - v13.1(2027-01-01 · 커밋 `2e3affe`) 배포 — 미제출(사용자 지시로 제출·영상 보류)
-- **v13.2(2027-01-01 · 커밋 `5b2fffb`) 배포 — 미제출(사용자 지시로 제출·영상 보류)**
+- v13.2(2027-01-01 · 커밋 `5b2fffb`) 배포 — 미제출(사용자 지시로 제출·영상 보류)
+- **v13.3(2027-01-01 · 커밋 `5273b00` · Actions 53104677891 success · HTTP/2 200) 배포 — 미제출(사용자 지시로 제출·영상 보류)**
 - 이전 버전(v10 · v9 · v8)의 긴 문안·기록은 git 히스토리(`git show 9b1edb8:SUBMISSION_COPY.md`)에 그대로 남아 있다.

@@ -1,8 +1,8 @@
 {
  "version": "v14.0",
- "generated_at": "2027-01-01T19:52:12+0900",
- "passed": 695,
- "total": 695,
+ "generated_at": "2027-01-01T20:38:48+0900",
+ "passed": 699,
+ "total": 699,
  "failed": [],
  "results": [
   {
@@ -328,7 +328,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
+   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·1440×900",
@@ -338,7 +338,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
+   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·1440×900",
@@ -508,7 +508,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
+   "msg": "v13.2 title 정체성 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·390×844",
@@ -518,7 +518,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편 · GenRank.com 2026년 53주차'"
+   "msg": "title·meta description 에 「AI 6곳」 — '내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터'"
   },
   {
    "group": "B·390×844",
@@ -2388,7 +2388,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": ".ics DTSTAMP UTC 형식 — 20270101T105104Z"
+   "msg": ".ics DTSTAMP UTC 형식 — 20270101T113741Z"
   },
   {
    "group": "H2·도구펼침",
@@ -3183,7 +3183,27 @@
   {
    "group": "I10·GenRank링크SEO",
    "ok": true,
-   "msg": "SEO 메타 — <title>내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편"
+   "msg": "v14.1 JSON-LD name·description·image — 내 OTT 해지 영수증 기준 통일 · image https://layr8x.github.io/genrank-ott/og/home.png?v=14"
+  },
+  {
+   "group": "I10·GenRank링크SEO",
+   "ok": true,
+   "msg": "SEO 메타 — <title>내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title"
+  },
+  {
+   "group": "I10·GenRank링크SEO",
+   "ok": true,
+   "msg": "SEO 메타 — property=\"og:title\" content=\"내 OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비"
+  },
+  {
+   "group": "I10·GenRank링크SEO",
+   "ok": true,
+   "msg": "SEO 메타 — property=\"og:image\" content=\"https://layr8x.github.io/genran"
+  },
+  {
+   "group": "I10·GenRank링크SEO",
+   "ok": true,
+   "msg": "SEO 메타 — name=\"twitter:image\" content=\"https://layr8x.github.io/genra"
   },
   {
    "group": "I10·GenRank링크SEO",
@@ -3378,12 +3398,12 @@
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR <title> — 정체성(OTT 구독 해지·교체 영수증 시뮬레이터) + AI 6곳 1위 9편"
+   "msg": "SSR <title> — 내 OTT 해지 영수증 + AI 6곳 추천 × 내 OTT 7곳 + 낭비·교체 시뮬레이터"
   },
   {
    "group": "E·정적",
    "ok": true,
-   "msg": "SSR meta description — 정체성 + AI 6곳"
+   "msg": "SSR meta description — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳 + 해지 시뮬레이터·중복 구독(겹침)·교체 비교"
   },
   {
    "group": "E·정적",

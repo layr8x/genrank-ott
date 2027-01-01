@@ -22,13 +22,14 @@ import hashlib
 import html
 import io
 import json
+import random
 import re
 import shutil
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "data/dataset.json").read_text(encoding="utf-8"))
@@ -51,6 +52,10 @@ SITE = DATA["site"]
 # v8 — 서비스명 전면 교체 (data/ 는 건드리지 않고 사이트 문구만 새 이름으로)
 SITE_NAME = "내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터"
 SITE_SHORT = "내 OTT 해지 영수증"
+# v14.1 — 링크 미리보기(OG/Twitter)·검색 제목·설명을 v14.0 감열지 영수증 콘셉트로 통일.
+# og:image URL 에 버전 쿼리를 붙여 카카오톡·디스코드·X 의 옛 미리보기 캐시를 무효화한다.
+OG_VERSION = "14"
+TITLE_HOME_OG = "내 OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"
 META = DATA["meta"]
 OTTS = DATA["otts"]
 PROVIDERS = DATA["providers"]
@@ -84,7 +89,7 @@ BACKDROPS = sum(1 for w in WORKS if w.get("backdrop"))
 import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
-from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr
+from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr, won
 from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
@@ -351,9 +356,10 @@ def default_counts():
 # 공통 조각
 # ─────────────────────────────────────────────────────────────
 
-def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict | None = None, extra_head: str = "") -> str:
+def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict | None = None, extra_head: str = "", og_title: str | None = None) -> str:
     canonical = f"{PUBLIC_ORIGIN}/{path}"
-    og_url = f"{PUBLIC_ORIGIN}/og/{og}.png"
+    og_url = f"{PUBLIC_ORIGIN}/og/{og}.png?v={OG_VERSION}"
+    og_t = og_title or page_title
     ld = ""
     if jsonld:
         ld = '<script type="application/ld+json">' + json.dumps(jsonld, ensure_ascii=False) + "</script>\n"
@@ -369,7 +375,7 @@ def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict 
         '<meta name="color-scheme" content="dark">\n'
         '<meta property="og:type" content="website">\n'
         f'<meta property="og:site_name" content="{esc(SITE_NAME)}">\n'
-        f'<meta property="og:title" content="{esc(page_title)}">\n'
+        f'<meta property="og:title" content="{esc(og_t)}">\n'
         f'<meta property="og:description" content="{esc(desc)}">\n'
         f'<meta property="og:url" content="{esc(canonical)}">\n'
         f'<meta property="og:image" content="{esc(og_url)}">\n'
@@ -377,7 +383,7 @@ def head(page_title: str, desc: str, rel: str, path: str, og: str, jsonld: dict 
         '<meta property="og:image:height" content="630">\n'
         '<meta property="og:locale" content="ko_KR">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
-        f'<meta name="twitter:title" content="{esc(page_title)}">\n'
+        f'<meta name="twitter:title" content="{esc(og_t)}">\n'
         f'<meta name="twitter:description" content="{esc(desc)}">\n'
         f'<meta name="twitter:image" content="{esc(og_url)}">\n'
         f'<link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">\n'
@@ -1513,16 +1519,21 @@ def build_home():
     watch, free, miss = default_counts()
     hh = hero_hook()
     yt_n = len(STATS.get("top1_yt_free") or [])
-    title = f"내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 {len(TOP1)}편 · GenRank.com {week_human()}"
+    title = f"내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT {len(OTTS)}곳 낭비·교체 시뮬레이터"
     desc = (
-        "내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터. AI 6곳이 1위로 뽑은 그거, 내 OTT에 있나? 내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 요금·편당 구독료·연 낭비액이 바로 찍히고, "
-        "「해지해 보기」를 누르면 연 얼마를 아끼고 AI 1위 몇 편을 잃는지 그 자리에서 시뮬레이션해 줘요. "
-        f"교체 처방·파레토 최적 조합·지난주 대비 내 OTT 순위 변동·저장 판정 비교까지. AI 6곳이 1위로 꼽은 드라마·애니·예능 {len(TOP1)}편이 내 OTT에 있는지, 봤어요·찜, 못 봄 대안 추천까지. GenRank.com 한국어 지수 "
-        f"{WEEK} 기준이에요."
+        f"내 OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT {len(OTTS)}곳. "
+        "내가 쓰는 OTT를 고르면 감열지 영수증에 월 요금·연 낭비액·편당 가격이 바로 찍히고, "
+        "해지 시뮬레이터·중복 구독(겹침)·교체 비교로 연 얼마를 아끼고 AI 6곳 1위 "
+        f"{len(TOP1)}편 중 몇 편을 잃는지 그 자리에서 계산해 줘요. "
+        "교체 처방·파레토 최적 조합·해지 실행 도구까지 한 화면에. "
+        f"GenRank.com 한국어 지수 {WEEK} 기준이에요."
     )
     ld = {
         "@context": "https://schema.org", "@type": "ItemList",
-        "name": f"AI 6곳이 1위로 뽑은 작품 {len(TOP1)}편 ({WEEK})",
+        "name": title,
+        "description": desc,
+        "url": f"{PUBLIC_ORIGIN}/index.html",
+        "image": f"{PUBLIC_ORIGIN}/og/home.png?v={OG_VERSION}",
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": w["title"], "url": f"{PUBLIC_ORIGIN}/w/{w['id']}/"} for i, w in enumerate(TOP1)],
     }
 
@@ -1657,7 +1668,7 @@ def build_home():
         "OTT별 페이지(" + " · ".join(f'<a href="ott/{esc(o["key"])}/index.html">{esc(o["name"])}</a>' for o in OTTS) + ")는 스크립트 없이도 열려요.</p></div></noscript>\n"
         + script_tags("", dataset=DATA, app=True)
     )
-    doc = head(title, desc, "", "index.html", "home", jsonld=ld, extra_head='<link rel="stylesheet" href="assets/bundle/genrank.css">\n') + '<body class="page page--home" data-page="home">\n' + body + "</body>\n</html>\n"
+    doc = head(title, desc, "", "index.html", "home", jsonld=ld, extra_head='<link rel="stylesheet" href="assets/bundle/genrank.css">\n', og_title=TITLE_HOME_OG) + '<body class="page page--home" data-page="home">\n' + body + "</body>\n</html>\n"
     write(ROOT / "index.html", doc)
 
 def _backdrop_of(w):
@@ -2178,12 +2189,7 @@ def make_og(name: str, kicker: str, headline: str, sub: str, posters: list[tuple
 
     mk = _brand_mark_png(26)
     im.paste(mk, (M, 38), mk)
-    f_w1 = og_font(600, 20)
-    f_w2 = og_font(500, 20)
-    w1 = d.textlength("1위인데,", font=f_w1)
-    sp = d.textlength(" ", font=f_w1)
-    d.text((M + 34, 50), "1위인데,", font=f_w1, fill=C["ink"], anchor="lm")
-    d.text((M + 34 + w1 + sp, 50), "못 봅니다", font=f_w2, fill=C["ink2"], anchor="lm")
+    d.text((M + 34, 50), "OTT 해지 영수증", font=og_font(600, 20), fill=C["ink"], anchor="lm")
     d.text((R, 50), f"GenRank.com {WEEK}", font=og_font(500, 15), fill=C["muted"], anchor="rm")
     d.line([M, 78, R, 78], fill=C["line"], width=1)
 
@@ -2232,15 +2238,222 @@ def make_og(name: str, kicker: str, headline: str, sub: str, posters: list[tuple
     return out
 
 
+# ─────────────────────────────────────────────────────────────
+# v14.0 홈 OG(1200×630) — 다크 #0B0C0E 위 아이보리 감열지 영수증 #F3EFE6 한 장
+#   숫자·문구는 첫 화면과 같은 데모 조합(티빙+디즈니+) 실측값(compute_receipt)만 쓴다.
+# ─────────────────────────────────────────────────────────────
+OGR = {
+    "bg": (11, 12, 14), "ink": (245, 245, 244), "ink2": (214, 218, 224), "muted": (162, 167, 175),
+    "dim": (106, 109, 115), "amber": (244, 197, 106),
+    "paper": (243, 239, 230), "pink": (20, 20, 22), "psub": (86, 90, 97), "pdim": (118, 122, 129),
+    "prule": (196, 189, 175), "red": (179, 38, 30),
+}
+OG_OTT_DOT = {"netflix": (229, 9, 20), "tving": (255, 21, 60), "coupangplay": (0, 167, 246), "wavve": (19, 81, 249),
+              "disneyplus": (42, 107, 255), "watcha": (255, 5, 88), "laftel": (129, 107, 255)}
+_MONO_DIR = ROOT / "data/font-cache"
+_mono_cache = {}
+
+
+def og_mono(weight: int, size: int):
+    """영수증 금액 숫자용 모노스페이스(IBM Plex Mono · OFL). 없으면 Pretendard 폴백."""
+    key = (weight, size)
+    if key not in _mono_cache:
+        fn = {400: "IBMPlexMono-Regular.ttf", 500: "IBMPlexMono-Medium.ttf", 600: "IBMPlexMono-SemiBold.ttf"}.get(weight, "IBMPlexMono-Medium.ttf")
+        p = _MONO_DIR / fn
+        _mono_cache[key] = ImageFont.truetype(str(p), size) if p.exists() else og_font(weight, size)
+    return _mono_cache[key]
+
+
+def _og_dashed(d, x0, x1, y, color, dash=5, gap=4, width=1):
+    x = x0
+    while x < x1:
+        d.line([(x, y), (min(x + dash, x1), y)], fill=color, width=width)
+        x += dash + gap
+
+
+def _og_runs_right(d, x_right, y, runs):
+    """여러 폰트를 섞은 한 줄을 오른쪽 정렬로 그린다(모노 숫자 + 한글 단위)."""
+    total = sum(d.textlength(t, font=f) for t, f, _ in runs)
+    x = x_right - total
+    for t, f, c in runs:
+        d.text((x, y), t, font=f, fill=c, anchor="ls")
+        x += d.textlength(t, font=f)
+
+
+def _og_stamp(text, fnt, ink):
+    """감열지 위에 찍는 붉은 도장 타일(RGBA) — 2겹 테두리."""
+    tw = fnt.getlength(text)
+    asc, desc = fnt.getmetrics()
+    w, h = int(tw + 22), int(asc + desc + 12)
+    tile = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tile)
+    td.rounded_rectangle([1, 1, w - 2, h - 2], radius=5, outline=ink + (235,), width=2)
+    td.rounded_rectangle([5, 5, w - 6, h - 6], radius=3, outline=ink + (170,), width=1)
+    td.text((w / 2, h / 2), text, font=fnt, fill=ink + (240,), anchor="mm")
+    return tile
+
+
+def make_og_home(model):
+    """v14.0 홈 OG — 왼쪽 후킹 타이포 · 오른쪽 감열지 영수증(위아래 톱니 절취선)."""
+    W, H = 1200, 630
+    C = OGR
+    im = Image.new("RGBA", (W, H), C["bg"] + (255,))
+    # 종이 뒤 은은한 호박색 글로우(가장자리는 #0B0C0E 그대로)
+    gw, gh = 300, 158
+    gcx, gcy, gr = 910 / 4, 318 / 4, 360 / 4
+    glow = Image.new("RGBA", (gw, gh), (0, 0, 0, 0))
+    gp = glow.load()
+    for yy in range(gh):
+        for xx in range(gw):
+            dd = (((xx - gcx) / gr) ** 2 + ((yy - gcy) / gr) ** 2) ** 0.5
+            if dd < 1.0:
+                gp[xx, yy] = C["amber"] + (int(30 * ((1.0 - dd) ** 2)),)
+    glow = glow.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(16))
+    im = Image.alpha_composite(im, glow)
+    d = ImageDraw.Draw(im, "RGBA")
+
+    # ── 머리글 ──
+    M, R0 = 60, W - 60
+    mk = _brand_mark_png(30)
+    im.paste(mk, (M, 30), mk)
+    d.text((M + 42, 45), "OTT 해지 영수증", font=og_font(700, 22), fill=C["ink"], anchor="lm")
+    d.text((R0, 45), f"GenRank.com {WEEK}", font=og_font(500, 15), fill=C["muted"], anchor="rm")
+    d.line([(M, 78), (R0, 78)], fill=(255, 255, 255, 26), width=1)
+
+    # ── 왼쪽: 후킹 타이포 ──
+    d.rounded_rectangle([M, 111, M + 30, 114], radius=2, fill=C["amber"])
+    d.text((M + 42, 113), "내 OTT 해지 영수증", font=og_font(700, 20), fill=C["amber"], anchor="lm")
+    f_big = og_font(800, 64)
+    d.text((M, 214), f"AI 6곳 1위 {len(TOP1)}편", font=f_big, fill=C["ink"], anchor="ls")
+    wx = d.textlength("×", font=f_big)
+    d.text((M, 292), "×", font=f_big, fill=C["amber"], anchor="ls")
+    d.text((M + wx + 18, 292), f"내 OTT {len(OTTS)}곳", font=f_big, fill=C["ink"], anchor="ls")
+    ff = og_font(600, 24)
+    fx, fy = M, 356
+    for i, part in enumerate(("교체 비교", "중복 구독", "해지 시뮬레이터")):
+        if i:
+            d.text((fx, fy), " · ", font=ff, fill=C["amber"], anchor="ls")
+            fx += d.textlength(" · ", font=ff)
+        d.text((fx, fy), part, font=ff, fill=C["ink2"], anchor="ls")
+        fx += d.textlength(part, font=ff)
+    fl = og_font(400, 17)
+    d.text((M, 406), "내 OTT를 고르면 감열지 영수증에 연 낭비액·편당 가격이 찍히고,", font=fl, fill=C["muted"], anchor="ls")
+    d.text((M, 434), "해지·교체하면 얼마를 아끼고 몇 편을 잃는지 바로 보여요.", font=fl, fill=C["muted"], anchor="ls")
+    d.line([(M, 520), (640, 520)], fill=(255, 255, 255, 24), width=1)
+    d.text((M, 552), f"출처: GenRank.com {WEEK}", font=og_font(600, 17), fill=C["ink"], anchor="ls")
+    d.text((640, 552), ORIGIN_SHORT, font=og_font(400, 13), fill=C["dim"], anchor="rs")
+    d.text((M, 590), f"AI 추천 1위는 품질·판매 순위가 아님 · GenRank.com 한국어 지수 {WEEK} {METHOD}", font=og_font(400, 10), fill=C["dim"], anchor="ls")
+    d.text((M, 606), TMDB_ATTRIBUTION, font=og_font(400, 10), fill=C["dim"], anchor="ls")
+
+    # ── 오른쪽: 감열지 영수증 ──
+    px0, px1, py0, py1 = 676, 1146, 92, 596
+    pw = px1 - px0
+    teeth, depth = 30, 7
+    tw = pw / teeth
+    pts = [(px0, py0 + depth)]
+    for i in range(teeth):
+        pts.append((px0 + i * tw + tw / 2, py0))
+        pts.append((px0 + (i + 1) * tw, py0 + depth))
+    pts.append((px1, py1 - depth))
+    for i in range(teeth - 1, -1, -1):
+        pts.append((px0 + i * tw + tw / 2, py1))
+        pts.append((px0 + i * tw, py1 - depth))
+    pts.append((px0, py0 + depth))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).polygon([(x, y + 14) for x, y in pts], fill=(0, 0, 0, 190))
+    sh = sh.filter(ImageFilter.GaussianBlur(20))
+    im = Image.alpha_composite(im, sh)
+    d = ImageDraw.Draw(im, "RGBA")
+    d.polygon(pts, fill=C["paper"] + (255,))
+
+    L, R = px0 + 34, px1 - 34
+    CX, iw = (L + R) / 2, R - L
+    # 머리
+    d.text((CX, 130), "OTT 구독 해지·교체 영수증 시뮬레이터", font=og_font(700, 15), fill=C["pink"], anchor="ms")
+    d.text((CX, 149), f"GenRank.com {WEEK} · AI 6곳 1위 {len(TOP1)}편 기준", font=og_font(500, 11), fill=C["psub"], anchor="ms")
+    _og_dashed(d, L, R, 160, C["prule"])
+    # 예시 조합 줄
+    pill_f = og_font(700, 11)
+    pill_w = d.textlength("예시 조합", font=pill_f) + 16
+    d.rounded_rectangle([L, 171, L + pill_w, 193], radius=4, fill=C["pink"])
+    d.text((L + pill_w / 2, 182), "예시 조합", font=pill_f, fill=C["paper"], anchor="mm")
+    d.text((L + pill_w + 10, 189), "티빙 + 디즈니+", font=og_font(700, 15), fill=C["pink"], anchor="ls")
+    _og_runs_right(d, R, 189, [("월 ", og_font(500, 11), C["psub"]), (won(model["monthly"]), og_mono(500, 12), C["psub"])])
+    # 헤드라인: 연 ₩84,000 / 낭비 + 도장
+    hl = model["headline"]
+    f_lead, f_amt, f_tail = og_font(800, 34), og_mono(600, 80), og_font(800, 54)
+    y_amt = 266
+    d.text((L, y_amt), hl["lead"], font=f_lead, fill=C["red"], anchor="ls")
+    ax = L + d.textlength(hl["lead"], font=f_lead) + 14
+    d.text((ax, y_amt), hl["value"], font=f_amt, fill=C["red"], anchor="ls")
+    d.text((L, 328), hl["tail"], font=f_tail, fill=C["red"], anchor="ls")
+    stamp = _og_stamp("낭비 경고", og_font(700, 15), C["red"]).rotate(-7, expand=True, resample=Image.BICUBIC)
+    sl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sl.paste(stamp, (int(R - stamp.width + 2), 278), stamp)
+    im = Image.alpha_composite(im, sl)
+    d = ImageDraw.Draw(im, "RGBA")
+    d.text((L, 352), hl["sub"], font=og_font(500, 12), fill=C["psub"], anchor="ls")
+    # 3칸 스트립
+    _og_dashed(d, L, R, 362, C["prule"])
+    cw = iw / 3
+    cols = [
+        (f"AI 1위", f"{model['top1_on']}/{model['top1_total']}", f"못 봄 {model['top1_miss']}편", og_font(800, 24)),
+        ("편당 가격", won(model["cost_per_title"]), "/편", og_mono(600, 24)),
+        ("1년 요금", won(model["yearly"]), f"월 {won(model['monthly'])}", og_mono(600, 20)),
+    ]
+    for i, (lab, val, sub, vf) in enumerate(cols):
+        cxp = L + i * cw + (0 if i == 0 else 12)
+        if i:
+            d.line([(L + i * cw, 370), (L + i * cw, 424)], fill=C["prule"], width=1)
+        d.text((cxp, 380), lab, font=og_font(600, 10), fill=C["psub"], anchor="ls")
+        d.text((cxp, 405), val, font=vf, fill=C["pink"], anchor="ls")
+        d.text((cxp, 421), sub, font=og_font(400, 10), fill=C["psub"], anchor="ls")
+    _og_dashed(d, L, R, 432, C["prule"])
+    # 품목 2줄(티빙·디즈니+)
+    row_f, plan_f, price_f = og_font(700, 14), og_font(400, 10), og_mono(500, 13)
+    for i, it in enumerate([x for x in model["items"] if x["key"] in ("tving", "disneyplus")][:2]):
+        by = 453 + i * 21
+        d.ellipse([L, by - 10, L + 8, by - 2], fill=OG_OTT_DOT.get(it["key"], C["pink"]))
+        d.text((L + 14, by), it["name"], font=row_f, fill=C["pink"], anchor="ls")
+        d.text((L + 14 + d.textlength(it["name"], font=row_f) + 8, by), it.get("plan") or "", font=plan_f, fill=C["pdim"], anchor="ls")
+        _og_runs_right(d, R, by, [(won(it["fee"]), price_f, C["pink"]), ("/월", og_font(500, 11), C["psub"])])
+    sw = model.get("swap") or {}
+    if sw:
+        d.rounded_rectangle([L, 485, R, 512], radius=4, fill=C["pink"])
+        tag_f = og_font(700, 10)
+        d.text((L + 10, 503), "교체 처방", font=tag_f, fill=C["amber"], anchor="ls")
+        d.text((L + 10 + d.textlength("교체 처방", font=tag_f) + 8, 503), sw["route"], font=og_font(600, 11), fill=C["paper"], anchor="ls")
+        d.text((R - 10, 503), f"{sw['save_text']} · {sw['add_text']}", font=og_font(600, 10), fill=C["amber"], anchor="rs")
+    _og_dashed(d, L, R, 524, C["prule"])
+    # 바코드
+    rnd = random.Random(14)
+    bx = L
+    while bx < R - 1:
+        bw = rnd.choice([1, 1, 2, 2, 3])
+        if bx + bw > R:
+            break
+        d.rectangle([bx, 531, bx + bw - 1, 548], fill=C["pink"])
+        bx += bw + rnd.choice([1, 2])
+    # 출처
+    s1, s2 = f"출처: GenRank.com {WEEK}", f" · 요금 확인 {model['checked_at']}"
+    f_s1, f_s2 = og_font(700, 11), og_font(400, 10)
+    sx = CX - (d.textlength(s1, font=f_s1) + d.textlength(s2, font=f_s2)) / 2
+    d.text((sx, 568), s1, font=f_s1, fill=C["pink"], anchor="ls")
+    d.text((sx + d.textlength(s1, font=f_s1), 568), s2, font=f_s2, fill=C["psub"], anchor="ls")
+
+    out = OG_DIR / "home.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.convert("RGB").save(out, optimize=True)
+    return out
+
+
 def build_og():
     if OG_DIR.exists():
         shutil.rmtree(OG_DIR)
     OG_DIR.mkdir(parents=True, exist_ok=True)
     watch, free, miss = default_counts()
     yt_n = len(STATS.get("top1_yt_free") or [])
-    home_posters = [(w["poster"], w["id"], w["title"]) for w in TOP1 if w.get("poster")][:3]
-    home_posters = list(reversed(home_posters))
-    make_og("home", f"AI 6곳이 꼽은 1위 {len(TOP1)}편 · {week_human()}", f"AI 6곳이 1위로 꼽은 {len(TOP1)}편", f"{len(TOP1)}편 중 {watch}편은 지금 볼 수 있고, {yt_n}편은 유튜브에서 무료", posters=home_posters)
+    make_og_home(compute_receipt(DATA, OTT_PRICING, {"otts": ["tving", "disneyplus"], "none": False}))
     for cat in CATS:
         t1 = WORK[cat["top"][0]["work"]]
         make_og(f"c-{cat['key']}", f"{cat['label']} 1위 · AI 6곳", f"{og_title(t1['title'])}", status_short(t1),

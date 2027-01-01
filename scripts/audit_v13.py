@@ -248,7 +248,7 @@ def main() -> int:
                 rb = ww["refBox"] if ww else None
                 ok(rb is not None and rb["below"] is True and rb["inside"] is True and rb["fits"] is True and rb["h"] <= 14 and rb["w"] > 60, g, f"v13.3 모바일 자동 갱신 — 변동 문장 아래 자기 줄 · 영수증 폭 안 · 넘침 0 — {rb}")
             ok(d["kicker"] == "OTT 구독 해지·교체 영수증 시뮬레이터", g, f"v13.2 영수증 머리 정체성 — {d['kicker']!r}")
-            ok("OTT 구독 해지·교체 영수증 시뮬레이터" in (d["title"] or "") and "AI 6곳" in (d["title"] or ""), g, f"v13.2 title 정체성 — {d['title']!r}")
+            ok("내 OTT 해지 영수증" in (d["title"] or "") and "AI 6곳" in (d["title"] or "") and "교체 시뮬레이터" in (d["title"] or ""), g, f"v13.2 title 정체성 — {d['title']!r}")
             ok(d["sub"] is not None and "AI 6곳" in d["sub"] and len(d["sub"]) <= 60, g, f"h1 아래 부제에 「AI 6곳」 — {d['sub']!r}")
             ok("AI 6곳" in (d["title"] or "") and "AI 6곳" in (d["metaDesc"] or ""), g, f"title·meta description 에 「AI 6곳」 — {d['title']!r}")
             sw = d["swap"]
@@ -1663,7 +1663,10 @@ def main() -> int:
             except Exception:
                 parsed_ok = False
         ok(parsed_ok and "ItemList" in types, g, f"JSON-LD 유효 파싱 · @context schema.org · ItemList(9편) — {types}")
-        for needle in ('<title>내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편', 'name="description" content="내 OTT 해지 영수증', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card" content="summary_large_image"', 'rel="canonical"', 'lang="ko"', '<meta name="viewport"', 'charset="utf-8"'):
+        _ldj = json.loads(lds[0]) if lds else {}
+        _desc_m = re.search(r'<meta name="description" content="([^"]+)"', idx)
+        ok((_ldj.get("name") or "").startswith("내 OTT 해지 영수증 — AI 6곳 추천") and (_ldj.get("description") or "").startswith("내 OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳") and _desc_m is not None and _ldj.get("description") == _desc_m.group(1) and (_ldj.get("image") or "").endswith("/og/home.png?v=14"), g, f"v14.1 JSON-LD name·description·image — 내 OTT 해지 영수증 기준 통일 · image {_ldj.get('image')}")
+        for needle in ('<title>내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>', 'property="og:title" content="내 OTT 해지 영수증 — 연 낭비액·편당 가격·교체 비교"', 'property="og:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="twitter:image" content="https://layr8x.github.io/genrank-ott/og/home.png?v=14"', 'name="description" content="내 OTT 해지 영수증', 'property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url"', 'name="twitter:card" content="summary_large_image"', 'rel="canonical"', 'lang="ko"', '<meta name="viewport"', 'charset="utf-8"'):
             ok(needle in idx, g, f"SEO 메타 — {needle[:60]}")
         ok(idx.count("<h1") == 1 and '<header class="nav"' in idx and "<main>" in idx and '<section class="appx"' in idx and '<footer class="foot"' in idx, g, "시맨틱 — h1 1개 · header/main/section/footer")
         robots = (ROOT / "robots.txt").read_text(encoding="utf-8") if (ROOT / "robots.txt").exists() else ""
@@ -1709,8 +1712,8 @@ def main() -> int:
         ok('id="quiz"' in idx and 'id="wow"' in idx and 'id="weekSummary"' in idx, g, "SSR 퀴즈·WoW·한눈에")
         ok('class="hx"' in idx and 'id="heroMoment"' in idx and 'id="ottChips"' in idx, g, "SSR 히어로 v13 · 상황 문구 · 7개 OTT 칩")
         # v13.1 — 공짜 점수 2개 복원(출처 클릭 링크 · AI 6곳 키워드) · 교체 처방 · 파레토 6단계
-        ok('<title>내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터 · AI 6곳 1위 9편' in idx, g, "SSR <title> — 정체성(OTT 구독 해지·교체 영수증 시뮬레이터) + AI 6곳 1위 9편")
-        ok('name="description" content="내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터.' in idx and "AI 6곳" in idx, g, "SSR meta description — 정체성 + AI 6곳")
+        ok('<title>내 OTT 해지 영수증 — AI 6곳 추천 × 내 OTT 7곳 낭비·교체 시뮬레이터</title>' in idx, g, "SSR <title> — 내 OTT 해지 영수증 + AI 6곳 추천 × 내 OTT 7곳 + 낭비·교체 시뮬레이터")
+        ok('name="description" content="내 OTT 해지 영수증 — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳.' in idx and "해지 시뮬레이터·중복 구독(겹침)·교체 비교" in idx, g, "SSR meta description — GenRank.com 한국어 지수(AI 6곳) × 내 OTT 7곳 + 해지 시뮬레이터·중복 구독(겹침)·교체 비교")
         ok('brand__strong">OTT 해지 영수증</b>' in idx and 'og:site_name" content="내 OTT 해지 영수증 — OTT 구독 해지·교체 영수증 시뮬레이터"' in idx, g, "SSR 헤더 워드마크·og:site_name — 해지 영수증 정체성")
         ok('<b>01</b> 판정 근거 44편 (영수증 커버 원천)</button>' in idx and '<b>02</b> AI 6곳 산출 내역</button>' in idx and '<b>03</b> 주간 변동 데이터 (WoW)</button>' in idx and '<b>04</b> 데이터 출처 · API</button>' in idx, g, "SSR v13.2 부록 탭 라벨 4개")
         ok('id="appxTitle">판정 근거 데이터 (심사·검증용 원본)</h2>' in idx and '영수증 숫자의 감사 근거' in idx and '원본 검증용' in idx, g, "SSR v13.2 부록 제목·요약 — 심사·검증용 원본")

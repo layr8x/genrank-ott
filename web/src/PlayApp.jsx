@@ -54,7 +54,8 @@ export default function PlayApp({ds}) {
   const [monthKey] = useState(() => kstStamp(Date.now()).month);
   const todayStr = useMemo(() => kstStamp(Date.now()).date, []);
 
-  const [tab, setTab] = useState('battle');
+  /* v18.0 — 무죄 [본전 회수 모드]면 본전 타이머 탭부터 열고, 판결 모드 배지를 머리에 띄운다. */
+  const [tab, setTab] = useState(() => (store.verdict === 'innocent' ? 'timer' : 'battle'));
   const [battle, setBattle] = useState(() => loadBattle());
   const [watchlog, setWatchlog] = useState(() => loadWatchlog(monthKey));
   const [savings, setSavings] = useState(() => loadSavings());
@@ -62,6 +63,10 @@ export default function PlayApp({ds}) {
   const [seed, setSeed] = useState(() => initialSeed(ds, selList));
   const [picks, setPicks] = useState([]);
   const mounted = useRef(false);
+
+  useEffect(() => {
+    if (store.playTab) setTab(store.playTab);
+  }, [store.playTab]);
 
   /* 내 OTT 선택이 바뀌면 새 배틀 — 그 선택의 작품 풀에서 새 짝 */
   useEffect(() => {
@@ -577,6 +582,14 @@ export default function PlayApp({ds}) {
             오늘의 놀이 · 내 기록
           </h2>
           <p className="todayplay__lede">설명 0줄 — 톡톡 누르면 내 숫자가 바뀌어요.</p>
+          {store.verdict ? (
+            <p className={'todayplay__mode todayplay__mode--' + store.verdict} data-play-mode={store.verdict}>
+              <span className="todayplay__modebadge">{store.verdict === 'innocent' ? '본전 회수 모드' : '해지 집행 모드'}</span>
+              {store.verdict === 'innocent'
+                ? '본전 타이머 탭이 열려 있어요 — [봤어요] 1탭으로 편당 단가를 낮추세요.'
+                : '누적 절약 탭에서 [해지했어요] 1탭으로 아낀 돈을 쌓으세요.'}
+            </p>
+          ) : null}
         </div>
         <div className="todayplay__tabs" role="tablist" aria-label="오늘의 놀이 탭" onKeyDown={onTabKey}>
           {TABS.map(tabBtn)}

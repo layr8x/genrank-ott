@@ -1078,6 +1078,16 @@ def receipt_html(m: dict, pricing: dict | None = None, demo: bool = False, sim: 
     )
 
 
+# v18.0 G4 — 390px 파레토 카드 이름 4줄 → 2줄 이내: 좁은 화면에서는 OTT 약칭(넷플·티빙·웨이브·왓챠)으로.
+OTT_SHORT = {"netflix": "넷플", "tving": "티빙", "coupangplay": "쿠팡", "wavve": "웨이브", "disneyplus": "디즈니+", "watcha": "왓챠", "laftel": "라프텔"}
+
+
+def pareto_short(s: dict) -> str:
+    if s.get("free"):
+        return s["label"]
+    return "·".join(OTT_SHORT.get(k, k) for k in s["keys"])
+
+
 def pareto_html(m: dict) -> str:
     """v13.1 — 영수증 바로 아래 「파레토 최적 조합 · 예산별 최다 커버」 접이식 미니 비교(기본 닫힘).
     단계를 누르면 그 조합이 영수증에 그대로 적용된다(React 가 처리, SSR 은 같은 DOM)."""
@@ -1091,7 +1101,8 @@ def pareto_html(m: dict) -> str:
         btns.append(
             f'<button type="button" class="rcpt__pc{cur}" data-pareto-step="{_e(step)}" aria-pressed="{"true" if s.get("current") else "false"}">'
             f'<span class="rcpt__pccost tabular">{_e(s["cost_label"])}</span>'
-            f'<b class="rcpt__pcname">{_e(s["label"])}</b>'
+            f'<b class="rcpt__pcname rcpt__pcname--full">{_e(s["label"])}</b>'
+            f'<b class="rcpt__pcname rcpt__pcname--short">{_e(pareto_short(s))}</b>'
             f'<span class="rcpt__pccount tabular">{_e(s["count_label"])}</span>'
             f'<span class="rcpt__pcmeta">{_e(s["meta"])}</span>'
             '</button>'

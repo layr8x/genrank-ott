@@ -93,6 +93,74 @@ def naive_judge(item, g):
     return f"당신 예상: {g}년 → 실제: {item['year']}년 ({item['age']}년 전!){tail}"
 
 
+# ══ F. 3라운드 미니게임 · 성적표 naive ═══════════════════════════════════════
+def _naive_rng(seed: int):
+    a = seed & 0xFFFFFFFF
+    out = []
+    for _ in range(64):
+        a = (a + 0x6D2B79F5) & 0xFFFFFFFF
+        t1 = ((a ^ (a >> 15)) * (1 | a)) & 0xFFFFFFFF
+        t2 = (t1 + ((t1 ^ (t1 >> 7)) * (61 | t1))) & 0xFFFFFFFF
+        t = (t2 ^ t1) & 0xFFFFFFFF
+        t = (t ^ (t >> 14)) & 0xFFFFFFFF
+        out.append(t / 4294967296.0)
+    return out
+
+
+def naive_plan(seed: int, n: int = 9, k: int = 3):
+    arr = list(range(n))
+    rs = _naive_rng(seed)
+    ri = 0
+    for i in range(n - 1, 0, -1):
+        j = int(rs[ri] * (i + 1))
+        ri += 1
+        arr[i], arr[j] = arr[j], arr[i]
+    return arr[:k]
+
+
+def naive_score(tm, rounds):
+    n = len(rounds)
+    s = sum(int(r["guess"]) for r in rounds)
+    user10 = int((s * 10) / n + 0.5)
+    ai10 = int(tm["avgYear"] * 10 + 0.5)
+    d10 = user10 - ai10
+    uy = C.f1(user10 / 10.0)
+    ay = tm["avgYearText"]
+    if d10 > 0:
+        cmp_ = f"AI는 당신보다 {C.f1(d10 / 10.0)}년 과거에 삽니다"
+    elif d10 < 0:
+        cmp_ = f"AI는 당신보다 {C.f1(-d10 / 10.0)}년 최신작을 뽑습니다"
+    else:
+        cmp_ = "AI와 당신의 연도 감각은 같아요"
+    ex = 0
+    rows = []
+    for r in rounds:
+        it = tm["items"][r["index"]]
+        hit = it["year"] is not None and int(r["guess"]) == it["year"]
+        ex += 1 if hit else 0
+        rows.append({"index": r["index"], "title": it["title"], "guess": int(r["guess"]), "year": it["year"],
+                     "age": it["age"], "diff": (int(r["guess"]) - it["year"]) if it["year"] is not None else None, "exact": hit})
+    return {"n": n, "avgYearTenths": user10, "aiYearTenths": ai10, "diffTenths": d10, "avgYearText": uy, "aiAvgText": ay,
+            "avgAgeText": tm["avgAgeText"], "compareText": cmp_, "exact": ex, "rows": rows,
+            "line": f"당신의 평균 연도: {uy}년 vs AI 6곳 1위 평균: {ay}년",
+            "copyLine": f"나의 연도 감각 평균 {uy}년 vs AI 6곳 1위 평균 {ay}년 — {cmp_} · {n}편 중 {ex}편 정확!"}
+
+
+# ══ G. 판결 모드 naive ══════════════════════════════════════════════════════
+def naive_rule(ds):
+    names = {o["key"]: o["name"] for o in ds["otts"]}
+    order = " → ".join(names[o["key"]] for o in ds["otts"])
+    rule = f"중복 보유 시 채널은 OTT 기본 순서({order})에서 앞선 곳으로 표시돼요."
+    by_id = {w["id"]: w for w in ds["works"]}
+    for i in ds["top1_ids"]:
+        w = by_id[i]
+        has = [k for k in w.get("ott_keys", []) if k in names]
+        if len(has) >= 2:
+            rule += f" 예: 「{w['title']}」는 {names[has[1]]}만 고르면 {names[has[1]]}, {names[has[0]]}를 더하면 {names[has[0]]}."
+            break
+    return rule
+
+
 # ══ B. 피고석 naive ═════════════════════════════════════════════════════════
 def naive_defs():
     kd = next(c for c in DS["categories"] if c["key"] == "content-tv-kdramas")
@@ -291,8 +359,19 @@ def main() -> int:
     ok(C.defendant_fact(defs_py[0]) in IDX, "SSR 피고석 기본 패널 — Gemini 기소 사실")
     ok('id="tmYear" type="range" min="1990" max="2026" step="1" value="2021"' in IDX, "SSR 타임머신 슬라이더 1990~2026 · 2021")
     ok('data-tm-reveal role="status" aria-live="polite" hidden' in IDX, "SSR 반전 패널은 판정 전 hidden")
-    ok("당신 예상: 2021년 → 실제: 1994년 (32년 전!)" in IDX and "AI 1위 9편 평균 2013.6년작 — AI 시계는 12.4년 전에 멈춰 있어요." in IDX, "SSR 반전·평균 문장")
-    ok(f'href="{TOP1[2]["genrank_url"]}" target="_blank" rel="noopener noreferrer" data-tm-link' in IDX, "SSR 타임머신 GenRank 원문 딥링크")
+    _gseed = C.game_seed(DS)
+    _gplan = C.game_plan(tm_py, _gseed)
+    _gitem = tm_py["items"][_gplan[0]]
+    ok(C.judge_text(_gitem, 2021) in IDX and "AI 1위 9편 평균 2013.6년작 — AI 시계는 12.4년 전에 멈춰 있어요." in IDX, "SSR 반전·평균 문장 (기본 시드 1라운드 작품)")
+    ok(f'href="{_gitem["genrankUrl"]}" target="_blank" rel="noopener noreferrer" data-tm-link' in IDX, "SSR 타임머신 GenRank 원문 딥링크")
+    ok(f'data-tm-round="1" data-tm-total="3" data-tm-seed="{_gseed}"' in IDX and "라운드 <b>1</b>/3" in IDX, "SSR 3라운드 미니게임 표시 (1/3 · 시드)")
+    ok('class="tm__advance" data-tm-advance>다음 라운드 (2/3)</button>' in IDX, "SSR 다음 라운드 버튼")
+    ok('class="tm__score" data-tm-score hidden' in IDX and "당신의 평균 연도: — vs AI 6곳 1위 평균: 2013.6년" in IDX, "SSR 성적표 템플릿(판정 전 hidden)")
+    ok('class="vmode" data-vmode-box data-vmode-key="none" hidden' in IDX and 'data-vmode-badge' in IDX and 'data-vmode-cta' in IDX, "SSR 판결 모드 배너 템플릿(판결 전 hidden)")
+    ok('class="binge" data-sched-binge hidden' in IDX and 'data-binge-title' in IDX, "SSR 정주행 체크리스트 템플릿(본전 회수 모드 전 hidden)")
+    eq(S.channel_rule(DS, S.build_schedule(DS, ["tving", "disneyplus"], False)), naive_rule(DS), "G1 채널 우선순위 규칙 문장 == naive")
+    ok(f'<p class="sched__rule" data-sched-rule>{C._e(S.channel_rule(DS, S.build_schedule(DS, ["tving", "disneyplus"], False)))}</p>' in IDX, "SSR G1 채널 우선순위 1줄 안내")
+    ok("중복 보유 시 채널은 OTT 기본 순서(넷플릭스 → 티빙 → 쿠팡플레이 → 웨이브 → 디즈니+ → 왓챠 → 라프텔)에서 앞선 곳으로 표시돼요." in IDX, "SSR G1 규칙 문장")
     ok("유죄 — 구독료 낭비 인정" in IDX and "무죄 — 그래도 볼 만함" in IDX, "SSR 판결 버튼 2종")
     ok('class="verdict__out" data-verdict-out role="status" aria-live="polite" hidden' in IDX, "SSR 판결 결과 띠 판결 전 hidden")
     ok('data-sched-summary="현재 조합(티빙+디즈니+)으로 이번 주 9편 중 3편 방송 · 6편 결방!"' in IDX, "SSR 편성표 요약")
@@ -310,11 +389,77 @@ def main() -> int:
     ok(not emoji.search(IDX[IDX.find('id="scheduleApp"'):IDX.find('id="playApp"')]), "SSR 제3막 이모지 0")
     ok(IDX.find('id="courtApp"') < IDX.find('id="audit"') < IDX.find('id="heroApp"') < IDX.find('id="receipt"') < IDX.find('id="scheduleApp"') < IDX.find('id="playApp"'), "SSR 순서 — 제1막(증거 포함) → 제2막(청구서) → 제3막 → 놀이")
 
+    # ── F. 3라운드 미니게임 · 연도 감각 성적표 ──
+    G = JS["game"]
+    eq(C.TM_ROUNDS, 3, "게임 라운드 수 3")
+    eq(G["TM_ROUNDS"], 3, "JS 게임 라운드 수 3")
+    eq(C.game_seed(DS), G["defSeed"], "기본 시드 Python == JS")
+    eq(C.game_seed(DS), C._hash_seed("tm|" + DS["meta"]["week_start"]), "기본 시드 = hash('tm|week_start')")
+    diff_plan = 0
+    for sd_s, js_plan in G["plans"].items():
+        sd = int(sd_s)
+        pp = C.game_plan(tm_py, sd)
+        nv = naive_plan(sd)
+        if pp != js_plan or pp != nv or len(set(pp)) != 3 or any(not (0 <= x < 9) for x in pp):
+            diff_plan += 1
+    eq(diff_plan, 0, f"시드→3편 {len(G['plans'])}개 Python == JS == naive (중복 0 · 범위 0~8)")
+    eq(len(G["plans"]), 47, "검증 시드 47개")
+    eq(len(set(tuple(v) for v in G["plans"].values())) > 10, True, "시드마다 3편 조합이 달라진다(랜덤성)")
+    eq(G["plans"][str(G["defSeed"])], C.game_plan(tm_py, C.game_seed(DS)), "기본 시드 3편 Node == Python")
+    # ?tmseed 파싱
+    exp_parse = {"": None, "?tmseed=123": 123, "tmseed=0": 0, "?ott=netflix&tmseed=4294967295": 4294967295,
+                 "?tmseed=-1": None, "?tmseed=4294967296": None, "?tmseed=abc": None, "?tmseed=": None, "?tmseed=0012": 12}
+    for row in G["seedParses"]:
+        eq(C.parse_tm_seed(row["q"]), exp_parse[row["q"]], f"tmseed 파싱 Python {row['q']!r}")
+        eq(row["v"], exp_parse[row["q"]], f"tmseed 파싱 JS {row['q']!r}")
+    # 성적표 24케이스
+    diff_score = 0
+    for sc in G["scores"]:
+        rounds = [{"index": ix, "guess": g} for ix, g in zip(sc["plan"], sc["guesses"])]
+        py = C.score_card(tm_py, rounds)
+        nv = naive_score(tm_py, rounds)
+        if py != sc["score"] or py != nv:
+            diff_score += 1
+    eq(diff_score, 0, f"성적표 {len(G['scores'])}케이스 Python == JS == naive (평균·차이·문장·정확 수)")
+    _s1 = C.score_card(tm_py, [{"index": _gplan[i], "guess": g} for i, g in enumerate([2021, 2021, 2021])])
+    eq(_s1["line"], "당신의 평균 연도: 2021년 vs AI 6곳 1위 평균: 2013.6년", "성적표 1줄 — 당신의 평균 연도 vs AI 2013.6년")
+    eq(_s1["compareText"], "AI는 당신보다 7.4년 과거에 삽니다", "성적표 비교 — AI는 당신보다 N년 과거에 삽니다")
+    eq((_s1["exact"], _s1["copyLine"]), (0, "나의 연도 감각 평균 2021년 vs AI 6곳 1위 평균 2013.6년 — AI는 당신보다 7.4년 과거에 삽니다 · 3편 중 0편 정확!"), "결과 1줄 복사 문장")
+    _sexact = C.score_card(tm_py, [{"index": _gplan[i], "guess": tm_py["items"][_gplan[i]]["year"]} for i in range(3)])
+    eq((_sexact["exact"], _sexact["copyLine"].endswith("3편 중 3편 정확!")), (3, True), "3편 모두 정확히 맞힌 경우")
+    _s2 = C.score_card(tm_py, [{"index": _gplan[i], "guess": g} for i, g in enumerate([2000, 2000, 2000])])
+    eq(_s2["compareText"], "AI는 당신보다 13.6년 최신작을 뽑습니다", "성적표 비교 — AI가 더 최신작이면 반대 방향으로 정직 표기")
+    _s3 = C.score_card(tm_py, [{"index": _gplan[i], "guess": g} for i, g in enumerate([2013, 2014, 2014])])
+    eq((_s3["avgYearText"], _s3["compareText"]), ("2013.7", "AI는 당신보다 0.1년 과거에 삽니다"), "성적표 0.1년 반올림 경계")
+    eq(len(_s1["rows"]), 3, "성적표 라운드별 3줄")
+    eq(JS["modes"][0]["info"]["badge"], "해지 집행 모드", "판결 모드 배지 유죄")
+
+    # ── G. 판결 모드 — 유죄 [해지 집행 모드] · 무죄 [본전 회수 모드] ──
+    for mc, jm in zip([("guilty", 12500, 84000, 3, 9), ("guilty", 5500, 0, 4, 9), ("innocent", 12500, 84000, 3, 9), ("innocent", 0, 0, 0, 9), ("none", 12500, 0, 3, 9)], JS["modes"]):
+        pm = C.mode_info(*mc)
+        eq(pm, jm["info"], f"판결 모드 문장 Python == JS {mc}")
+    eq(C.mode_info("none", 1, 2, 3, 4), None, "판결 전 모드 없음")
+    gm = C.mode_info("guilty", 12500, 84000, 3, 9)
+    eq((gm["badge"], gm["kicker"], gm["cta"]), ("해지 집행 모드", "사건 선고 · 유죄 확정", "청구서 · 해지 도구 열기"), "유죄 모드 배지·선고·CTA")
+    eq(gm["line"], "이번 달 ₩12,500 · 연 ₩84,000 낭비 — 청구서에서 [해지해 보기]로 줄이고 [해지 실행 도구]로 바로 해지하세요.", "유죄 모드 낭비액 문장")
+    eq(C.mode_info("guilty", 5500, 0, 4, 9)["line"], "이번 달 ₩5,500 · 낭비 ₩0 — 지금 조합은 낭비가 없어요. 청구서에서 볼 수 있는 편수를 확인하세요.", "유죄 모드 낭비 0원 분기")
+    im = C.mode_info("innocent", 12500, 84000, 3, 9)
+    eq((im["badge"], im["kicker"], im["cta"]), ("본전 회수 모드", "사건 선고 · 무죄 확정", "정주행 체크리스트 · 본전 타이머 열기"), "무죄 모드 배지·선고·CTA")
+    ok("이번 주 내 OTT에서 바로 볼 수 있는 3편(전체 9편 중)" in im["line"], "무죄 모드 이번 주 볼 N편 문장")
+    eq((im["schedKicker"], im["bingeTitle"]), ("이번 주 바로 볼 편 — 정주행 체크리스트", "정주행 체크리스트 — 이번 주 바로 볼 3편"), "무죄 모드 편성표 카피·체크리스트 제목")
+    eq((gm["schedKicker"], gm["bingeTitle"]), ("해지 집행 전 마지막 편성", "정주행 체크리스트 — 이번 주 바로 볼 3편"), "유죄 모드 편성표 카피")
+    diff_rule = 0
+    for k_, v_ in JS["rules"].items():
+        if v_ != naive_rule(DS) or v_ != S.channel_rule(DS, S.build_schedule(DS, ["tving", "disneyplus"], False)):
+            diff_rule += 1
+    eq(diff_rule, 0, f"G1 채널 규칙 문장 {len(JS['rules'])}상태 Node == Python == naive")
+
     out = ROOT / "docs/screenshots/verify-court-report.json"
     out.write_text(json.dumps({"checks": checks, "discrepancies": len(bad), "bad": bad[:30],
                                "coverage": {"timeMachineItems": len(tm_py["items"]), "judgeTexts": 9 * 37,
                                             "defendants": len(defs_py), "shareStates": len(states), "shareQueries": len(states) * 3,
-                                            "scheduleStates": len(states), "avgYear": tm_py["avgYearText"], "avgAge": tm_py["avgAgeText"]}},
+                                            "scheduleStates": len(states), "avgYear": tm_py["avgYearText"], "avgAge": tm_py["avgAgeText"],
+                                            "gameSeeds": len(G["plans"]), "scoreCases": len(G["scores"]), "modeCases": len(JS["modes"])}},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"verify_court: {checks} checks · discrepancies: {len(bad)}")
     for b in bad[:25]:

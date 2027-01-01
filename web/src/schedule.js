@@ -120,6 +120,21 @@ export function buildSchedule(ds, sel, none = false) {
   };
 }
 
+/* v18.0 G1 — 중복 보유 시 채널이 바뀌는 규칙을 실제 코드 규칙 그대로 1줄 안내 (scripts/schedule.py channel_rule 과 같은 문장). */
+export function channelRule(ds, m) {
+  const names = {};
+  (ds.otts || []).forEach((o) => (names[o.key] = o.name));
+  const order = (ds.otts || []).filter((o) => names[o.key]).map((o) => names[o.key]).join(' → ');
+  let rule = `중복 보유 시 채널은 OTT 기본 순서(${order})에서 앞선 곳으로 표시돼요.`;
+  const ex = (m.items || []).find((it) => (it.hasKeys || []).length >= 2);
+  if (ex) {
+    const first = ex.hasKeys[0];
+    const second = ex.hasKeys[1];
+    rule += ` 예: 「${ex.title}」는 ${names[second]}만 고르면 ${names[second]}, ${names[first]}를 더하면 ${names[first]}.`;
+  }
+  return rule;
+}
+
 /* 목록형 OTT 이름 문자열 — 「현재 조합(…)」 밖에서 쓸 때 */
 export function comboText(ds, sel, none = false) {
   const keys = ottKeysOf(ds);

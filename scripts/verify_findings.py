@@ -114,6 +114,25 @@ ans_naive = int(re.search(r"답변\s*(\d+)개", mm_naive["unit"]).group(1))
 tot_gem = sum(r["counts"][order.index("gemini")] for r in mm_naive["rows"])
 tot_gpt = sum(r["counts"][order.index("chatgpt")] for r in mm_naive["rows"])
 tot_tab = sum(r["counts"][order.index("naver_tab")] for r in mm_naive["rows"])
+# v18.0 신규 A — K-드라마 전원 합의 vs 외톨이 (snapshot model_mentions 원문 · 플랫폼명 오인 제외)
+kd_rows_naive = [r for r in mm_naive["rows"] if r["name"] not in platform_titles]
+unan_naive = [r for r in kd_rows_naive if all(x > 0 for x in r["counts"])]
+five_naive = [r for r in kd_rows_naive if sum(1 for x in r["counts"] if x > 0) == len(order) - 1]
+lone_naive = [r for r in kd_rows_naive if sum(1 for x in r["counts"] if x > 0) == 1]
+nt_i = order.index("naver_tab")
+nt_zero_naive = [r["name"] for r in kd_rows_naive if r["counts"][nt_i] == 0]
+top_mentions_naive = max(kd_rows_naive, key=lambda r: sum(r["counts"]))
+kd_top_name = top1_snap[0][1]["name"]
+kd_top_row_naive = next(r for r in kd_rows_naive if r["name"] == kd_top_name)
+
+# v18.0 신규 B — 2020년 이후 AI 추천 1편당 월 요금 (availability offers 원문 + dataset 연도 + 요금 원문)
+recent_ids_naive = [k for k, v in AVAIL_W.items() if isinstance(v.get("year"), int) and v["year"] >= 2020]
+recent_ott_naive = {}
+for o in OTT7:
+    recent_ott_naive[o] = sum(1 for k in recent_ids_naive if any(of["ott"] == o for of in AVAIL_W[k]["offers"]))
+price_naive = {o: int(PRICING["otts"][o]["price"]) for o in OTT7}
+unit_naive = {o: (int(price_naive[o] / recent_ott_naive[o] + 0.5) if recent_ott_naive[o] else None) for o in OTT7}
+yt_free_recent_naive = sum(1 for k in recent_ids_naive if not AVAIL_W[k]["offers"] and k in yt_free_ids)
 
 # WoW — snapshot rankings previous_rank (rank<->prev)
 top1_comp = [(c, t) for c, t in top1_snap if t.get("previous_rank") is not None]
@@ -142,7 +161,7 @@ def ctext(f):
     parts += [l["label"] for l in f["links"]]
     return "\n".join(parts)
 
-eq(list(by_key), ["time", "split", "access", "fossil"], "발견 4개 key")
+eq(list(by_key), ["time", "split", "access", "fossil", "consensus", "newcost"], "발견 6개 key")
 
 t = by_key["time"]
 eq(t["big"], f"{f1(age_top1)}년", "F1 big == naive 평균 나이")
@@ -208,6 +227,33 @@ ok("87.5%" in ctext(fo), "F4 detail 7/8 = 87.5%")
 _all_audit = "\n".join([ctext(f) for f in PY["list"]] + [PY["method"]])
 ok(all(x not in _all_audit for x in ("붙였습니다", "뿐이다", "첫 측정이다", "검증한다")), "Y3 평서형 종결(붙였습니다/뿐이다/첫 측정이다/검증한다) 0")
 ok("독립 재계산해 검증해요(불일치 0)" in PY["method"], "Y3 method 해요체 — 검증해요")
+
+# ── F5 v18.0 신규 A: 전원 합의 vs 외톨이 ──
+c5 = by_key["consensus"]
+eq((len(unan_naive), len(five_naive), len(lone_naive), len(kd_rows_naive)), (6, 3, 0, 9), "naive 합의 6 · 5곳 3 · 외톨이 0 (9편)")
+eq(c5["big"], "6/9편", "F5 big 6/9편")
+eq(c5["title"], "AI 6곳 전원이 입을 모은 작품 6편 — 1곳만 언급한 외톨이 추천 0편", "F5 title")
+ok(f"플랫폼명 오인 1건(「넷플릭스」) 제외 9편 — AI 6곳 전원 언급 6편(66.7%) · 5곳 언급 3편(33.3%) · 1곳만 언급 0편" in ctext(c5), "F5 핵심 줄 — 분모 9편·66.7%·33.3%·외톨이 0편")
+eq(nt_zero_naive, ["갯마을 차차차", "비밀의 숲", "사내맞선"], "naive 네이버 AI탭 0회 3편")
+ok("5곳만 언급한 3편(「갯마을 차차차」 33회 · 「비밀의 숲」 26회 · 「사내맞선」 18회)" in ctext(c5) and "빠진 한 곳은 셋 다 네이버 AI탭(답변 32개에서 0회)" in ctext(c5), "F5 5곳 언급 3편 — 빠진 곳은 셋 다 네이버 AI탭 0회")
+eq((top_mentions_naive["name"], sum(top_mentions_naive["counts"]), sum(kd_top_row_naive["counts"])), ("오징어 게임", 34, 33), "naive 언급 최다 오징어 게임 34회 vs 1위 갯마을 차차차 33회")
+ok("전원 합의작 중 언급 최다 「오징어 게임」 34회 — K-드라마 1위 「갯마을 차차차」 33회보다 많아요" in ctext(c5), "F5 언급 최다 문장")
+eq([x["v"] for x in c5["facts"]], ["6/9편", "3편", "0편"], "F5 사실 칩 3개")
+ok([l["url"] for l in c5["links"]] == [next(c for c in DS["categories"] if c["key"] == "content-tv-kdramas")["genrank_url"], W_BY_ID["hometown-cha-cha-cha"]["genrank_url"], W_BY_ID["squid-game"]["genrank_url"]], "F5 원문 링크 3개(분야·갯마을·오징어 게임)")
+
+# ── F6 v18.0 신규 B: 2020년 이후 신작 1편당 실질 구독료 ──
+c6 = by_key["newcost"]
+eq(recent_ott_naive, {"netflix": 10, "tving": 8, "coupangplay": 0, "wavve": 3, "disneyplus": 0, "watcha": 5, "laftel": 0}, "naive OTT별 2020년 이후 편수")
+eq(unit_naive, {"netflix": 700, "tving": 688, "coupangplay": None, "wavve": 1833, "disneyplus": None, "watcha": 1580, "laftel": None}, "naive OTT별 1편당 월 요금 (신작 0편은 None=∞)")
+eq(c6["big"], "₩688", "F6 big 티빙 ₩688")
+eq(c6["bigk"], "티빙 — 2020년 이후 AI 추천 1편당 월 요금 (₩5,500 ÷ 8편)", "F6 bigk 티빙 5,500÷8편")
+eq(c6["title"], "2020년 이후 AI 추천 1편당 월 요금 — 티빙 ₩688부터 웨이브 ₩1,833, 3곳은 ∞", "F6 title")
+ok("티빙 ₩688(₩5,500÷8편) · 넷플릭스 ₩700(₩7,000÷10편) · 왓챠 ₩1,580(₩7,900÷5편) · 웨이브 ₩1,833(₩5,500÷3편)" in ctext(c6), "F6 핵심 줄 — OTT별 실측 단가 4곳")
+ok("쿠팡플레이(₩7,890) · 디즈니+(₩7,000) · 라프텔(₩9,900)은 1편당 요금을 낼 수 없어요(∞)" in ctext(c6), "F6 신작 0편 3곳 ∞ 명시 + 요금")
+eq((len(recent_ids_naive), yt_free_recent_naive, len(recent_ids_naive) - yt_free_recent_naive), (16, 3, 13), "naive 2020년 이후 16편 = OTT 13 + 유튜브 무료 3")
+ok("분모: AI 1~5위 44편 중 제작연도 확인 42편 · 2020년 이후 16편(OTT 제공 13편 + 유튜브 무료 3편)" in ctext(c6) and "2027-01-01 확인 최저 유료 요금제" in ctext(c6), "F6 분모·요금 기준 투명 표기")
+eq([x["v"] for x in c6["facts"]], ["₩688", "3곳", "₩1,833"], "F6 사실 칩 3개")
+ok(c6["links"][0]["url"] == W_BY_ID["miu404"]["genrank_url"] and c6["links"][1]["url"] == W_BY_ID["earth-arcade"]["genrank_url"], "F6 원문 링크(작품 2 + 분야)")
 
 # 모든 사실·링크
 for f in PY["list"]:
@@ -277,7 +323,7 @@ ok("내가 고른 3편 평균" in dg["text"] and ("최신이에요." in dg["text
 
 # ══ ④ 빌드 index.html SSR ═══════════════════════════════════════════════════════
 eq(IDX.count('id="audit"'), 1, "SSR #audit 1개")
-eq(IDX.count('data-finding="'), 4, "SSR 발견 카드 4장")
+eq(IDX.count('data-finding="'), 6, "SSR 발견 카드 6장")
 for f in PY["list"]:
     ok(f'data-finding="{f["key"]}"' in IDX, f"SSR data-finding {f['key']}")
     ok(f'<p class="acard__big"><b>{f["big"]}</b>' in IDX, f"SSR {f['key']} big {f['big']}")
@@ -288,7 +334,7 @@ for f in PY["list"]:
     ok(f'<p class="acard__d">{pts_html}</p>' in IDX, f"SSR {f['key']} detail 핵심 줄 원문(숫자 강조 포함)")
     ok(f'<p class="acard__d">{F._e(f["detail"])}</p>' not in IDX, f"SSR {f['key']} 옛 줄글 문단 없음")
     ok(any(f'<b class="acard__num">' in F.emph(pt) for pt in f["points"]) and all("<b class=\"acard__num\">" not in F.emph(t) for t in ("설명만", "일본 드라마는 이번 주 첫 측정이에요.")), f"{f['key']} 핵심 줄 숫자 강조")
-for needle in ("AI가 “1위”라고 추천한 9편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 4가지", "scripts/verify_findings.py"):
+for needle in ("AI가 “1위”라고 추천한 9편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나", "AI 추천 감사", "데이터가 드러낸 6가지", "제2~7호 증거", "scripts/verify_findings.py"):
     ok(needle in IDX, f"SSR 문구 — {needle[:40]}")
 # v16.2 — SSR 감사 섹션 해요체 · R2 문장 · Y4 NBSP
 ok("붙였어요.</p>" in IDX and "붙였습니다" not in IDX and "어디에도 없는 작품이 4편" not in IDX and "9.1%" not in IDX, "SSR 감사 lede 해요체 · 옛 4편(9.1%) 없음")

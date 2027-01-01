@@ -232,13 +232,105 @@ export function computeFindings(ds, pricing) {
     ],
   };
 
+  /* ── 05 전원 합의 vs 외톨이 (K-드라마 6곳 언급 매트릭스 — 플랫폼명 오인 1건 제외) ── */
+  const kdRows = rows.filter((r) => PLATFORM_TITLES.indexOf(r.name) < 0);
+  const panelN = order.length;
+  const unanimous = kdRows.filter((r) => r.counts.every((x) => x > 0));
+  const fiveOnly = kdRows.filter((r) => r.counts.filter((x) => x > 0).length === panelN - 1);
+  const lone = kdRows.filter((r) => r.counts.filter((x) => x > 0).length === 1);
+  const kdWorksN = kdRows.length;
+  const unanPct = pct1(unanimous.length, kdWorksN);
+  const fivePct = pct1(fiveOnly.length, kdWorksN);
+  const zeroPanels = [];
+  order.forEach((k, i) => {
+    const zeros = kdRows.filter((r) => r.counts[i] === 0).map((r) => r.name);
+    if (zeros.length) zeroPanels.push({key: k, zeros});
+  });
+  const zeroK = zeroPanels.length ? zeroPanels[0].key : order[0];
+  const sumCounts = (r) => r.counts.reduce((a, b) => a + b, 0);
+  let topMentions = kdRows[0];
+  kdRows.forEach((r) => {
+    if (sumCounts(r) > sumCounts(topMentions)) topMentions = r;
+  });
+  const topMentionsSum = sumCounts(topMentions);
+  const kdTopRow = kdRows.find((r) => r.name === kdTop1.title);
+  const kdTopSum = sumCounts(kdTopRow);
+  const fiveTxt = fiveOnly.map((r) => `「${r.name}」 ${sumCounts(r)}회`).join(' · ');
+  const cPoints = [
+    `K-드라마 상위 10편 중 플랫폼명 오인 1건(「넷플릭스」) 제외 ${kdWorksN}편 — AI ${panelN}곳 전원 언급 ${unanimous.length}편(${pct(unanPct)}%) · ${panelN - 1}곳 언급 ${fiveOnly.length}편(${pct(fivePct)}%) · 1곳만 언급 ${lone.length}편`,
+    `${panelN - 1}곳만 언급한 ${fiveOnly.length}편(${fiveTxt}) — 빠진 한 곳은 셋 다 ${panel[zeroK].service}(답변 ${answers}개에서 0회)`,
+    `전원 합의작 중 언급 최다 「${topMentions.name}」 ${topMentionsSum}회 — K-드라마 1위 「${kdTop1.title}」 ${kdTopSum}회보다 많아요`,
+  ];
+  const fConsensus = {
+    key: 'consensus',
+    no: '05',
+    kicker: '합의 vs 외톨이',
+    big: `${unanimous.length}/${kdWorksN}편`,
+    bigk: `K-드라마 상위 ${kdWorksN}편 중 AI ${panelN}곳 전원 언급 (답변 ${answers}개)`,
+    title: `AI ${panelN}곳 전원이 입을 모은 작품 ${unanimous.length}편 — 1곳만 언급한 외톨이 추천 ${lone.length}편`,
+    points: cPoints,
+    detail: cPoints.join('\n'),
+    facts: [
+      {v: `${unanimous.length}/${kdWorksN}편`, k: `AI ${panelN}곳 전원 언급`},
+      {v: `${fiveOnly.length}편`, k: `${panelN - 1}곳만 언급 (전부 ${panel[zeroK].service} 0회)`},
+      {v: `${lone.length}편`, k: '1곳만 언급한 외톨이 추천'},
+    ],
+    links: [
+      link('category', `${kd.label} 분야`, kdUrl),
+      link('work', `「${kdTop1.title}」`, kdTop1.genrank_url),
+      link('work', `「${byId['squid-game'].title}」`, byId['squid-game'].genrank_url),
+    ],
+  };
+
+  /* ── 06 2020년 이후 신작 1편당 실질 구독료 (OTT별 월 최저요금 ÷ 2020+ AI 추천 편수) ── */
+  const recentWorks = works.filter((w) => numYear(w) && w.year >= RECENT_YEAR);
+  const ytFreeRecent = recentWorks.filter((w) => w.yt_free && !(w.ott_keys || []).length);
+  const ocRows = (ds.otts || []).map((o) => {
+    const cnt = recentWorks.filter((w) => (w.ott_keys || []).indexOf(o.key) >= 0).length;
+    const price = parseInt(pricing.otts[o.key].price, 10);
+    return {key: o.key, name: o.name, price, count: cnt, unit: cnt ? Math.floor(price / cnt + 0.5) : null};
+  });
+  const ocOrder = ocRows.map((r) => r.key);
+  const ocOk = ocRows.filter((r) => r.count > 0).sort((a, b) => a.unit - b.unit || ocOrder.indexOf(a.key) - ocOrder.indexOf(b.key));
+  const ocInf = ocRows.filter((r) => r.count === 0);
+  const cheapest = ocOk[0];
+  const priciest = ocOk[ocOk.length - 1];
+  const ocUnitsTxt = ocOk.map((r) => `${r.name} ${won(r.unit)}(${won(r.price)}÷${r.count}편)`).join(' · ');
+  const ocInfTxt = ocInf.map((r) => `${r.name}(${won(r.price)})`).join(' · ');
+  const ocPoints = [
+    `월 최저요금 ÷ 내 OTT에 있는 2020년 이후 AI 1~5위 편수 — ${ocUnitsTxt}`,
+    `2020년 이후 작품이 0편인 ${ocInfTxt}은 1편당 요금을 낼 수 없어요(∞) — 쿠팡플레이는 와우 멤버십 기준`,
+    `분모: AI 1~5위 ${allN}편 중 제작연도 확인 ${wy.length}편 · 2020년 이후 ${recentWorks.length}편(OTT 제공 ${recentWorks.length - ytFreeRecent.length}편 + 유튜브 무료 ${ytFreeRecent.length}편) · 요금은 ${pricing.checked_at || ''} 확인 최저 유료 요금제`,
+  ];
+  const variety = cats.find((c) => c.key === 'content-tv-variety') || cats[cats.length - 1];
+  const fNewcost = {
+    key: 'newcost',
+    no: '06',
+    kicker: '신작 단가',
+    big: won(cheapest.unit),
+    bigk: `${cheapest.name} — 2020년 이후 AI 추천 1편당 월 요금 (${won(cheapest.price)} ÷ ${cheapest.count}편)`,
+    title: `2020년 이후 AI 추천 1편당 월 요금 — ${cheapest.name} ${won(cheapest.unit)}부터 ${priciest.name} ${won(priciest.unit)}, ${ocInf.length}곳은 ∞`,
+    points: ocPoints,
+    detail: ocPoints.join('\n'),
+    facts: [
+      {v: won(cheapest.unit), k: `${cheapest.name} 2020+ 1편당 월 (${cheapest.count}편)`},
+      {v: `${ocInf.length}곳`, k: `2020+ 0편 → ∞ (${ocInf.map((r) => r.name).join('·')})`},
+      {v: won(priciest.unit), k: `${priciest.name} 2020+ 1편당 월 (${priciest.count}편)`},
+    ],
+    links: [
+      link('work', `「${byId.miu404.title}」`, byId.miu404.genrank_url),
+      link('work', `「${byId['earth-arcade'].title}」`, byId['earth-arcade'].genrank_url),
+      link('category', `${variety.label} 분야`, variety.genrank_url),
+    ],
+  };
+
   return {
     week,
     refYear,
     verified,
     top1N,
     allN,
-    list: [fTime, fSplit, fAccess, fFossil],
+    list: [fTime, fSplit, fAccess, fFossil, fConsensus, fNewcost],
     method:
       `모든 수치는 data/snapshots/2026-12-27.json · data/availability.json · data/dataset.json 원문에서 ` +
       `scripts/verify_findings.py 로 독립 재계산해 검증해요(불일치 0). 기준 주 GenRank.com ${week} · AI 6곳 · OTT 정보 ${verified} 확인.`,

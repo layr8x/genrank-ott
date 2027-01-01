@@ -7,8 +7,9 @@ import {fileURLToPath} from 'node:url';
 import {
   timeMachine, judgeText, avgLine, defendants, defendantFact, defendantMeta,
   verdictQuery, parseShare, shareUrl, verdictLine, caseNo, VERDICTS, TM_MIN, TM_MAX,
+  gameSeed, gamePlan, parseTmSeed, scoreCard, modeInfo, TM_ROUNDS,
 } from '../web/src/court.js';
-import {buildSchedule} from '../web/src/schedule.js';
+import {buildSchedule, channelRule} from '../web/src/schedule.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -46,4 +47,29 @@ for (const st of states) {
 // 잘못된 값 방어
 const bad = {a: parseShare('v=hack&ott=foo,netflix,netflix', keys), b: parseShare('', keys), c: parseShare('?ott=none&v=innocent', keys)};
 
-process.stdout.write(JSON.stringify({tm, judges, avg, defs, defFacts, share, sched, lines, bad, caseNo: caseNo(ds), verdicts: VERDICTS, keys}));
+// v18.0 — 3라운드 미니게임(시드→3편) · 연도 감각 성적표 · 판결 모드 문장
+const defSeed = gameSeed(ds);
+const seedList = [defSeed, 0, 1, 7, 42, 123456789, 4294967295];
+for (let x = 100; x < 140; x++) seedList.push(x);
+const plans = {};
+seedList.forEach((sd) => (plans[String(sd)] = gamePlan(tm, sd)));
+const guessSets = [[2021, 2021, 2021], [1994, 2021, 2010], [2000, 2000, 2000], [2013, 2014, 2014], [2026, 2026, 2026], [1990, 1990, 1990], [1994, 1989, 2022], [2021, 2018, 2006]];
+const scores = [];
+[defSeed, 0, 7].forEach((sd) => {
+  const pl = gamePlan(tm, sd);
+  guessSets.forEach((gs) => {
+    const rounds = pl.map((ix, i) => ({index: ix, guess: gs[i]}));
+    scores.push({seed: sd, plan: pl, guesses: gs, score: scoreCard(tm, rounds)});
+  });
+});
+const modeCases = [
+  ['guilty', 12500, 84000, 3, 9], ['guilty', 5500, 0, 4, 9], ['innocent', 12500, 84000, 3, 9], ['innocent', 0, 0, 0, 9], ['none', 12500, 0, 3, 9],
+];
+const modes = modeCases.map((c) => ({args: c, info: modeInfo(c[0], c[1], c[2], c[3], c[4])}));
+const seedParses = ['', '?tmseed=123', 'tmseed=0', '?ott=netflix&tmseed=4294967295', '?tmseed=-1', '?tmseed=4294967296', '?tmseed=abc', '?tmseed=', '?tmseed=0012'].map((q) => ({q, v: parseTmSeed(q)}));
+const rules = {};
+[['m128', ['netflix']], ['m0', []], ['demo', ['tving', 'disneyplus']], ['none', []], ['m127', keys]].forEach(([nm, sel], i) => {
+  rules[nm + '_' + i] = channelRule(ds, buildSchedule(ds, sel, nm === 'none'));
+});
+
+process.stdout.write(JSON.stringify({tm, judges, avg, defs, defFacts, share, sched, lines, bad, caseNo: caseNo(ds), verdicts: VERDICTS, keys, game: {defSeed, plans, scores, seedParses, TM_ROUNDS}, modes, rules}));

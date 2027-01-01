@@ -9,6 +9,9 @@ export const TM_MAX = 2026;
 export const TM_START = 2021;
 /* 피고석 순서 — 청문회 호명 순 (Gemini · ChatGPT · 네이버 AI탭 · Claude · 구글 AI 개요 · 네이버 AI 브리핑) */
 export const DEFENDANT_ORDER = ['gemini', 'chatgpt', 'naver_tab', 'claude', 'google_aio', 'naver_briefing'];
+/* v18.0 — 제1호 증거 타임머신 3라운드 미니게임 + 연도 감각 성적표 */
+export const TM_ROUNDS = 3;
+export const MODE_BADGE = {guilty: '해지 집행 모드', innocent: '본전 회수 모드'};
 
 export const VERDICTS = {
   guilty: {key: 'guilty', stamp: '유죄', btn: '유죄 — 구독료 낭비 인정', phrase: '구독료 낭비 인정'},
@@ -95,6 +98,112 @@ export function judgeText(item, guessYear) {
 
 export function avgLine(tm) {
   return `AI 1위 ${tm.top1N}편 평균 ${tm.avgYearText}년작 — AI 시계는 ${tm.avgAgeText}년 전에 멈춰 있어요.`;
+}
+
+/* ── v18.0 3라운드 미니게임 — 시드 → 3편(Fisher–Yates · mulberry32, scripts/court.py 와 같은 값) ── */
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function mulberry32(seed) {
+  let a = seed | 0;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function gameSeed(ds) {
+  const meta = ds.meta || {};
+  return hashSeed('tm|' + String(meta.week_start || meta.edition_date || ''));
+}
+export function gamePlan(tm, seed) {
+  const arr = [];
+  for (let i = 0; i < tm.top1N; i++) arr.push(i);
+  const rng = mulberry32(Number(seed) >>> 0);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const t = arr[i];
+    arr[i] = arr[j];
+    arr[j] = t;
+  }
+  return arr.slice(0, TM_ROUNDS);
+}
+export function parseTmSeed(search) {
+  const raw = String(search || '').replace(/^\?/, '');
+  for (const seg of raw.split('&')) {
+    if (!seg) continue;
+    const idx = seg.indexOf('=');
+    const k = idx < 0 ? seg : seg.slice(0, idx);
+    const v = idx < 0 ? '' : seg.slice(idx + 1);
+    if (k === 'tmseed') {
+      if (!/^\d+$/.test(v)) return null;
+      const n = Number(v);
+      return n >= 0 && n <= 0xffffffff ? n : null;
+    }
+  }
+  return null;
+}
+
+/* 3라운드 성적표 — rounds=[{index, guess}]. 평균·차이는 0.1 단위 정수로 계산(scripts/court.py 와 같은 문장·숫자). */
+export function scoreCard(tm, rounds) {
+  const n = rounds.length;
+  const totalT = rounds.reduce((a, r) => a + parseInt(r.guess, 10) * 10, 0);
+  const userT = n ? Math.floor(totalT / n + 0.5) : 0;
+  const aiT = Math.floor(tm.avgYear * 10 + 0.5);
+  const diffT = userT - aiT;
+  const userY = f1(userT / 10);
+  const aiY = tm.avgYearText;
+  let cmpText;
+  if (diffT > 0) cmpText = `AI는 당신보다 ${f1(diffT / 10)}년 과거에 삽니다`;
+  else if (diffT < 0) cmpText = `AI는 당신보다 ${f1(-diffT / 10)}년 최신작을 뽑습니다`;
+  else cmpText = 'AI와 당신의 연도 감각은 같아요';
+  const rows = [];
+  let exact = 0;
+  for (const r of rounds) {
+    const it = tm.items[r.index];
+    const g = parseInt(r.guess, 10);
+    const hit = it.year != null && g === it.year;
+    if (hit) exact += 1;
+    rows.push({index: r.index, title: it.title, guess: g, year: it.year, age: it.age, diff: it.year != null ? g - it.year : null, exact: hit});
+  }
+  const line = `당신의 평균 연도: ${userY}년 vs AI 6곳 1위 평균: ${aiY}년`;
+  const copyLine = `나의 연도 감각 평균 ${userY}년 vs AI 6곳 1위 평균 ${aiY}년 — ${cmpText} · ${n}편 중 ${exact}편 정확!`;
+  return {n, avgYearTenths: userT, aiYearTenths: aiT, diffTenths: diffT, avgYearText: userY, aiAvgText: aiY, avgAgeText: tm.avgAgeText, compareText: cmpText, exact, rows, line, copyLine};
+}
+
+/* v18.0 판결 모드 — 유죄=[해지 집행 모드] · 무죄=[본전 회수 모드]. scripts/court.py mode_info 와 같은 문장. */
+export function modeInfo(verdict, monthly, wasteYearly, airing, total) {
+  if (verdict !== 'guilty' && verdict !== 'innocent') return null;
+  if (verdict === 'guilty') {
+    const line = wasteYearly > 0
+      ? `이번 달 ₩${Number(monthly).toLocaleString('en-US')} · 연 ₩${Number(wasteYearly).toLocaleString('en-US')} 낭비 — 청구서에서 [해지해 보기]로 줄이고 [해지 실행 도구]로 바로 해지하세요.`
+      : `이번 달 ₩${Number(monthly).toLocaleString('en-US')} · 낭비 ₩0 — 지금 조합은 낭비가 없어요. 청구서에서 볼 수 있는 편수를 확인하세요.`;
+    return {
+      key: 'guilty', badge: MODE_BADGE.guilty, kicker: '사건 선고 · 유죄 확정',
+      title: '구독료 낭비 인정 — 지금 해지 집행하세요',
+      line, cta: '청구서 · 해지 도구 열기',
+      schedKicker: '해지 집행 전 마지막 편성',
+      schedLede: `유죄 판결 — 해지 집행 전에 이번 주 볼 수 있는 ${airing}편을 먼저 챙기세요.`,
+      bingeTitle: `정주행 체크리스트 — 이번 주 바로 볼 ${airing}편`,
+      bingeNote: '해지 집행 전에 이번 주 방송되는 편만 담았어요. 체크하면 이 브라우저에 저장돼요.',
+    };
+  }
+  return {
+    key: 'innocent', badge: MODE_BADGE.innocent, kicker: '사건 선고 · 무죄 확정',
+    title: '그래도 볼 만함 — 이번 주 본전부터 회수하세요',
+    line: `이번 주 내 OTT에서 바로 볼 수 있는 ${airing}편(전체 ${total}편 중) — 정주행 체크리스트로 하나씩 지우고 본전 타이머로 편당 단가를 낮추세요.`,
+    cta: '정주행 체크리스트 · 본전 타이머 열기',
+    schedKicker: '이번 주 바로 볼 편 — 정주행 체크리스트',
+    schedLede: `무죄 판결 — 이번 주 내 OTT에서 볼 수 있는 ${airing}편부터 정주행하세요. 다 보면 본전 타이머의 편당 단가가 내려가요.`,
+    bingeTitle: `정주행 체크리스트 — 이번 주 바로 볼 ${airing}편`,
+    bingeNote: '이번 주 내 OTT에서 방송되는 편만 담았어요. 체크하면 이 브라우저에 저장돼요.',
+  };
 }
 
 /* ② 피고석 — K-드라마 model_mentions 실측치만 */

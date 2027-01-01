@@ -125,6 +125,19 @@ def build_schedule(ds: dict, sel: list | None, none: bool = False) -> dict:
     }
 
 
+def channel_rule(ds: dict, m: dict) -> str:
+    """v18.0 G1 — 중복 보유 시 채널이 바뀌는 규칙을 실제 코드 규칙 그대로 1줄 안내.
+    채널 = 작품의 ott_keys(OTT 기본 순서) 가운데 내가 고른 OTT 중 가장 앞선 곳(schedule.js channelKey 와 같은 규칙)."""
+    names = _ott_names(ds)
+    order = " → ".join(names[k] for k in (o["key"] for o in ds.get("otts") or []) if k in names)
+    rule = f"중복 보유 시 채널은 OTT 기본 순서({order})에서 앞선 곳으로 표시돼요."
+    ex = next((it for it in m["items"] if len(it["hasKeys"]) >= 2), None)
+    if ex:
+        first, second = ex["hasKeys"][0], ex["hasKeys"][1]
+        rule += f" 예: 「{ex['title']}」는 {names[second]}만 고르면 {names[second]}, {names[first]}를 더하면 {names[first]}."
+    return rule
+
+
 def combo_text(ds: dict, sel: list | None, none: bool = False) -> str:
     keys = [o["key"] for o in ds.get("otts") or []]
     names = _ott_names(ds)

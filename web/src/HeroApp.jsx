@@ -13,8 +13,8 @@ import {
 } from './receipt.js';
 import PRICING from './ott_pricing.json';
 import {IconCheck, IconStamp} from './icons.jsx';
-import {useStore, effective, initState, select, toggleSim, resetSim, applySim, setVerdict} from './store.js';
-import {VERDICTS, parseShare, shareUrl, verdictLine} from './court.js';
+import {useStore, effective, initState, select, toggleSim, resetSim, applySim, setVerdict, requestPlayTab} from './store.js';
+import {VERDICTS, parseShare, shareUrl, verdictLine, modeInfo} from './court.js';
 
 /* v13.2 — 직전 저장 판정 스냅샷(localStorage gr-ott:last_receipt). 월 요금·연 낭비액·커버 수·요약만 남긴다. */
 export const SNAP_KEY_STORE = 'gr-ott:last_receipt';
@@ -295,6 +295,13 @@ function SwapBlock({swap, onApply}) {
   );
 }
 
+/* v18.0 G4 — 390px 파레토 카드 이름 2줄 이내: OTT 약칭(넷플·티빙·웨이브·왓챠). scripts/receipt.py pareto_short 와 같은 값 */
+const OTT_SHORT = {netflix: '넷플', tving: '티빙', coupangplay: '쿠팡', wavve: '웨이브', disneyplus: '디즈니+', watcha: '왓챠', laftel: '라프텔'};
+function paretoShort(s) {
+  if (s.free) return s.label;
+  return (s.keys || []).map((k) => OTT_SHORT[k] || k).join('·');
+}
+
 /* ── v13.1 파레토 최적 조합 미니 비교 (영수증 바로 아래 접이식) ── */
 function ParetoStrip({m, onApply}) {
   const steps = m.pareto || [];
@@ -324,7 +331,8 @@ function ParetoStrip({m, onApply}) {
             onClick={() => onApply(s)}
           >
             <span className="rcpt__pccost tabular">{s.cost_label}</span>
-            <b className="rcpt__pcname">{s.label}</b>
+            <b className="rcpt__pcname rcpt__pcname--full">{s.label}</b>
+            <b className="rcpt__pcname rcpt__pcname--short">{paretoShort(s)}</b>
             <span className="rcpt__pccount tabular">{s.count_label}</span>
             <span className="rcpt__pcmeta">{s.meta}</span>
           </button>
@@ -883,8 +891,9 @@ function Receipt({m, sim, pricing, copied, onCopy, onExample, demo, cmp, onSimTo
 
 /* ── v17 제2막 — 직접 판결: [유죄]/[무죄] 1탭 → 인주 스탬프 + 사건번호 + 판결문 공유 링크 복사 ──
    scripts/court.py verdict_ssr 와 같은 DOM·같은 문장. 저장은 localStorage gr-ott:verdict_v1 (차단 시 메모리 store 로 계속). */
-function VerdictBlock({ds, st, eff}) {
+function VerdictBlock({ds, st, eff, rcpt, onModeCta}) {
   const verdict = st.verdict;
+  const mode = verdict ? modeInfo(verdict, rcpt.monthly, rcpt.waste_yearly, rcpt.top1_on, rcpt.top1_total) : null;
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -952,6 +961,24 @@ function VerdictBlock({ds, st, eff}) {
           </div>
         </div>
       </div>
+      {mode ? (
+        <div className={'vmode vmode--' + verdict} data-vmode-box data-vmode-key={verdict} role="status" aria-live="polite">
+          <p className="vmode__top">
+            <span className="vmode__badge" data-vmode-badge>{mode.badge}</span>
+            <span className="vmode__kick" data-vmode-kick>{mode.kicker}</span>
+          </p>
+          <p className="vmode__t" data-vmode-title>{mode.title}</p>
+          <p className="vmode__l" data-vmode-line>{mode.line}</p>
+          <button type="button" className="vmode__cta" data-vmode-cta onClick={onModeCta}>{mode.cta}</button>
+        </div>
+      ) : (
+        <div className="vmode" data-vmode-box data-vmode-key="none" hidden>
+          <p className="vmode__top"><span className="vmode__badge" data-vmode-badge /><span className="vmode__kick" data-vmode-kick /></p>
+          <p className="vmode__t" data-vmode-title />
+          <p className="vmode__l" data-vmode-line />
+          <button type="button" className="vmode__cta" data-vmode-cta />
+        </div>
+      )}
     </div>
   );
 }
@@ -1078,6 +1105,31 @@ export default function HeroApp({ds}) {
     setCancelState(next);
     persistCancelState(next);
   }, []);
+  /* v18.0 — 판결이 화면·동선을 바꾼다: 유죄는 해지 집행(도구 자동 펼침 + 청구서 강조), 무죄는 본전 회수(본전 타이머 탭 + 편성표 체크리스트). */
+  const prevVerdictRef = useRef(undefined);
+  useEffect(() => {
+    const v = store.verdict;
+    if (prevVerdictRef.current !== v) {
+      if (v === 'guilty') setToolsOpen(true);
+      if (v === 'innocent') requestPlayTab('timer');
+      prevVerdictRef.current = v;
+    }
+  }, [store.verdict]);
+  const onModeCta = useCallback(() => {
+    try {
+      if (store.verdict === 'guilty') {
+        setToolsOpen(true);
+        const el = document.getElementById('receipt');
+        if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      } else if (store.verdict === 'innocent') {
+        requestPlayTab('timer');
+        const el = document.getElementById('schedule');
+        if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }, [store.verdict]);
   const nowTick = new Date();
   const cancelSum = cancelSummary(cancelState, targets, nowTick);
   const toolsNode =
@@ -1101,9 +1153,9 @@ export default function HeroApp({ds}) {
   }, []);
 
   return (
-    <section className="hx hx--act2" id="top" aria-labelledby="claimTitle">
+    <section className="hx hx--act2" id="top" aria-labelledby="claimTitle" data-vmode={store.verdict || 'none'} data-vmode-hero>
       <div className="wrap hx__in">
-        <VerdictBlock ds={ds} st={store} eff={effective(store)} />
+        <VerdictBlock ds={ds} st={store} eff={effective(store)} rcpt={rcpt} onModeCta={onModeCta} />
         <div className="hx__mast">
           <p className="hx__eyebrow">
             <span>

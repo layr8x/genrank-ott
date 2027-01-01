@@ -257,13 +257,102 @@ def compute_findings(ds: dict, pricing: dict) -> dict:
         ],
     }
 
+    # ── 05 전원 합의 vs 외톨이 (K-드라마 6곳 언급 매트릭스 — 플랫폼명 오인 1건 제외) ──
+    kd_rows = [r for r in rows if r["name"] not in PLATFORM_TITLES]
+    panel_n = len(order)
+    unanimous = [r for r in kd_rows if all(x > 0 for x in r["counts"])]
+    five_only = [r for r in kd_rows if sum(1 for x in r["counts"] if x > 0) == panel_n - 1]
+    lone = [r for r in kd_rows if sum(1 for x in r["counts"] if x > 0) == 1]
+    kd_works_n = len(kd_rows)
+    unan_pct = _pct1(len(unanimous), kd_works_n)
+    five_pct = _pct1(len(five_only), kd_works_n)
+    zero_panels = []
+    for i, k in enumerate(order):
+        zeros = [r["name"] for r in kd_rows if r["counts"][i] == 0]
+        if zeros:
+            zero_panels.append((k, zeros))
+    zero_k, zero_names = zero_panels[0] if zero_panels else (order[0], [])
+    zero_total = sum(1 for r in kd_rows if r["counts"][order.index(zero_k)] == 0)
+    top_mentions = max(kd_rows, key=lambda r: (sum(r["counts"]), -kd_rows.index(r)))
+    top_mentions_sum = sum(top_mentions["counts"])
+    kd_top_row = next(r for r in kd_rows if r["name"] == kd_top1["title"])
+    kd_top_sum = sum(kd_top_row["counts"])
+    five_txt = " · ".join(f"「{r['name']}」 {sum(r['counts'])}회" for r in five_only)
+    c_points = [
+        f"K-드라마 상위 10편 중 플랫폼명 오인 1건(「넷플릭스」) 제외 {kd_works_n}편 — AI {panel_n}곳 전원 언급 {len(unanimous)}편({_pct(unan_pct)}%) · {panel_n - 1}곳 언급 {len(five_only)}편({_pct(five_pct)}%) · 1곳만 언급 {len(lone)}편",
+        f"{panel_n - 1}곳만 언급한 {len(five_only)}편({five_txt}) — 빠진 한 곳은 셋 다 {panel[zero_k]['service']}(답변 {answers}개에서 0회)",
+        f"전원 합의작 중 언급 최다 「{top_mentions['name']}」 {top_mentions_sum}회 — K-드라마 1위 「{kd_top1['title']}」 {kd_top_sum}회보다 많아요",
+    ]
+    f_consensus = {
+        "key": "consensus",
+        "no": "05",
+        "kicker": "합의 vs 외톨이",
+        "big": f"{len(unanimous)}/{kd_works_n}편",
+        "bigk": f"K-드라마 상위 {kd_works_n}편 중 AI {panel_n}곳 전원 언급 (답변 {answers}개)",
+        "title": f"AI {panel_n}곳 전원이 입을 모은 작품 {len(unanimous)}편 — 1곳만 언급한 외톨이 추천 {len(lone)}편",
+        "points": c_points,
+        "detail": "\n".join(c_points),
+        "facts": [
+            {"v": f"{len(unanimous)}/{kd_works_n}편", "k": f"AI {panel_n}곳 전원 언급"},
+            {"v": f"{len(five_only)}편", "k": f"{panel_n - 1}곳만 언급 (전부 {panel[zero_k]['service']} 0회)"},
+            {"v": f"{len(lone)}편", "k": "1곳만 언급한 외톨이 추천"},
+        ],
+        "links": [
+            link("category", f"{kd['label']} 분야", kd_url),
+            link("work", f"「{kd_top1['title']}」", kd_top1["genrank_url"]),
+            link("work", f"「{by_id['squid-game']['title']}」", by_id["squid-game"]["genrank_url"]),
+        ],
+    }
+
+    # ── 06 2020년 이후 신작 1편당 실질 구독료 (OTT별 월 최저요금 ÷ 2020+ AI 추천 편수) ──
+    recent_works = [w for w in works if isinstance(w.get("year"), int) and w["year"] >= RECENT_YEAR]
+    yt_free_recent = [w for w in recent_works if w.get("yt_free") and not (w.get("ott_keys") or [])]
+    oc_rows = []
+    for o in ds["otts"]:
+        ok_ = o["key"]
+        cnt = sum(1 for w in recent_works if ok_ in (w.get("ott_keys") or []))
+        price = int(pricing["otts"][ok_]["price"])
+        unit = int(price / cnt + 0.5) if cnt else None
+        oc_rows.append({"key": ok_, "name": o["name"], "price": price, "count": cnt, "unit": unit})
+    oc_ok = sorted([r for r in oc_rows if r["count"] > 0], key=lambda r: (r["unit"], [x["key"] for x in oc_rows].index(r["key"])))
+    oc_inf = [r for r in oc_rows if r["count"] == 0]
+    cheapest = oc_ok[0]
+    priciest = oc_ok[-1]
+    oc_units_txt = " · ".join(f"{r['name']} {_won(r['unit'])}({_won(r['price'])}÷{r['count']}편)" for r in oc_ok)
+    oc_inf_txt = " · ".join(f"{r['name']}({_won(r['price'])})" for r in oc_inf)
+    oc_points = [
+        f"월 최저요금 ÷ 내 OTT에 있는 2020년 이후 AI 1~5위 편수 — {oc_units_txt}",
+        f"2020년 이후 작품이 0편인 {oc_inf_txt}은 1편당 요금을 낼 수 없어요(∞) — 쿠팡플레이는 와우 멤버십 기준",
+        f"분모: AI 1~5위 {w_all}편 중 제작연도 확인 {len(wy)}편 · 2020년 이후 {len(recent_works)}편(OTT 제공 {len(recent_works) - len(yt_free_recent)}편 + 유튜브 무료 {len(yt_free_recent)}편) · 요금은 {pricing.get('checked_at', '')} 확인 최저 유료 요금제",
+    ]
+    f_newcost = {
+        "key": "newcost",
+        "no": "06",
+        "kicker": "신작 단가",
+        "big": _won(cheapest["unit"]),
+        "bigk": f"{cheapest['name']} — 2020년 이후 AI 추천 1편당 월 요금 ({_won(cheapest['price'])} ÷ {cheapest['count']}편)",
+        "title": f"2020년 이후 AI 추천 1편당 월 요금 — {cheapest['name']} {_won(cheapest['unit'])}부터 {priciest['name']} {_won(priciest['unit'])}, {len(oc_inf)}곳은 ∞",
+        "points": oc_points,
+        "detail": "\n".join(oc_points),
+        "facts": [
+            {"v": _won(cheapest["unit"]), "k": f"{cheapest['name']} 2020+ 1편당 월 ({cheapest['count']}편)"},
+            {"v": f"{len(oc_inf)}곳", "k": f"2020+ 0편 → ∞ ({'·'.join(r['name'] for r in oc_inf)})"},
+            {"v": _won(priciest["unit"]), "k": f"{priciest['name']} 2020+ 1편당 월 ({priciest['count']}편)"},
+        ],
+        "links": [
+            link("work", f"「{by_id['miu404']['title']}」", by_id["miu404"]["genrank_url"]),
+            link("work", f"「{by_id['earth-arcade']['title']}」", by_id["earth-arcade"]["genrank_url"]),
+            link("category", f"{next(c for c in cats if c['key'] == 'content-tv-variety')['label']} 분야", next(c for c in cats if c['key'] == 'content-tv-variety')["genrank_url"]),
+        ],
+    }
+
     return {
         "week": week,
         "refYear": ref_year,
         "verified": verified,
         "top1N": top1_n,
         "allN": w_all,
-        "list": [f_time, f_split, f_access, f_fossil],
+        "list": [f_time, f_split, f_access, f_fossil, f_consensus, f_newcost],
         "method": (
             f"모든 수치는 data/snapshots/2026-12-27.json · data/availability.json · data/dataset.json 원문에서 "
             f"scripts/verify_findings.py 로 독립 재계산해 검증해요(불일치 0). 기준 주 GenRank.com {week} · AI 6곳 · OTT 정보 {verified} 확인."
@@ -293,7 +382,7 @@ def emph(s) -> str:
 
 
 # v17 — 제1막 「AI 추천 청문회」의 기소 증거 번호: 제1호는 타임머신, 이 4장은 제2~5호 증거.
-EVIDENCE_NO = {"time": "증거 2호", "split": "증거 3호", "access": "증거 4호", "fossil": "증거 5호"}
+EVIDENCE_NO = {"time": "증거 2호", "split": "증거 3호", "access": "증거 4호", "fossil": "증거 5호", "consensus": "증거 6호", "newcost": "증거 7호"}
 
 
 def findings_html(fd: dict) -> str:
@@ -321,7 +410,7 @@ def findings_html(fd: dict) -> str:
         '<section class="audit" id="audit" aria-labelledby="auditTitle" data-audit>'
         '<div class="wrap audit__in">'
         '<div class="audit__head">'
-        '<p class="audit__eyebrow"><span class="audit__no">제2~5호 증거</span>AI 추천 감사 · 데이터가 드러낸 4가지 · <span class="nw">요금 계산 너머</span></p>'
+        '<p class="audit__eyebrow"><span class="audit__no">제2~7호 증거</span>AI 추천 감사 · 데이터가 드러낸 6가지 · <span class="nw">요금 계산 너머</span></p>'
         '<h2 class="audit__title" id="auditTitle">AI가 “1위”라고 추천한 ' + str(fd["top1N"]) + '편 — 몇\u00a0년\u00a0전 작품이고, AI끼리 얼마나 갈리나</h2>'
         '<p class="audit__lede">내 OTT 7곳 · 제작연도 · 모델별 언급 수를 GenRank.com 원문(' + _e(fd["week"]) + ' · AI 6곳)과 대조해 감사했어요. '
         '영수증의 모든 숫자 옆에 원문 딥링크(작품·분야·질문)를 붙였어요.</p>'

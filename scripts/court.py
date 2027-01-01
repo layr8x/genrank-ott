@@ -18,6 +18,10 @@ TM_MAX = 2026
 TM_START = 2021
 DEFENDANT_ORDER = ["gemini", "chatgpt", "naver_tab", "claude", "google_aio", "naver_briefing"]
 
+# v18.0 — 제1호 증거 타임머신 3라운드 미니게임 + 연도 감각 성적표
+TM_ROUNDS = 3
+MODE_BADGE = {"guilty": "해지 집행 모드", "innocent": "본전 회수 모드"}
+
 VERDICTS = {
     "guilty": {"key": "guilty", "stamp": "유죄", "btn": "유죄 — 구독료 낭비 인정", "phrase": "구독료 낭비 인정"},
     "innocent": {"key": "innocent", "stamp": "무죄", "btn": "무죄 — 그래도 볼 만함", "phrase": "그래도 볼 만함"},
@@ -105,6 +109,126 @@ def judge_text(item: dict, guess_year) -> str:
 
 def avg_line(tm: dict) -> str:
     return f"AI 1위 {tm['top1N']}편 평균 {tm['avgYearText']}년작 — AI 시계는 {tm['avgAgeText']}년 전에 멈춰 있어요."
+
+
+def _hash_seed(text: str) -> int:
+    """FNV-1a 32비트 — web/src/play.js hashSeed · scripts/play.py hash_seed 와 같은 값."""
+    h = 2166136261
+    for ch in str(text):
+        h ^= ord(ch) & 0xFFFF
+        h = (h * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def _mulberry32(seed: int):
+    a = seed & 0xFFFFFFFF
+    while True:
+        a = (a + 0x6D2B79F5) & 0xFFFFFFFF
+        t1 = ((a ^ (a >> 15)) * (1 | a)) & 0xFFFFFFFF
+        t2 = (t1 + ((t1 ^ (t1 >> 7)) * (61 | t1))) & 0xFFFFFFFF
+        t = (t2 ^ t1) & 0xFFFFFFFF
+        t = (t ^ (t >> 14)) & 0xFFFFFFFF
+        yield t / 4294967296.0
+
+
+def game_seed(ds: dict) -> int:
+    """기본 시드 — 측정 주(week_start)로 결정(SSR·첫 화면 같은 3편). ?tmseed=N 으로 바꿀 수 있다."""
+    meta = ds.get("meta") or {}
+    return _hash_seed("tm|" + str(meta.get("week_start") or meta.get("edition_date") or ""))
+
+
+def game_plan(tm: dict, seed: int) -> list:
+    """시드로 AI 1위 9편을 섞어 앞 3편의 index 를 고른다(Fisher–Yates · mulberry32)."""
+    arr = list(range(int(tm["top1N"])))
+    rng = _mulberry32(int(seed) & 0xFFFFFFFF)
+    for i in range(len(arr) - 1, 0, -1):
+        j = int(next(rng) * (i + 1))
+        arr[i], arr[j] = arr[j], arr[i]
+    return arr[:TM_ROUNDS]
+
+
+def parse_tm_seed(search: str):
+    """?tmseed=12345 — 0~2^32-1 정수만. 없거나 잘못되면 None."""
+    raw = str(search or "").lstrip("?")
+    for seg in raw.split("&"):
+        if not seg:
+            continue
+        k, _, v = seg.partition("=")
+        if k == "tmseed":
+            try:
+                n = int(v)
+            except (TypeError, ValueError):
+                return None
+            return n if 0 <= n <= 0xFFFFFFFF else None
+    return None
+
+
+def score_card(tm: dict, rounds: list) -> dict:
+    """3라운드 성적표 — rounds=[{index, guess}] (index 는 tm.items 순번).
+    평균·차이는 0.1 단위 정수(10분의 1)로 계산해 Python↔JS 반올림 차이를 없앤다."""
+    n = len(rounds)
+    total_t = sum(int(r["guess"]) * 10 for r in rounds)
+    user_t = int(total_t / n + 0.5) if n else 0
+    ai_t = int(tm["avgYear"] * 10 + 0.5)
+    diff_t = user_t - ai_t
+    user_y = f1(user_t / 10.0)
+    ai_y = tm["avgYearText"]
+    if diff_t > 0:
+        cmp_text = f"AI는 당신보다 {f1(diff_t / 10.0)}년 과거에 삽니다"
+    elif diff_t < 0:
+        cmp_text = f"AI는 당신보다 {f1((-diff_t) / 10.0)}년 최신작을 뽑습니다"
+    else:
+        cmp_text = "AI와 당신의 연도 감각은 같아요"
+    rows = []
+    exact = 0
+    for r in rounds:
+        it = tm["items"][r["index"]]
+        g = int(r["guess"])
+        hit = it.get("year") is not None and g == it["year"]
+        exact += 1 if hit else 0
+        rows.append({
+            "index": r["index"], "title": it["title"], "guess": g, "year": it.get("year"),
+            "age": it.get("age"), "diff": (g - it["year"]) if it.get("year") is not None else None, "exact": hit,
+        })
+    line = f"당신의 평균 연도: {user_y}년 vs AI 6곳 1위 평균: {ai_y}년"
+    copy_line = f"나의 연도 감각 평균 {user_y}년 vs AI 6곳 1위 평균 {ai_y}년 — {cmp_text} · {n}편 중 {exact}편 정확!"
+    return {
+        "n": n, "avgYearTenths": user_t, "aiYearTenths": ai_t, "diffTenths": diff_t,
+        "avgYearText": user_y, "aiAvgText": ai_y, "avgAgeText": tm["avgAgeText"],
+        "compareText": cmp_text, "exact": exact, "rows": rows, "line": line, "copyLine": copy_line,
+    }
+
+
+def mode_info(verdict: str | None, monthly: int, waste_yearly: int, airing: int, total: int) -> dict | None:
+    """v18.0 — 유죄/무죄 판결이 화면·동선을 바꾼다.
+    guilty: [해지 집행 모드] — 청구서(낭비액·해지 버튼·해지 실행 도구)로 집행
+    innocent: [본전 회수 모드] — 7일 편성표·정주행 체크리스트·본전 타이머로 회수"""
+    if verdict not in MODE_BADGE:
+        return None
+    if verdict == "guilty":
+        if waste_yearly > 0:
+            line = f"이번 달 ₩{int(monthly):,} · 연 ₩{int(waste_yearly):,} 낭비 — 청구서에서 [해지해 보기]로 줄이고 [해지 실행 도구]로 바로 해지하세요."
+        else:
+            line = f"이번 달 ₩{int(monthly):,} · 낭비 ₩0 — 지금 조합은 낭비가 없어요. 청구서에서 볼 수 있는 편수를 확인하세요."
+        return {
+            "key": "guilty", "badge": MODE_BADGE[verdict], "kicker": "사건 선고 · 유죄 확정",
+            "title": "구독료 낭비 인정 — 지금 해지 집행하세요",
+            "line": line, "cta": "청구서 · 해지 도구 열기",
+            "schedKicker": "해지 집행 전 마지막 편성",
+            "schedLede": f"유죄 판결 — 해지 집행 전에 이번 주 볼 수 있는 {airing}편을 먼저 챙기세요.",
+            "bingeTitle": f"정주행 체크리스트 — 이번 주 바로 볼 {airing}편",
+            "bingeNote": "해지 집행 전에 이번 주 방송되는 편만 담았어요. 체크하면 이 브라우저에 저장돼요.",
+        }
+    return {
+        "key": "innocent", "badge": MODE_BADGE[verdict], "kicker": "사건 선고 · 무죄 확정",
+        "title": "그래도 볼 만함 — 이번 주 본전부터 회수하세요",
+        "line": f"이번 주 내 OTT에서 바로 볼 수 있는 {airing}편(전체 {total}편 중) — 정주행 체크리스트로 하나씩 지우고 본전 타이머로 편당 단가를 낮추세요.",
+        "cta": "정주행 체크리스트 · 본전 타이머 열기",
+        "schedKicker": "이번 주 바로 볼 편 — 정주행 체크리스트",
+        "schedLede": f"무죄 판결 — 이번 주 내 OTT에서 볼 수 있는 {airing}편부터 정주행하세요. 다 보면 본전 타이머의 편당 단가가 내려가요.",
+        "bingeTitle": f"정주행 체크리스트 — 이번 주 바로 볼 {airing}편",
+        "bingeNote": "이번 주 내 OTT에서 방송되는 편만 담았어요. 체크하면 이 브라우저에 저장돼요.",
+    }
 
 
 def defendants(ds: dict) -> dict:
@@ -283,9 +407,11 @@ def defendants_html(ds: dict) -> str:
 
 
 def time_machine_html(ds: dict) -> str:
-    """제1호 증거 타임머신 — 기본: 최고령 1위(프렌즈 1994) · 슬라이더 2021 · 판정 전(idle)."""
+    """v18.0 제1호 증거 타임머신 — 3라운드 미니게임(기본 시드) · 첫 화면 즉시 1탭 조작 · 9편 둘러보기 유지."""
     tm = time_machine(ds)
-    idx = tm["oldestIndex"]
+    seed = game_seed(ds)
+    plan = game_plan(tm, seed)
+    idx = plan[0]
     item = tm["items"][idx]
     guess = tm["start"]
     poster = (
@@ -293,15 +419,16 @@ def time_machine_html(ds: dict) -> str:
         if item["poster"] else ""
     )
     return (
-        '<section class="tm" aria-labelledby="tmTitle" data-tm data-tm-state="idle" data-tm-index="' + str(idx) + '">'
+        '<section class="tm" aria-labelledby="tmTitle" data-tm data-tm-state="idle" data-tm-index="' + str(idx) + '" '
+        f'data-tm-round="1" data-tm-total="{TM_ROUNDS}" data-tm-seed="{seed}">'
         '<header class="tm__head">'
         f'<p class="tm__tag">{ICO_CLOCK}<span class="tm__no">제1호 증거</span>타임머신 — 이 작품, 몇 년도 작품일까요?</p>'
-        f'<p class="tm__count"><b data-tm-count>{idx + 1}</b>/{tm["top1N"]}</p>'
+        f'<p class="tm__count"><span data-tm-roundlabel>라운드 <b>1</b>/{TM_ROUNDS}</span></p>'
         '</header>'
         '<div class="tm__body">'
         f'<figure class="tm__poster">{poster}</figure>'
         '<div class="tm__main">'
-        f'<p class="tm__cat">{_e(item["category"])} 1위</p>'
+        f'<p class="tm__cat">{_e(item["category"])} 1위 · AI 1위 {tm["top1N"]}편 중 {idx + 1}번째</p>'
         f'<h2 class="tm__title" id="tmTitle">{_e(item["title"])}</h2>'
         '<div class="tm__guess">'
         f'<label class="tm__lab" for="tmYear">당신의 예상 연도 <b class="tm__year" data-tm-year>{guess}년</b></label>'
@@ -316,10 +443,23 @@ def time_machine_html(ds: dict) -> str:
         '<div class="tm__reveal" data-tm-reveal role="status" aria-live="polite" hidden>'
         f'<p class="tm__verdict" data-tm-verdict>{_e(judge_text(item, guess))}</p>'
         f'<p class="tm__stat" data-tm-stat>{_e(avg_line(tm))}</p>'
+        f'<button type="button" class="tm__advance" data-tm-advance>다음 라운드 (2/{TM_ROUNDS})</button>'
         '</div>'
         f'<p class="tm__src"><a href="{_e(item["genrankUrl"])}" target="_blank" rel="noopener noreferrer" data-tm-link>'
         f'「{_e(item["title"])}」 GenRank 원문 <span aria-hidden="true">↗</span></a></p>'
-        '</div></div></section>'
+        '</div></div>'
+        '<div class="tm__score" data-tm-score hidden>'
+        '<p class="tm__scorek">3라운드 성적표 · 연도 감각</p>'
+        f'<p class="tm__scoreline" data-tm-score-line>당신의 평균 연도: — vs AI 6곳 1위 평균: {_e(tm["avgYearText"])}년</p>'
+        '<p class="tm__scorecmp" data-tm-score-cmp></p>'
+        '<p class="tm__scoreexact" data-tm-score-exact></p>'
+        '<ol class="tm__scorerows" data-tm-score-rows></ol>'
+        '<div class="tm__scoreacts">'
+        '<button type="button" class="tm__go" data-tm-score-copy>결과 1줄 복사</button>'
+        '<button type="button" class="tm__next" data-tm-reshuffle>3편 다시 뽑기</button>'
+        '<button type="button" class="tm__next" data-tm-again>같은 3편 다시 하기</button>'
+        '</div></div>'
+        '</section>'
     )
 
 
@@ -365,7 +505,13 @@ def verdict_ssr(ds: dict) -> str:
         '<div class="verdict__txt">'
         '<p class="verdict__line" data-verdict-line></p>'
         '<button type="button" class="verdict__copy" data-verdict-copy>판결문 공유 링크 복사</button>'
-        '</div></div></div></div>'
+        '</div></div></div>'
+        '<div class="vmode" data-vmode-box data-vmode-key="none" hidden>'
+        '<p class="vmode__top"><span class="vmode__badge" data-vmode-badge></span><span class="vmode__kick" data-vmode-kick></span></p>'
+        '<p class="vmode__t" data-vmode-title></p>'
+        '<p class="vmode__l" data-vmode-line></p>'
+        '<button type="button" class="vmode__cta" data-vmode-cta></button>'
+        '</div></div>'
     )
 
 
@@ -404,7 +550,7 @@ def _sprog_html(it: dict, wide: bool = False) -> str:
 def schedule_html(ds: dict, sel, none: bool = False) -> str:
     """제3막 내 OTT 7일 TV 편성표 — SSR 기본 상태(예시 조합 티빙+디즈니+). web/src/ScheduleApp.jsx 와 같은 DOM.
     월~일 7칸은 각 날 본방송 1편(21:00), 나머지 주말 2부 2편은 아래 「주말 2부 · 22:30 심야 특선」 띠에."""
-    from schedule import build_schedule
+    from schedule import build_schedule, channel_rule
     m = build_schedule(ds, sel, none)
     days = []
     for d in m["days"]:
@@ -452,6 +598,12 @@ def schedule_html(ds: dict, sel, none: bool = False) -> str:
         '</div>'
         f'<div class="sched__grid" data-sched-grid>{"".join(days)}</div>'
         + extra_html +
+        '<div class="binge" data-sched-binge hidden>'
+        '<p class="binge__top"><span class="binge__badge">본전 회수 모드</span><b class="binge__t" data-binge-title></b></p>'
+        '<p class="binge__note" data-binge-note></p>'
+        '<ul class="binge__list" data-binge-list></ul>'
+        '</div>'
+        f'<p class="sched__rule" data-sched-rule>{_e(channel_rule(ds, m))}</p>'
         f'<p class="sched__foot" data-sched-foot>편성은 내가 고른 OTT와 GenRank.com {_e(week_label)} AI 6곳 1위 {m["total"]}편만으로 짰어요. 없는 작품은 넣지 않았어요.</p>'
         '</div></section>\n'
     )

@@ -7,7 +7,7 @@ import {useSyncExternalStore} from 'react';
 
 export const DEMO_OTTS = ['tving', 'disneyplus'];
 
-let state = {otts: [], none: false, demo: true, sim: [], verdict: null};
+let state = {otts: [], none: false, demo: true, sim: [], verdict: null, playTab: null};
 const subs = new Set();
 const emit = () => {
   subs.forEach((f) => f());
@@ -77,4 +77,9 @@ export function applySim(kept) {
 /* v17 — 제2막 판결(유죄/무죄). OTT 선택을 바꿔도 판결은 그대로 남는다. */
 export function setVerdict(v) {
   patchState({verdict: v === 'guilty' || v === 'innocent' ? v : null});
+}
+
+/* v18.0 — 판결 모드에서 「본전 타이머」 탭 열기 요청(무죄 = 본전 회수 모드). */
+export function requestPlayTab(tab) {
+  patchState({playTab: tab === 'timer' || tab === 'savings' || tab === 'battle' ? tab : null});
 }

@@ -1,5 +1,5 @@
 {
- "checks": 95,
+ "checks": 152,
  "discrepancies": 0,
  "bad": [],
  "coverage": {
@@ -10,6 +10,9 @@
   "shareQueries": 387,
   "scheduleStates": 129,
   "avgYear": "2013.6",
-  "avgAge": "12.4"
+  "avgAge": "12.4",
+  "gameSeeds": 47,
+  "scoreCases": 24,
+  "modeCases": 5
  }
 }

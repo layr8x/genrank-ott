@@ -374,8 +374,8 @@ def main() -> int:
         pg.wait_for_selector("#audit [data-finding]", timeout=15000)
         pg.wait_for_timeout(700)
         au = js(pg, """() => { const s = document.querySelector('#audit'); if (!s) return null; const cards = Array.from(s.querySelectorAll('.acard')).map((c) => ({key: c.dataset.finding, big: c.querySelector('.acard__big b') ? c.querySelector('.acard__big b').innerText.trim() : null, title: c.querySelector('.acard__t') ? c.querySelector('.acard__t').innerText.trim() : null, detail: Array.from(c.querySelectorAll('.acard__pt')).map((x) => x.innerText.trim()).join('\\n') || null, pts: c.querySelectorAll('.acard__pt').length, nums: c.querySelectorAll('.acard__num').length, facts: Array.from(c.querySelectorAll('.acard__facts li')).map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), links: Array.from(c.querySelectorAll('.acard__link')).map((a) => ({kind: a.dataset.genrankLink, href: a.getAttribute('href'), target: a.getAttribute('target'), rel: a.getAttribute('rel'), txt: a.innerText.replace(/\\s+/g, ' ').trim()})), h: Math.round(c.getBoundingClientRect().height), w: Math.round(c.getBoundingClientRect().width) })); const h2 = s.querySelector('h2'); const r = s.getBoundingClientRect(); return {cards, h2: h2 ? h2.innerText.trim() : null, h1n: document.querySelectorAll('h1').length, eyebrow: s.querySelector('.audit__eyebrow') ? s.querySelector('.audit__eyebrow').innerText.replace(/\\s+/g, ' ').trim() : null, method: s.querySelector('.audit__method') ? s.querySelector('.audit__method').innerText.replace(/\\s+/g, ' ').trim() : null, sw: document.documentElement.scrollWidth, iw: innerWidth, top: Math.round(r.top), bottom: Math.round(r.bottom)}; }""")
-        ok(au is not None and len(au["cards"]) == 4, g, f"#audit 카드 4장 — {len(au['cards']) if au else None}")
-        ok([c["key"] for c in au["cards"]] == ["time", "split", "access", "fossil"], g, f"발견 순서 time·split·access·fossil — {[c['key'] for c in au['cards']]}")
+        ok(au is not None and len(au["cards"]) == 6, g, f"#audit 카드 6장(v18 신규 2장 포함) — {len(au['cards']) if au else None}")
+        ok([c["key"] for c in au["cards"]] == ["time", "split", "access", "fossil", "consensus", "newcost"], g, f"발견 순서 time·split·access·fossil·consensus·newcost — {[c['key'] for c in au['cards']]}")
         for c, f in zip(au["cards"], FINDINGS["list"]):
             ok(c["big"] == f["big"] and c["title"].replace("\\u00a0", " ") == f["title"].replace("\\u00a0", " ") and c["detail"] == f["detail"], g, f"카드 {c['key']} big·title·points == Python compute_findings — {c['big']} / {c['title'][:28]}")
             ok(2 <= c["pts"] <= 3 and c["nums"] >= 1, g, f"카드 {c['key']} 핵심 줄 {c['pts']}개(2~3) · 숫자 강조 {c['nums']}개")
@@ -386,7 +386,7 @@ def main() -> int:
                 ok(l["href"] in verified200, g, f"카드 {c['key']} 링크 HTTP 200 목록 — {l['href']}")
             ok(round(c["w"]) > 400 and c["h"] >= 180, g, f"카드 {c['key']} 크기 {c['w']}×{c['h']}")
         ok(" ".join((au["h2"] or "").split()) == "AI가 “1위”라고 추천한 9편 — 몇 년 전 작품이고, AI끼리 얼마나 갈리나" and au["h1n"] == 1, g, f"감사 섹션 h2(NBSP 정규화) · h1 1개 — {au['h2']!r}")
-        ok("AI 추천 감사" in (au["eyebrow"] or "") and "데이터가 드러낸 4가지" in (au["eyebrow"] or ""), g, f"감사 eyebrow — {au['eyebrow']!r}")
+        ok("AI 추천 감사" in (au["eyebrow"] or "") and "데이터가 드러낸 6가지" in (au["eyebrow"] or "") and "제2~7호 증거" in (au["eyebrow"] or ""), g, f"감사 eyebrow — {au['eyebrow']!r}")
         ok("verify_findings.py" in (au["method"] or "") and "불일치 0" in (au["method"] or ""), g, "감사 방법 각주 — verify_findings 독립 재계산")
         ok(au["sw"] <= au["iw"], g, f"감사 섹션 가로 넘침 0 — {au['sw']} ≤ {au['iw']}")
         # WCAG AA 대비 (#audit)
@@ -447,15 +447,16 @@ def main() -> int:
             pg.wait_for_timeout(600)
             au2 = js(pg, TITLE_LINES_JS)
             ok("내 OTT 7곳 · 제작연도 · 모델별" in (au2["__lede"] or ""), g + str(w), f"③ 섹션 부제 가운데 점 좌우 간격 — {au2['__lede'][:40]!r}")
-            for k in ("time", "split", "access", "fossil"):
+            for k in ("time", "split", "access", "fossil", "consensus", "newcost"):
                 c = au2[k]
                 ok(c["wb"] == "keep-all" and c["tw"] == "balance", g + str(w), f"③ 카드 {k} 제목 word-break keep-all · text-wrap balance — {c['wb']}/{c['tw']}")
                 ok(len(c["titleLines"]) >= 1 and min(c["titleLines"]) >= 4, g + str(w), f"③ 카드 {k} 제목 외톨이(1~2글자) 줄 0 — 줄별 글자수 {c['titleLines']}")
                 ok(2 <= len(c["pts"]) <= 3 and all(p["disp"] == "block" for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 핵심 줄 2~3개 — {len(c['pts'])}개")
                 if w == 390:
                     # v16.2 R2 — access 카드의 정직 문장(확인된 미제공 3편 · 확인 중 1편)은 3·2·2=7줄(≤7). 나머지 카드는 v16.1 기준 ≤6줄 유지.
-                    _max_390 = 7 if k == "access" else 6
-                    ok(all(len(p["lines"]) <= 3 for p in c["pts"]) and c["bodyLines"] <= _max_390, g + str(w), f"③ 카드 {k} 본문 줄바꿈 — 포인트별 {[len(p['lines']) for p in c['pts']]} · 합 {c['bodyLines']}줄 (≤{_max_390})")
+                    _max_390 = 7 if k == "access" else (10 if k == "newcost" else (8 if k == "consensus" else 6))
+                    _per_pt = 4 if k in ("consensus", "newcost") else 3
+                    ok(all(len(p["lines"]) <= _per_pt for p in c["pts"]) and c["bodyLines"] <= _max_390, g + str(w), f"③ 카드 {k} 본문 줄바꿈 — 포인트별 {[len(p['lines']) for p in c['pts']]} · 합 {c['bodyLines']}줄 (≤{_max_390})")
                 else:
                     ok(all(len(p["lines"]) <= 5 for p in c["pts"]), g + str(w), f"③ 카드 {k} 본문 포인트별 최대 3줄 이내(320) — {[len(p['lines']) for p in c['pts']]}")
                 ok(c["nums"] >= 1, g + str(w), f"③ 카드 {k} 숫자 강조 {c['nums']}개")
@@ -643,7 +644,7 @@ def main() -> int:
         g = "G·정적SSR"
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
         ok(len(EMOJI_RE.findall(idx)) == 0, g, f"index.html 이모지 0 — {sorted(set(EMOJI_RE.findall(idx)))[:5]}")
-        ok(idx.count('id="audit"') == 1 and idx.count('data-finding="') == 4, g, "SSR 감사 섹션 1개 · 카드 4장")
+        ok(idx.count('id="audit"') == 1 and idx.count('data-finding="') == 6, g, "SSR 감사 섹션 1개 · 카드 6장")
         ok(idx.find('id="courtApp"') < idx.find('id="audit"') < idx.find('id="heroApp"') < idx.find('class="hx__more"') < idx.find('id="scheduleApp"') < idx.find('id="playApp"'), g, "SSR 순서 제1막 < 증거 < 제2막 < 알약 < 제3막 < 놀이")
         ok('<a href="index.html#audit">증거</a>' in idx and '<a href="index.html#court">청문회</a>' in idx and '<a href="index.html#schedule">편성표</a>' in idx, g, "nav 「청문회 · 증거 · 편성표」 링크")
         ok('data-genrank-link="work"' in idx and 'data-genrank-link="category"' in idx and 'data-genrank-link="question"' in idx, g, "SSR 영수증 딥링크 3종")
@@ -676,16 +677,16 @@ def main() -> int:
         if _dp.exists():
             _vfr = json.loads((ROOT / "docs/screenshots/verify-findings-report.json").read_text(encoding="utf-8"))
             _vf = f"{_vfr['checks']}·0"
-            ok(len(_docd.strip()) <= 2000 and f"verify_findings {_vf}" in _docd and "127·0" not in _docd and "171/171" not in _docd and "오프라인 — 내장 데이터(2026-53주)" in _docd and "v17.0" in _docd and "AI 추천 청문회" in _docd, g, f"Y10 _form_desc.txt ≤2000자({len(_docd.strip())}) · verify_findings {_vf} · 오프라인 문구 · v17.0 청문회")
+            ok(len(_docd.strip()) <= 2000 and f"verify_findings {_vf}" in _docd and "127·0" not in _docd and "171/171" not in _docd and "오프라인 — 내장 데이터(2026-53주)" in _docd and "v18.0" in _docd and "AI 추천 청문회" in _docd, g, f"Y10 _form_desc.txt ≤2000자({len(_docd.strip())}) · verify_findings {_vf} · 오프라인 문구 · v18.0 청문회")
         else:
             ok(True, g, "Y10 _form_desc.txt 없음(로컬 전용) — 건너뜀")
         if _tp.exists():
-            ok(len(_doct.strip()) <= 500 and "127·0" not in _doct and "171" not in _doct and "v17.0" in _doct and "Claude Code" in _doct, g, f"Y10 _form_tools.txt ≤500자({len(_doct.strip())}) · 최신 수치 · v17.0 · Claude Code 초안 보조")
+            ok(len(_doct.strip()) <= 500 and "127·0" not in _doct and "171" not in _doct and "v18.0" in _doct and "Claude Code" in _doct, g, f"Y10 _form_tools.txt ≤500자({len(_doct.strip())}) · 최신 수치 · v18.0 · Claude Code 초안 보조")
         else:
             ok(True, g, "Y10 _form_tools.txt 없음(로컬 전용) — 건너뜀")
         _rd = (ROOT / "README.md").read_text(encoding="utf-8")
         _sc = (ROOT / "SUBMISSION_COPY.md").read_text(encoding="utf-8")
-        ok("v17.0" in _rd and "v17.0" in _sc and "AI 추천 청문회" in _rd and "타임머신" in _rd and "편성표" in _rd, g, "Y10 README·SUBMISSION_COPY v17.0 블록 — 청문회 3막")
+        ok("v17.0" in _rd and "v17.0" in _sc and "v18.0" in _rd and "v18.0" in _sc and "AI 추천 청문회" in _rd and "타임머신" in _rd and "편성표" in _rd, g, "Y10 README·SUBMISSION_COPY v17.0·v18.0 블록 — 청문회 3막")
         br.close()
     httpd.shutdown()
     total = len(results)

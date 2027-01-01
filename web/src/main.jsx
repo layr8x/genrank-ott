@@ -12,6 +12,7 @@ import TasteApp from './TasteApp.jsx';
 import DataApp from './DataApp.jsx';
 import InsightsApp from './InsightsApp.jsx';
 import StatusApp from './StatusApp.jsx';
+import PlayApp from './PlayApp.jsx';
 
 /* v9 — React ErrorBoundary: 렌더 중 오류가 나도 흰 화면 대신 「문제가 생겼어요 · 새로고침」을 보여 준다. */
 class ErrorBoundary extends React.Component {
@@ -95,5 +96,8 @@ if (dsNode && heroApp) {
     if (tasteEl) render(tasteEl, <TasteApp ds={ds} />);
     if (dataEl) render(dataEl, <DataApp techHtml={techHtml} />);
     if (statusEl) render(statusEl, <StatusApp ds={ds} />, false);
+    /* v15 — 영수증 바로 아래 「오늘의 놀이 · 내 기록」 아일랜드 */
+    const playEl = document.getElementById('playApp');
+    if (playEl) render(playEl, <PlayApp ds={ds} />);
   }
 }

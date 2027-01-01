@@ -1,14 +1,32 @@
 import React, {useMemo, useState} from 'react';
 import {computeViral} from './viral.js';
 import PRICING from './ott_pricing.json';
+import {markQuizDoneInStorage, PLAY_EVENT} from './play.js';
 
 /* ── v13 주간 탭 — AI 반전 퀴즈 3문항 · 이번 주 한눈에 · 주간 순위 급변(WoW)
    부록 「주간 변동·반전 퀴즈」 탭의 React 아일랜드. scripts/build_site.py weekly_ssr() 와 같은 DOM. */
 /* ── v12 — AI 반전 퀴즈 (1탭 뒤집기 · 3문항 탭 전환) ─────────────────────── */
-function Quiz({items}) {
+function Quiz({items, weekStart}) {
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  /* v15 — 이번 주 퀴즈 3문항을 모두 「답 보기」 하면 gr-ott:savings_v1.quizStreak +1 (🔥 N주 연속) */
+  const [seen, setSeen] = useState(() => []);
   const q = items[idx] || items[0];
+  const reveal = () => {
+    setRevealed(true);
+    if (q && seen.indexOf(q.key) < 0) {
+      const ns = [...seen, q.key];
+      setSeen(ns);
+      if (items.length > 0 && items.every((it) => ns.indexOf(it.key) >= 0)) {
+        markQuizDoneInStorage(weekStart);
+        try {
+          window.dispatchEvent(new Event(PLAY_EVENT));
+        } catch (e) {
+          /* ignore */
+        }
+      }
+    }
+  };
   const next = () => {
     setIdx((i) => (i + 1) % items.length);
     setRevealed(false);
@@ -47,7 +65,7 @@ function Quiz({items}) {
         <p className="quiz__q" data-quiz-q>{q.question}</p>
         {!revealed ? (
           <div className="quiz__unrevealed" data-quiz-unrevealed>
-            <button type="button" className="quiz__btn quiz__btn--reveal" data-quiz-reveal onClick={() => setRevealed(true)}>
+            <button type="button" className="quiz__btn quiz__btn--reveal" data-quiz-reveal onClick={reveal}>
               답 보기
             </button>
             <span className="quiz__hint">1탭이면 정답 공개</span>
@@ -253,7 +271,7 @@ export default function WeeklyApp({ds}) {
         <p className="eyebrow wk__eyebrow">
           <span className="eyebrow__no">03</span>주간 변동 · AI 반전 퀴즈
         </p>
-        <Quiz items={viral.quiz} />
+        <Quiz items={viral.quiz} weekStart={ds.meta.week_start || ''} />
         <WeekSummary s={viral.week_summary} checkedAt={PRICING.checked_at} />
       </div>
       <WowBoard wow={viral.wow} />

@@ -1,6 +1,6 @@
 {
  "version": "v14.0",
- "generated_at": "2027-01-01T20:38:48+0900",
+ "generated_at": "2027-01-01T21:27:00+0900",
  "passed": 699,
  "total": 699,
  "failed": [],
@@ -373,7 +373,7 @@
   {
    "group": "B·1440×900",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 917 ≥ 900)"
+   "msg": "부록이 폴드 아래 (top 1691 ≥ 900)"
   },
   {
    "group": "B·1440×900",
@@ -553,7 +553,7 @@
   {
    "group": "B·390×844",
    "ok": true,
-   "msg": "부록이 폴드 아래 (top 849 ≥ 844)"
+   "msg": "부록이 폴드 아래 (top 1444 ≥ 844)"
   },
   {
    "group": "B·390×844",
@@ -1258,7 +1258,7 @@
   {
    "group": "D·데이터출처",
    "ok": true,
-   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 1032})"
+   "msg": "해시 #insights → 부록 열림 · 탭 bias · 스크롤 이동 ({'open': True, 'tab': 'bias', 'y': 1807})"
   },
   {
    "group": "D·데이터출처",
@@ -1278,12 +1278,12 @@
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -54, 'y': 1380, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 465, 'b': 508}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
+   "msg": "내 OTT 변동 띠 클릭 → 부록 열림 · 주간 탭 · #wow — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'wowTop': -55, 'y': 2155, 'flash': True, 'jump': True, 'rowCls': 'wow__allrow wow__allrow--up is-jump is-flash', 'detOpen': True, 'rect': {'t': 464, 'b': 507}, 'rowFullVis': True, 'rowVis': True, 'txt': '5 위 「지구마불 세계여행」 리얼리티 TV · 지난주 7위 ▲ 2 계단', 'prev': '7', 'rank': '5', 'delta': '2', 'bg': 'rgb(246, 227, 174)', 'border': 'rgb(138, 90, 0)', 'shadow': 'rgba(138, 90, 0, 0.36) 0px 0px 0px 2px', 'expanded': 'true'}"
   },
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→1380 · wowTop -54)"
+   "msg": "#wow 보드로 스크롤 — 대표 이동 행이 화면에 오도록 (y 0→2155 · wowTop -55)"
   },
   {
    "group": "F·저장·WoW",
@@ -1298,7 +1298,7 @@
   {
    "group": "F·저장·WoW",
    "ok": true,
-   "msg": "v13.3 「지구마불 세계여행」 행이 화면 안에 온전히 보인다 — rect {'t': 465, 'b': 508} (viewport 900)"
+   "msg": "v13.3 「지구마불 세계여행」 행이 화면 안에 온전히 보인다 — rect {'t': 464, 'b': 507} (viewport 900)"
   },
   {
    "group": "F·저장·WoW",
@@ -1378,7 +1378,7 @@
   {
    "group": "F·저장비교",
    "ok": true,
-   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 980}"
+   "msg": "슈츠(보드 TOP3) 클릭 → #wow 열림 · 「슈츠」 행 강조 — {'hash': '#wow', 'open': True, 'tab': 'weekly', 'flash': True, 'vis': True, 'y': 1755}"
   },
   {
    "group": "F·저장비교",
@@ -2388,7 +2388,7 @@
   {
    "group": "H2·도구펼침",
    "ok": true,
-   "msg": ".ics DTSTAMP UTC 형식 — 20270101T113741Z"
+   "msg": ".ics DTSTAMP UTC 형식 — 20270101T122550Z"
   },
   {
    "group": "H2·도구펼침",

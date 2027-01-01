@@ -90,6 +90,7 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).resolve().parent))
 from insights import compute_insights, discover_cards, fmt_pct as ins_fmt_pct, q_url as genrank_q_url
 from receipt import PRICING as OTT_PRICING, compute_receipt, receipt_html as render_receipt_ssr, pareto_html as render_pareto_ssr, more_html as render_more_ssr, won
+from play import play_ssr
 from viral import compute_viral
 INSIGHTS = compute_insights(DATA)
 VIRAL = compute_viral(DATA)
@@ -1660,6 +1661,7 @@ def build_home():
         + '<div id="heroApp" class="app">'
         + hero
         + "</div>\n"
+        + '<div id="playApp" class="todayplayHost">' + play_ssr(DATA, OTT_PRICING) + '</div>\n'
         + appendix_ssr(proof, bias, weekly, source)
         + '<p class="sr-only" id="srStatus" role="status" aria-live="polite" aria-atomic="true"></p>' + "\n"
         + "</main>\n"
